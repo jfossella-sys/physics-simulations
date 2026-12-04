@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quantum Optics Studio — Young's Double-Slit Interference</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-obsidian: #080b12;
+      --panel-bg: rgba(15, 21, 36, 0.78);
+      --panel-border: rgba(148, 163, 184, 0.16);
+      --laser-color: #ff9d2e;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-obsidian);
+      color: #e2e8f0;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 18% 20%, rgba(56, 189, 248, 0.06), transparent 42%),
+        radial-gradient(circle at 82% 75%, rgba(251, 146, 60, 0.06), transparent 45%);
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .glass-panel {
+      background: var(--panel-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--panel-border);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Custom Precision Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(30, 41, 59, 0.95);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #f8fafc;
+      border: 2px solid var(--thumb-accent, #38bdf8);
+      box-shadow: 0 0 8px var(--thumb-accent, rgba(56, 189, 248, 0.7));
+      margin-top: -5.5px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.16);
+    }
+
+    input[type="range"]::-moz-range-track {
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(30, 41, 59, 0.95);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #f8fafc;
+      border: 2px solid var(--thumb-accent, #38bdf8);
+      box-shadow: 0 0 8px var(--thumb-accent, rgba(56, 189, 248, 0.7));
+    }
+
+    /* Wavelength spectrum bar */
+    #slider-lambda::-webkit-slider-runnable-track {
+      background: linear-gradient(
+        90deg,
+        #7c3aed 0%,
+        #3b82f6 22%,
+        #06b6d4 38%,
+        #22c55e 52%,
+        #eab308 66%,
+        #f97316 78%,
+        #ef4444 100%
+      );
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    /* Thin sleek scrollbar only if viewport height is ultra-short */
+    .sidebar-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .sidebar-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .sidebar-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.25);
+      border-radius: 999px;
+    }
+
+    .quest-complete {
+      border-color: rgba(52, 211, 153, 0.55) !important;
+      background: rgba(6, 78, 59, 0.28) !important;
+    }
+
+    canvas {
+      touch-action: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col p-2 sm:p-2.5 gap-2 selection:bg-sky-500/30">
+
+  <!-- Compact Top Header Bar -->
+  <header class="max-w-[1600px] w-full mx-auto shrink-0 flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 rounded-xl glass-panel">
+    <div class="flex items-center gap-2.5">
+      <div id="laser-badge-dot" class="w-3 h-3 rounded-full shadow-lg transition-colors duration-200 shrink-0" style="background:#ff9d2e; box-shadow: 0 0 12px #ff9d2e;"></div>
+      <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+        <h1 class="text-sm sm:text-[15px] font-bold tracking-tight text-slate-100">Young's Double-Slit Interference Lab</h1>
+        <span class="hidden sm:inline-flex items-center px-1.5 py-0.2 rounded text-[10px] font-mono-tech bg-slate-800/90 text-slate-300 border border-slate-700/70">
+          Wave Optics • Problem 19
+        </span>
+        <span class="hidden xl:inline text-[11px] text-slate-400">
+          Adjust sliders on the right or drag the <span class="text-amber-300 font-medium">Screen Probe</span> directly.
+        </span>
+      </div>
+    </div>
+
+    <!-- Visual & Playback Toggles -->
+    <div class="flex flex-wrap items-center gap-1.5">
+      <button id="btn-play" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-800/90 hover:bg-slate-700/90 text-slate-100 border border-slate-700/80 flex items-center gap-1.5 transition">
+        <span id="play-icon">⏸</span>
+        <span id="play-label">Pause</span>
+      </button>
+
+      <button id="btn-ripples" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/40 flex items-center gap-1.5 transition">
+        <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>
+        <span>Huygens Wavelets: <strong id="ripple-state">ON</strong></span>
+      </button>
+
+      <button id="btn-triangle" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/40 flex items-center gap-1.5 transition">
+        <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+        <span>Path Triangle: <strong id="triangle-state">ON</strong></span>
+      </button>
+
+      <button id="btn-reset" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-800/90 hover:bg-slate-700/90 text-slate-300 border border-slate-700/80 transition" title="Reset to Problem 19 Defaults">
+        Reset Problem 19
+      </button>
+    </div>
+  </header>
+
+  <!-- Zero-Scroll Side-by-Side Workspace Grid -->
+  <main class="max-w-[1600px] w-full mx-auto flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-2.5">
+
+    <!-- Left / Main Stage (~67% width: 8 of 12 cols) -->
+    <div class="lg:col-span-8 flex flex-col gap-2.5 min-h-0">
+
+      <!-- Top ~64% of Stage: Optical Bench Canvas Card -->
+      <section class="glass-panel rounded-2xl p-2 sm:p-2.5 flex flex-col flex-[1.85] min-h-[290px] lg:min-h-0 relative overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1.5 px-1 shrink-0">
+          <div class="flex items-center gap-2.5 text-xs">
+            <span class="font-semibold text-slate-200 flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 12h4l3-9 4 18 3-9h4" />
+              </svg>
+              Optical Bench &amp; Interference Screen
+            </span>
+            <span class="hidden sm:inline text-slate-600">|</span>
+            <span class="hidden sm:inline-flex items-center gap-1.5 text-[11px] text-slate-400">
+              <span class="w-2.5 h-0.5 bg-sky-400 inline-block"></span> Top Path r₁
+              <span class="w-2.5 h-0.5 bg-emerald-400 inline-block ml-1.5"></span> Bottom Path r₂
+            </span>
+          </div>
+
+          <!-- Quick Snap Fringe Buttons -->
+          <div class="flex items-center gap-1 flex-wrap">
+            <span class="text-[10px] text-slate-400 mr-0.5">Snap Probe:</span>
+            <button data-snap="-1" class="snap-btn px-1.5 py-0.5 rounded text-[10px] font-mono-tech bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-700/80 transition">m=-1</button>
+            <button data-snap="0" class="snap-btn px-1.5 py-0.5 rounded text-[10px] font-mono-tech bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-700/80 transition">m=0</button>
+            <button data-snap="0.5" class="snap-btn px-1.5 py-0.5 rounded text-[10px] font-mono-tech bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/35 transition" title="First Dark Fringe (Destructive)">m=0.5 (Dark)</button>
+            <button data-snap="1" class="snap-btn px-1.5 py-0.5 rounded text-[10px] font-mono-tech bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/40 transition" title="First Order Bright Fringe (Problem Diagram)">m=1</button>
+            <button data-snap="2" class="snap-btn px-1.5 py-0.5 rounded text-[10px] font-mono-tech bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-700/80 transition">m=2</button>
+          </div>
+        </div>
+
+        <!-- Optical Bench Interactive Canvas -->
+        <div id="bench-container" class="relative w-full flex-1 min-h-0 rounded-xl overflow-hidden bg-[#06080f] border border-slate-800/90">
+          <canvas id="bench-canvas" class="w-full h-full block cursor-ns-resize"></canvas>
+        </div>
+      </section>
+
+      <!-- Bottom ~36% of Stage: Wave Phase Microscope Card -->
+      <section class="glass-panel rounded-2xl p-2 sm:p-2.5 flex flex-col flex-1 min-h-[175px] lg:min-h-0">
+        <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1.5 px-1 shrink-0">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="7" />
+                <path stroke-linecap="round" d="M20 20l-3.5-3.5" />
+              </svg>
+              Wave Phase Microscope (E₁ + E₂ Superposition)
+            </span>
+          </div>
+
+          <div id="interference-status-pill" class="px-2 py-0.5 rounded-full text-[10px] font-mono-tech font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
+            CONSTRUCTIVE: BRIGHT FRINGE (Δr = 1.00 λ)
+          </div>
+        </div>
+
+        <div id="microscope-container" class="relative w-full flex-1 min-h-0 rounded-xl overflow-hidden bg-[#06080f] border border-slate-800/90">
+          <canvas id="microscope-canvas" class="w-full h-full block"></canvas>
+        </div>
+      </section>
+    </div>
+
+    <!-- Right Control & Live Formula Sidebar (~33% width: 4 of 12 cols) -->
+    <aside class="lg:col-span-4 flex flex-col gap-2 min-h-0 lg:overflow-y-auto sidebar-scroll pr-0.5">
+
+      <!-- 1. Experimental Sliders Panel (Always Visible Side-by-Side) -->
+      <section class="glass-panel rounded-2xl p-2.5 sm:p-3 flex flex-col gap-2.5 shrink-0">
+        <div class="flex items-center justify-between">
+          <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Experimental Apparatus</h2>
+          <span class="text-[10px] font-mono-tech text-slate-400">Live Controls</span>
+        </div>
+
+        <!-- Wavelength Slider -->
+        <div class="space-y-1">
+          <div class="flex justify-between items-center text-xs">
+            <label for="slider-lambda" class="font-medium text-slate-200 flex items-center gap-1.5">
+              <span class="font-mono-tech text-amber-400 font-bold">λ</span> Wavelength
+            </label>
+            <div class="flex items-center gap-1.5">
+              <span id="val-lambda" class="font-mono-tech font-bold text-xs text-amber-300">600 nm</span>
+              <span id="val-color-name" class="text-[10px] px-1.5 py-0.2 rounded bg-slate-800 text-slate-300 border border-slate-700">Amber-Orange</span>
+            </div>
+          </div>
+          <input id="slider-lambda" type="range" min="400" max="700" step="1" value="600" class="w-full" />
+        </div>
+
+        <!-- Slit Separation d Slider -->
+        <div class="space-y-1">
+          <div class="flex justify-between items-center text-xs">
+            <label for="slider-d" class="font-medium text-slate-200 flex items-center gap-1.5">
+              <span class="font-mono-tech text-sky-400 font-bold">d</span> Slit Separation
+            </label>
+            <span id="val-d" class="font-mono-tech font-bold text-xs text-sky-300">0.20 mm</span>
+          </div>
+          <input id="slider-d" type="range" min="0.05" max="0.50" step="0.01" value="0.20" class="w-full" style="--thumb-accent:#38bdf8;" />
+        </div>
+
+        <!-- Screen Distance L Slider -->
+        <div class="space-y-1">
+          <div class="flex justify-between items-center text-xs">
+            <label for="slider-L" class="font-medium text-slate-200 flex items-center gap-1.5">
+              <span class="font-mono-tech text-emerald-400 font-bold">L</span> Screen Distance
+            </label>
+            <span id="val-L" class="font-mono-tech font-bold text-xs text-emerald-300">2.0 m</span>
+          </div>
+          <input id="slider-L" type="range" min="0.5" max="4.0" step="0.1" value="2.0" class="w-full" style="--thumb-accent:#34d399;" />
+        </div>
+
+        <!-- Detector Position y Slider -->
+        <div class="space-y-1 pt-0.5 border-t border-slate-800/80">
+          <div class="flex justify-between items-center text-xs">
+            <label for="slider-y" class="font-medium text-slate-200 flex items-center gap-1.5">
+              <span class="font-mono-tech text-amber-300 font-bold">y</span> Detector Probe Position
+            </label>
+            <span id="val-y-slider" class="font-mono-tech font-bold text-xs text-amber-300">+6.00 mm</span>
+          </div>
+          <input id="slider-y" type="range" min="-21.5" max="21.5" step="0.05" value="6.00" class="w-full" style="--thumb-accent:#fbbf24;" />
+        </div>
+      </section>
+
+      <!-- 2. Live Formula Bridge Panel -->
+      <section class="glass-panel rounded-2xl p-2.5 sm:p-3 flex flex-col gap-2 shrink-0">
+        <div class="flex items-center justify-between">
+          <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Live Physics &amp; Formula Bridge</h2>
+          <span class="text-[10px] font-mono-tech px-1.5 py-0.2 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">Real-Time Math</span>
+        </div>
+
+        <!-- Formula 1: Fringe Spacing Δy = λL / d -->
+        <div class="p-2 rounded-xl bg-slate-900/85 border border-slate-800 space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-semibold text-slate-200">1. Fringe Spacing</span>
+            <span class="font-mono-tech text-[11px] font-bold text-amber-300">Δy = λL / d</span>
+          </div>
+          <div id="formula-dy-sub" class="font-mono-tech text-[10px] text-slate-400 truncate">
+            Δy = (600×10⁻⁹ m)(2.0 m) / (0.20×10⁻³ m)
+          </div>
+          <div class="flex items-baseline justify-between pt-1 border-t border-slate-800/90">
+            <span class="text-[10px] text-slate-400">Bright fringe separation:</span>
+            <span id="formula-dy-res" class="font-mono-tech text-xs font-bold text-amber-300">Δy = 6.00 mm</span>
+          </div>
+        </div>
+
+        <!-- Formula 2: Path Difference Δr = d·y / L = mλ -->
+        <div class="p-2 rounded-xl bg-slate-900/85 border border-slate-800 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-semibold text-slate-200">2. Path Difference at Probe</span>
+            <span class="font-mono-tech text-[11px] font-bold text-sky-300">Δr = d·y / L</span>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5 text-[10px] font-mono-tech">
+            <div class="bg-slate-950/70 px-2 py-1 rounded-lg border border-slate-800/80">
+              <div class="text-[9px] text-slate-500">Probe Position (y)</div>
+              <div id="readout-y" class="text-slate-100 font-semibold">+6.00 mm</div>
+            </div>
+            <div class="bg-slate-950/70 px-2 py-1 rounded-lg border border-slate-800/80">
+              <div class="text-[9px] text-slate-500">Order (m = Δr / λ)</div>
+              <div id="readout-m" class="text-sky-300 font-semibold">m = 1.00</div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-1 border-t border-slate-800/90 font-mono-tech text-[11px]">
+            <span id="readout-dr-nm" class="text-slate-300">Δr = 600 nm</span>
+            <span id="readout-dr-lambda" class="font-bold text-emerald-300">= 1.00 λ</span>
+          </div>
+          <div class="flex items-center justify-between text-[10px] font-mono-tech text-slate-400">
+            <span>Relative Intensity I / Iₘₐₓ:</span>
+            <span id="readout-intensity" class="font-semibold text-slate-200">100% (Bright Peak)</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Compact Guided Intuition Quests -->
+      <section class="glass-panel rounded-2xl p-2.5 sm:p-3 flex flex-col gap-1.5 flex-1 min-h-0 justify-between">
+        <div class="flex items-center justify-between">
+          <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Guided Intuition Quests</h2>
+          <span id="quest-counter" class="text-[10px] font-mono-tech text-emerald-400 font-semibold">0 / 3 Solved</span>
+        </div>
+
+        <div class="space-y-1.5 text-[11px]">
+          <!-- Quest 1 -->
+          <div id="quest-1" class="px-2.5 py-1.5 rounded-lg bg-slate-900/75 border border-slate-800 transition-all">
+            <div class="font-semibold text-slate-200 flex items-center gap-1.5">
+              <span id="q1-icon" class="text-slate-500">○</span>
+              <span>1. Match Problem 19 Diagram</span>
+            </div>
+            <p class="text-[10px] text-slate-400 leading-snug mt-0.5">
+              Set <span class="font-mono-tech text-slate-300">λ=600nm, d=0.20mm, L=2.0m</span> with probe at <span class="font-mono-tech text-amber-300">m = 1</span> (<span class="font-mono-tech">y = 6.00 mm</span>).
+            </p>
+          </div>
+
+          <!-- Quest 2 -->
+          <div id="quest-2" class="px-2.5 py-1.5 rounded-lg bg-slate-900/75 border border-slate-800 transition-all">
+            <div class="font-semibold text-slate-200 flex items-center gap-1.5">
+              <span id="q2-icon" class="text-slate-500">○</span>
+              <span>2. Create Total Darkness</span>
+            </div>
+            <p class="text-[10px] text-slate-400 leading-snug mt-0.5">
+              Move probe to a <span class="text-rose-300 font-medium">destructive dark fringe</span> where <span class="font-mono-tech text-slate-200">Δr = 0.50 λ</span> (or <span class="font-mono-tech">1.50 λ</span>).
+            </p>
+          </div>
+
+          <!-- Quest 3 -->
+          <div id="quest-3" class="px-2.5 py-1.5 rounded-lg bg-slate-900/75 border border-slate-800 transition-all">
+            <div class="font-semibold text-slate-200 flex items-center gap-1.5">
+              <span id="q3-icon" class="text-slate-500">○</span>
+              <span>3. Double Fringe Spacing</span>
+            </div>
+            <p class="text-[10px] text-slate-400 leading-snug mt-0.5">
+              Adjust <span class="font-mono-tech">d</span> or <span class="font-mono-tech">L</span> in <span class="font-mono-tech text-slate-300">Δy = λL / d</span> until <span class="font-mono-tech text-emerald-300">Δy = 12.0 mm</span>.
+            </p>
+          </div>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <script>
+    /**
+     * Young's Double-Slit Interference Interactive Simulation
+     * Zero-Scroll Side-by-Side Workspace Layout
+     */
+    (function () {
+      // --- Simulation State ---
+      const state = {
+        lambdaNm: 600,       // Wavelength in nanometers (400 - 700 nm)
+        dMm: 0.20,           // Slit separation in millimeters (0.05 - 0.50 mm)
+        LMeters: 2.0,        // Screen distance in meters (0.5 - 4.0 m)
+        probeYMm: 6.00,      // Vertical position on screen in mm (starts at m = 1 -> 6.00 mm)
+        isPlaying: true,
+        showRipples: true,
+        showTriangle: true,
+        phaseTime: 0,
+        isDraggingProbe: false,
+        quests: { q1: false, q2: false, q3: false }
+      };
+
+      // Physical span of the virtual observation screen (+/- 22 mm)
+      const SCREEN_HALF_SPAN_MM = 22.0;
+
+      // --- DOM Elements ---
+      const benchCanvas = document.getElementById('bench-canvas');
+      const benchCtx = benchCanvas.getContext('2d');
+      const microCanvas = document.getElementById('microscope-canvas');
+      const microCtx = microCanvas.getContext('2d');
+
+      const sliderLambda = document.getElementById('slider-lambda');
+      const sliderD = document.getElementById('slider-d');
+      const sliderL = document.getElementById('slider-L');
+      const sliderY = document.getElementById('slider-y');
+
+      const valLambda = document.getElementById('val-lambda');
+      const valColorName = document.getElementById('val-color-name');
+      const valD = document.getElementById('val-d');
+      const valL = document.getElementById('val-L');
+      const valYSlider = document.getElementById('val-y-slider');
+      const laserBadgeDot = document.getElementById('laser-badge-dot');
+
+      const formulaDySub = document.getElementById('formula-dy-sub');
+      const formulaDyRes = document.getElementById('formula-dy-res');
+      const readoutY = document.getElementById('readout-y');
+      const readoutM = document.getElementById('readout-m');
+      const readoutDrNm = document.getElementById('readout-dr-nm');
+      const readoutDrLambda = document.getElementById('readout-dr-lambda');
+      const readoutIntensity = document.getElementById('readout-intensity');
+      const statusPill = document.getElementById('interference-status-pill');
+
+      const btnPlay = document.getElementById('btn-play');
+      const playIcon = document.getElementById('play-icon');
+      const playLabel = document.getElementById('play-label');
+      const btnRipples = document.getElementById('btn-ripples');
+      const rippleState = document.getElementById('ripple-state');
+      const btnTriangle = document.getElementById('btn-triangle');
+      const triangleState = document.getElementById('triangle-state');
+      const btnReset = document.getElementById('btn-reset');
+
+      // --- Wavelength to Visible RGB Color Conversion ---
+      function wavelengthToColor(nm) {
+        let r = 0, g = 0, b = 0;
+        let name = 'Visible';
+
+        if (nm >= 380 && nm < 440) {
+          r = -(nm - 440) / (440 - 380);
+          g = 0.0;
+          b = 1.0;
+          name = 'Violet';
+        } else if (nm >= 440 && nm < 490) {
+          r = 0.0;
+          g = (nm - 440) / (490 - 440);
+          b = 1.0;
+          name = nm < 475 ? 'Deep Blue' : 'Cyan-Blue';
+        } else if (nm >= 490 && nm < 510) {
+          r = 0.0;
+          g = 1.0;
+          b = -(nm - 510) / (510 - 490);
+          name = 'Cyan-Green';
+        } else if (nm >= 510 && nm < 580) {
+          r = (nm - 510) / (580 - 510);
+          g = 1.0;
+          b = 0.0;
+          name = nm < 555 ? 'Emerald Green' : 'Yellow-Green';
+        } else if (nm >= 580 && nm < 645) {
+          r = 1.0;
+          g = -(nm - 645) / (645 - 580);
+          b = 0.0;
+          name = nm < 595 ? 'Golden Yellow' : nm < 618 ? 'Amber-Orange' : 'Red-Orange';
+        } else if (nm >= 645 && nm <= 780) {
+          r = 1.0;
+          g = 0.0;
+          b = 0.0;
+          name = 'Ruby Red';
+        }
+
+        // Intensity falloff near edges of human vision
+        let factor = 1.0;
+        if (nm >= 380 && nm < 420) {
+          factor = 0.45 + (0.55 * (nm - 380)) / (420 - 380);
+        } else if (nm > 660 && nm <= 780) {
+          factor = 0.45 + (0.55 * (780 - nm)) / (780 - 660);
+        }
+
+        const gamma = 0.82;
+        const R = Math.round(255 * Math.pow(r * factor, gamma));
+        const G = Math.round(255 * Math.pow(g * factor, gamma));
+        const B = Math.round(255 * Math.pow(b * factor, gamma));
+
+        return {
+          r: R,
+          g: G,
+          b: B,
+          rgb: `rgb(${R}, ${G}, ${B})`,
+          rgba: (a) => `rgba(${R}, ${G}, ${B}, ${a})`,
+          name
+        };
+      }
+
+      // --- Core Physics Calculations ---
+      function getPhysics() {
+        const lambdaM = state.lambdaNm * 1e-9;
+        const dM = state.dMm * 1e-3;
+        const L = state.LMeters;
+        const yM = state.probeYMm * 1e-3;
+
+        // Fringe spacing: Δy = λ * L / d (in meters -> convert to mm)
+        const deltaYM = (lambdaM * L) / dM;
+        const deltaYMm = deltaYM * 1e3;
+
+        // Path difference at probe y: Δr = d * y / L (in meters -> convert to nm)
+        const deltaRM = (dM * yM) / L;
+        const deltaRNm = deltaRM * 1e9;
+
+        // Order m = Δr / λ = y / Δy
+        const mOrder = deltaRNm / state.lambdaNm;
+
+        // Phase difference Δφ = 2π * (Δr / λ)
+        const deltaPhi = 2 * Math.PI * mOrder;
+
+        // Normalized intensity I / Imax = cos²(Δφ / 2)
+        const cosHalf = Math.cos(deltaPhi / 2);
+        const intensityRatio = cosHalf * cosHalf;
+
+        return {
+          lambdaM,
+          dM,
+          L,
+          yM,
+          deltaYMm,
+          deltaRNm,
+          mOrder,
+          deltaPhi,
+          intensityRatio
+        };
+      }
+
+      // --- Canvas Sizing with High-DPI Support ---
+      function resizeCanvases() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        const benchRect = benchCanvas.parentElement.getBoundingClientRect();
+        benchCanvas.width = Math.max(300, Math.floor(benchRect.width * dpr));
+        benchCanvas.height = Math.max(240, Math.floor(benchRect.height * dpr));
+        benchCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const microRect = microCanvas.parentElement.getBoundingClientRect();
+        microCanvas.width = Math.max(300, Math.floor(microRect.width * dpr));
+        microCanvas.height = Math.max(150, Math.floor(microRect.height * dpr));
+        microCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      // --- Update UI Readouts & Quests ---
+      function updateReadouts() {
+        const phys = getPhysics();
+        const col = wavelengthToColor(state.lambdaNm);
+
+        // Slider labels & accent color
+        valLambda.textContent = `${state.lambdaNm} nm`;
+        valLambda.style.color = col.rgb;
+        valColorName.textContent = col.name;
+        sliderLambda.style.setProperty('--thumb-accent', col.rgb);
+        laserBadgeDot.style.background = col.rgb;
+        laserBadgeDot.style.boxShadow = `0 0 12px ${col.rgb}`;
+
+        valD.textContent = `${state.dMm.toFixed(2)} mm`;
+        valL.textContent = `${state.LMeters.toFixed(1)} m`;
+
+        const signY = state.probeYMm >= 0 ? '+' : '';
+        valYSlider.textContent = `${signY}${state.probeYMm.toFixed(2)} mm`;
+        sliderY.value = state.probeYMm.toFixed(2);
+
+        // Formula 1: Δy = λL / d
+        formulaDySub.textContent = `Δy = (${state.lambdaNm}×10⁻⁹ m)(${state.LMeters.toFixed(1)} m) / (${state.dMm.toFixed(2)}×10⁻³ m)`;
+        formulaDyRes.textContent = `Δy = ${phys.deltaYMm.toFixed(2)} mm`;
+        formulaDyRes.style.color = col.rgb;
+
+        // Formula 2: Path difference at probe
+        readoutY.textContent = `${signY}${state.probeYMm.toFixed(2)} mm`;
+        readoutM.textContent = `m = ${phys.mOrder.toFixed(2)}`;
+
+        const absDrNm = Math.abs(phys.deltaRNm);
+        const absM = Math.abs(phys.mOrder);
+        readoutDrNm.textContent = `Δr = ${absDrNm.toFixed(0)} nm`;
+        readoutDrLambda.textContent = `= ${absM.toFixed(2)} λ`;
+
+        const pct = Math.round(phys.intensityRatio * 100);
+        let regimeText = 'Intermediate';
+        if (phys.intensityRatio > 0.94) regimeText = 'Bright Peak';
+        else if (phys.intensityRatio < 0.06) regimeText = 'Dark Node';
+        readoutIntensity.textContent = `${pct}% (${regimeText})`;
+
+        // Status pill in Microscope Header
+        const frac = Math.abs(phys.mOrder - Math.round(phys.mOrder));
+        const halfFrac = Math.abs(Math.abs(phys.mOrder % 1) - 0.5);
+
+        if (frac < 0.06) {
+          const orderInt = Math.round(phys.mOrder);
+          statusPill.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono-tech font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+          statusPill.textContent = `CONSTRUCTIVE: BRIGHT FRINGE (Δr = ${Math.abs(orderInt)} λ)`;
+        } else if (halfFrac < 0.06) {
+          statusPill.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono-tech font-semibold bg-rose-500/20 text-rose-300 border border-rose-400/40';
+          statusPill.textContent = `DESTRUCTIVE: DARK FRINGE (Δr = ${absM.toFixed(2)} λ)`;
+        } else {
+          statusPill.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono-tech font-semibold bg-sky-500/20 text-sky-300 border border-sky-400/40';
+          statusPill.textContent = `PARTIAL INTERFERENCE (Δr = ${absM.toFixed(2)} λ • I = ${pct}%)`;
+        }
+
+        evaluateQuests(phys);
+      }
+
+      // --- Check Guided Quests ---
+      function evaluateQuests(phys) {
+        // Quest 1: Default values (λ=600, d=0.20, L=2.0) and probe at m = 1 (y ≈ 6.00 mm)
+        if (
+          !state.quests.q1 &&
+          state.lambdaNm === 600 &&
+          Math.abs(state.dMm - 0.20) < 0.005 &&
+          Math.abs(state.LMeters - 2.0) < 0.05 &&
+          Math.abs(phys.mOrder - 1.0) < 0.05
+        ) {
+          state.quests.q1 = true;
+          markQuestDone('quest-1', 'q1-icon');
+        }
+
+        // Quest 2: Probe at destructive dark fringe (Δr = 0.50 λ or 1.50 λ etc.)
+        const halfDist = Math.abs(Math.abs(phys.mOrder % 1) - 0.5);
+        if (!state.quests.q2 && halfDist < 0.04) {
+          state.quests.q2 = true;
+          markQuestDone('quest-2', 'q2-icon');
+        }
+
+        // Quest 3: Double fringe spacing to Δy = 12.0 mm
+        if (!state.quests.q3 && Math.abs(phys.deltaYMm - 12.0) < 0.15) {
+          state.quests.q3 = true;
+          markQuestDone('quest-3', 'q3-icon');
+        }
+
+        const solved = Object.values(state.quests).filter(Boolean).length;
+        document.getElementById('quest-counter').textContent = `${solved} / 3 Solved`;
+      }
+
+      function markQuestDone(cardId, iconId) {
+        const card = document.getElementById(cardId);
+        const icon = document.getElementById(iconId);
+        if (card && icon) {
+          card.classList.add('quest-complete');
+          icon.textContent = '✓';
+          icon.className = 'text-emerald-400 font-bold';
+        }
+      }
+
+      // --- Helper: Draw Double-Headed Arrow ---
+      function drawDoubleArrow(ctx, x1, y1, x2, y2, color) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = 1.3;
+
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        const angle = Math.atan2(y2 - y1, x2 - x1);
+        const head = 6;
+
+        // Head at (x2, y2)
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - head * Math.cos(angle - 0.45), y2 - head * Math.sin(angle - 0.45));
+        ctx.lineTo(x2 - head * Math.cos(angle + 0.45), y2 - head * Math.sin(angle + 0.45));
+        ctx.closePath();
+        ctx.fill();
+
+        // Head at (x1, y1)
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x1 + head * Math.cos(angle - 0.45), y1 + head * Math.sin(angle - 0.45));
+        ctx.lineTo(x1 + head * Math.cos(angle + 0.45), y1 + head * Math.sin(angle + 0.45));
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      // --- Render Main Optical Bench Canvas ---
+      function renderOpticalBench() {
+        const rect = benchCanvas.parentElement.getBoundingClientRect();
+        const W = rect.width;
+        const H = rect.height;
+        const ctx = benchCtx;
+        const phys = getPhysics();
+        const col = wavelengthToColor(state.lambdaNm);
+
+        ctx.clearRect(0, 0, W, H);
+
+        // Layout coordinates
+        const topPad = 34;
+        const botPad = 34;
+        const benchTop = topPad;
+        const benchBot = H - botPad;
+        const benchH = benchBot - benchTop;
+        const centerY = benchTop + benchH * 0.5;
+
+        const leftStart = 18;
+        const barrierX = Math.max(115, W * 0.22);
+
+        // Screen X responds subtly to L so students feel L changing while keeping full visibility
+        const minScreenX = Math.max(barrierX + 180, W * 0.62);
+        const maxScreenX = W - 122;
+        const lNorm = (state.LMeters - 0.5) / 3.5; // 0..1
+        const screenX = minScreenX + lNorm * (maxScreenX - minScreenX);
+
+        // Visual slit gap proportional to d (exaggerated for visual clarity)
+        const visualSlitHalfGap = 12 + ((state.dMm - 0.05) / 0.45) * 34;
+        const slit1Y = centerY - visualSlitHalfGap; // Top slit
+        const slit2Y = centerY + visualSlitHalfGap; // Bottom slit
+
+        // Subtle precision optical table grid
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.06)';
+        ctx.lineWidth = 1;
+        const gridStep = 28;
+        for (let x = 14; x < W; x += gridStep) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, H);
+          ctx.stroke();
+        }
+        for (let y = 14; y < H; y += gridStep) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(W, y);
+          ctx.stroke();
+        }
+
+        // Optical centerline (m = 0 axis)
+        ctx.save();
+        ctx.setLineDash([4, 5]);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+        ctx.beginPath();
+        ctx.moveTo(leftStart, centerY);
+        ctx.lineTo(screenX, centerY);
+        ctx.stroke();
+        ctx.restore();
+
+        // 1. Incoming Plane Wavefronts (Left of barrier)
+        const wavePitchPx = 14 + ((state.lambdaNm - 400) / 300) * 14; // 14..28 px
+        const phaseOffsetPx = ((state.phaseTime * 28) % wavePitchPx);
+        const waveHalfHeight = Math.min(benchH * 0.36, 75);
+
+        // Soft laser beam glow before slits
+        const beamGrad = ctx.createLinearGradient(leftStart, 0, barrierX, 0);
+        beamGrad.addColorStop(0, col.rgba(0.02));
+        beamGrad.addColorStop(1, col.rgba(0.14));
+        ctx.fillStyle = beamGrad;
+        ctx.fillRect(leftStart + 8, centerY - waveHalfHeight, barrierX - leftStart - 8, waveHalfHeight * 2);
+
+        ctx.save();
+        ctx.strokeStyle = col.rgba(0.88);
+        ctx.shadowColor = col.rgb;
+        ctx.shadowBlur = 8;
+        ctx.lineWidth = 2.2;
+
+        for (let wx = leftStart + 14 + phaseOffsetPx; wx < barrierX - 3; wx += wavePitchPx) {
+          ctx.beginPath();
+          ctx.moveTo(wx, centerY - waveHalfHeight);
+          ctx.lineTo(wx, centerY + waveHalfHeight);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Label λ below incoming waves
+        ctx.fillStyle = col.rgb;
+        ctx.font = '600 12px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`λ = ${state.lambdaNm} nm`, (leftStart + barrierX) * 0.5, centerY + waveHalfHeight + 18);
+
+        // 2. Huygens Cylindrical Wavefronts (Propagation zone between barrier and screen)
+        if (state.showRipples) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(barrierX, benchTop, screenX - barrierX, benchH);
+          ctx.clip();
+
+          // Synchronize ripple spacing with visual fringe spacing so antinodal lanes hit bright fringes!
+          const pxPerMm = (benchH * 0.5) / SCREEN_HALF_SPAN_MM;
+          const visualDeltaYPx = phys.deltaYMm * pxPerMm;
+          const propDist = screenX - barrierX;
+          // Effective ripple wavelength so Δy_visual = λ_eff * propDist / (2 * visualSlitHalfGap)
+          const ripplePitch = Math.max(10, Math.min(34, (visualDeltaYPx * (2 * visualSlitHalfGap)) / propDist));
+          const maxRadius = Math.hypot(propDist, benchH);
+          const rippleShift = (state.phaseTime * 28) % ripplePitch;
+
+          ctx.lineWidth = 1.35;
+          for (let r = rippleShift; r < maxRadius; r += ripplePitch) {
+            const fade = Math.max(0.05, 0.34 * (1 - r / maxRadius));
+            ctx.strokeStyle = col.rgba(fade);
+
+            // Wavelets from Slit 1 (top)
+            ctx.beginPath();
+            ctx.arc(barrierX, slit1Y, r, -Math.PI * 0.48, Math.PI * 0.48);
+            ctx.stroke();
+
+            // Wavelets from Slit 2 (bottom)
+            ctx.beginPath();
+            ctx.arc(barrierX, slit2Y, r, -Math.PI * 0.48, Math.PI * 0.48);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 3. Double-Slit Barrier
+        const slitAperture = 5;
+        ctx.save();
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 5;
+        ctx.lineCap = 'butt';
+
+        // Top barrier segment
+        ctx.beginPath();
+        ctx.moveTo(barrierX, benchTop);
+        ctx.lineTo(barrierX, slit1Y - slitAperture);
+        ctx.stroke();
+
+        // Middle barrier segment (between slits)
+        ctx.beginPath();
+        ctx.moveTo(barrierX, slit1Y + slitAperture);
+        ctx.lineTo(barrierX, slit2Y - slitAperture);
+        ctx.stroke();
+
+        // Bottom barrier segment
+        ctx.beginPath();
+        ctx.moveTo(barrierX, slit2Y + slitAperture);
+        ctx.lineTo(barrierX, benchBot);
+        ctx.stroke();
+
+        // Glowing slit apertures
+        ctx.fillStyle = col.rgb;
+        ctx.shadowColor = col.rgb;
+        ctx.shadowBlur = 10;
+        ctx.fillRect(barrierX - 2.5, slit1Y - slitAperture + 1, 5, slitAperture * 2 - 2);
+        ctx.fillRect(barrierX - 2.5, slit2Y - slitAperture + 1, 5, slitAperture * 2 - 2);
+        ctx.restore();
+
+        // Label Slits: d = 0.20 mm at top
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = '600 12px "Inter", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`Slits: d = ${state.dMm.toFixed(2)} mm`, barrierX, benchTop - 11);
+
+        // 4. Observation Screen & Continuous Interference Fringe Strip
+        const pxPerMm = (benchH * 0.5) / SCREEN_HALF_SPAN_MM;
+        const screenStripW = 16;
+
+        // Dark backing of screen
+        ctx.fillStyle = '#090d16';
+        ctx.fillRect(screenX, benchTop, screenStripW, benchH);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(screenX, benchTop, screenStripW, benchH);
+
+        // Render interference intensity strip pixel-by-pixel vertically
+        const steps = Math.floor(benchH);
+        for (let i = 0; i < steps; i++) {
+          const py = benchTop + i;
+          const yMm = (centerY - py) / pxPerMm;
+          const phase = (Math.PI * yMm) / phys.deltaYMm;
+          const intensity = Math.pow(Math.cos(phase), 2);
+
+          if (intensity > 0.01) {
+            ctx.fillStyle = col.rgba(Math.pow(intensity, 0.78));
+            ctx.fillRect(screenX + 1, py, screenStripW - 2, 1.5);
+          }
+        }
+
+        // Adjacent Intensity Curve I(y) to the right of the screen
+        const curveBaseX = screenX + screenStripW + 6;
+        const curveMaxW = 36;
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(curveBaseX, benchTop);
+        for (let i = 0; i <= steps; i += 2) {
+          const py = benchTop + i;
+          const yMm = (centerY - py) / pxPerMm;
+          const intensity = Math.pow(Math.cos((Math.PI * yMm) / phys.deltaYMm), 2);
+          const cx = curveBaseX + intensity * curveMaxW;
+          ctx.lineTo(cx, py);
+        }
+        ctx.lineTo(curveBaseX, benchBot);
+        ctx.closePath();
+
+        const curveGrad = ctx.createLinearGradient(curveBaseX, 0, curveBaseX + curveMaxW, 0);
+        curveGrad.addColorStop(0, col.rgba(0.06));
+        curveGrad.addColorStop(1, col.rgba(0.35));
+        ctx.fillStyle = curveGrad;
+        ctx.fill();
+
+        ctx.strokeStyle = col.rgba(0.75);
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        ctx.restore();
+
+        // Bright Fringe Order Labels (m = 0, ±1, ±2, ±3...)
+        const maxOrder = Math.floor(SCREEN_HALF_SPAN_MM / phys.deltaYMm);
+        ctx.font = '600 11px "JetBrains Mono", monospace';
+        ctx.textAlign = 'left';
+
+        for (let m = -maxOrder; m <= maxOrder; m++) {
+          const fringeY = centerY - m * phys.deltaYMm * pxPerMm;
+          if (fringeY < benchTop + 8 || fringeY > benchBot - 8) continue;
+
+          // Tick mark
+          ctx.strokeStyle = m === 0 ? '#f8fafc' : 'rgba(226, 232, 240, 0.55)';
+          ctx.lineWidth = m === 0 ? 1.8 : 1;
+          ctx.beginPath();
+          ctx.moveTo(screenX + screenStripW, fringeY);
+          ctx.lineTo(screenX + screenStripW + 5, fringeY);
+          ctx.stroke();
+
+          ctx.fillStyle = m === 0 ? '#ffffff' : '#cbd5e1';
+          ctx.fillText(`m = ${m}`, curveBaseX + curveMaxW + 6, fringeY + 3.5);
+        }
+
+        // Δy Dimension Bracket between m = 0 and m = 1 (if m = 1 fits on screen)
+        const yM0 = centerY;
+        const yM1 = centerY - phys.deltaYMm * pxPerMm;
+        if (yM1 >= benchTop + 6) {
+          const bracketX = screenX - 14;
+          ctx.save();
+          ctx.strokeStyle = 'rgba(251, 191, 36, 0.85)';
+          ctx.fillStyle = '#fcd34d';
+          ctx.lineWidth = 1.3;
+
+          ctx.beginPath();
+          ctx.moveTo(bracketX - 4, yM0);
+          ctx.lineTo(bracketX + 4, yM0);
+          ctx.moveTo(bracketX - 4, yM1);
+          ctx.lineTo(bracketX + 4, yM1);
+          ctx.moveTo(bracketX, yM0);
+          ctx.lineTo(bracketX, yM1);
+          ctx.stroke();
+
+          ctx.font = '600 10px "JetBrains Mono", monospace';
+          ctx.textAlign = 'right';
+          ctx.fillText(`Δy=${phys.deltaYMm.toFixed(1)}mm`, bracketX - 6, (yM0 + yM1) * 0.5 + 3.5);
+          ctx.restore();
+        }
+
+        // 5. Two Color-Coded Paths (Blue r1 from Top Slit, Green r2 from Bottom Slit) to Probe
+        const probePy = centerY - state.probeYMm * pxPerMm;
+
+        // Ray 1: Top Slit -> Probe (Sky Blue, matching diagram)
+        ctx.save();
+        ctx.strokeStyle = '#38bdf8';
+        ctx.shadowColor = 'rgba(56, 189, 248, 0.55)';
+        ctx.shadowBlur = 6;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(barrierX + 2, slit1Y);
+        ctx.lineTo(screenX, probePy);
+        ctx.stroke();
+        ctx.restore();
+
+        // Ray 2: Bottom Slit -> Probe (Emerald Green, matching diagram)
+        ctx.save();
+        ctx.strokeStyle = '#34d399';
+        ctx.shadowColor = 'rgba(52, 211, 153, 0.55)';
+        ctx.shadowBlur = 6;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(barrierX + 2, slit2Y);
+        ctx.lineTo(screenX, probePy);
+        ctx.stroke();
+        ctx.restore();
+
+        // 6. Geometric Path Difference Right-Triangle Highlight near Slits!
+        // Shows why one path is longer by Δr = d sin(θ)
+        const midSlitY = (slit1Y + slit2Y) * 0.5;
+        const theta = Math.atan2(probePy - midSlitY, screenX - barrierX);
+        if (state.showTriangle && Math.abs(theta) > 0.035) {
+          ctx.save();
+          // Perpendicular dropped from shorter ray onto longer ray
+          const slitSpan = slit2Y - slit1Y;
+          if (probePy < midSlitY) {
+            // Top ray r1 is shorter; drop perpendicular from Slit 1 onto Ray 2
+            const projLen = slitSpan * Math.sin(-theta);
+            const footX = barrierX + 2 + projLen * Math.cos(theta);
+            const footY = slit2Y + projLen * Math.sin(theta);
+
+            // Dashed perpendicular line
+            ctx.setLineDash([3, 3]);
+            ctx.strokeStyle = 'rgba(248, 250, 252, 0.7)';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(barrierX + 2, slit1Y);
+            ctx.lineTo(footX, footY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Highlighted extra segment Δr on Ray 2 in Amber
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.moveTo(barrierX + 2, slit2Y);
+            ctx.lineTo(footX, footY);
+            ctx.stroke();
+
+            // Label Δr
+            ctx.fillStyle = '#fde68a';
+            ctx.font = '600 10px "JetBrains Mono", monospace';
+            ctx.textAlign = 'left';
+            ctx.fillText(`Δr = ${Math.abs(phys.mOrder).toFixed(2)}λ`, footX + 6, footY + 11);
+          } else {
+            // Bottom ray r2 is shorter; drop perpendicular from Slit 2 onto Ray 1
+            const projLen = slitSpan * Math.sin(theta);
+            const footX = barrierX + 2 + projLen * Math.cos(theta);
+            const footY = slit1Y + projLen * Math.sin(theta);
+
+            ctx.setLineDash([3, 3]);
+            ctx.strokeStyle = 'rgba(248, 250, 252, 0.7)';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(barrierX + 2, slit2Y);
+            ctx.lineTo(footX, footY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.moveTo(barrierX + 2, slit1Y);
+            ctx.lineTo(footX, footY);
+            ctx.stroke();
+
+            ctx.fillStyle = '#fde68a';
+            ctx.font = '600 10px "JetBrains Mono", monospace';
+            ctx.textAlign = 'left';
+            ctx.fillText(`Δr = ${Math.abs(phys.mOrder).toFixed(2)}λ`, footX + 6, footY - 4);
+          }
+          ctx.restore();
+        }
+
+        // 7. Interactive Detector Probe Handle on Screen
+        ctx.save();
+        // Horizontal guide line across screen strip
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(screenX - 4, probePy);
+        ctx.lineTo(screenX + screenStripW + 4, probePy);
+        ctx.stroke();
+
+        // Glowing circular handle
+        ctx.fillStyle = '#0f172a';
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 2.5;
+        ctx.shadowColor = 'rgba(251, 191, 36, 0.8)';
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.arc(screenX + screenStripW * 0.5, probePy, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        // 8. Bottom Distance Arrow: Screen distance L = 2.0 m (matching problem diagram!)
+        const arrowY = H - 14;
+        drawDoubleArrow(ctx, barrierX, arrowY, screenX, arrowY, '#94a3b8');
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = '600 12px "Inter", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`Screen distance L = ${state.LMeters.toFixed(1)} m`, (barrierX + screenX) * 0.5, arrowY - 6);
+      }
+
+      // --- Render Path Difference & Wave Phase Microscope ---
+      function renderMicroscope() {
+        const rect = microCanvas.parentElement.getBoundingClientRect();
+        const W = rect.width;
+        const H = rect.height;
+        const ctx = microCtx;
+        const phys = getPhysics();
+        const col = wavelengthToColor(state.lambdaNm);
+
+        ctx.clearRect(0, 0, W, H);
+
+        // Split canvas: Left 68% shows the two traveling waves r1 & r2, Right 32% shows Superposition at Screen
+        const splitX = Math.floor(W * 0.67);
+
+        // Subtle divider
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(splitX, 10);
+        ctx.lineTo(splitX, H - 10);
+        ctx.stroke();
+
+        // Wave parameters
+        const leftPad = 88;
+        const rightEnd = splitX - 18;
+        const baseSpan = rightEnd - leftPad;
+        const numCyclesShown = 5.5;
+        const pxPerLambda = baseSpan / (numCyclesShown + 1.5);
+        const amp = Math.min(20, H * 0.11);
+
+        const row1Y = H * 0.29; // Slit 1 wave (Blue)
+        const row2Y = H * 0.72; // Slit 2 wave (Green)
+
+        // Clamp visual path shift to +/- 2.5 cycles so the extra segment Δr is always crisp and readable
+        const clampedOrder = Math.max(-2.5, Math.min(2.5, phys.mOrder));
+        const shiftPx = clampedOrder * pxPerLambda;
+
+        const wave1End = rightEnd - Math.max(0, -shiftPx);
+        const wave2End = rightEnd - Math.max(0, shiftPx);
+
+        // Labels on left
+        ctx.font = '600 11px "Inter", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillText('Slit 1 Wave (r₁)', 12, row1Y - 4);
+        ctx.font = '400 10px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillText('Top Slit', 12, row1Y + 10);
+
+        ctx.font = '600 11px "Inter", sans-serif';
+        ctx.fillStyle = '#34d399';
+        ctx.fillText('Slit 2 Wave (r₂)', 12, row2Y - 4);
+        ctx.font = '400 10px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillText('Bottom Slit', 12, row2Y + 10);
+
+        // Draw centerlines for both waves
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(leftPad, row1Y);
+        ctx.lineTo(rightEnd, row1Y);
+        ctx.moveTo(leftPad, row2Y);
+        ctx.lineTo(rightEnd, row2Y);
+        ctx.stroke();
+
+        // Arrival alignment vertical line at rightEnd
+        ctx.save();
+        ctx.setLineDash([3, 3]);
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.5)';
+        ctx.beginPath();
+        ctx.moveTo(rightEnd, 14);
+        ctx.lineTo(rightEnd, H - 14);
+        ctx.stroke();
+        ctx.restore();
+
+        // Helper to draw a sine wave from xStart to xEnd with phase measured backward from arrival at rightEnd!
+        // Measuring phase from rightEnd ensures the arrival phase at the screen matches Δφ = 2π·mOrder exactly!
+        function drawTravelingSine(yCenter, xStart, xEnd, arrivalPhase, strokeColor, highlightStartX) {
+          ctx.save();
+          ctx.strokeStyle = strokeColor;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          for (let x = xStart; x <= xEnd; x += 1.5) {
+            const distFromArrival = xEnd - x;
+            const theta = arrivalPhase - (2 * Math.PI * distFromArrival) / pxPerLambda;
+            const y = yCenter - amp * Math.sin(theta);
+            if (x === xStart) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+
+          // Highlight the extra path difference Δr segment in glowing amber
+          if (highlightStartX !== null && xEnd - highlightStartX > 2) {
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 3.2;
+            ctx.shadowColor = 'rgba(251, 191, 36, 0.65)';
+            ctx.shadowBlur = 8;
+            ctx.beginPath();
+            for (let x = highlightStartX; x <= xEnd; x += 1.5) {
+              const distFromArrival = xEnd - x;
+              const theta = arrivalPhase - (2 * Math.PI * distFromArrival) / pxPerLambda;
+              const y = yCenter - amp * Math.sin(theta);
+              if (x === highlightStartX) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          // Arrival dot at screen
+          const endY = yCenter - amp * Math.sin(arrivalPhase);
+          ctx.fillStyle = strokeColor;
+          ctx.beginPath();
+          ctx.arc(xEnd, endY, 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        const omegaT = state.phaseTime * 3.6;
+        // At the screen (rightEnd), Wave 1 arrives with phase omegaT, Wave 2 arrives with phase omegaT - deltaPhi
+        const phase1Arrival = omegaT;
+        const phase2Arrival = omegaT - phys.deltaPhi;
+
+        // If probe is above center (m > 0), bottom slit path r2 is longer by Δr
+        // If probe is below center (m < 0), top slit path r1 is longer by Δr
+        const r2IsLonger = phys.mOrder >= 0;
+        const extraPx = Math.abs(shiftPx);
+
+        drawTravelingSine(
+          row1Y,
+          leftPad,
+          rightEnd,
+          phase1Arrival,
+          '#38bdf8',
+          !r2IsLonger && extraPx > 3 ? rightEnd - extraPx : null
+        );
+
+        drawTravelingSine(
+          row2Y,
+          leftPad,
+          rightEnd,
+          phase2Arrival,
+          '#34d399',
+          r2IsLonger && extraPx > 3 ? rightEnd - extraPx : null
+        );
+
+        // Bracket showing Δr = |r2 - r1| on the longer wave
+        if (extraPx > 6) {
+          const bracketY = r2IsLonger ? row2Y + amp + 11 : row1Y - amp - 11;
+          const bx1 = rightEnd - extraPx;
+          const bx2 = rightEnd;
+
+          ctx.save();
+          ctx.strokeStyle = '#fbbf24';
+          ctx.fillStyle = '#fcd34d';
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.moveTo(bx1, bracketY - 3);
+          ctx.lineTo(bx1, bracketY + 3);
+          ctx.moveTo(bx2, bracketY - 3);
+          ctx.lineTo(bx2, bracketY + 3);
+          ctx.moveTo(bx1, bracketY);
+          ctx.lineTo(bx2, bracketY);
+          ctx.stroke();
+
+          ctx.font = '600 10px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          const textY = r2IsLonger ? bracketY + 12 : bracketY - 5;
+          ctx.fillText(`Δr = ${Math.abs(phys.mOrder).toFixed(2)}λ`, (bx1 + bx2) * 0.5, textY);
+          ctx.restore();
+        }
+
+        // --- Right Panel: Superposition (Summed Wave E1 + E2 at Screen) ---
+        const supLeft = splitX + 16;
+        const supRight = W - 16;
+        const supW = supRight - supLeft;
+        const supCenterY = H * 0.54;
+        const supAmpSingle = Math.min(18, H * 0.11);
+
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = '600 11px "Inter", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('Resultant Wave at Screen (E₁ + E₂)', supLeft, 20);
+
+        // Center axis
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(supLeft, supCenterY);
+        ctx.lineTo(supRight, supCenterY);
+        ctx.stroke();
+
+        // Draw faint component waves E1 and E2 overlapping
+        ctx.save();
+        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.42)';
+        ctx.beginPath();
+        for (let i = 0; i <= supW; i += 2) {
+          const t = (i / supW) * 2.5 * Math.PI * 2;
+          const y = supCenterY - supAmpSingle * Math.sin(phase1Arrival + t);
+          if (i === 0) ctx.moveTo(supLeft + i, y);
+          else ctx.lineTo(supLeft + i, y);
+        }
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(52, 211, 153, 0.42)';
+        ctx.beginPath();
+        for (let i = 0; i <= supW; i += 2) {
+          const t = (i / supW) * 2.5 * Math.PI * 2;
+          const y = supCenterY - supAmpSingle * Math.sin(phase2Arrival + t);
+          if (i === 0) ctx.moveTo(supLeft + i, y);
+          else ctx.lineTo(supLeft + i, y);
+        }
+        ctx.stroke();
+
+        // Draw bold Summed Wave E_total = E1 + E2 in the laser color!
+        ctx.strokeStyle = col.rgb;
+        ctx.shadowColor = col.rgb;
+        ctx.shadowBlur = 10;
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        for (let i = 0; i <= supW; i += 2) {
+          const t = (i / supW) * 2.5 * Math.PI * 2;
+          const ySum =
+            supAmpSingle * Math.sin(phase1Arrival + t) +
+            supAmpSingle * Math.sin(phase2Arrival + t);
+          const y = supCenterY - ySum;
+          if (i === 0) ctx.moveTo(supLeft + i, y);
+          else ctx.lineTo(supLeft + i, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // Bottom caption explaining constructive vs destructive amplitude
+        const ampRatio = Math.abs(Math.cos(phys.deltaPhi / 2));
+        ctx.font = '500 10px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#94a3b8';
+        ctx.textAlign = 'left';
+        ctx.fillText(`Amplitude: ${(ampRatio * 2).toFixed(2)} E₀  |  Brightness: ${Math.round(ampRatio * ampRatio * 100)}%`, supLeft, H - 10);
+      }
+
+      // --- Pointer Interaction on Optical Bench Canvas ---
+      function updateProbeFromPointer(clientY) {
+        const rect = benchCanvas.getBoundingClientRect();
+        const py = clientY - rect.top;
+        const topPad = 34;
+        const botPad = 34;
+        const benchH = rect.height - topPad - botPad;
+        const centerY = topPad + benchH * 0.5;
+        const pxPerMm = (benchH * 0.5) / SCREEN_HALF_SPAN_MM;
+
+        let newYMm = (centerY - py) / pxPerMm;
+        newYMm = Math.max(-SCREEN_HALF_SPAN_MM + 0.5, Math.min(SCREEN_HALF_SPAN_MM - 0.5, newYMm));
+        state.probeYMm = newYMm;
+        updateReadouts();
+      }
+
+      benchCanvas.addEventListener('pointerdown', (e) => {
+        state.isDraggingProbe = true;
+        benchCanvas.setPointerCapture(e.pointerId);
+        updateProbeFromPointer(e.clientY);
+      });
+
+      benchCanvas.addEventListener('pointermove', (e) => {
+        if (!state.isDraggingProbe) return;
+        updateProbeFromPointer(e.clientY);
+      });
+
+      benchCanvas.addEventListener('pointerup', (e) => {
+        state.isDraggingProbe = false;
+        if (benchCanvas.hasPointerCapture(e.pointerId)) {
+          benchCanvas.releasePointerCapture(e.pointerId);
+        }
+      });
+
+      // --- Slider & Button Listeners ---
+      sliderLambda.addEventListener('input', (e) => {
+        state.lambdaNm = parseInt(e.target.value, 10);
+        updateReadouts();
+      });
+
+      sliderD.addEventListener('input', (e) => {
+        state.dMm = parseFloat(e.target.value);
+        updateReadouts();
+      });
+
+      sliderL.addEventListener('input', (e) => {
+        state.LMeters = parseFloat(e.target.value);
+        updateReadouts();
+      });
+
+      sliderY.addEventListener('input', (e) => {
+        state.probeYMm = parseFloat(e.target.value);
+        updateReadouts();
+      });
+
+      // Snap buttons for m = -1, 0, 0.5, 1, 2
+      document.querySelectorAll('.snap-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetM = parseFloat(btn.getAttribute('data-snap'));
+          const phys = getPhysics();
+          const targetYMm = targetM * phys.deltaYMm;
+          state.probeYMm = Math.max(-SCREEN_HALF_SPAN_MM + 0.5, Math.min(SCREEN_HALF_SPAN_MM - 0.5, targetYMm));
+          updateReadouts();
+        });
+      });
+
+      btnPlay.addEventListener('click', () => {
+        state.isPlaying = !state.isPlaying;
+        playIcon.textContent = state.isPlaying ? '⏸' : '▶';
+        playLabel.textContent = state.isPlaying ? 'Pause Wave' : 'Play Wave';
+      });
+
+      btnRipples.addEventListener('click', () => {
+        state.showRipples = !state.showRipples;
+        rippleState.textContent = state.showRipples ? 'ON' : 'OFF';
+        btnRipples.className = state.showRipples
+          ? 'px-2.5 py-1 rounded-lg text-[11px] font-medium bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/40 flex items-center gap-1.5 transition'
+          : 'px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-800/90 hover:bg-slate-700/90 text-slate-400 border border-slate-700/80 flex items-center gap-1.5 transition';
+      });
+
+      btnTriangle.addEventListener('click', () => {
+        state.showTriangle = !state.showTriangle;
+        triangleState.textContent = state.showTriangle ? 'ON' : 'OFF';
+        btnTriangle.className = state.showTriangle
+          ? 'px-2.5 py-1 rounded-lg text-[11px] font-medium bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/40 flex items-center gap-1.5 transition'
+          : 'px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-800/90 hover:bg-slate-700/90 text-slate-400 border border-slate-700/80 flex items-center gap-1.5 transition';
+      });
+
+      btnReset.addEventListener('click', () => {
+        state.lambdaNm = 600;
+        state.dMm = 0.20;
+        state.LMeters = 2.0;
+        state.probeYMm = 6.00;
+        sliderLambda.value = 600;
+        sliderD.value = 0.20;
+        sliderL.value = 2.0;
+        sliderY.value = 6.00;
+        updateReadouts();
+      });
+
+      // --- Animation Loop ---
+      let lastTimestamp = 0;
+      function animate(timestamp) {
+        if (!lastTimestamp) lastTimestamp = timestamp;
+        const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
+        lastTimestamp = timestamp;
+
+        if (state.isPlaying) {
+          state.phaseTime += dt;
+        }
+
+        renderOpticalBench();
+        renderMicroscope();
+
+        requestAnimationFrame(animate);
+      }
+
+      // Initialize on load
+      window.addEventListener('resize', resizeCanvases);
+      window.onload = function () {
+        resizeCanvases();
+        updateReadouts();
+        requestAnimationFrame(animate);
+      };
+    })();
+  </script>
+</body>
+</html>
