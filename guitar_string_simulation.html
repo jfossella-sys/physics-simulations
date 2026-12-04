@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tension, Wave Speed, and Pitch — Interactive Physics Lab</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        .font-mono-math {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Custom range slider styling */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 999px;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            background: #2563eb;
+            cursor: pointer;
+            -webkit-appearance: none;
+            margin-top: -6px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+            transition: transform 0.1s ease, background-color 0.15s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.12);
+            background: #1d4ed8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased selection:bg-blue-100 selection:text-blue-900">
+
+    <!-- Header -->
+    <header class="bg-white border-b border-slate-200 px-4 sm:px-8 py-4 shadow-sm">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+                <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-blue-600">
+                    <span>Level 5 • Problem 15</span>
+                    <span>•</span>
+                    <span>Standing Waves & Acoustics</span>
+                </div>
+                <h1 class="text-xl sm:text-2xl font-bold text-slate-900 mt-0.5">
+                    Tension, Wave Speed, and Pitch
+                </h1>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <button id="audioToggleBtn" class="flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold border transition-all shadow-sm bg-white border-slate-300 text-slate-700 hover:bg-slate-50 active:scale-95">
+                    <svg id="audioIconOff" class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/>
+                    </svg>
+                    <svg id="audioIconOn" class="w-4 h-4 text-blue-600 hidden animate-pulse" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
+                    </svg>
+                    <span id="audioBtnText">Listen to Pitch</span>
+                </button>
+                <button id="resetBtn" class="px-3.5 py-2 rounded-lg text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition-all active:scale-95">
+                    Reset to Problem Values
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-8 py-6 space-y-6">
+
+        <!-- Top Visual Canvas Card -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <!-- Canvas Toolbar -->
+            <div class="bg-slate-50/80 border-b border-slate-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-4 text-xs sm:text-sm text-slate-600">
+                    <span class="inline-flex items-center gap-1.5">
+                        <span class="w-3 h-0.5 bg-blue-600 inline-block rounded"></span>
+                        <span>Instantaneous Wave</span>
+                    </span>
+                    <span class="inline-flex items-center gap-1.5">
+                        <span class="w-3 h-0.5 border-t-2 border-dashed border-blue-500 inline-block"></span>
+                        <span>Max Envelope</span>
+                    </span>
+                    <span class="inline-flex items-center gap-1.5">
+                        <span class="w-3 h-0.5 border-t-2 border-dashed border-orange-600 inline-block"></span>
+                        <span id="midpointLegendText">Midpoint (Antinode)</span>
+                    </span>
+                </div>
+
+                <!-- Motion Controls -->
+                <div class="flex items-center gap-1.5 bg-white p-1 rounded-lg border border-slate-200 shadow-xs">
+                    <button id="modeNormalBtn" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-600 text-white transition">
+                        Live Motion
+                    </button>
+                    <button id="modeSlowBtn" class="px-2.5 py-1 rounded-md text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">
+                        Super Slow-Mo
+                    </button>
+                    <button id="modePauseBtn" class="px-2.5 py-1 rounded-md text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">
+                        Pause
+                    </button>
+                </div>
+            </div>
+
+            <!-- Interactive Diagram Canvas -->
+            <div id="canvasWrapper" class="relative w-full h-[320px] sm:h-[370px] bg-white">
+                <canvas id="simCanvas" class="w-full h-full block"></canvas>
+            </div>
+        </section>
+
+        <!-- Controls + Live Math Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- Left 6 Cols: Interactive Physical Sliders -->
+            <section class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <h2 class="text-base font-bold text-slate-900">1. Adjust Physical Properties</h2>
+                    <span class="text-xs text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full font-medium">Interactive Controls</span>
+                </div>
+
+                <!-- Tension Slider -->
+                <div class="space-y-1.5">
+                    <div class="flex justify-between items-baseline">
+                        <label for="tensionSlider" class="text-sm font-semibold text-slate-800">
+                            Hanging Tension Force (<span class="font-mono-math text-blue-700">F<sub>T</sub></span>)
+                        </label>
+                        <span id="tensionVal" class="font-mono-math text-sm font-bold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-md border border-blue-100">
+                            72 N
+                        </span>
+                    </div>
+                    <input id="tensionSlider" type="range" min="18" max="200" step="1" value="72" class="w-full">
+                    <p class="text-xs text-slate-500">
+                        Heavier hanging mass pulls the string tighter → waves travel <strong>faster</strong> → <strong>higher pitch</strong>.
+                    </p>
+                </div>
+
+                <!-- Linear Mass Density Slider -->
+                <div class="space-y-1.5">
+                    <div class="flex justify-between items-baseline">
+                        <label for="muSlider" class="text-sm font-semibold text-slate-800">
+                            String Mass Density (<span class="font-mono-math text-blue-700">&mu;</span>)
+                        </label>
+                        <span id="muVal" class="font-mono-math text-sm font-bold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-md border border-blue-100">
+                            0.0050 kg/m
+                        </span>
+                    </div>
+                    <input id="muSlider" type="range" min="0.0010" max="0.0200" step="0.0005" value="0.0050" class="w-full">
+                    <p class="text-xs text-slate-500">
+                        Thicker/heavier string has more inertia → waves travel <strong>slower</strong> → <strong>lower pitch</strong>.
+                    </p>
+                </div>
+
+                <!-- String Length Slider -->
+                <div class="space-y-1.5">
+                    <div class="flex justify-between items-baseline">
+                        <label for="lengthSlider" class="text-sm font-semibold text-slate-800">
+                            Vibrating String Length (<span class="font-mono-math text-blue-700">L</span>)
+                        </label>
+                        <span id="lengthVal" class="font-mono-math text-sm font-bold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-md border border-blue-100">
+                            0.60 m
+                        </span>
+                    </div>
+                    <input id="lengthSlider" type="range" min="0.30" max="1.20" step="0.05" value="0.60" class="w-full">
+                    <p class="text-xs text-slate-500">
+                        Shorter string (like fretting a guitar) shrinks wavelength <span class="font-mono-math">&lambda;</span> → <strong>higher pitch</strong>.
+                    </p>
+                </div>
+
+                <!-- Harmonic Selector -->
+                <div class="pt-1 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <span class="text-sm font-semibold text-slate-800 block">Harmonic Mode (<span class="font-mono-math">n</span>)</span>
+                        <span class="text-xs text-slate-500">Problem diagram shows fundamental (<span class="font-mono-math">n = 1</span>)</span>
+                    </div>
+                    <div class="inline-flex rounded-lg border border-slate-200 p-1 bg-slate-50 self-start sm:self-auto">
+                        <button data-n="1" class="harmonic-btn px-3 py-1.5 rounded-md text-xs font-bold bg-blue-600 text-white shadow-xs transition">
+                            n = 1 (1st)
+                        </button>
+                        <button data-n="2" class="harmonic-btn px-3 py-1.5 rounded-md text-xs font-bold text-slate-600 hover:bg-white transition">
+                            n = 2 (2nd)
+                        </button>
+                        <button data-n="3" class="harmonic-btn px-3 py-1.5 rounded-md text-xs font-bold text-slate-600 hover:bg-white transition">
+                            n = 3 (3rd)
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right 6 Cols: Step-by-Step Physics Breakdown -->
+            <section class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 flex flex-col justify-between space-y-4">
+                <div>
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                        <h2 class="text-base font-bold text-slate-900">2. Step-by-Step Physics Breakdown</h2>
+                        <span id="pitchNoteBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            Pitch: ~G2 (100 Hz)
+                        </span>
+                    </div>
+
+                    <div class="space-y-3.5">
+                        <!-- Step 1: Wave Speed -->
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Step A • Wave Speed on String</span>
+                                <span id="speedResult" class="font-mono-math text-base font-bold text-slate-900">v = 120.0 m/s</span>
+                            </div>
+                            <div id="speedFormula" class="font-mono-math text-xs sm:text-sm text-slate-700 mt-1.5">
+                                v = &radic;(F<sub>T</sub> / &mu;) = &radic;(72 / 0.0050) = 120.0 m/s
+                            </div>
+                            <p class="text-xs text-slate-500 mt-1">
+                                Notice that <strong>wave speed (v)</strong> depends <em>only</em> on tension and string density—not on how hard you pluck it!
+                            </p>
+                        </div>
+
+                        <!-- Step 2: Wavelength -->
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Step B • Standing Wavelength</span>
+                                <span id="wavelengthResult" class="font-mono-math text-base font-bold text-slate-900">&lambda; = 1.20 m</span>
+                            </div>
+                            <div id="wavelengthFormula" class="font-mono-math text-xs sm:text-sm text-slate-700 mt-1.5">
+                                &lambda; = 2L / n = 2(0.60) / 1 = 1.20 m
+                            </div>
+                            <p id="wavelengthExplain" class="text-xs text-slate-500 mt-1">
+                                In the fundamental mode (n = 1), the string forms half of a full wave, so a complete wavelength is twice the string length (2L).
+                            </p>
+                        </div>
+
+                        <!-- Step 3: Frequency / Pitch -->
+                        <div class="p-3.5 rounded-xl bg-blue-50/70 border border-blue-200">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold uppercase tracking-wider text-blue-700">Step C • Vibration Frequency (Pitch)</span>
+                                <span id="freqResult" class="font-mono-math text-lg font-bold text-blue-700">f = 100.0 Hz</span>
+                            </div>
+                            <div id="freqFormula" class="font-mono-math text-xs sm:text-sm text-blue-900 mt-1.5">
+                                f = v / &lambda; = 120.0 / 1.20 = 100.0 Hz
+                            </div>
+                            <p class="text-xs text-blue-800/80 mt-1">
+                                Our ears perceive <strong>frequency (f)</strong> as musical <strong>pitch</strong>: 100 complete back-and-forth vibrations every second!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Summary Intuition Callout -->
+                <div class="bg-amber-50/80 border border-amber-200/80 rounded-xl p-3 text-xs text-amber-900 leading-relaxed">
+                    <strong>Key Takeaway:</strong> Tuning a guitar peg increases <strong>F<sub>T</sub></strong>, which boosts wave speed <strong>v = &radic;(F<sub>T</sub>/&mu;)</strong>. Because the string length <strong>L</strong> stays fixed, faster waves complete more cycles per second (<strong>f = v / 2L</strong>), raising the pitch!
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        /**
+         * Interactive Physics Simulation: Standing Waves on a String under Tension
+         * Matches Level 5 • Problem 15 diagram and provides real-time kinematics + Web Audio synthesis.
+         */
+        (function () {
+            // Default Problem Parameters
+            const DEFAULTS = {
+                tension: 72,      // N
+                mu: 0.0050,       // kg/m
+                length: 0.60,     // m
+                harmonic: 1       // n = 1 (fundamental)
+            };
+
+            // Simulation State
+            const state = {
+                ...DEFAULTS,
+                motionMode: 'normal', // 'normal' | 'slow' | 'paused'
+                phase: 0,
+                lastTimestamp: null,
+                audioEnabled: false
+            };
+
+            // DOM References
+            const canvas = document.getElementById('simCanvas');
+            const ctx = canvas.getContext('2d');
+            const canvasWrapper = document.getElementById('canvasWrapper');
+
+            const tensionSlider = document.getElementById('tensionSlider');
+            const muSlider = document.getElementById('muSlider');
+            const lengthSlider = document.getElementById('lengthSlider');
+
+            const tensionVal = document.getElementById('tensionVal');
+            const muVal = document.getElementById('muVal');
+            const lengthVal = document.getElementById('lengthVal');
+
+            const speedResult = document.getElementById('speedResult');
+            const speedFormula = document.getElementById('speedFormula');
+            const wavelengthResult = document.getElementById('wavelengthResult');
+            const wavelengthFormula = document.getElementById('wavelengthFormula');
+            const wavelengthExplain = document.getElementById('wavelengthExplain');
+            const freqResult = document.getElementById('freqResult');
+            const freqFormula = document.getElementById('freqFormula');
+            const pitchNoteBadge = document.getElementById('pitchNoteBadge');
+            const midpointLegendText = document.getElementById('midpointLegendText');
+
+            const modeNormalBtn = document.getElementById('modeNormalBtn');
+            const modeSlowBtn = document.getElementById('modeSlowBtn');
+            const modePauseBtn = document.getElementById('modePauseBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            const audioToggleBtn = document.getElementById('audioToggleBtn');
+            const audioIconOff = document.getElementById('audioIconOff');
+            const audioIconOn = document.getElementById('audioIconOn');
+            const audioBtnText = document.getElementById('audioBtnText');
+            const harmonicBtns = document.querySelectorAll('.harmonic-btn');
+
+            // Web Audio API Synthesizer for Live Pitch Demonstration
+            let audioCtx = null;
+            let oscMain = null;
+            let oscHarmonic = null;
+            let masterGain = null;
+
+            function initAudio() {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    audioCtx = new AudioContextClass();
+
+                    masterGain = audioCtx.createGain();
+                    masterGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+                    masterGain.connect(audioCtx.destination);
+
+                    // Warm string-like tone combining triangle + subtle 2nd partial
+                    oscMain = audioCtx.createOscillator();
+                    oscMain.type = 'triangle';
+
+                    oscHarmonic = audioCtx.createOscillator();
+                    oscHarmonic.type = 'sine';
+                    const subGain = audioCtx.createGain();
+                    subGain.gain.value = 0.25;
+
+                    oscMain.connect(masterGain);
+                    oscHarmonic.connect(subGain);
+                    subGain.connect(masterGain);
+
+                    oscMain.start();
+                    oscHarmonic.start();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+            }
+
+            function updateAudioFrequency(freq) {
+                if (!audioCtx || !oscMain || !oscHarmonic) return;
+                const clampedFreq = Math.max(40, Math.min(2000, freq));
+                const now = audioCtx.currentTime;
+                oscMain.frequency.setTargetAtTime(clampedFreq, now, 0.03);
+                oscHarmonic.frequency.setTargetAtTime(clampedFreq * 2, now, 0.03);
+            }
+
+            function toggleAudio() {
+                state.audioEnabled = !state.audioEnabled;
+                if (state.audioEnabled) {
+                    initAudio();
+                    const { f } = calculatePhysics();
+                    updateAudioFrequency(f);
+                    masterGain.gain.setTargetAtTime(0.14, audioCtx.currentTime, 0.05);
+
+                    audioIconOff.classList.add('hidden');
+                    audioIconOn.classList.remove('hidden');
+                    audioBtnText.textContent = 'Mute Pitch';
+                    audioToggleBtn.classList.add('border-blue-400', 'bg-blue-50', 'text-blue-700');
+                } else {
+                    if (masterGain && audioCtx) {
+                        masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.04);
+                    }
+                    audioIconOff.classList.remove('hidden');
+                    audioIconOn.classList.add('hidden');
+                    audioBtnText.textContent = 'Listen to Pitch';
+                    audioToggleBtn.classList.remove('border-blue-400', 'bg-blue-50', 'text-blue-700');
+                }
+            }
+
+            // Convert Frequency (Hz) to Closest Musical Note Name
+            function freqToNoteName(freq) {
+                const noteNames = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+                const midi = Math.round(69 + 12 * Math.log2(freq / 440));
+                const note = noteNames[((midi % 12) + 12) % 12];
+                const octave = Math.floor(midi / 12) - 1;
+                return `${note}${octave}`;
+            }
+
+            // Core Physics Calculations
+            function calculatePhysics() {
+                const v = Math.sqrt(state.tension / state.mu);
+                const lambda = (2 * state.length) / state.harmonic;
+                const f = v / lambda;
+                return { v, lambda, f };
+            }
+
+            // Update UI Readouts & Formulas
+            function updateReadouts() {
+                const { v, lambda, f } = calculatePhysics();
+
+                tensionVal.textContent = `${state.tension} N`;
+                muVal.textContent = `${state.mu.toFixed(4)} kg/m`;
+                lengthVal.textContent = `${state.length.toFixed(2)} m`;
+
+                speedResult.textContent = `v = ${v.toFixed(1)} m/s`;
+                speedFormula.innerHTML = `v = &radic;(F<sub>T</sub> / &mu;) = &radic;(${state.tension} / ${state.mu.toFixed(4)}) = <strong>${v.toFixed(1)} m/s</strong>`;
+
+                wavelengthResult.textContent = `λ = ${lambda.toFixed(2)} m`;
+                wavelengthFormula.innerHTML = `&lambda; = 2L / n = 2(${state.length.toFixed(2)}) / ${state.harmonic} = <strong>${lambda.toFixed(2)} m</strong>`;
+
+                if (state.harmonic === 1) {
+                    wavelengthExplain.textContent = 'In the fundamental mode (n = 1), the string forms 1 half-wave loop, so a complete wavelength is twice the string length (2L).';
+                    midpointLegendText.textContent = 'Midpoint (Antinode)';
+                } else if (state.harmonic === 2) {
+                    wavelengthExplain.textContent = 'In the 2nd harmonic (n = 2), 2 loops fit on the string, so the wavelength equals the string length (λ = L) and the midpoint is a stationary node!';
+                    midpointLegendText.textContent = 'Midpoint (Node)';
+                } else {
+                    wavelengthExplain.textContent = 'In the 3rd harmonic (n = 3), 3 half-wave loops fit on the string (λ = 2L / 3), creating 2 interior nodes and 3 antinodes.';
+                    midpointLegendText.textContent = 'Midpoint (Antinode)';
+                }
+
+                freqResult.textContent = `f = ${f.toFixed(1)} Hz`;
+                freqFormula.innerHTML = `f = v / &lambda; = ${v.toFixed(1)} / ${lambda.toFixed(2)} = <strong>${f.toFixed(1)} Hz</strong>`;
+
+                const note = freqToNoteName(f);
+                pitchNoteBadge.textContent = `Pitch: ~${note} (${Math.round(f)} Hz)`;
+
+                if (state.audioEnabled) {
+                    updateAudioFrequency(f);
+                }
+            }
+
+            // Resize Canvas cleanly for Retina/HiDPI Displays
+            function resizeCanvas() {
+                const rect = canvasWrapper.getBoundingClientRect();
+                const dpr = window.devicePixelRatio || 1;
+                canvas.width = rect.width * dpr;
+                canvas.height = rect.height * dpr;
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+
+            // Draw Arrow Helper
+            function drawDoubleArrow(x1, y, x2, label) {
+                const headLen = 8;
+                ctx.save();
+                ctx.strokeStyle = '#64748b';
+                ctx.fillStyle = '#64748b';
+                ctx.lineWidth = 1.6;
+
+                // Horizontal shaft
+                ctx.beginPath();
+                ctx.moveTo(x1, y);
+                ctx.lineTo(x2, y);
+                ctx.stroke();
+
+                // Left arrowhead
+                ctx.beginPath();
+                ctx.moveTo(x1, y);
+                ctx.lineTo(x1 + headLen, y - 5);
+                ctx.moveTo(x1, y);
+                ctx.lineTo(x1 + headLen, y + 5);
+                ctx.stroke();
+
+                // Right arrowhead
+                ctx.beginPath();
+                ctx.moveTo(x2, y);
+                ctx.lineTo(x2 - headLen, y - 5);
+                ctx.moveTo(x2, y);
+                ctx.lineTo(x2 - headLen, y + 5);
+                ctx.stroke();
+
+                // Centered Label below arrow
+                ctx.fillStyle = '#1e293b';
+                ctx.font = '600 15px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'top';
+                ctx.fillText(label, (x1 + x2) / 2, y + 10);
+                ctx.restore();
+            }
+
+            // Render Frame
+            function render() {
+                const width = canvasWrapper.clientWidth;
+                const height = canvasWrapper.clientHeight;
+                ctx.clearRect(0, 0, width, height);
+
+                const isMobile = width < 540;
+
+                // Geometry layout matching the reference problem diagram
+                const wallX = isMobile ? 42 : Math.max(70, width * 0.14);
+                const maxPulleyX = width - (isMobile ? 75 : Math.max(120, width * 0.18));
+                const minSpan = Math.min(140, (maxPulleyX - wallX) * 0.45);
+                const maxSpan = maxPulleyX - wallX;
+
+                // Scale visual string length L smoothly between 0.30 m and 1.20 m
+                const lengthRatio = (state.length - 0.30) / (1.20 - 0.30);
+                const stringSpan = minSpan + lengthRatio * (maxSpan - minSpan);
+                const stringEndX = wallX + stringSpan;
+                const stringY = height * 0.42;
+
+                // Visual wave amplitude (subtle & clean like the textbook diagram)
+                const maxAmp = Math.min(34, height * 0.11);
+                const instantaneousAmp = maxAmp * Math.cos(state.phase);
+
+                // String visual thickness scales gently with linear mass density mu
+                const stringThickness = 2.4 + ((state.mu - 0.001) / 0.019) * 3.8;
+
+                // 1. Top Label: Linear Mass Density (mu)
+                ctx.save();
+                ctx.fillStyle = '#0f172a';
+                ctx.font = '600 15px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(`μ = ${state.mu.toFixed(4)} kg/m`, (wallX + stringEndX) / 2, Math.max(26, stringY - maxAmp - 46));
+                ctx.restore();
+
+                // 2. Red Dashed Midpoint Line (Matches diagram's orange-red vertical dashed line)
+                const midX = (wallX + stringEndX) / 2;
+                ctx.save();
+                ctx.strokeStyle = '#dc2626';
+                ctx.lineWidth = 1.6;
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(midX, stringY - maxAmp - 18);
+                ctx.lineTo(midX, stringY + maxAmp + 18);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#475569';
+                ctx.font = '500 13px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('midpoint', midX, stringY + maxAmp + 25);
+                ctx.restore();
+
+                // 3. Dashed Envelope Curves (Upper & Lower Bounds of Standing Wave)
+                ctx.save();
+                ctx.strokeStyle = '#3b82f6';
+                ctx.lineWidth = 1.8;
+                ctx.setLineDash([6, 5]);
+                ctx.globalAlpha = 0.7;
+
+                // Lower dashed envelope
+                ctx.beginPath();
+                for (let i = 0; i <= 120; i++) {
+                    const t = i / 120;
+                    const x = wallX + t * stringSpan;
+                    const y = stringY + maxAmp * Math.sin(state.harmonic * Math.PI * t);
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+
+                // Upper dashed envelope
+                ctx.beginPath();
+                for (let i = 0; i <= 120; i++) {
+                    const t = i / 120;
+                    const x = wallX + t * stringSpan;
+                    const y = stringY - maxAmp * Math.sin(state.harmonic * Math.PI * t);
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+                ctx.restore();
+
+                // 4. Solid Vibrating Blue String
+                ctx.save();
+                ctx.strokeStyle = '#2563eb';
+                ctx.lineWidth = stringThickness;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                for (let i = 0; i <= 140; i++) {
+                    const t = i / 140;
+                    const x = wallX + t * stringSpan;
+                    const y = stringY - instantaneousAmp * Math.sin(state.harmonic * Math.PI * t);
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+                ctx.restore();
+
+                // Draw Nodes (stationary points) if harmonic > 1
+                if (state.harmonic > 1) {
+                    ctx.save();
+                    for (let k = 1; k < state.harmonic; k++) {
+                        const nodeX = wallX + (k / state.harmonic) * stringSpan;
+                        ctx.fillStyle = '#ffffff';
+                        ctx.strokeStyle = '#dc2626';
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.arc(nodeX, stringY, 4.5, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.stroke();
+                    }
+                    ctx.restore();
+                }
+
+                // 5. Left Fixed Support Wall (Gray vertical block matching diagram)
+                ctx.save();
+                ctx.fillStyle = '#78716c';
+                const wallW = 14;
+                const wallH = 88;
+                ctx.fillRect(wallX - wallW, stringY - wallH / 2, wallW, wallH);
+                ctx.restore();
+
+                // 6. Right Pulley & Hanging Mass (Providing Tension F_T)
+                const pulleyRadius = 15;
+                const pulleyCenterX = stringEndX + pulleyRadius - 2;
+                const pulleyCenterY = stringY + pulleyRadius - 2;
+
+                // Pulley wheel
+                ctx.save();
+                ctx.strokeStyle = '#57534e';
+                ctx.fillStyle = '#ffffff';
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                ctx.arc(pulleyCenterX, pulleyCenterY, pulleyRadius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Pulley center axle pin
+                ctx.fillStyle = '#78716c';
+                ctx.beginPath();
+                ctx.arc(pulleyCenterX, pulleyCenterY, 2.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Vertical string segment from pulley right edge down to hanging weight
+                const dropX = pulleyCenterX + pulleyRadius;
+                const massTopY = pulleyCenterY + 62;
+                ctx.strokeStyle = '#2563eb';
+                ctx.lineWidth = Math.min(4, stringThickness);
+                ctx.beginPath();
+                ctx.moveTo(dropX, pulleyCenterY);
+                ctx.lineTo(dropX, massTopY);
+                ctx.stroke();
+
+                // Hanging Mass Block (scales subtly with tension F_T)
+                const tensionScale = 0.82 + ((state.tension - 18) / (200 - 18)) * 0.45;
+                const blockW = 48 * tensionScale;
+                const blockH = 38 * tensionScale;
+                ctx.fillStyle = '#78716c';
+                ctx.beginPath();
+                ctx.roundRect(dropX - blockW / 2, massTopY, blockW, blockH, 5);
+                ctx.fill();
+
+                // Label below hanging mass: F_T = ... N
+                ctx.fillStyle = '#0f172a';
+                ctx.font = '600 14px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(`F_T = ${state.tension} N`, dropX, massTopY + blockH + 18);
+                ctx.restore();
+
+                // 7. Bottom Length Measurement Arrow: L = 0.60 m
+                const arrowY = stringY + maxAmp + 66;
+                drawDoubleArrow(wallX + 2, arrowY, stringEndX - 2, `L = ${state.length.toFixed(2)} m`);
+            }
+
+            // Animation Loop
+            function animate(timestamp) {
+                if (state.lastTimestamp === null) {
+                    state.lastTimestamp = timestamp;
+                }
+                const dt = Math.min(0.05, (timestamp - state.lastTimestamp) / 1000);
+                state.lastTimestamp = timestamp;
+
+                const { f } = calculatePhysics();
+
+                // Scale visual oscillation speed smoothly so higher f visibly vibrates faster
+                // while remaining readable on a 60Hz monitor (avoiding stroboscopic aliasing)
+                const visualHz = 1.6 + (f / 100) * 2.4;
+
+                if (state.motionMode === 'normal') {
+                    state.phase += 2 * Math.PI * visualHz * dt;
+                } else if (state.motionMode === 'slow') {
+                    state.phase += 2 * Math.PI * (visualHz * 0.22) * dt;
+                }
+
+                render();
+                requestAnimationFrame(animate);
+            }
+
+            // Event Listeners
+            tensionSlider.addEventListener('input', (e) => {
+                state.tension = parseFloat(e.target.value);
+                updateReadouts();
+            });
+
+            muSlider.addEventListener('input', (e) => {
+                state.mu = parseFloat(e.target.value);
+                updateReadouts();
+            });
+
+            lengthSlider.addEventListener('input', (e) => {
+                state.length = parseFloat(e.target.value);
+                updateReadouts();
+            });
+
+            harmonicBtns.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    state.harmonic = parseInt(btn.dataset.n, 10);
+                    harmonicBtns.forEach((b) => {
+                        b.classList.remove('bg-blue-600', 'text-white', 'shadow-xs');
+                        b.classList.add('text-slate-600', 'hover:bg-white');
+                    });
+                    btn.classList.add('bg-blue-600', 'text-white', 'shadow-xs');
+                    btn.classList.remove('text-slate-600', 'hover:bg-white');
+                    updateReadouts();
+                });
+            });
+
+            function setMotionMode(mode) {
+                state.motionMode = mode;
+                [modeNormalBtn, modeSlowBtn, modePauseBtn].forEach((b) => {
+                    b.classList.remove('bg-blue-600', 'text-white');
+                    b.classList.add('text-slate-600', 'hover:bg-slate-100');
+                });
+                const activeBtn = mode === 'normal' ? modeNormalBtn : mode === 'slow' ? modeSlowBtn : modePauseBtn;
+                activeBtn.classList.add('bg-blue-600', 'text-white');
+                activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+            }
+
+            modeNormalBtn.addEventListener('click', () => setMotionMode('normal'));
+            modeSlowBtn.addEventListener('click', () => setMotionMode('slow'));
+            modePauseBtn.addEventListener('click', () => setMotionMode('paused'));
+
+            resetBtn.addEventListener('click', () => {
+                state.tension = DEFAULTS.tension;
+                state.mu = DEFAULTS.mu;
+                state.length = DEFAULTS.length;
+                state.harmonic = DEFAULTS.harmonic;
+
+                tensionSlider.value = DEFAULTS.tension;
+                muSlider.value = DEFAULTS.mu;
+                lengthSlider.value = DEFAULTS.length;
+
+                harmonicBtns.forEach((b) => {
+                    const isFirst = parseInt(b.dataset.n, 10) === 1;
+                    b.classList.toggle('bg-blue-600', isFirst);
+                    b.classList.toggle('text-white', isFirst);
+                    b.classList.toggle('shadow-xs', isFirst);
+                    b.classList.toggle('text-slate-600', !isFirst);
+                    b.classList.toggle('hover:bg-white', !isFirst);
+                });
+
+                setMotionMode('normal');
+                updateReadouts();
+            });
+
+            audioToggleBtn.addEventListener('click', toggleAudio);
+
+            window.addEventListener('resize', () => {
+                resizeCanvas();
+                render();
+            });
+
+            // Initialize on load
+            window.onload = function () {
+                resizeCanvas();
+                updateReadouts();
+                requestAnimationFrame(animate);
+            };
+        })();
+    </script>
+</body>
+</html>
