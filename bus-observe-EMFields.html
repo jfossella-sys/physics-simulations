@@ -1,0 +1,265 @@
+<title>One Bus, Two Views</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, a classroom physics toy
+   IDEA one school bus, two pairs of eyes: the rider's and the roadside person's
+   PICTURE a wide road scene with the charge's red E lines; in road view, blue loops circle the bus's path
+   COLOUR white ground, ink, school-bus yellow, E red, B blue; night versions
+   TYPE Red Hat Display + Red Hat Text
+   LAYOUT title, full-width scene, then the two big view buttons + speed with the readout beside; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e121a);--ink:light-dark(#151a22,#e8ecf2);--mute:light-dark(#5a6270,#9aa3b2);--line:light-dark(#dde1e7,#2a3140);--panel:light-dark(#f6f7f9,#161b25);--bus:#f5b400;--busd:light-dark(#c98f00,#b98400);--E:light-dark(#d9361e,#ff6b4f);--B:light-dark(#1d5bd8,#74a6ff);--sky:light-dark(#e9f4fb,#121d2e);--sky2:light-dark(#ffffff,#0e121a);--road:light-dark(#3b4048,#262b33);--walk:light-dark(#c9cdd3,#3a404a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:800 clamp(32px,4.4vw,48px)/1.05 "Red Hat Display",sans-serif;letter-spacing:-.02em;margin:0 0 8px}
+h2{font:700 24px/1.15 "Red Hat Display",sans-serif;margin:0 0 12px}
+.lede{color:var(--mute);max-width:68ch;margin:0}
+.fig{position:relative;height:clamp(320px,44vw,480px);border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tag{position:absolute;left:14px;top:12px;background:color-mix(in srgb,var(--bg) 88%,transparent);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-weight:600;font-size:14px}
+.legend{position:absolute;right:14px;top:12px;display:flex;gap:12px;font-size:13px;background:color-mix(in srgb,var(--bg) 88%,transparent);border:1px solid var(--line);border-radius:10px;padding:4px 10px}
+.e{color:var(--E)}.b{color:var(--B)}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;margin-top:20px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:20px}
+.views button{font:700 17px/1.2 "Red Hat Display",sans-serif;min-height:64px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;padding:10px}
+.views button span{display:block;font:500 13px "Red Hat Text",sans-serif;color:var(--mute);margin-top:3px}
+.views button[aria-pressed=true]{background:var(--bus);border-color:var(--busd);color:#14181f}
+.views button[aria-pressed=true] span{color:#3d3420}
+.views button:hover{border-color:var(--mute)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--B);outline-offset:2px}
+.lab{font-weight:600;font-size:15px;margin:0 0 4px;display:flex;justify-content:space-between;gap:10px}
+.lab output{font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--busd);height:32px;margin:0 0 10px}
+.btn{font:600 14px "Red Hat Text",sans-serif;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;padding:8px 14px}
+.note{font-size:13px;color:var(--mute);margin:12px 0 0}
+.big{font:800 clamp(24px,2.8vw,32px)/1.12 "Red Hat Display",sans-serif;margin:0 0 6px}
+.says{margin:0 0 14px}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fact{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}
+.fact span{display:block;font-size:13px;color:var(--mute)}
+.fact strong{font:700 20px/1.2 "Red Hat Display",sans-serif;font-variant-numeric:tabular-nums}
+.qs{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:14px;margin:0;padding:0;list-style:none}
+.qs li{border-top:3px solid var(--bus);padding-top:10px}
+.qs b{display:block;font-family:"Red Hat Display",sans-serif;font-size:17px;margin-bottom:4px}
+details{margin-top:18px;border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--panel)}
+summary{font-weight:600;cursor:pointer}
+details p{margin:10px 0 0;max-width:75ch}
+.labhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin-bottom:14px}
+.labhead p{margin:0;color:var(--mute);max-width:62ch}
+.lab2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px}
+.plot{position:relative;height:clamp(300px,34vw,400px);background:var(--bg);border:1px solid var(--line);border-radius:12px}
+.plot svg{position:absolute;inset:0;width:100%;height:100%}
+.plot text{font:13px "Red Hat Text",sans-serif;fill:var(--mute)}
+.plot .ax{font-weight:600;fill:var(--ink)}
+.collect{font:700 17px "Red Hat Display",sans-serif;min-height:52px;width:100%;border-radius:12px;border:2px solid var(--busd);background:var(--bus);color:#14181f;cursor:pointer;margin:4px 0 10px}
+.collect:hover{filter:brightness(1.05)}
+.meter{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.meter span{font-size:13px;color:var(--mute)}
+.meter strong{font:800 24px "Red Hat Display",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto;max-height:240px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{position:sticky;top:0;background:var(--panel);font-weight:600}
+th:last-child,td:last-child{text-align:left}
+.empty td{text-align:center;color:var(--mute);white-space:normal}
+.fit{margin:10px 0 0;font-size:15px}
+.fit b{font-variant-numeric:tabular-nums}
+.chkrow{display:flex;gap:8px;align-items:center;font-size:14px;margin:10px 0 0;cursor:pointer}
+.chkrow input{width:18px;height:18px;accent-color:var(--busd)}
+.small{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:middle}
+@media(max-width:760px){.grid,.lab2{grid-template-columns:minmax(0,1fr)}.legend{display:none}}
+</style>
+
+<section class="band" style="padding-bottom:16px"><div class="wrap">
+  <h1>One Bus, Two Views</h1>
+  <p class="lede">A positive charge rides on the bus. The rider and a person standing by the road look at the same charge. Switch between them and watch what appears.</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="fig" id="fig"><canvas id="cv" aria-label="A bus carrying a positive charge, with its fields as seen by the chosen person"></canvas>
+    <div class="tag" id="tag"></div>
+    <div class="legend"><span class="e">→ electric field</span><span class="b">⟳ magnetic field</span></div>
+  </div>
+
+  <div class="grid">
+    <div class="panel">
+      <div class="views" id="views">
+        <button data-v="bus" aria-pressed="true">Person on the bus sees<span>The charge sits still beside them</span></button>
+        <button data-v="road" aria-pressed="false">Person on the road sees<span>The charge drives past them</span></button>
+      </div>
+      <p class="lab"><label for="spd">Bus speed</label><output id="o"></output></p>
+      <input type="range" id="spd" min="-30" max="30" step="1" value="20">
+      <button class="btn" id="pause">Pause</button>
+      <p class="note">Drag below zero to drive the bus the other way. The magnetic loops are drawn hugely magnified: at real bus speeds they are about a million times weaker than Earth's own magnetic field.</p>
+    </div>
+    <div class="panel" aria-live="polite">
+      <p class="big" id="head"></p>
+      <p class="says" id="says"></p>
+      <div class="facts">
+        <div class="fact"><span>Electric field</span><strong class="e" id="fE"></strong></div>
+        <div class="fact"><span>Magnetic field</span><strong class="b" id="fB"></strong></div>
+      </div>
+      <p class="note" id="num"></p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" style="background:var(--panel);border-block:1px solid var(--line)"><div class="wrap">
+  <div class="labhead">
+    <div><h2 style="margin-bottom:4px">Lab: B vs. speed</h2>
+    <p>The person holds a magnetometer 1.0 m from the charge's path. The charge is 1.0 μC. Set a speed above, pick a view, then collect a reading. Repeat for at least six speeds, including some negative ones.</p></div>
+  </div>
+  <div class="lab2">
+    <div>
+      <div class="plot" id="plot"><svg id="psvg" role="img" aria-label="Graph of magnetic field in picotesla versus bus speed in metres per second"></svg></div>
+      <p class="fit" id="fit"></p>
+    </div>
+    <div>
+      <div class="meter"><span id="mlab">Magnetometer reading</span><strong id="mval"></strong></div>
+      <button class="collect" id="collect">Collect a data point</button>
+      <div class="scroll"><table><thead><tr><th>#</th><th>Speed (m/s)</th><th>B (pT)</th><th>Measured by</th></tr></thead><tbody id="rows"></tbody></table></div>
+      <label class="chkrow"><input type="checkbox" id="noise" checked> Include small measurement error</label>
+      <label class="chkrow"><input type="checkbox" id="showfit" checked> Show best-fit line (road data)</label>
+      <div class="small"><button class="btn" id="undo">Delete last</button><button class="btn" id="clear">Clear all</button><button class="btn" id="copy">Copy table</button></div>
+      <p class="note">1 pT (picotesla) = 10⁻¹² T. A negative B means the loops circle the other way. <span class="dot" style="background:var(--B)"></span>road <span class="dot" style="background:#14a83f"></span>bus</p>
+    </div>
+  </div>
+  <details><summary>Questions for your lab report</summary>
+    <p>1. Describe the shape of your graph. What kind of relationship do B and speed have?</p>
+    <p>2. Find the slope of the road data, with units. Theory says slope = μ₀q/(4πr²). Calculate that value and compare.</p>
+    <p>3. Why do the rider's points all sit on the horizontal axis?</p>
+    <p>4. Use your slope to predict B at 100 m/s. How many times weaker than Earth's field (about 50 μT) is that?</p>
+  </details>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Try this</h2>
+  <ol class="qs">
+    <li><b>Spot the difference</b>Switch between the two views. Which field do both people see? Which one only appears for one of them?</li>
+    <li><b>Point your thumb</b>With the bus going right, point your right thumb right. Do your fingers curl the same way as the blue loops?</li>
+    <li><b>Reverse the bus</b>Drag the speed below zero. What happens to the loops? What happens when the speed is exactly zero?</li>
+    <li><b>Who is right?</b>The rider says “there is no magnetic field.” The person on the road says there is. Can they both be right?</li>
+  </ol>
+  <details><summary>Teacher notes</summary>
+    <p>A moving charge is a tiny current, so the roadside observer measures B = (μ₀/4π)·qv·sinθ/r², circling the line of motion by the right-hand rule. Equivalently B = (v × E)/c². For the rider the charge is at rest, so B = 0. Both people see the electric field; at bus speeds it is effectively the same Coulomb field for both.</p>
+    <p>In the drawing, the solid half of each loop is the side nearest you and the dashed half is the far side. With the bus moving right, B points down on the near side and up on the far side. The readout uses a 1 μC charge measured 1 m from its path.</p>
+    <p>A charge moving at constant velocity does not radiate. Radiation needs acceleration.</p>
+  </details>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const S={v:20,view:'bus',run:!matchMedia('(prefers-reduced-motion: reduce)').matches,x:0,g:0,ph:0};
+const cv=$('cv'),fig=$('fig'),ctx=cv.getContext('2d');let W=0,H=0;const C={};
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+function colors(){['--bg','--ink','--mute','--bus','--busd','--E','--B','--sky','--sky2','--road','--walk'].forEach(k=>{probe.style.color=`var(${k})`;C[k]=getComputedStyle(probe).color})}
+function resize(){const r=fig.getBoundingClientRect(),d=devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);colors();draw()}
+const ro=new ResizeObserver(resize);ro.observe(fig);
+const mo=new MutationObserver(()=>{colors();draw()});mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{colors();draw()});
+
+function geom(){const bl=Math.min(380,W*.5),bh=bl*.36,base=H-40;return{bl,bh,base,L:W+bl*1.6}}
+function wrap(p,L){return ((p+L/2)%L+L)%L-L/2}
+function arrow(x0,y0,x1,y1,c,w){ctx.strokeStyle=c;ctx.fillStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();const a=Math.atan2(y1-y0,x1-x0),s=8;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x1-s*Math.cos(a-.45),y1-s*Math.sin(a-.45));ctx.lineTo(x1-s*Math.cos(a+.45),y1-s*Math.sin(a+.45));ctx.fill()}
+function head(x,y,ang,c){const s=10;ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(x+s*Math.cos(ang),y+s*Math.sin(ang));ctx.lineTo(x+s*Math.cos(ang+2.5),y+s*Math.sin(ang+2.5));ctx.lineTo(x+s*Math.cos(ang-2.5),y+s*Math.sin(ang-2.5));ctx.fill()}
+function person(x,feet,h,c,you){ctx.save();ctx.lineCap='round';ctx.lineJoin='round';const hd=h*.14;
+  (you?[['#0a3a18',6.5],['#2bff5e',3.6]]:[['#2b3038',5.5],['#9aa1ab',3]]).forEach(([s,w])=>{ctx.strokeStyle=s;ctx.lineWidth=w;
+  ctx.beginPath();ctx.arc(x,feet-h+hd,hd,0,7);ctx.stroke();ctx.beginPath();ctx.moveTo(x,feet-h+hd*2);ctx.lineTo(x,feet-h*.42);ctx.moveTo(x-h*.2,feet-h*.62);ctx.lineTo(x+h*.2,feet-h*.62);ctx.moveTo(x,feet-h*.42);ctx.lineTo(x-h*.15,feet);ctx.moveTo(x,feet-h*.42);ctx.lineTo(x+h*.15,feet);ctx.stroke()});
+  if(you){ctx.font='700 13px "Red Hat Text",sans-serif';ctx.textAlign='center';const y=feet-h-12;ctx.fillStyle=C['--ink'];ctx.beginPath();ctx.roundRect(x-20,y-15,40,20,10);ctx.fill();ctx.fillStyle=C['--bg'];ctx.fillText('YOU',x,y)}ctx.restore()}
+function bus(x,G){const{bl,bh,base}=G,l=x-bl/2,t=base-bh;
+  ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(x,base+4,bl*.52,6,0,0,7);ctx.fill();
+  ctx.fillStyle=C['--bus'];ctx.beginPath();ctx.roundRect(l,t,bl,bh,[16,16,6,6]);ctx.fill();
+  ctx.fillStyle=C['--busd'];ctx.fillRect(l,base-bh*.3,bl,bh*.06);
+  ctx.fillStyle='#1d2633';const n=5,ww=bl*.13,gap=(bl*.86-n*ww)/(n-1);for(let i=0;i<n;i++){ctx.beginPath();ctx.roundRect(l+bl*.07+i*(ww+gap),t+bh*.14,ww,bh*.38,4);ctx.fill()}
+  [l+bl*.2,l+bl*.8].forEach(wx=>{ctx.fillStyle='#14181f';ctx.beginPath();ctx.arc(wx,base,bh*.17,0,7);ctx.fill();ctx.fillStyle='#9aa3ad';ctx.beginPath();ctx.arc(wx,base,bh*.07,0,7);ctx.fill()});
+  ctx.fillStyle='#14181f';ctx.font=`800 ${Math.max(13,bh*.15)}px "Red Hat Display",sans-serif`;ctx.textAlign='center';ctx.fillText('SCHOOL BUS',x+bl*.1,base-bh*.38)}
+
+function loops(qx,qy,v){
+  // rings around the line of motion; solid = near half, dashed = far half
+  const dir=Math.sign(v),k=Math.abs(v)/30,R=[48,92,136],xs=[-200,-100,0,100,200];
+  ctx.lineCap='round';
+  xs.forEach(dx=>R.forEach(r=>{
+    const s=r/((dx*dx+r*r)**1.5)*3600, a=Math.min(1,Math.sqrt(s)*k*1.5);if(a<.1)return;
+    const cx=qx+dx,rx=r*.32;ctx.strokeStyle=C['--B'];ctx.globalAlpha=a;ctx.lineWidth=1.2+2.2*a;
+    ctx.setLineDash([5,6]);ctx.lineDashOffset=-S.ph*dir;ctx.beginPath();ctx.ellipse(cx,qy,rx,r,0,Math.PI/2,Math.PI*1.5);ctx.stroke();
+    ctx.setLineDash([]);ctx.beginPath();ctx.ellipse(cx,qy,rx,r,0,-Math.PI/2,Math.PI/2);ctx.stroke();
+    // arrowheads: near side points down for motion to the right
+    const ph=(S.ph*.02)%(Math.PI*2);
+    [0,Math.PI].forEach(o=>{const t=dir*(ph+o)-Math.PI/2;const px=cx+rx*Math.cos(t),py=qy+r*Math.sin(t);
+      const tx=-rx*Math.sin(t)*dir,ty=r*Math.cos(t)*dir;head(px,py,Math.atan2(ty,tx),C['--B'])});
+  }));ctx.globalAlpha=1;ctx.setLineDash([])}
+
+function draw(){if(!W)return;const G=geom(),road=S.view==='road';
+  const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,C['--sky']);sky.addColorStop(1,C['--sky2']);ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+  const curb=G.base-G.bh*.55;ctx.fillStyle=C['--walk'];ctx.fillRect(0,curb-14,W,14);ctx.fillStyle=C['--road'];ctx.fillRect(0,curb,W,H-curb);
+  const sp=170,off=((S.g%sp)+sp)%sp;for(let x=off-sp;x<W+sp;x+=sp){ctx.fillStyle=C['--mute'];ctx.fillRect(x,curb-14-G.bh*1.6,4,G.bh*1.6);ctx.beginPath();ctx.arc(x+2,curb-14-G.bh*1.6,6,0,7);ctx.fill()}
+  ctx.fillStyle='rgba(255,255,255,.5)';const doff=((S.g%90)+90)%90;for(let x=doff-90;x<W;x+=90)ctx.fillRect(x,G.base+18,46,3);
+  const px=W/2+wrap(S.g-W*.3,W+100);person(px,curb-12,G.bh*.85,C['--ink'],road);
+  const bx=W/2+(road?wrap(S.x,G.L):0);bus(bx,G);person(bx+G.bl*.32,G.base-G.bh*.46,G.bh*.48,'#14181f',!road);
+  const qx=bx-G.bl*.12,qy=G.base-G.bh*.62;
+  if(road&&S.v!==0)loops(qx,qy,S.v);
+  const n=12,R=Math.min(W*.3,H*.55);for(let i=0;i<n;i++){const t=(i+.5)*2*Math.PI/n;ctx.globalAlpha=road&&S.v!==0?.5:.9;arrow(qx+Math.cos(t)*16,qy+Math.sin(t)*16,qx+Math.cos(t)*R,qy+Math.sin(t)*R,C['--E'],2.2)}ctx.globalAlpha=1;
+  ctx.fillStyle=C['--E'];ctx.beginPath();ctx.arc(qx,qy,12,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(qx-5,qy);ctx.lineTo(qx+5,qy);ctx.moveTo(qx,qy-5);ctx.lineTo(qx,qy+5);ctx.stroke();
+  if(road&&S.v!==0){const y=qy-R-4>30?qy-R+10:40,d=Math.sign(S.v);arrow(qx-d*30,y,qx+d*40,y,C['--ink'],3)}
+}
+
+function info(){const road=S.view==='road',v=S.v,a=Math.abs(v);
+  $('tag').textContent=road?'Seen by the person on the road':'Seen by the person on the bus';
+  $('o').textContent=(v<0?'−':'')+a+' m/s'+(v===0?'':v>0?' right':' left');
+  const moving=road&&a>0;
+  $('head').textContent=moving?'The charge is moving, so it is a current':'The charge is not moving';
+  $('says').textContent=road
+    ?(a?`To the person on the road the charge drives past at ${a} m/s. A moving charge is a tiny electric current, so a magnetic field circles its path. Point your right thumb along the motion: your fingers curl the way the loops go.`
+       :'The bus is parked. To everyone the charge is at rest, so there is only an electric field.')
+    :`To the rider the charge sits still right beside them, no matter how fast the bus goes. The road slides past instead. A charge at rest makes only an electric field.`;
+  $('fE').textContent='Yes';$('fB').textContent=moving?'Yes, circling':'None';
+  const B=1e-7*1e-6*a;$('num').textContent=moving?`For a 1 μC charge, 1 m from its path: B ≈ ${(B*1e12).toFixed(1)} × 10⁻¹² T. Earth's field is about 50 × 10⁻⁶ T.`:'';
+  document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.view));
+  $('pause').textContent=S.run?'Pause':'Play'}
+
+$('views').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.view=b.dataset.v;S.x=0;info();draw()});
+$('spd').addEventListener('input',e=>{S.v=+e.target.value;info();draw()});
+$('pause').addEventListener('click',()=>{S.run=!S.run;info()});
+let last=performance.now();
+function tick(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(S.run&&W){const k=W*.012*S.v;if(S.view==='road')S.x=wrap(S.x+k*dt,geom().L);else S.g-=k*dt;S.ph+=dt*30;draw()}
+  requestAnimationFrame(tick)}
+// ---- Lab ----
+let D=[];try{D=JSON.parse(localStorage.getItem('obf-data')||'[]')}catch(e){D=[]}
+function save(){try{localStorage.setItem('obf-data',JSON.stringify(D))}catch(e){}}
+const ideal=()=>S.view==='road'?0.1*S.v:0;
+function reading(){let b=ideal();if($('noise').checked){const n=(Math.random()+Math.random()+Math.random()-1.5)*0.06;b+=n}return Math.round(b*1000)/1000}
+function meter(){const b=ideal();$('mval').textContent=(b<0?'−':'')+Math.abs(b).toFixed(2)+' pT';$('mlab').textContent='Reading for the person '+(S.view==='road'?'on the road':'on the bus')}
+function fitLine(){const p=D.filter(d=>d.who==='road');if(p.length<2)return null;const n=p.length,sx=p.reduce((a,d)=>a+d.v,0),sy=p.reduce((a,d)=>a+d.b,0),sxx=p.reduce((a,d)=>a+d.v*d.v,0),sxy=p.reduce((a,d)=>a+d.v*d.b,0),den=n*sxx-sx*sx;if(!den)return null;const m=(n*sxy-sx*sy)/den;return{m,c:(sy-m*sx)/n}}
+const psvg=$('psvg'),pbox=$('plot');
+function plot(){const W=pbox.clientWidth,H=pbox.clientHeight;if(!W)return;const L=52,R=16,T=18,B=46,X=v=>L+(v+30)/60*(W-L-R),Y=b=>T+(3.5-b)/7*(H-T-B);
+  let s='';const xt=W<520?[-30,-15,0,15,30]:[-30,-20,-10,0,10,20,30];
+  [-3,-2,-1,0,1,2,3].forEach(b=>{s+=`<line x1="${L}" x2="${W-R}" y1="${Y(b)}" y2="${Y(b)}" stroke="var(--line)" stroke-width="${b?1:1.5}"/><text x="${L-8}" y="${Y(b)+4}" text-anchor="end">${b<0?'−'+(-b):b}</text>`});
+  xt.forEach(v=>{s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${T}" y2="${H-B}" stroke="var(--line)" stroke-width="${v?1:1.5}"/><text x="${X(v)}" y="${H-B+18}" text-anchor="middle">${v<0?'−'+(-v):v}</text>`});
+  s+=`<text class="ax" x="${(L+W-R)/2}" y="${H-8}" text-anchor="middle">Bus speed (m/s)</text><text class="ax" transform="translate(14 ${(T+H-B)/2}) rotate(-90)" text-anchor="middle">B (pT)</text>`;
+  const f=fitLine();if(f&&$('showfit').checked)s+=`<line x1="${X(-30)}" y1="${Y(f.m*-30+f.c)}" x2="${X(30)}" y2="${Y(f.m*30+f.c)}" stroke="var(--B)" stroke-width="2" stroke-dasharray="6 5"/>`;
+  D.forEach(d=>{s+=`<circle cx="${X(d.v)}" cy="${Y(d.b)}" r="6" fill="${d.who==='road'?'var(--B)':'#14a83f'}" stroke="var(--bg)" stroke-width="2"/>`});
+  if(!D.length)s+=`<text x="${(L+W-R)/2}" y="${T+30}" text-anchor="middle">Your points will appear here</text>`;
+  psvg.innerHTML=s;
+  $('fit').innerHTML=f&&$('showfit').checked?`Best-fit line: B = <b>${f.m.toFixed(3)}</b> pT/(m/s) × speed ${f.c<0?'−':'+'} <b>${Math.abs(f.c).toFixed(2)}</b> pT`:'Collect at least two road readings to see a best-fit line.'}
+function table(){$('rows').innerHTML=D.length?D.map((d,i)=>`<tr><td>${i+1}</td><td>${d.v}</td><td>${d.b.toFixed(3)}</td><td>${d.who==='road'?'Road':'Bus'}</td></tr>`).join(''):'<tr class="empty"><td colspan="4">No data yet</td></tr>'}
+function lab(){table();plot();save()}
+$('collect').addEventListener('click',()=>{D.push({v:S.v,b:reading(),who:S.view});lab();const sc=document.querySelector('.scroll');sc.scrollTop=sc.scrollHeight});
+$('undo').addEventListener('click',()=>{D.pop();lab()});
+$('clear').addEventListener('click',e=>{const b=e.currentTarget;if(b.dataset.sure){D=[];lab();b.textContent='Clear all';delete b.dataset.sure}else{b.dataset.sure=1;b.textContent='Tap again to clear';setTimeout(()=>{b.textContent='Clear all';delete b.dataset.sure},2500)}});
+$('copy').addEventListener('click',e=>{const b=e.currentTarget,t='Trial\tSpeed (m/s)\tB (pT)\tMeasured by\n'+D.map((d,i)=>`${i+1}\t${d.v}\t${d.b}\t${d.who==='road'?'Road':'Bus'}`).join('\n');
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{b.textContent='Copied'},()=>{b.textContent='Copy blocked'}).finally(()=>setTimeout(()=>b.textContent='Copy table',1800))});
+$('showfit').addEventListener('change',plot);
+const pro=new ResizeObserver(plot);pro.observe(pbox);
+document.addEventListener('input',meter);document.addEventListener('click',meter);
+meter();lab();
+info();requestAnimationFrame(tick);document.fonts&&document.fonts.ready.then(draw);
+}
+</script>
