@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Centripetal Force Lab</title>
+<meta name="claude:search" content="An interactive physics simulation of the whirling-stopper centripetal force apparatus: a mass on a string spun in a horizontal circle through a tube, holding up a hanging weight. Students vary the stopper mass, hanging mass and radius, or spin it themselves, then enter lab measurements in a data table and graph any two quantities with a best-fit line. Resembles a physics lab simulator with a built-in lab notebook and grapher.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday (classroom lab), careful and exact
+   IDEA a printed physics plate: the apparatus drawn in ink, with carmine forces and prussian string
+   PICTURE the spinning apparatus in oblique view, live, with sag, clip, tension arrow and a height ruler
+   COLOUR white ground, ink #10131a, carmine #c1121f for force/stopper, prussian #0b4f8a for string/data
+   TYPE Literata display + Literata text
+   LAYOUT laptop: figure left 60%, readouts and controls right; phone: title, figure, readouts, controls */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8ebf1);--mute:light-dark(#5a6070,#9aa2b2);--line:light-dark(#d9dde5,#2a303b);--car:light-dark(#c1121f,#ff5a63);--pru:light-dark(#0b4f8a,#6fb3ff);--tint:light-dark(#f1f5fa,#151a22);--panel:light-dark(#ffffff,#141920)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(22px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px;font-weight:700}
+h2{font-size:clamp(24px,2.8vw,32px);line-height:1.1;letter-spacing:-.015em;margin:0 0 6px}
+.lede{color:var(--mute);max-width:68ch;margin:0}
+.top{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:28px;margin-top:20px;align-items:start}
+.fig{position:relative;min-height:340px;aspect-ratio:1.2;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font-family:Literata,Georgia,serif;paint-order:stroke;stroke:var(--panel);stroke-width:4px;fill:var(--ink)}
+.read{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.read div{background:var(--panel);padding:10px 12px}
+.read b{display:block;font-size:clamp(20px,2.2vw,26px);font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.read span{font-size:13px;color:var(--mute)}
+.read .hi b{color:var(--car)}
+.status{margin:12px 0 0;padding:10px 12px;border-left:3px solid var(--pru);background:var(--tint);font-size:15px}
+.ctl{margin-top:18px;display:grid;gap:14px}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--pru);border-radius:6px;overflow:hidden}
+.seg button{font:inherit;font-size:15px;padding:10px;border:0;background:var(--panel);color:var(--pru);cursor:pointer;min-height:44px}
+.seg button[aria-pressed=true]{background:var(--pru);color:var(--bg)}
+label.s{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:15px}
+label.s output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--pru);height:28px}
+#fhWrap input{accent-color:var(--car)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{font:inherit;font-size:15px;padding:9px 14px;min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--pru)}
+.btn.pri{background:var(--pru);border-color:var(--pru);color:var(--bg)}
+.chk{display:flex;gap:8px;align-items:center;font-size:15px}
+.lab{background:var(--tint);border-top:1px solid var(--line)}
+.scroll{overflow-x:auto;margin-top:16px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-weight:600;font-size:13px;vertical-align:bottom;background:var(--tint)}
+th small{display:block;font-weight:400;color:var(--mute)}
+th.in{color:var(--pru)}
+td input{width:5.4em;font:inherit;font-size:16px;padding:5px 6px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);text-align:right}
+td.d{color:var(--mute)}
+td.bad{color:var(--car)}
+td button{font:inherit;border:0;background:none;color:var(--mute);cursor:pointer;font-size:18px;min-width:32px;min-height:32px}
+.hint{font-size:14px;color:var(--mute);margin:10px 0 0}
+.gr{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;margin-top:22px;align-items:start}
+.gfig{position:relative;min-height:320px;aspect-ratio:1.5;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+.gfig>svg{position:absolute;inset:0;width:100%;height:100%}
+select{font:inherit;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);width:100%}
+.side{display:grid;gap:12px}
+.side label{font-size:14px;color:var(--mute);display:grid;gap:4px}
+.side label.chk{display:flex;font-size:15px;color:var(--ink)}
+.fit{border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:12px 14px;font-size:15px}
+.fit b{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.presets .btn{font-size:14px;padding:6px 10px;min-height:38px}
+textarea{width:100%;height:120px;font:13px/1.4 ui-monospace,monospace;margin-top:8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.notes h3{font-size:18px;margin:0 0 4px}
+.notes p{margin:0;font-size:15px;color:var(--mute)}
+@media(max-width:860px){.top,.gr{grid-template-columns:minmax(0,1fr)}.notes{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.fig{aspect-ratio:.95}.read b{font-size:19px}.read div{padding:8px}}
+</style>
+
+</head>
+<body>
+<header class="band" style="padding-bottom:0"><div class="wrap">
+<h1>Centripetal Force Apparatus</h1>
+<p class="lede">Spin the stopper (m) fast enough and the string's tension holds up the hanging mass (M). Change the masses and radius, or switch to <em>Spin it yourself</em> and try to hold M steady by hand.</p>
+</div></header>
+
+<main>
+<section class="band" style="padding-top:0"><div class="wrap top">
+  <div class="fig" id="fig"><svg id="app" aria-label="Animated centripetal force apparatus"></svg></div>
+  <div>
+    <div class="read" id="read"></div>
+    <p class="status" id="status"></p>
+    <div class="ctl">
+      <div class="seg" role="group" aria-label="Mode">
+        <button id="mHold" aria-pressed="true">Hold radius steady</button>
+        <button id="mSpin" aria-pressed="false">Spin it yourself</button>
+      </div>
+      <label class="s" id="fhWrap" hidden>Hand effort (stopper speed you drive) <output id="ofh"></output><input type="range" id="fh" min="0" max="30" step="0.1" value="5"></label>
+      <label class="chk" id="clipWrap" hidden><input type="checkbox" id="clip"> Use the clip (stops M rising past radius L)</label>
+      <label class="s">Stopper mass m <output id="om"></output><input type="range" id="m" min="10" max="50" step="1" value="25"></label>
+      <label class="s">Hanging mass M <output id="oM"></output><input type="range" id="M" min="50" max="500" step="10" value="150"></label>
+      <label class="s" id="LWrap">Radius at clip L <output id="oL"></output><input type="range" id="L" min="20" max="100" step="1" value="60"></label>
+      <label class="s">Starting radius L₀ (before spinning) <output id="oL0"></output><input type="range" id="L0" min="10" max="100" step="1" value="35"></label>
+      <div class="row">
+        <button class="btn pri" id="rec">Record trial in table</button>
+        <button class="btn" id="restart" hidden>Restart from L₀</button>
+        <label class="chk"><input type="checkbox" id="arr" checked> Show T and v arrows</label>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band lab"><div class="wrap">
+  <h2>Lab data</h2>
+  <p class="lede">Enter one row per trial from the real apparatus. Weigh m and M, measure the starting radius L₀ and how high M rises (Δh), and time N revolutions. The radius is L = L₀ + Δh. Grey columns are calculated for you.</p>
+  <div class="scroll"><table id="tbl"><thead><tr>
+    <th>#</th><th class="in">m<small>g</small></th><th class="in">M<small>g</small></th><th class="in">L₀<small>cm</small></th><th class="in">Δh<small>cm</small></th><th class="in">N<small>revs</small></th><th class="in">t<small>s</small></th>
+    <th>L<small>m</small></th><th>T<small>s</small></th><th>f<small>rev/s</small></th><th>v<small>m/s</small></th><th>Fc = 4π²mL/T²<small>N</small></th><th>Mg<small>N</small></th><th>Fc vs Mg<small>% diff</small></th><th></th>
+  </tr></thead><tbody id="tb"></tbody></table></div>
+  <div class="row" style="margin-top:12px">
+    <button class="btn pri" id="add">Add row</button>
+    <button class="btn" id="copy">Copy as CSV</button>
+    <button class="btn" id="clear">Clear table</button>
+    <button class="btn" id="ex">Load example data</button>
+  </div>
+  <p class="hint" id="exNote"></p>
+  <textarea id="csv" hidden readonly aria-label="CSV data"></textarea>
+
+  <div class="gr">
+    <div class="gfig" id="gfig"><svg id="graph" aria-label="Graph of lab data"></svg></div>
+    <div class="side">
+      <div><div style="font-size:14px;color:var(--mute);margin-bottom:6px">Suggested graphs</div>
+        <div class="presets" id="presets"></div></div>
+      <label>Vertical axis (y)<select id="ys"></select></label>
+      <label>Horizontal axis (x)<select id="xs"></select></label>
+      <label class="chk"><input type="checkbox" id="orig"> Force fit through origin</label>
+      <div class="fit" id="fit"></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap notes">
+  <div><h3>Why the sag doesn't matter</h3><p>The stopper always droops below the tube top. Using the string length L (not the true circle radius) makes it cancel: T sinθ = mω²(L sinθ), so T = mω²L exactly. In the sim the sag angle satisfies sin α = m/M. The speed still uses the true radius, r = L cos α.</p></div>
+  <div><h3>Why Fc usually beats Mg</h3><p>The string rubs on the tube's top edge. Friction lets the stopper need more tension than the hanging weight supplies, so measured Fc tends to come out a few percent high.</p></div>
+  <div><h3>What your hand feels</h3><p>The pull in your fingers is the string's tension. It acts on the stopper inward. "Centrifugal force" appears only if you describe the motion from the spinning frame.</p></div>
+</div></section>
+</main>
+
+<script>
+{
+const g=9.8, TUBE=0.18, LMAX=1.5, STR=LMAX+TUBE, PI2=Math.PI*2;
+const $=id=>document.getElementById(id);
+const S={m:.025,M:.15,Lt:.6,L0:.35,mode:'hold',fh:1.5,L:.6,Ld:0,w:0,ph:0,pinned:false,arrows:true};
+const fmt=(x,d=2)=>isFinite(x)?x.toFixed(d):'–';
+
+function readSliders(){
+  S.m=+$('m').value/1000;S.M=+$('M').value/1000;S.Lt=+$('L').value/100;
+  if(+$('L0').value>+$('L').value)$('L0').value=$('L').value;
+  S.L0=+$('L0').value/100;S.fh=+$('fh').value;S.arrows=$('arr').checked;S.clip=$('clip').checked;
+  $('LWrap').hidden=S.mode==='spin'&&!S.clip;
+  $('om').textContent=$('m').value+' g';$('oM').textContent=$('M').value+' g';
+  $('oL').textContent=fmt(S.Lt,2)+' m';$('oL0').textContent=fmt(S.L0,2)+' m';$('ofh').textContent=fmt(S.fh,1)+' m/s';
+  if(S.mode==='hold'){S.L=S.Lt;S.Ld=0;S.w=Math.sqrt(S.M*g/(S.m*S.Lt))}
+}
+['m','M','L','L0','fh','arr','clip'].forEach(id=>$(id).addEventListener('input',readSliders));
+
+function setMode(md){
+  S.mode=md;$('mHold').setAttribute('aria-pressed',md==='hold');$('mSpin').setAttribute('aria-pressed',md==='spin');
+  $('fhWrap').hidden=md!=='spin';$('clipWrap').hidden=md!=='spin';$('restart').hidden=md!=='spin';
+  if(md==='spin'){const ve=Math.sqrt(S.M*g*S.L0/S.m);$('fh').value=(ve*0.97).toFixed(1);restart()}
+  readSliders();
+}
+function restart(){readSliders();S.L=S.L0;S.Ld=0;S.w=S.fh/S.L}
+$('mHold').onclick=()=>setMode('hold');$('mSpin').onclick=()=>setMode('spin');$('restart').onclick=restart;
+
+function step(dt){
+  if(S.mode!=='spin')return;
+  const n=Math.ceil(dt/0.002),h=dt/n,c=3*(S.m+S.M),Lx=S.clip?S.Lt:LMAX;
+  for(let i=0;i<n;i++){
+    const wh=S.fh/S.L;
+    S.w+=((wh-S.w)/0.8-2*S.w*S.Ld/S.L)*h;
+    const T=S.m*Math.max(S.w*S.w*S.L,g);
+    const a=(T-S.M*g-c*S.Ld)/(S.m+S.M);
+    S.Ld+=a*h;S.L+=S.Ld*h;S.pinned=false;
+    if(S.L>=Lx){S.L=Lx;if(S.Ld>0)S.Ld=0;S.pinned=T>S.M*g}
+    if(S.L<=S.L0){S.L=S.L0;if(S.Ld<0)S.Ld=0}
+  }
+}
+
+function readouts(){
+  const w=S.w,f=w/PI2,T=1/f,ten=S.m*Math.max(w*w*S.L,g),sa=Math.min(1,g/Math.max(w*w*S.L,1e-9)),v=w*S.L*Math.sqrt(1-sa*sa);
+  const al=Math.asin(sa)*180/Math.PI,dh=S.L-S.L0;
+  const cells=[['f',fmt(f,2)+' rev/s','spin rate',1],['T',fmt(T,3)+' s','period'],['v',fmt(v,2)+' m/s','stopper speed'],
+    ['F',fmt(ten,2)+' N','string tension',1],['a',fmt(al,1)+'°','sag below horizontal'],['h',fmt(dh*100,1)+' cm','height M raised (Δh)']];
+  $('read').innerHTML=cells.map(c=>`<div class="${c[3]?'hi':''}"><b>${c[1]}</b><span>${c[2]}</span></div>`).join('');
+  let s;
+  if(S.mode==='hold')s=`To hold M = ${Math.round(S.M*1000)} g still at L = ${fmt(S.Lt)} m, the stopper must circle ${fmt(f,2)} times a second. Tension = Mg = ${fmt(S.M*g)} N = mω²L.`;
+  else if(S.pinned)s=S.clip?'Clip is pressed against the tube: you are spinning a little too fast. Ease off.':'M has been yanked right up to the bottom of the tube. Way too fast! Slow down to let it drop.';
+  else if(S.L<=S.L0+0.001)s='M has not lifted off yet: spin a little faster.';
+  else if(Math.abs(S.Ld)<0.004)s=`Nearly steady at L = ${fmt(S.L)} m. Hard to hold, isn't it? Small corrections keep it there.`;
+  else s=S.Ld>0?'M is rising: the tension is more than Mg.':'M is dropping: the tension is less than Mg.';
+  $('status').textContent=s;
+}
+
+const svg=$('app'),fig=$('fig');let FW=600,FH=520;
+const fro=new ResizeObserver(()=>{FW=fig.clientWidth;FH=fig.clientHeight});fro.observe(fig);
+function arrow(x1,y1,x2,y2,col,lab){
+  const a=Math.atan2(y2-y1,x2-x1),k=9;
+  return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="2.5"/><path d="M${x2},${y2} L${x2-k*Math.cos(a-.4)},${y2-k*Math.sin(a-.4)} L${x2-k*Math.cos(a+.4)},${y2-k*Math.sin(a+.4)}Z" fill="${col}"/>`+(lab?`<text x="${x2+8*Math.cos(a)}" y="${y2+8*Math.sin(a)+5}" font-size="15" font-style="italic" font-weight="600" fill="${col}" text-anchor="middle">${lab}</text>`:'');
+}
+function draw(){
+  const W=FW,H=FH,sc=Math.min((W-30)/3.15,(H-30)/2.15),Y=0.22;
+  const ox=W/2,oy=Math.max(15,(H-2.15*sc)/2)+0.5*sc;
+  const P=(x,y,z)=>[ox+x*sc,oy-z*sc+y*sc*Y];
+  const w2L=S.w*S.w*S.L,sa=Math.min(1,g/Math.max(w2L,1e-9)),ca=Math.sqrt(1-sa*sa);
+  const r=S.L*ca,drop=S.L*sa;
+  const sx=r*Math.cos(S.ph),sy=r*Math.sin(S.ph);
+  const [px,py]=P(sx,sy,-drop),[cx,cy]=P(0,0,-drop);
+  const tubeB=oy+TUBE*sc,hang=STR-S.L-TUBE,Mtop=tubeB+hang*sc,Mstart=tubeB+(STR-S.L0-TUBE)*sc;
+  const Ms=14+Math.cbrt(S.M*1000)*2.2,ms=6+Math.cbrt(S.m*1000)*2.1;
+  const behind=sy<0;let o='';
+  o+=`<ellipse cx="${cx}" cy="${cy}" rx="${r*sc}" ry="${r*sc*Y}" fill="none" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="7 6"/>`;
+  o+=`<text x="14" y="26" font-size="16"><tspan font-style="italic">f</tspan> = ${fmt(S.w/PI2,2)} rev/s</text>`;
+  const stopper=`<line x1="${ox}" y1="${oy}" x2="${px}" y2="${py}" stroke="var(--pru)" stroke-width="2"/><circle cx="${px}" cy="${py}" r="${ms}" fill="var(--car)" stroke="var(--ink)" stroke-width="1"/><text x="${px+ms+6}" y="${py-ms}" font-size="17" font-style="italic">m</text>`;
+  if(behind)o+=stopper;
+  o+=`<rect x="${ox-7}" y="${oy-3}" width="14" height="${TUBE*sc+3}" rx="4" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5"/><ellipse cx="${ox}" cy="${oy-2}" rx="7" ry="3" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5"/>`;
+  if(!behind)o+=stopper;
+  if(S.arrows){
+    const ux=(ox-px),uy=(oy-py),ul=Math.hypot(ux,uy)||1,len=Math.min(70,20+S.M*1000*0.12);
+    o+=arrow(px,py,px+ux/ul*len,py+uy/ul*len,'var(--car)','T');
+    const [tx,ty]=P(sx-Math.sin(S.ph)*0.3,sy+Math.cos(S.ph)*0.3,-drop);
+    const vx=tx-px,vy=ty-py,vl=Math.hypot(vx,vy)||1,vlen=Math.min(60,10+S.w*S.L*6);
+    o+=arrow(px,py,px+vx/vl*vlen,py+vy/vl*vlen,'var(--pru)','v');
+  }
+  // L bracket
+  const by=oy-(r*Y+0.1)*sc;
+  o+=`<path d="M${ox},${by+8}V${by}H${ox+S.L*sc}V${by+8}" fill="none" stroke="var(--ink)" stroke-width="1"/><text x="${ox+S.L*sc/2}" y="${by-6}" font-size="16" text-anchor="middle"><tspan font-style="italic">L</tspan> = ${fmt(S.L)} m</text>`;
+  // lower string, clip, mass
+  o+=`<line x1="${ox}" y1="${tubeB}" x2="${ox}" y2="${Mtop}" stroke="var(--pru)" stroke-width="2"/>`;
+  const clipY=tubeB+(S.Lt-S.L)*sc+4;
+  if(S.mode==='hold'||S.clip)o+=`<path d="M${ox},${clipY} l12,9 l-4,4Z" fill="var(--car)"/><text x="${ox+16}" y="${clipY+14}" font-size="13" fill="var(--mute)">clip</text>`;
+  o+=`<rect x="${ox-Ms/2}" y="${Mtop}" width="${Ms}" height="${Ms*1.1}" rx="3" fill="var(--pru)" stroke="var(--ink)"/><ellipse cx="${ox}" cy="${Mtop}" rx="${Ms/2}" ry="${Ms*0.18}" fill="var(--pru)" stroke="var(--ink)"/><text x="${ox-Ms/2-8}" y="${Mtop+Ms*0.7}" font-size="17" font-style="italic" text-anchor="end">M</text>`;
+  // ruler for height raised
+  const rx=ox+Math.max(60,0.32*sc),dh=S.L-S.L0;
+  const yA=Mstart+Ms*0.55,yB=Mtop+Ms*0.55;
+  o+=`<line x1="${ox+Ms/2+4}" y1="${yA}" x2="${rx+8}" y2="${yA}" stroke="var(--mute)" stroke-dasharray="3 3"/><line x1="${ox+Ms/2+4}" y1="${yB}" x2="${rx+8}" y2="${yB}" stroke="var(--mute)" stroke-dasharray="3 3"/>`;
+  if(Math.abs(yA-yB)>12)o+=arrow(rx,yA,rx,yB+(yB<yA?6:-6),'var(--ink)','');
+  o+=`<text x="${rx+12}" y="${(yA+yB)/2+5}" font-size="15">Δh = ${fmt(dh*100,1)} cm</text><text x="${rx+12}" y="${yA+18}" font-size="12" fill="var(--mute)">start (L₀)</text>`;
+  svg.innerHTML=o;
+}
+let last=performance.now();
+function loop(t){const dt=Math.min(0.05,(t-last)/1000);last=t;step(dt);S.ph+=S.w*dt;draw();if(Math.floor(t/150)!==Math.floor((t-dt*1000)/150))readouts();requestAnimationFrame(loop)}
+
+/* ---------- lab data ---------- */
+const KEY='centripetal-lab-rows';const K=['m','M','L0','dh','N','t'];
+let rows=[],isEx=false;
+function exampleRows(){
+  const noise=[1.02,0.98,1.01,0.97,0.99,1.0],Ms=[50,100,150,200,250,300];
+  return Ms.map((M,i)=>{const L=0.60,T=PI2*Math.sqrt(0.025*L/(M/1000*g))*0.975*noise[i];return{m:25,M,L0:40,dh:20,N:10,t:+(10*T).toFixed(2)}});
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({rows,isEx}))}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.rows)){rows=d.rows;isEx=!!d.isEx;return}}catch(e){}rows=exampleRows();isEx=true}
+function derive(r){
+  const m=+r.m/1000,M=+r.M/1000,L=(+r.L0 + +r.dh)/100,T=+r.t/ +r.N;
+  const ok=m>0&&M>0&&L>0&&T>0&&isFinite(T);
+  if(!ok)return{ok:false};
+  const f=1/T,Fc=4*Math.PI**2*m*L/T**2,W=M*g;
+  return{ok:true,m,M,L,dh:+r.dh/100,T,f,v:PI2*L/T,Fc,W,diff:(Fc-W)/W*100};
+}
+function dCells(d){
+  if(!d.ok)return'<td class="d" colspan="7">enter all six values</td>';
+  return[fmt(d.L,3),fmt(d.T,3),fmt(d.f,2),fmt(d.v,2),fmt(d.Fc,3),fmt(d.W,3)].map(x=>`<td class="d">${x}</td>`).join('')+`<td class="${Math.abs(d.diff)>10?'bad':'d'}">${(d.diff>0?'+':'')+fmt(d.diff,1)}%</td>`;
+}
+function renderTable(){
+  $('tb').innerHTML=rows.map((r,i)=>`<tr data-i="${i}"><td>${i+1}</td>${K.map(k=>`<td><input inputmode="decimal" id="c${i}${k}" data-k="${k}" value="${String(r[k]??'').replace(/"/g,'')}" aria-label="${k} row ${i+1}"></td>`).join('')}${dCells(derive(r))}<td><button title="Delete row" data-del="${i}">×</button></td></tr>`).join('');
+  $('exNote').textContent=isEx?'These rows are example data (m = 25 g, L = 0.60 m, M varied). Clear the table to start your own.':'Your data is saved in this browser.';
+  drawGraph();
+}
+$('tb').addEventListener('input',e=>{
+  const inp=e.target;if(!inp.dataset.k)return;const tr=inp.closest('tr'),i=+tr.dataset.i;
+  rows[i][inp.dataset.k]=inp.value;isEx=false;
+  [...tr.querySelectorAll('td')].slice(7).forEach(td=>td.remove());
+  tr.insertAdjacentHTML('beforeend',dCells(derive(rows[i]))+`<td><button title="Delete row" data-del="${i}">×</button></td>`);
+  $('exNote').textContent='Your data is saved in this browser.';save();drawGraph();
+});
+$('tb').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;rows.splice(+b.dataset.del,1);save();renderTable()});
+$('add').onclick=()=>{const p=rows[rows.length-1]||{};rows.push({m:p.m??'',M:'',L0:p.L0??'',dh:'',N:p.N??10,t:''});if(isEx){isEx=false}save();renderTable();$('c'+(rows.length-1)+'M').focus()};
+let clearArmed=false;
+$('clear').onclick=()=>{if(!clearArmed){clearArmed=true;$('clear').textContent='Tap again to clear';setTimeout(()=>{clearArmed=false;$('clear').textContent='Clear table'},3000);return}
+  clearArmed=false;$('clear').textContent='Clear table';rows=[{m:'',M:'',L0:'',dh:'',N:10,t:''}];isEx=false;save();renderTable()};
+$('ex').onclick=()=>{rows=exampleRows();isEx=true;save();renderTable()};
+$('rec').onclick=()=>{
+  const T=PI2/S.w;
+  if(isEx){rows=[];isEx=false}
+  rows=rows.filter(r=>K.some(k=>k!=='N'&&r[k]!==''));
+  rows.push({m:Math.round(S.m*1000),M:Math.round(S.M*1000),L0:+(S.L0*100).toFixed(1),dh:+((S.L-S.L0)*100).toFixed(1),N:10,t:+(10*T).toFixed(2)});
+  save();renderTable();$('rec').textContent='Recorded ✓';setTimeout(()=>$('rec').textContent='Record trial in table',1200);
+};
+$('copy').onclick=async()=>{
+  const head='trial,m_g,M_g,L0_cm,dh_cm,N,t_s,L_m,T_s,f_Hz,v_mps,Fc_N,Mg_N,pct_diff';
+  const lines=rows.map((r,i)=>{const d=derive(r);return[i+1,...K.map(k=>r[k]),...(d.ok?[d.L,d.T,d.f,d.v,d.Fc,d.W,d.diff].map(x=>x.toFixed(4)):['','','','','','',''])].join(',')});
+  const txt=[head,...lines].join('\n');$('csv').value=txt;
+  try{await navigator.clipboard.writeText(txt);$('copy').textContent='Copied ✓';$('csv').hidden=true}
+  catch(e){$('csv').hidden=false;$('csv').select();$('copy').textContent='Select text below and copy'}
+  setTimeout(()=>$('copy').textContent='Copy as CSV',2000);
+};
+
+/* ---------- graph ---------- */
+const V={
+  Fc:{l:'Fc = 4π²mL/T²',u:'N',f:d=>d.Fc},W:{l:'Mg',u:'N',f:d=>d.W},M:{l:'M',u:'kg',f:d=>d.M},iM:{l:'1/M',u:'1/kg',f:d=>1/d.M},
+  m:{l:'m',u:'kg',f:d=>d.m},L:{l:'L',u:'m',f:d=>d.L},iL:{l:'1/L',u:'1/m',f:d=>1/d.L},dh:{l:'Δh',u:'m',f:d=>d.dh},
+  T:{l:'T',u:'s',f:d=>d.T},T2:{l:'T²',u:'s²',f:d=>d.T*d.T},f:{l:'f',u:'rev/s',f:d=>d.f},f2:{l:'f²',u:'rev²/s²',f:d=>d.f*d.f},v2:{l:'v²',u:'m²/s²',f:d=>d.v*d.v}
+};
+const PRE=[
+  {n:'Fc vs Mg',y:'Fc',x:'W',th:()=>1,why:'If Fc = Mg, the slope is 1.'},
+  {n:'f² vs M',y:'f2',x:'M',th:a=>g/(4*Math.PI**2*a.m*a.L),why:'f² = gM/(4π²mL), so slope = g/(4π²mL).'},
+  {n:'T² vs L',y:'T2',x:'L',th:a=>4*Math.PI**2*a.m/(a.M*g),why:'T² = 4π²mL/(Mg), so slope = 4π²m/(Mg).'},
+  {n:'T² vs 1/M',y:'T2',x:'iM',th:a=>4*Math.PI**2*a.m*a.L/g,why:'T² = (4π²mL/g)·(1/M), so slope = 4π²mL/g.'}
+];
+const opts=Object.entries(V).map(([k,v])=>`<option value="${k}">${v.l} (${v.u})</option>`).join('');
+$('ys').innerHTML=opts;$('xs').innerHTML=opts;$('ys').value='Fc';$('xs').value='W';
+$('presets').innerHTML=PRE.map((p,i)=>`<button class="btn" data-p="${i}">${p.n}</button>`).join('');
+$('presets').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=PRE[+b.dataset.p];$('ys').value=p.y;$('xs').value=p.x;drawGraph()};
+['ys','xs','orig'].forEach(id=>$(id).addEventListener('change',drawGraph));
+const gs=$('graph'),gf=$('gfig');
+function nice(lo,hi,n){const span=hi-lo||Math.abs(hi)||1,raw=span/n,p=10**Math.floor(Math.log10(raw)),st=[1,2,2.5,5,10].map(k=>k*p).find(s=>s>=raw);const a=Math.floor(lo/st)*st,b=Math.ceil(hi/st)*st,t=[];for(let v=a;v<=b+st/2;v+=st)t.push(+v.toPrecision(10));return{a,b,t,st}}
+const tf=v=>{const a=Math.abs(v);return a===0?'0':a>=1000||a<0.01?v.toExponential(1):+v.toPrecision(3)+''};
+function drawGraph(){
+  const W=gf.clientWidth,H=gf.clientHeight;if(!W)return;
+  const yk=$('ys').value,xk=$('xs').value,orig=$('orig').checked;
+  const ds=rows.map(derive).filter(d=>d.ok);
+  const pts=ds.map(d=>[V[xk].f(d),V[yk].f(d)]).filter(p=>isFinite(p[0])&&isFinite(p[1]));
+  const ml=W<520?52:64,mr=18,mt=18,mb=52,iw=W-ml-mr,ih=H-mt-mb;
+  let o='';
+  if(pts.length<2){gs.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" font-size="15" fill="var(--mute)">Enter at least two complete rows to graph.</text>`;$('fit').innerHTML='No fit yet.';return}
+  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+  const X=nice(Math.min(0,...xs),Math.max(...xs),W<520?4:6),Yn=nice(Math.min(0,...ys),Math.max(...ys),5);
+  const sx=v=>ml+(v-X.a)/(X.b-X.a)*iw,sy=v=>mt+ih-(v-Yn.a)/(Yn.b-Yn.a)*ih;
+  X.t.forEach((v,i)=>{o+=`<line x1="${sx(v)}" x2="${sx(v)}" y1="${mt}" y2="${mt+ih}" stroke="var(--line)"/>`;if(W>=520||i%2===0)o+=`<text x="${sx(v)}" y="${mt+ih+18}" text-anchor="middle" font-size="13">${tf(v)}</text>`});
+  Yn.t.forEach(v=>{o+=`<line x1="${ml}" x2="${ml+iw}" y1="${sy(v)}" y2="${sy(v)}" stroke="var(--line)"/><text x="${ml-6}" y="${sy(v)+4}" text-anchor="end" font-size="13">${tf(v)}</text>`});
+  o+=`<line x1="${ml}" x2="${ml+iw}" y1="${sy(Math.max(Yn.a,0))}" y2="${sy(Math.max(Yn.a,0))}" stroke="var(--ink)"/><line x1="${sx(Math.max(X.a,0))}" x2="${sx(Math.max(X.a,0))}" y1="${mt}" y2="${mt+ih}" stroke="var(--ink)"/>`;
+  o+=`<text x="${ml+iw/2}" y="${H-10}" text-anchor="middle" font-size="14">${V[xk].l} (${V[xk].u})</text><text transform="translate(14 ${mt+ih/2}) rotate(-90)" text-anchor="middle" font-size="14">${V[yk].l} (${V[yk].u})</text>`;
+  // least squares
+  const n=pts.length,mx=xs.reduce((a,b)=>a+b)/n,my=ys.reduce((a,b)=>a+b)/n;
+  let a,b;
+  if(orig){a=pts.reduce((s,p)=>s+p[0]*p[1],0)/pts.reduce((s,p)=>s+p[0]*p[0],0);b=0}
+  else{const sxx=pts.reduce((s,p)=>s+(p[0]-mx)**2,0),sxy=pts.reduce((s,p)=>s+(p[0]-mx)*(p[1]-my),0);a=sxx?sxy/sxx:NaN;b=my-a*mx}
+  const ssr=pts.reduce((s,p)=>s+(p[1]-(a*p[0]+b))**2,0),sst=pts.reduce((s,p)=>s+(p[1]-my)**2,0),R2=sst?1-ssr/sst:NaN;
+  if(isFinite(a)){const x1=X.a,x2=X.b;o+=`<line x1="${sx(x1)}" y1="${sy(a*x1+b)}" x2="${sx(x2)}" y2="${sy(a*x2+b)}" stroke="var(--car)" stroke-width="2"/>`;}
+  pts.forEach(p=>o+=`<circle cx="${sx(p[0])}" cy="${sy(p[1])}" r="5.5" fill="var(--pru)" stroke="var(--panel)" stroke-width="1.5"/>`);
+  gs.innerHTML=`<clipPath id="cp"><rect x="${ml}" y="${mt}" width="${iw}" height="${ih}"/></clipPath>`+o.replace(/(<line x1="[^"]*" y1="[^"]*" x2="[^"]*" y2="[^"]*" stroke="var\(--car\)")/,'$1 clip-path="url(#cp)"');
+  const p=PRE.find(q=>q.y===yk&&q.x===xk);
+  let h=`<div>Best-fit slope</div><b>${tf(a)}</b> <span style="color:var(--mute)">${V[yk].u}/${V[xk].u}</span><div style="margin-top:6px">Intercept ${orig?'0 (forced)':tf(b)} · R² = ${fmt(R2,3)} · ${n} points</div>`;
+  if(p){const avg={m:ds.reduce((s,d)=>s+d.m,0)/ds.length,L:ds.reduce((s,d)=>s+d.L,0)/ds.length,M:ds.reduce((s,d)=>s+d.M,0)/ds.length};const th=p.th(avg);
+    h+=`<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)">${p.why}<br>Theory (using average m, L, M): <strong>${tf(th)}</strong>. Your slope differs by <strong>${fmt((a-th)/th*100,1)}%</strong>.</div>`}
+  $('fit').innerHTML=h;
+}
+const gro=new ResizeObserver(drawGraph);gro.observe(gf);
+
+load();readSliders();readouts();renderTable();requestAnimationFrame(loop);
+}
+</script>
+
+</body>
+</html>
