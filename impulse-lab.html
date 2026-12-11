@@ -1,0 +1,296 @@
+<title>Cart collision impulse lab</title>
+<meta name="claude:search" content="A virtual physics lab where a cart rolls down a ramp and crashes into wood, foam, rubber, clay or a magnetic bumper while a simulated force sensor draws the force–time graph live in slow motion. Students compare collision time, average and peak force, the area under the curve (impulse) and the cart's change in momentum, and record trials in a table. Resembles a PASCO Capstone impulse-momentum lab.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a lab bench for Honors/AP physics students
+   IDEA the bench + data-acquisition screen: ramp, cart, block, live sensor plot
+   PICTURE the inclined track with cart and block, then the F–t graph drawing as it hits
+   COLOUR white ground, near-black ink, vermilion action, one colour per material on every trace
+   TYPE Sofia Sans Condensed 800 + Instrument Sans
+   LAYOUT laptop: scene across the top, graphs left 2/3, controls and results right; phone: scene, controls, graphs, results */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120d0b);--ink:light-dark(#121212,#f1ece8);--mute:light-dark(#5d5d5d,#b3aaa3);--line:light-dark(#e2e2e2,#352b26);--panel:light-dark(#f6f6f4,#1c1512);--acc:light-dark(#ff4a1c,#ff6a40);--track:light-dark(#9aa3ab,#6c747b);--bench:light-dark(#d9c7a6,#3d3127)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(18px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:800 clamp(34px,4.6vw,52px)/1.02 "Sofia Sans Condensed",sans-serif;letter-spacing:-.02em;margin:0 0 6px}
+h2{font:800 26px/1.1 "Sofia Sans Condensed",sans-serif;letter-spacing:-.01em;margin:0 0 10px}
+.lede{color:var(--mute);margin:0;max-width:68ch}
+.top{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;justify-content:space-between}
+.scene{position:relative;height:clamp(190px,24vw,280px);margin-top:14px;border-radius:10px;overflow:hidden;background:linear-gradient(light-dark(#eef4f8,#18202a),light-dark(#fbfcfd,#14110f))}
+.scene svg{position:absolute;inset:0;width:100%;height:100%}
+.badge{position:absolute;top:10px;left:12px;background:var(--acc);color:#fff;font-weight:600;font-size:13px;padding:3px 10px;border-radius:99px}
+.live{position:absolute;top:10px;right:12px;font-size:14px;background:color-mix(in srgb,var(--bg) 85%,transparent);padding:4px 10px;border-radius:8px;font-variant-numeric:tabular-nums}
+.grid{display:grid;gap:20px;margin-top:20px;grid-template-columns:minmax(0,1fr);grid-template-areas:"ctl" "gr" "res"}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,2fr) minmax(0,1fr);grid-template-areas:"gr ctl" "gr res"}}
+.gr{grid-area:gr}.ctl{grid-area:ctl}.res{grid-area:res}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.fig{position:relative;min-height:300px}
+.fig.v{min-height:150px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.gh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.gh b{font-size:15px}.gh span{font-size:13px;color:var(--mute)}
+.mats{display:grid;grid-template-columns:repeat(auto-fit,minmax(5.6em,1fr));gap:6px;margin:6px 0 14px}
+.mats button{font:600 14px "Instrument Sans",system-ui,sans-serif;min-height:44px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:6px;justify-content:center;padding:4px 6px}
+.mats button i{width:12px;height:12px;border-radius:3px;flex:none}
+.mats button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+label.sl{display:block;font-size:14px;margin-top:10px}
+label.sl span{display:flex;justify-content:space-between}
+label.sl output{font-weight:600;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--acc);height:28px}
+select{font:16px "Instrument Sans",system-ui,sans-serif;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:14px}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;margin-top:8px}
+.chk input{width:18px;height:18px;accent-color:var(--acc)}
+.btns{display:flex;gap:8px;margin-top:16px}
+.btn{font:600 16px "Instrument Sans",system-ui,sans-serif;min-height:46px;padding:0 18px;border-radius:8px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn.go{background:var(--acc);border-color:var(--acc);color:#fff;flex:1}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,.mats button:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 55%,transparent);outline-offset:2px}
+.kv{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:15px;margin:0}
+.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:600;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kv .big{font-size:20px}
+.verdict{margin-top:10px;font-size:14px;padding:8px 10px;border-left:3px solid var(--acc);background:var(--bg)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:nth-child(2),td:nth-child(2){text-align:left}
+th{font-weight:600;color:var(--mute)}
+.empty{color:var(--mute);text-align:center;padding:18px}
+.qs{columns:2 340px;column-gap:40px;padding-left:20px;margin:0}
+.qs li{break-inside:avoid;margin-bottom:10px}
+.note{font-size:13px;color:var(--mute);margin-top:8px}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+
+<div class="band"><div class="wrap">
+  <div class="top">
+    <div><h1>Cart collision impulse lab</h1>
+    <p class="lede">Release the cart from the same mark, stop it with different materials, and compare the area under the force–time graph with the cart's change in momentum.</p></div>
+  </div>
+  <div class="scene" id="scene"><svg id="sv"></svg><div class="badge" id="badge" hidden>Slow motion ×30</div><div class="live" id="live">Ready</div></div>
+
+  <div class="grid">
+    <div class="gr panel">
+      <div class="gh"><b>Force sensor</b><span id="fnote">Force on cart vs time, 0 ms = moment of contact</span></div>
+      <div class="fig" id="ff"><svg id="fs"></svg></div>
+      <div class="gh" style="margin-top:12px"><b>Cart velocity</b><span>toward the block is positive</span></div>
+      <div class="fig v" id="vf"><svg id="vs"></svg></div>
+      <div class="row"><label class="chk" style="margin:0"><input type="checkbox" id="ovl" checked> Overlay earlier runs</label><button class="btn" id="clrG" style="min-height:36px;padding:0 12px;font-size:14px">Clear graph</button></div>
+    </div>
+
+    <div class="ctl panel">
+      <b>Stop the cart with</b>
+      <div class="mats" id="mats"></div>
+      <label class="sl"><span>Release distance from block <output id="dO"></output></span><input type="range" id="d" min="20" max="120" step="5" value="100"></label>
+      <label class="sl"><span>Ramp angle <output id="aO"></output></span><input type="range" id="a" min="0.5" max="5" step="0.1" value="1.3"></label>
+      <label class="sl"><span>Cart + added mass <output id="mO"></output></span><input type="range" id="m" min="0.25" max="1.75" step="0.25" value="1.25"></label>
+      <div class="row"><label for="rate">Sample rate</label><select id="rate"><option value="20">20 Hz</option><option value="100">100 Hz</option><option value="500" selected>500 Hz</option><option value="1000">1000 Hz</option></select></div>
+      <label class="chk"><input type="checkbox" id="slow" checked> Slow motion during the collision</label>
+      <label class="chk"><input type="checkbox" id="neg"> Show force as the real sensor reads it (push = negative)</label>
+      <div class="btns"><button class="btn go" id="go">Release cart</button><button class="btn" id="rst">Reset</button></div>
+    </div>
+
+    <div class="res panel">
+      <b>This run</b>
+      <dl class="kv" id="kv" style="margin-top:8px"></dl>
+      <div class="verdict" id="verdict">Release the cart to collect data.</div>
+    </div>
+  </div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap">
+  <div class="gh"><h2>Data table</h2><span><button class="btn" id="copy" style="min-height:36px;padding:0 12px;font-size:14px">Copy as CSV</button> <button class="btn" id="clrT" style="min-height:36px;padding:0 12px;font-size:14px">Clear table</button></span></div>
+  <div class="scroll"><table><thead><tr><th>#</th><th>Material</th><th>Rate</th><th>v<sub>i</sub> (m/s)</th><th>v<sub>f</sub> (m/s)</th><th>Δt (s)</th><th>F<sub>avg</sub> (N)</th><th>F<sub>peak</sub> (N)</th><th>Area (N·s)</th><th>|mΔv| (N·s)</th><th>% diff</th></tr></thead><tbody id="tb"></tbody></table></div>
+  <p class="note" id="copied">Area is measured from the sampled sensor data, the way Capstone's area tool does it. Velocities come from the cart's wheel encoder. Ramp tilt in the drawing is exaggerated.</p>
+
+  <h2 style="margin-top:28px">Questions</h2>
+  <ol class="qs">
+    <li>Run wood, then foam, from the same release mark. Which quantities change a lot, and which stay about the same?</li>
+    <li>Use F<sub>avg</sub> × Δt to check the area for each run. How close is it?</li>
+    <li>The wood area is larger than the foam area even though the cart had the same speed. Use v<sub>f</sub> to explain why.</li>
+    <li>Switch the sample rate to 20 Hz and repeat a wood run. What happens to the peak force and the area? Why does the real lab use 500 Hz?</li>
+    <li>The magnetic bumper gives the longest collision time. Is it the safest stop for a rider? Use Δp and v<sub>f</sub> in your answer.</li>
+    <li>Double the release distance. Predict how v<sub>i</sub>, Δt and F<sub>peak</sub> will change, then test it.</li>
+    <li>AP: the area and |mΔv| never match exactly, even on clay. What other force acts on the cart during the collision, and how big is its impulse?</li>
+  </ol>
+</div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const MATS={
+  wood:{n:"Wood",c:"#a0612a",k:5400,e:0.17,gap:0,def:"bumper"},
+  foam:{n:"Foam",c:"#e0a100",k:1060,e:0.03,gap:0,def:"block"},
+  rubber:{n:"Rubber",c:"#3b4752",k:4630,e:0.55,gap:0,def:"block"},
+  clay:{n:"Clay",c:"#7d5ba6",k:480,e:0.02,gap:0,def:"block"},
+  magnet:{n:"Magnet",c:"#d7263d",k:540,e:0.85,gap:0.03,def:"gap"}
+};
+const g=9.8,CART=0.18,THR=0.6;
+let mat="wood",run=null,ghosts=[],trials=[],anim=null;
+const state={d:1,a:1.3,m:1.25,rate:500};
+
+$("mats").innerHTML=Object.entries(MATS).map(([k,v])=>`<button data-k="${k}" aria-pressed="${k===mat}"><i style="background:${v.c}"></i>${v.n}</button>`).join('');
+$("mats").onclick=e=>{const b=e.target.closest("button");if(!b||anim)return;mat=b.dataset.k;[...$("mats").children].forEach(x=>x.setAttribute("aria-pressed",x===b));run=null;drawScene(null);};
+function readCtl(){state.d=+$("d").value/100;state.a=+$("a").value;state.m=+$("m").value;state.rate=+$("rate").value;
+  $("dO").textContent=Math.round(state.d*100)+" cm";$("aO").textContent=state.a.toFixed(1)+"°";$("mO").textContent=state.m.toFixed(2)+" kg";
+  const v=Math.sqrt(2*g*Math.sin(state.a*Math.PI/180)*state.d);if(!anim)$("live").textContent=`Predicted impact speed ${v.toFixed(2)} m/s`;}
+["d","a","m","rate"].forEach(id=>$(id).addEventListener("input",()=>{readCtl();if(!anim){run=null;drawScene(null);}}));
+
+function simulate(){
+  const M=MATS[mat],m=state.m,gs=g*Math.sin(state.a*Math.PI/180),k=M.k,k2=k/(M.e*M.e);
+  let s=-state.d,v=0,t=0,ph=0,xm=0,Fm=0,set=0,tc=null,tsep=null;
+  const dt=2e-5,rec={t:[],s:[],v:[],F:[],set:[]};let i=0,tEnd=Infinity;
+  while(t<tEnd&&t<12){
+    const x=s+M.gap-set;let F=0;
+    if(ph===0){if(x>0){ph=1;if(tc===null){tc=t;tEnd=tc+1.4;}}}
+    if(ph===1){F=k*Math.max(x,0);if(v<0){ph=2;xm=x;Fm=k*xm;}}
+    if(ph===2){if(x>xm){ph=1;F=k*x;}else{F=Fm-k2*(xm-x);if(F<=0){F=0;ph=0;set=M.def==="gap"?0:Math.max(0,xm-Fm/k2);if(tsep===null)tsep=t;}}}
+    if(ph===0&&s+M.gap<set-0.02)set*=Math.exp(-dt/0.25);
+    if(i%5===0){rec.t.push(t);rec.s.push(s);rec.v.push(v);rec.F.push(F);rec.set.push(set);}
+    v+=(gs-F/m)*dt;s+=v*dt;t+=dt;i++;
+  }
+  const at=(arr,tt)=>{const j=Math.min(rec.t.length-2,Math.max(0,Math.floor(tt/1e-4)));const f=(tt-rec.t[j])/1e-4;return arr[j]+(arr[j+1]-arr[j])*Math.min(1,Math.max(0,f));};
+  // sensor samples
+  const R=state.rate,ph0=Math.random()/R,smp=[];
+  for(let ts=ph0;ts<rec.t[rec.t.length-1];ts+=1/R){const n=(Math.random()+Math.random()+Math.random()-1.5)*0.12;smp.push([ts,at(rec.F,ts)+n]);}
+  // analysis on first contact group
+  let a0=smp.findIndex(p=>p[0]>tc-0.5/R&&p[1]>THR),grp=[],area=0;
+  if(a0>=0){let j=a0;while(j<smp.length&&smp[j][1]>THR){grp.push(smp[j]);j++;}
+    const sel=smp.slice(Math.max(0,a0-1),j+1);for(let q=1;q<sel.length;q++)area+=(sel[q][0]-sel[q-1][0])*(sel[q][1]+sel[q-1][1])/2;}
+  const vi=at(rec.v,tc-0.004),vf=at(rec.v,(tsep??tc+0.2)+0.004);
+  const Favg=grp.length?grp.reduce((a,p)=>a+p[1],0)/grp.length:0,Fpk=grp.length?Math.max(...grp.map(p=>p[1])):0;
+  return {mat,M,m,rec,at,smp,tc,tsep:tsep??tc+0.2,vi,vf,Favg,Fpk,dT:grp.length/R,area,dp:Math.abs(m*(vf-vi)),R,gs};
+}
+
+/* ---------- scene ---------- */
+const sv=$("sv");
+function drawScene(r,tt){
+  const W=sv.clientWidth,H=sv.clientHeight;if(!W)return;
+  const M=MATS[mat],vis=Math.min(12,Math.max(3,state.a*3.2))*Math.PI/180;
+  const L=1.45,p=(W*0.86)/L/Math.cos(vis);  // px per metre
+  const fx=W*0.86+Math.max(16,W*0.03),fy=H*0.78; // block face on track
+  let s=-state.d,set=0;if(r){const t=Math.min(tt,r.rec.t[r.rec.t.length-1]);s=r.at(r.rec.s,t);set=r.at(r.rec.set,t);}
+  const front=M.def==="bumper"?Math.min(s,0):s;
+  const squish=M.def==="bumper"?Math.min(0.012,Math.max(0,s)):0;
+  const faceAt=M.def==="block"?Math.max(set,s,0):0;
+  const sx=fx-(L-0.08)*p,blockW=0.1*p;
+  const tick=[];for(let c=20;c<=120;c+=20){const X=-c/100*p;tick.push(`<line x1="${X}" y1="2" x2="${X}" y2="9" stroke="var(--mute)"/><text x="${X}" y="22" font-size="12" text-anchor="middle" fill="var(--mute)">${c}</text>`);}
+  const tape=-state.d*p;
+  const cartX=front*p-(M.def==="gap"?M.gap*p:0);
+  const bump=10*(1-squish/0.012*0.6);
+  let block="";
+  if(mat==="wood"){block=`<rect x="0" y="-46" width="${blockW}" height="46" fill="#c58b4e"/>`+[8,18,28,38].map(y=>`<path d="M2 ${-y} q${blockW/2} -5 ${blockW-4} 0" stroke="#8a5523" fill="none" stroke-width="1.4"/>`).join('');}
+  else if(mat==="foam"){const fa=faceAt*p;block=`<path d="M${fa} -46 L${blockW} -46 L${blockW} 0 L${fa} 0 Q${fa*1.6} -23 ${fa} -46Z" fill="#f2c94c"/>`+Array.from({length:22},(_,q)=>`<circle cx="${fa+4+(q*37%(blockW-8||1))}" cy="${-4-(q*13%40)}" r="1.6" fill="#c99a12"/>`).join('');}
+  else if(mat==="rubber"){const fa=faceAt*p;block=`<rect x="12" y="-46" width="${blockW-12}" height="46" fill="#c58b4e"/><path d="M${fa} -40 L12 -40 L12 -6 L${fa} -6 Q${fa*1.7} -23 ${fa} -40Z" fill="#2c343b"/>`;}
+  else if(mat==="clay"){const fa=faceAt*p;block=`<path d="M${fa} -38 Q${blockW*.3} -50 ${blockW} -40 L${blockW} 0 L${fa-2} 0 Q${fa+4} -18 ${fa} -38Z" fill="#9a7bc4"/>`;}
+  else{block=`<rect x="0" y="-46" width="${blockW}" height="46" fill="#7f8a94"/><rect x="0" y="-36" width="7" height="28" fill="#d7263d"/><text x="${blockW/2+3}" y="-18" font-size="12" text-anchor="middle" fill="#fff">N</text>`;}
+  const cw=CART*p,bx=Math.max(47,fx-(L-0.14)*p*Math.cos(vis)),by=fy-(L-0.14)*p*Math.sin(vis)+8;
+  sv.innerHTML=`
+  <rect x="0" y="${fy+8}" width="${W}" height="${H}" fill="var(--bench)"/>
+  <rect x="${bx-45}" y="${by}" width="90" height="${fy+8-by}" fill="#2f5d8a"/><rect x="${bx-45}" y="${by}" width="90" height="5" fill="#e9e3d6"/><rect x="${bx-45}" y="${by+12}" width="90" height="3" fill="#e9e3d6" opacity=".5"/>
+  <g transform="translate(${fx},${fy}) rotate(${vis*180/Math.PI})">
+    <rect x="${-(L-0.06)*p}" y="0" width="${(L-0.06)*p+blockW+8}" height="8" fill="var(--track)"/>
+    <g>${tick.join('')}</g>
+    <rect x="${tape-3}" y="-3" width="6" height="11" fill="#2a7de1"/>
+    <g transform="translate(0,0)">${block}</g>
+    <g transform="translate(${cartX},0)">
+      <rect x="${-bump}" y="-28" width="${bump}" height="16" rx="3" fill="#222"/>
+      <rect x="${-bump-cw+2}" y="-38" width="${cw-2}" height="30" rx="4" fill="#e6e8ea" stroke="#555"/>
+      <rect x="${-bump-cw*0.6}" y="-50" width="${cw*0.45}" height="12" fill="#55606a"/>
+      <rect x="${-bump-14}" y="-32" width="12" height="22" fill="#ff4a1c"/>
+      <circle cx="${-bump-cw*0.8}" cy="-5" r="6" fill="#333"/><circle cx="${-bump-cw*0.25}" cy="-5" r="6" fill="#333"/>
+    </g>
+  </g>`;
+}
+
+/* ---------- graphs ---------- */
+const T0=-20,T1=180;
+function nice(v){const e=10**Math.floor(Math.log10(v)),f=v/e;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*e;}
+function traces(){const list=[];if($("ovl").checked)ghosts.forEach(gh=>{if(gh!==run)list.push({r:gh,old:true});});if(run)list.push({r:run,old:false});return list;}
+function drawF(tt){
+  const svg=$("fs"),W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  const neg=$("neg").checked,sg=neg?-1:1,ml=46,mr=14,mt=14,mb=34,iw=W-ml-mr,ih=H-mt-mb;
+  const list=traces();let fmax=10;list.forEach(o=>{fmax=Math.max(fmax,o.r.Fpk*1.1);});const step=nice(fmax/4),top=Math.ceil(fmax/step)*step;
+  const X=ms=>ml+(ms-T0)/(T1-T0)*iw,Y=f=>neg?mt+(-f/top)*ih*-1+0:mt+ih-(f/top)*ih;
+  const Yv=f=>neg?mt+(f/top)*ih:mt+ih-(f/top)*ih; // f is sensor value with sign applied
+  let o=`<rect x="${ml}" y="${mt}" width="${iw}" height="${ih}" fill="var(--bg)" stroke="var(--line)"/>`;
+  const xs=W<520?40:20;for(let ms=0;ms<=T1;ms+=xs){o+=`<line x1="${X(ms)}" x2="${X(ms)}" y1="${mt}" y2="${mt+ih}" stroke="var(--line)"/><text x="${X(ms)}" y="${H-14}" font-size="12" text-anchor="middle" fill="var(--mute)">${ms}</text>`;}
+  for(let f=0;f<=top+1e-9;f+=step){const yy=Yv(sg*f);o+=`<line x1="${ml}" x2="${ml+iw}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${ml-6}" y="${yy+4}" font-size="12" text-anchor="end" fill="var(--mute)">${+(sg*f).toFixed(1)}</text>`;}
+  o+=`<text x="${ml+iw}" y="${H-1}" font-size="12" text-anchor="end" fill="var(--mute)">time (ms)</text><text x="12" y="${mt+ih/2}" font-size="12" fill="var(--mute)" transform="rotate(-90 12 ${mt+ih/2})" text-anchor="middle">force (N)</text>`;
+  const used=[];
+  list.forEach(({r,old})=>{
+    const lim=old?Infinity:tt;const pts=r.smp.filter(q=>q[0]<=lim&&(q[0]-r.tc)*1000>=T0&&(q[0]-r.tc)*1000<=T1).map(q=>[X((q[0]-r.tc)*1000),Yv(sg*q[1])]);
+    if(!pts.length)return;const col=r.M.c,path=pts.map((q,j)=>(j?"L":"M")+q[0].toFixed(1)+" "+q[1].toFixed(1)).join("");
+    if(!old){const a0=r.smp.findIndex(q=>q[0]>r.tc-0.5/r.R&&q[1]>THR);if(a0>=0){let j=a0;while(j<r.smp.length&&r.smp[j][1]>THR)j++;const sel=r.smp.slice(Math.max(0,a0-1),j+1).filter(q=>q[0]<=lim);if(sel.length>1){o+=`<path d="M${X((sel[0][0]-r.tc)*1000)} ${Yv(0)} ${sel.map(q=>"L"+X((q[0]-r.tc)*1000)+" "+Yv(sg*q[1])).join("")} L${X((sel[sel.length-1][0]-r.tc)*1000)} ${Yv(0)}Z" fill="${col}" opacity=".2"/>`;}}}
+    o+=`<path d="${path}" fill="none" stroke="${col}" stroke-width="${old?1.5:2.5}" opacity="${old?.5:1}" stroke-linejoin="round"/>`;
+    if(!old&&r.R<=500&&W>=420)o+=pts.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="2.2" fill="${col}"/>`).join("");
+    const done=old||tt>=r.tsep+0.02;if(done&&r.Fpk>0){const pk=r.smp.reduce((b,q)=>q[1]>b[1]&&q[0]<r.tsep+0.05?q:b,[0,-1]);const px=X((pk[0]-r.tc)*1000),py=Yv(sg*pk[1]);const lx=Math.min(px+12,ml+iw-120);let ly=py+(neg?16:-6);while(used.some(u=>Math.abs(u[1]-ly)<15&&Math.abs(u[0]-lx)<110))ly+=neg?-15:15;used.push([lx,ly]);
+      o+=`<text x="${lx}" y="${ly}" font-size="13" font-weight="600" fill="${col}" opacity="${old?.75:1}" style="paint-order:stroke;stroke:var(--bg);stroke-width:4px">${r.M.n} ${r.Fpk.toFixed(1)} N</text>`;}
+  });
+  if(run&&tt<run.tc-0.02){o+=`<text x="${ml+iw/2}" y="${mt+ih/2}" font-size="15" text-anchor="middle" fill="var(--mute)">Waiting for contact…</text>`;}
+  if(!run&&!list.length){o+=`<text x="${ml+iw/2}" y="${mt+ih/2}" font-size="15" text-anchor="middle" fill="var(--mute)">Press Release cart to record a collision</text>`;}
+  svg.innerHTML=o;
+}
+function drawV(tt){
+  const svg=$("vs"),W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  const ml=46,mr=14,mt=10,mb=22,iw=W-ml-mr,ih=H-mt-mb,list=traces();
+  let vm=0.4;list.forEach(o=>vm=Math.max(vm,Math.abs(o.r.vi)*1.15));const st=nice(vm/2),top=Math.ceil(vm/st)*st;
+  const X=ms=>ml+(ms-T0)/(T1-T0)*iw,Y=v=>mt+ih/2-(v/top)*ih/2;
+  let o=`<rect x="${ml}" y="${mt}" width="${iw}" height="${ih}" fill="var(--bg)" stroke="var(--line)"/>`;
+  for(let v=-top;v<=top+1e-9;v+=st)o+=`<line x1="${ml}" x2="${ml+iw}" y1="${Y(v)}" y2="${Y(v)}" stroke="${Math.abs(v)<1e-9?"var(--mute)":"var(--line)"}"/><text x="${ml-6}" y="${Y(v)+4}" font-size="12" text-anchor="end" fill="var(--mute)">${+v.toFixed(2)}</text>`;
+  o+=`<text x="${ml+iw}" y="${H-4}" font-size="12" text-anchor="end" fill="var(--mute)">m/s</text>`;
+  list.forEach(({r,old})=>{const lim=old?Infinity:tt;let d="";for(let ms=T0;ms<=T1;ms+=1){const t=r.tc+ms/1000;if(t>lim)break;d+=(d?"L":"M")+X(ms).toFixed(1)+" "+Y(r.at(r.rec.v,t)).toFixed(1);}
+    if(d)o+=`<path d="${d}" fill="none" stroke="${r.M.c}" stroke-width="${old?1.5:2.5}" opacity="${old?.5:1}"/>`;});
+  svg.innerHTML=o;
+}
+
+/* ---------- results ---------- */
+function showResults(r,done){
+  const f=(x,n=2)=>x.toFixed(n);
+  if(!r||!done){$("kv").innerHTML=["Impact speed v<sub>i</sub>","Rebound v<sub>f</sub>","Collision time Δt","Average force","Peak force","Area under F–t","|mΔv|"].map(l=>`<dt>${l}</dt><dd>—</dd>`).join("");return;}
+  const pct=(r.area-r.dp)/r.dp*100;
+  $("kv").innerHTML=`<dt>Impact speed v<sub>i</sub></dt><dd>${f(r.vi)} m/s</dd><dt>Rebound v<sub>f</sub></dt><dd>${f(r.vf)} m/s</dd><dt>Collision time Δt</dt><dd>${f(r.dT,3)} s</dd><dt>Average force</dt><dd>${f(r.Favg,1)} N</dd><dt>Peak force</dt><dd>${f(r.Fpk,1)} N</dd><dt>Area under F–t</dt><dd class="big" style="color:${r.M.c}">${f(r.area,3)} N·s</dd><dt>|mΔv| = |m(v<sub>f</sub> − v<sub>i</sub>)|</dt><dd class="big">${f(r.dp,3)} N·s</dd>`;
+  const bounce=r.vf<-0.02?`It bounced back at ${f(-r.vf)} m/s, so |Δp| is larger than m·v<sub>i</sub> = ${f(r.m*r.vi,3)} N·s.`:`It barely bounced, so |Δp| ≈ m·v<sub>i</sub> = ${f(r.m*r.vi,3)} N·s.`;
+  $("verdict").innerHTML=`Area and momentum change differ by ${f(Math.abs(pct),1)}%. ${bounce}${r.R<100?" At this sample rate the sensor caught only a few points of the spike.":""}`;
+}
+function renderTable(){
+  $("tb").innerHTML=trials.length?trials.map((r,i)=>`<tr><td>${i+1}</td><td><span style="color:${r.M.c}">■</span> ${r.M.n}</td><td>${r.R} Hz</td><td>${r.vi.toFixed(2)}</td><td>${r.vf.toFixed(2)}</td><td>${r.dT.toFixed(3)}</td><td>${r.Favg.toFixed(1)}</td><td>${r.Fpk.toFixed(1)}</td><td>${r.area.toFixed(3)}</td><td>${r.dp.toFixed(3)}</td><td>${((r.area-r.dp)/r.dp*100).toFixed(1)}</td></tr>`).join(""):`<tr><td colspan="11" class="empty">Your runs will appear here.</td></tr>`;
+}
+
+/* ---------- animation ---------- */
+function release(){
+  readCtl();run=simulate();ghosts.push(run);if(ghosts.length>6)ghosts.shift();
+  $("go").disabled=true;$("mats").querySelectorAll("button").forEach(b=>b.disabled=true);
+  let tt=0,last=performance.now();const tEnd=run.tc+1.2;showResults(run,false);$("verdict").textContent="Rolling…";
+  const step=now=>{const real=Math.min(0.05,(now-last)/1000);last=now;
+    const slow=$("slow").checked&&tt>run.tc-0.015&&tt<run.tsep+0.03;$("badge").hidden=!slow;
+    tt+=real*(slow?1/30:1);
+    const v=run.at(run.rec.v,tt),F=run.at(run.rec.F,tt);
+    $("live").textContent=`t = ${tt.toFixed(3)} s · v = ${v.toFixed(2)} m/s · F = ${F.toFixed(1)} N`;
+    drawScene(run,tt);drawF(tt);drawV(tt);
+    if(tt>=run.tsep+0.02&&!run.logged){run.logged=true;trials.push(run);renderTable();showResults(run,true);}
+    if(tt<tEnd)anim=requestAnimationFrame(step);else{anim=null;$("badge").hidden=true;$("go").disabled=false;$("mats").querySelectorAll("button").forEach(b=>b.disabled=false);run.tEndShown=tt;}
+  };
+  anim=requestAnimationFrame(step);
+}
+function cur(){return run?(anim?null:Infinity):0;}
+function redraw(){const tt=run&&!anim?Infinity:0;drawScene(run&&!anim?null:null);if(!anim){drawF(Infinity);drawV(Infinity);}}
+$("go").onclick=release;
+$("rst").onclick=()=>{if(anim){cancelAnimationFrame(anim);anim=null;}$("badge").hidden=true;$("go").disabled=false;$("mats").querySelectorAll("button").forEach(b=>b.disabled=false);run=null;readCtl();drawScene(null);drawF(Infinity);drawV(Infinity);showResults(null);$("verdict").textContent="Release the cart to collect data.";};
+$("clrG").onclick=()=>{ghosts=run?[run]:[];if(!anim){drawF(Infinity);drawV(Infinity);}};
+$("ovl").onchange=()=>{if(!anim){drawF(Infinity);drawV(Infinity);}};
+$("neg").onchange=()=>{$("fnote").textContent=$("neg").checked?"Sensor reads compression as negative, so the spike points down":"Force on cart vs time, 0 ms = moment of contact";if(!anim){drawF(Infinity);drawV(Infinity);}};
+$("clrT").onclick=()=>{trials=[];renderTable();};
+$("copy").onclick=async()=>{const rows=[["Trial","Material","Rate (Hz)","vi (m/s)","vf (m/s)","dt (s)","Favg (N)","Fpeak (N)","Area (N s)","|m dv| (N s)","% diff"],...trials.map((r,i)=>[i+1,r.M.n,r.R,r.vi.toFixed(3),r.vf.toFixed(3),r.dT.toFixed(3),r.Favg.toFixed(2),r.Fpk.toFixed(2),r.area.toFixed(4),r.dp.toFixed(4),((r.area-r.dp)/r.dp*100).toFixed(1)])];
+  try{await navigator.clipboard.writeText(rows.map(r=>r.join(",")).join("\n"));$("copy").textContent="Copied";}catch(e){$("copy").textContent="Copy blocked";}setTimeout(()=>$("copy").textContent="Copy as CSV",1600);};
+const ro=new ResizeObserver(()=>{if(!anim){drawScene(null);drawF(Infinity);drawV(Infinity);}});
+[$("scene"),$("ff"),$("vf")].forEach(el=>ro.observe(el));
+readCtl();renderTable();showResults(null);
+}
+</script>
