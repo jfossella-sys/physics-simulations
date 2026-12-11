@@ -1,0 +1,449 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Capacitive touch lab</title>
+<meta name="claude:search" content="An interactive physics simulation of a capacitive phone touchscreen. Students pick an object such as a bare finger, a glove, a stylus, a hot dog or a coin, press it on a drawn phone, and watch a parallel-plate capacitor model charge and discharge in slow motion. Readouts, a scope trace and a data table with a capacitance graph let them collect and plot measurements.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, a classroom lab instrument
+   IDEA a lab bench: the phone on the left, the capacitor it hides drawn large on the right, a scope and a notebook below
+   PICTURE the live parallel-plate capacitor: object plate, glass and glove layers, electrode, charges and field lines pulsing
+   COLOUR white bench, near-black ink, + charges red, - charges blue, glass pale cyan, deep teal for controls
+   TYPE Archivo 800 + Inter
+   LAYOUT laptop: object tray and sliders across the top, phone 280px left and capacitor right; phone: tray, phone, capacitor stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1114);--ink:light-dark(#14171c,#e9edf1);--mut:light-dark(#5a636e,#9ea8b3);--line:light-dark(#dde2e8,#2a3038);--panel:light-dark(#f3f5f7,#161a1f);--acc:light-dark(#0b5d63,#62c6cb);--pos:light-dark(#d23a22,#ff7a5c);--neg:light-dark(#2350c8,#7ea3ff);--glass:light-dark(#d4edf3,#1b3a44);--ok:light-dark(#12793f,#4fd18a);--bad:light-dark(#b8321c,#ff7a5c);--warn:light-dark(#9a6200,#f2b544);--plate:light-dark(#8a96a3,#7d8995);--steal:light-dark(#e2740b,#ffaa3b)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(18px,3vw,36px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:800 clamp(32px,4.4vw,48px)/1.05 Archivo,Inter,sans-serif;letter-spacing:-.02em;margin:0 0 8px}
+h2{font:800 22px/1.15 Archivo,Inter,sans-serif;letter-spacing:-.01em;margin:0 0 6px}
+.lede{color:var(--mut);max-width:68ch;margin:0}
+.tray{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 12px}
+.chip{display:flex;align-items:center;gap:8px;min-height:40px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);font:500 14px Inter,sans-serif;cursor:pointer}
+.chip:hover{border-color:var(--acc)}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.chip i{width:14px;height:14px;border-radius:50%;flex:none;border:1px solid #0003}
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px 24px;align-items:center;padding:14px 16px;background:var(--panel);border-radius:12px}
+.ctrls label{display:grid;gap:2px;font-size:14px;color:var(--mut)}
+.ctrls label b{color:var(--ink);font-weight:600}
+input[type=range]{width:100%;accent-color:var(--acc);height:28px}
+.toggles{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px}
+.toggles label{display:flex;align-items:center;gap:6px;color:var(--ink)}
+.toggles input{width:18px;height:18px;accent-color:var(--acc)}
+.stage{display:grid;grid-template-columns:280px minmax(0,1fr);gap:24px;margin-top:20px;align-items:start}
+.phone{width:280px;height:560px;border-radius:44px;background:#16181b;padding:14px;box-shadow:inset 0 0 0 2px #3a3e44,0 1px 0 #0002}
+.phone canvas{width:100%;height:100%;border-radius:32px;display:block;touch-action:none;cursor:crosshair;background:#fafbfc}
+.hint{font-size:14px;color:var(--mut);margin:10px 0 0;text-align:center}
+.panel{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg)}
+.panel-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline}
+.seg{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;margin-top:10px}
+.seg button{border:0;background:none;min-height:36px;padding:6px 14px;border-radius:999px;font:600 14px Inter,sans-serif;color:var(--mut);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--bg)}
+.say{margin:10px 0 4px;padding:10px 14px;border-left:4px solid var(--steal);border-radius:0;background:color-mix(in srgb,var(--steal) 10%,transparent);font-size:15px;min-height:4.8em}
+.status{font:600 14px Inter,sans-serif;padding:4px 12px;border-radius:999px;white-space:nowrap}
+.s-ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.s-bad{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+.s-warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+#cap{width:100%;height:430px;display:block}
+#scope{width:100%;height:130px;display:block;border-top:1px solid var(--line);margin-top:6px}
+.layers{font-size:14px;color:var(--mut);margin:4px 0 0}
+.note{margin:6px 0 0;font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:12px}
+.stat{background:var(--panel);border-radius:10px;padding:8px 12px}
+.stat span{display:block;font-size:13px;color:var(--mut)}
+.stat b{font:800 22px/1.2 Archivo,Inter,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.meter{position:relative;height:8px;background:var(--line);border-radius:4px;margin-top:6px}
+.meter i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--acc)}
+.meter em{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+details{margin-top:12px;font-size:15px}
+summary{cursor:pointer;font-weight:600;color:var(--acc)}
+.math{font-variant-numeric:tabular-nums;overflow-wrap:anywhere;margin:8px 0 0}
+.data{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;margin-top:8px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+button.b{min-height:40px;padding:6px 14px;border-radius:8px;border:1px solid var(--acc);background:var(--bg);color:var(--acc);font:600 14px Inter,sans-serif;cursor:pointer}
+button.b.main{background:var(--acc);color:var(--bg)}
+button.b:active{transform:translateY(1px)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--mut);font-size:13px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{font-size:13px;color:var(--mut)}
+.fig{position:relative;min-height:320px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,sans-serif;fill:var(--mut);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.small{font-size:14px;color:var(--mut)}
+@media(max-width:860px){.data{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:680px){.stage{grid-template-columns:minmax(0,1fr)}.phone{width:240px;height:480px;margin:0 auto}#cap{height:410px}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+</style>
+
+<div class="band"><div class="wrap">
+  <h1>Capacitive touch lab</h1>
+  <p class="lede">Pick an object, then press on the phone. The drawing on the right is the capacitor your touch creates: the object is one plate, the electrode under the glass is the other, and everything in between is the insulator.</p>
+
+  <div class="tray" id="tray" role="group" aria-label="Touch object"></div>
+
+  <div class="ctrls">
+    <label for="tS">Insulating layer thickness <b id="tV">0 mm</b><input id="tS" type="range" min="0" max="10" step="0.05" value="0"></label>
+    <label for="aS">Contact area <b id="aV">50 mm²</b><input id="aS" type="range" min="5" max="300" step="1" value="50"></label>
+    <div class="toggles">
+      <label><input type="checkbox" id="rest" checked>Leave object on screen</label>
+      <label><input type="checkbox" id="slow" checked>Slow motion</label>
+      <label><input type="checkbox" id="grid" checked>Show sensor grid</label>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div>
+      <div class="phone"><canvas id="ph" aria-label="Phone screen. Press or drag to touch it with the selected object."></canvas></div>
+      <p class="hint">Press or drag on the screen. Ink appears only when the phone detects a touch.</p>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2 id="objName">Bare finger on glass</h2><span class="status s-ok" id="status">Touch detected</span></div>
+      <div class="seg" id="view" role="group" aria-label="View"><button data-v="mutual" aria-pressed="true">Field-stealing view</button><button data-v="plate" aria-pressed="false">Capacitor view</button></div>
+      <p class="say" id="say" aria-live="polite"></p>
+      <canvas id="cap" aria-label="Animated parallel-plate capacitor model of the touch"></canvas>
+      <p class="layers" id="legend"></p>
+      <p class="layers" id="layers"></p>
+      <p class="note" id="note"></p>
+      <div class="stats">
+        <div class="stat"><span>Capacitance C</span><b id="cV">5.63 pF</b></div>
+        <div class="stat"><span>Effective gap d/κ</span><b id="dV">0.079 mm</b></div>
+        <div class="stat"><span>Path to ground</span><b id="gV">Your body</b></div>
+        <div class="stat"><span>Sense signal drop</span><b id="sV">30%</b><div class="meter"><i id="mI"></i><em id="mT"></em></div></div>
+      </div>
+      <canvas id="scope" aria-label="Scope trace of the sense line pulses"></canvas>
+      <p class="small" id="scopeCap">Sense line, slowed to about 1 pulse per second. A real controller pulses each line hundreds of thousands of times per second. A touch counts when the pulses fall below the dashed line.</p>
+      <details><summary>Show the math</summary><p class="math" id="math"></p></details>
+    </div>
+  </div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap">
+  <h2>Data notebook</h2>
+  <p class="small">Record a measurement for the object and settings shown above. Five sample rows are loaded so the graph has points; clear them to start fresh.</p>
+  <div class="btns">
+    <button class="b main" id="rec">Record measurement</button>
+    <button class="b" id="inv">Plot against 1/d</button>
+    <button class="b" id="copy">Copy as CSV</button>
+    <button class="b" id="clr">Clear data</button>
+    <button class="b" id="clrInk">Clear phone ink</button>
+  </div>
+  <div class="data">
+    <div class="scroll"><table><thead><tr><th>Object</th><th class="n">Layer (mm)</th><th class="n">A (mm²)</th><th class="n">C (pF)</th><th class="n">Drop</th><th>Touch?</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div class="fig" id="fig"><svg id="plot" role="img" aria-label="Graph of effective capacitance against effective gap"></svg></div>
+  </div>
+</div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const E0=8.854e-3,GL=0.55,KG=7,THR=12.5,LO=10.5,HI=14.5;
+const MATS=[
+{id:'finger',name:'Bare finger',color:'#e7b08f',cond:1,A:50,g:1,note:'Skin is a conductor, and your body gives the charge somewhere to go.'},
+{id:'tglove',name:'Touchscreen glove',color:'#3d4752',cond:1,A:45,g:1,note:'Conductive thread links your skin to the glass, so the glove becomes part of the top plate.'},
+{id:'latex',name:'Thin latex glove',color:'#efe0b2',k:3,t:0.12,A:50,g:1,layer:'latex',note:'The field passes through the latex. It adds so little distance that C stays above the threshold.'},
+{id:'cotton',name:'Cotton glove',color:'#e6e0d3',k:1.6,t:1,A:55,g:1,layer:'cotton',note:'The field passes through the cotton. The problem is the extra millimetre of distance between the plates.'},
+{id:'leather',name:'Leather glove',color:'#7a4a2c',k:3,t:1.2,A:55,g:1,layer:'leather',note:'A higher κ helps a little, but the thickness still pushes C under the threshold.'},
+{id:'wool',name:'Wool mitten',color:'#b33a3a',k:1.4,t:2,A:60,g:1,layer:'wool',note:'Thick and mostly air: the biggest gap of all the gloves.'},
+{id:'nail',name:'Fingernail',color:'#f1d6cb',k:3,t:0.8,A:15,g:1,layer:'nail',note:'Nail is an insulator, so the conductive finger sits behind it, and the contact area is small.'},
+{id:'cstylus',name:'Capacitive stylus',color:'#2b2b2b',cond:1,A:30,g:1,note:'A conductive rubber tip, connected through the metal barrel to your hand.'},
+{id:'pstylus',name:'Plastic stylus',color:'#6c7ae0',k:3,t:8,A:20,g:1,layer:'plastic',note:'All insulator: the nearest conductor, your hand, is centimetres from the glass.'},
+{id:'hotdog',name:'Hot dog',color:'#c4553a',cond:1,A:70,g:0.9,note:'Salty and wet inside, so it conducts, and your hand connects it to your body.'},
+{id:'coin',name:'Coin on its own',color:'#c9a24a',cond:1,A:300,g:0.03,note:'Metal, but floating. Charge only shifts inside the coin, so almost none is drawn away.'},
+{id:'coinf',name:'Coin + finger',color:'#c9a24a',cond:1,A:300,g:1,note:'Touch the coin and its big area joins your body: a large capacitor.'},
+{id:'drop',name:'Water drop',color:'#59a8e8',cond:1,A:40,g:0.35,note:'Water conducts and spreads out, so it can cause a weak, flickering "ghost" touch.'}];
+const KIND={finger:'point',tglove:'point',latex:'point',cotton:'point',leather:'point',wool:'point',nail:'point',hotdog:'press',coinf:'press',cstylus:'hold',pstylus:'hold'};
+const S={view:'mutual',m:MATS[0],t:0,A:50,touch:{x:.5,y:.45,on:true},down:false,strokes:[],stroke:null,rows:[],inv:false,hist:[]};
+
+function calc(m=S.m,t=S.t,A=S.A){
+  const d=GL/KG+(m.cond?0:t/m.k);const C=E0*A/d;const Ce=C*m.g;const drop=40*(1-Math.exp(-Ce/4));
+  const st=drop>=HI?'ok':drop>=LO?'warn':'bad';return{d,C,Ce,drop,st};
+}
+const LBL={ok:'Touch detected',warn:'Flickers',bad:'No touch'};
+const gnd=g=>g>=.85?'Your body':g>=.2?'Weak':'Floating';
+const fx=(v,n)=>v.toFixed(n);
+
+const tray=$('#tray');
+tray.innerHTML=MATS.map(m=>`<button class="chip" data-id="${m.id}" aria-pressed="${m===S.m}"><i style="background:${m.color}"></i>${m.name}</button>`).join('');
+tray.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;setMat(MATS.find(m=>m.id===b.dataset.id))});
+function setMat(m){S.m=m;S.t=m.cond?0:m.t;S.A=m.A;$('#tS').value=S.t;$('#aS').value=S.A;
+  tray.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===m.id));
+  $('#tS').disabled=!!m.cond;ui()}
+$('#tS').addEventListener('input',e=>{S.t=+e.target.value;ui()});
+$('#aS').addEventListener('input',e=>{S.A=+e.target.value;ui()});
+$('#view').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.view=b.dataset.v;$('#view').querySelectorAll('button').forEach(q=>q.setAttribute('aria-pressed',q===b));ui()});
+$('#rest').addEventListener('change',e=>{if(e.target.checked)S.touch.on=true;else if(!S.down)S.touch.on=false;ui()});
+
+function ui(){
+  const m=S.m,r=calc(),on=S.touch.on;
+  $('#tV').textContent=m.cond?'none (conductor)':fx(S.t,2)+' mm';
+  $('#aV').textContent=S.A+' mm²';
+  $('#objName').textContent=m.name+(on?' on glass':' (lifted)');
+  const st=on?r.st:'bad',el=$('#status');el.textContent=on?LBL[st]:'Not touching';el.className='status s-'+st;
+  $('#layers').textContent='Between the plates: cover glass 0.55 mm (κ 7)'+(m.cond?'':` + ${m.layer} ${fx(S.t,2)} mm (κ ${m.k})`);
+  $('#note').textContent=m.note;
+  $('#legend').textContent=S.view==='mutual'?'Grey lines: field that still reaches the sense electrode. Orange arrows: field lines the conductor steals, with their charge drained to ground. Orange dashes: where each stolen line would have gone. Field lines pass straight through insulators like glass and fabric.':'Orange lines: the electric field reaching across the glass. Blue dots: electrons moving through your arm and the wire. No electron ever crosses the glass.';
+  $('#cV').textContent=fx(r.C,r.C<1?3:2)+' pF';
+  $('#dV').textContent=fx(r.d,3)+' mm';
+  $('#gV').textContent=gnd(m.g);
+  const dr=on?r.drop:0;$('#sV').textContent=fx(dr,1)+'%';
+  $('#mI').style.width=(dr/40*100)+'%';$('#mT').style.left=(THR/40*100)+'%';
+  $('#mI').style.background=`var(--${on?r.st:'bad'})`;
+  $('#math').innerHTML=`C = ε₀A ÷ (d<sub>glass</sub>/κ<sub>glass</sub>${m.cond?'':' + d<sub>layer</sub>/κ<sub>layer</sub>'})<br>= (8.85×10⁻¹² F/m)(${S.A}×10⁻⁶ m²) ÷ (${fx(r.d,3)}×10⁻³ m) = <b>${fx(r.C,2)} pF</b>`+
+   (m.g<1?`<br>Only part of the charge has a path to ground (factor ${m.g}), so the effective C is ${fx(r.Ce,2)} pF.`:'')+
+   `<br>Q = CV: with a 3 V pulse, Q = ${fx(r.Ce*3,1)} pC on each plate.`;
+}
+
+const pal={};
+const probe=document.createElement('span');probe.style.display='none';document.body.append(probe);
+function readPal(){for(const k of['bg','ink','mut','line','panel','acc','pos','neg','glass','ok','bad','warn','plate','steal']){probe.style.color=`var(--${k})`;pal[k]=getComputedStyle(probe).color}}
+function fit(c){const r=c.getBoundingClientRect(),d=devicePixelRatio||1;const w=Math.round(r.width),h=Math.round(r.height);
+  if(c.width!==w*d||c.height!==h*d){c.width=w*d;c.height=h*d}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return[x,w,h]}
+
+const per=()=>$('#slow').checked?1.2:0.06;
+function V(t){const P=per(),ph=(t%P)/P,ta=.1;return ph<.5?1-Math.exp(-ph/ta):Math.exp(-(ph-.5)/ta)*(1-Math.exp(-.5/ta))}
+function noise(i){const s=Math.sin(i*12.9898)*43758.5453;return(s-Math.floor(s)-.5)*3.2}
+
+/* phone */
+const ph=$('#ph');
+function pos(e){const r=ph.getBoundingClientRect();return{x:Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),y:Math.min(1,Math.max(.1,(e.clientY-r.top)/r.height))}}
+ph.addEventListener('pointerdown',e=>{ph.setPointerCapture(e.pointerId);S.down=true;Object.assign(S.touch,pos(e),{on:true});S.stroke=null;ui()});
+ph.addEventListener('pointermove',e=>{if(S.down)Object.assign(S.touch,pos(e))});
+const up=()=>{if(!S.down)return;S.down=false;S.stroke=null;if(!$('#rest').checked){S.touch.on=false;ui()}};
+ph.addEventListener('pointerup',up);ph.addEventListener('pointercancel',up);
+
+function drawPhone(det,r){
+  const[x,w,h]=fit(ph);x.fillStyle='#fafbfc';x.fillRect(0,0,w,h);
+  x.fillStyle='#1b1e22';x.font='600 13px Inter,sans-serif';x.fillText('9:41',24,26);
+  x.beginPath();x.roundRect(w/2-40,12,80,20,10);x.fill();
+  x.font='800 22px Archivo,Inter,sans-serif';x.fillText('Sketch',20,64);
+  const mm=w/70,top=80,bot=h-58;
+  if($('#grid').checked){const cols=6,rows=11,cw=w/cols,rh=(bot-top)/rows,tx=S.touch.x*w,ty=S.touch.y*h,sig=14+Math.sqrt(S.A/Math.PI)*mm;
+    for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){const cx=(i+.5)*cw,cy=top+(j+.5)*rh;
+      const v=S.touch.on?r.drop/40*Math.exp(-((cx-tx)**2+(cy-ty)**2)/(2*sig*sig)):0;
+      if(v>.01){x.fillStyle=`rgba(240,130,20,${Math.min(.85,v*1.4)})`;x.fillRect(i*cw+1,cy-rh/2+1,cw-2,rh-2)}}
+    x.strokeStyle='rgba(30,140,150,.28)';x.lineWidth=1;
+    for(let i=0;i<=cols;i++){x.beginPath();x.moveTo(i*cw,top);x.lineTo(i*cw,bot);x.stroke()}
+    for(let j=0;j<=rows;j++){x.beginPath();x.moveTo(0,top+j*rh);x.lineTo(w,top+j*rh);x.stroke()}}
+  x.strokeStyle='#1d2a6b';x.lineWidth=4;x.lineCap=x.lineJoin='round';
+  for(const s of S.strokes){x.beginPath();s.forEach((p,i)=>i?x.lineTo(p.x*w,p.y*h):x.moveTo(p.x*w,p.y*h));if(s.length===1)x.lineTo(s[0].x*w+.1,s[0].y*h);x.stroke()}
+  if(S.touch.on){const rr=Math.max(4,Math.sqrt(S.A/Math.PI)*mm);x.globalAlpha=.55;x.fillStyle=S.m.color;
+    x.beginPath();x.arc(S.touch.x*w,S.touch.y*h,rr,0,7);x.fill();x.globalAlpha=1;x.strokeStyle='#0005';x.lineWidth=1;x.stroke()}
+  x.fillStyle='#eef0f3';x.fillRect(0,h-48,w,48);x.fillStyle=det?'#12793f':'#5a636e';x.font='600 13px Inter,sans-serif';
+  x.fillText(det?`Phone sees: touch at (${Math.round(S.touch.x*1170)}, ${Math.round(S.touch.y*2532)})`:'Phone sees: nothing',18,h-20);
+}
+
+/* capacitor */
+const say=txt=>{if(say.t!==txt){say.t=txt;$('#say').textContent=txt}};
+const GLOVE=new Set(['tglove','latex','cotton','leather','wool']);
+const PLATE1={finger:'your fingertip',tglove:'conductive glove tip',latex:'fingertip inside the glove',cotton:'fingertip inside the glove',leather:'fingertip inside the glove',wool:'fingertip inside the mitten',nail:'fingertip behind the nail',cstylus:'conductive rubber tip',pstylus:'your hand',hotdog:'the hot dog',coin:'the coin',coinf:'the coin',drop:'the water drop'};
+function drawCap(t,r){
+  const[x,w,h]=fit($('#cap'));const P=pal;x.clearRect(0,0,w,h);
+  const m=S.m,on=S.touch.on,v=$('#slow').checked?V(t):.65,wide=w>=640,TP=20,pmm=130;
+  const bw=wide?Math.min(w-340,380):Math.min(w*.7,420),cx=wide?(w-250)/2+10:w/2,baseY=h-74;
+  const glassPx=GL*pmm,room=baseY-glassPx-TP-104,lift=on?0:56;
+  const raw=m.cond?0:S.t*pmm,layerPx=Math.min(raw,room-lift),broken=raw>layerPx+.5;
+  const K=KIND[m.id],SK='#e7b08f',GLV=GLOVE.has(m.id);
+  const blob=(X,Y,W,H,R,c)=>{x.fillStyle=c;x.beginPath();x.roundRect(X,Y,W,H,R);x.fill()};
+  const dk=(hx,a)=>{const n=parseInt(hx.slice(1),16),f=v=>Math.round(v*(1-a));return`rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`};
+  x.fillStyle=P.glass;x.fillRect(cx-bw/2-30,baseY-glassPx,bw+60,glassPx);
+  x.fillStyle=P.mut;x.font='13px Inter,sans-serif';x.textAlign='left';x.fillText('Cover glass',cx-bw/2-24,baseY-glassPx/2+4.5);
+  let pw=Math.max(18,bw*.6*Math.sqrt(S.A/300));if(GLV)pw=Math.min(pw,72);
+  const gTop=baseY-glassPx-lift,lyTop=gTop-layerPx,plY=lyTop-TP;
+  const MU=S.view==='mutual',NA=11,fbH=baseY-(plY+TP),hmax=glassPx+50,sp=Math.min(bw*.28,110);
+  const arcs=[...Array(NA)].map((_,k)=>{const f=k/(NA-1),hh=12+(hmax-12)*f**1.6;return{a:18+(sp+26)*f,h:hh,reach:on&&hh>fbH,st:false}});
+  const nSt=Math.round(arcs.filter(q=>q.reach).length*m.g);{let c=0;for(let k=NA-1;k>=0;k--)if(arcs[k].reach&&c<nSt){arcs[k].st=true;c++}}
+  const slow=$('#slow').checked,Pp=per(),phs=(t%Pp)/Pp,vv=V(t),D=on?(MU?nSt*20:Math.min(r.Ce,9)*14):0,gap=24;
+  const fl=!slow||!on||!K||D<1?'':phs<.5?(vv<.97?'electrons flowing in ↓':''):(vv>.03?'electrons flowing out ↑':'');
+  const flow=(x0,y0,y1)=>{if(!slow||D<1)return;x.fillStyle=P.neg;const off=((vv*D)%gap+gap)%gap;
+    for(let y=y0+off;y<y1;y+=gap){x.beginPath();x.arc(x0,y,4,0,7);x.fill()}};
+  const body=(X,Y)=>{if(X>84){x.fillStyle=P.mut;x.font='13px Inter,sans-serif';x.textAlign='right';x.fillText('Your body',X,Y);x.fillText('(ground)',X,Y+17);
+    if(fl&&X>160){x.fillStyle=P.neg;x.font='600 13px Inter,sans-serif';x.fillText(fl,X,Y+38)}}};
+  let fw=0;
+  const point=(T,col,bottom)=>{fw=GLV?pw+12:Math.min(70,Math.max(28,K==='press'?pw*.4:pw*.66));
+    const Q=T-34,u=fw,L=cx-u/2,c=u*.58,ink='rgba(45,28,20,.32)',bare=!GLV,NL='#f7ddd2',pr=L+u+3*c+4;
+    const base=col,sh=f=>{x.fillStyle=col;x.beginPath();f();x.fill()};
+    const rb=(X,Y,W,H,R,fc)=>{const k=col;if(fc)col=fc;sh(()=>x.roundRect(X,Y,W,H,R));col=k};
+    rb(L+.1*u,-10,pr-L-.25*u,Q-185,0,dk(base,.07));
+    rb(L-.3*u,Q-222,pr-L+.3*u,106,[34,30,20,20],dk(base,.07));
+    col=dk(base,.13);sh(()=>{x.moveTo(L-.15*u,Q-206);x.bezierCurveTo(L-.95*u,Q-204,L-1.05*u,Q-142,L-.6*u,Q-128);x.bezierCurveTo(L-.32*u,Q-120,L+.02*u,Q-126,L+.14*u,Q-142);x.lineTo(L+.12*u,Q-188);x.closePath()});col=base;
+    if(bare)rb(L-.68*u,Q-150,Math.max(.36*u,11),Math.max(.24*u,8),4,NL);
+    for(let i=0;i<3;i++){const X=L+u+2+i*(c+1),B=Q-70-i*13;rb(X,Q-128,c,B-Q+128,[c*.4,c*.4,c*.42,c*.42],dk(base,.17));
+      if(bare)rb(X+c*.27,Q-121,c*.46,Math.min(c*.36,16),[4,4,6,6],NL)}
+    const rr=GLV?8:u*.42;rb(L,Q-160,u,(bottom??T)-Q+160,[8,8,rr,rr]);
+    if(bare){x.strokeStyle=ink;x.lineWidth=1.5;for(const yy of[T-124,T-102]){x.beginPath();x.arc(L+u/2,yy+u*.16,u*.16,Math.PI*1.2,Math.PI*1.8);x.stroke()}
+      const nh=Math.min(u*.5,40);rb(L+u*.24,T-nh-6,u*.52,nh,[u*.1,u*.1,u*.22,u*.22],NL)}
+    body(L-u-10,Math.max(26,Q-192))};
+  const fist=(bot,col,sw)=>{const f=sw+44,L=cx-sw/2-14,ty=bot-56;
+    blob(L+8,-10,f-16,ty+24,0,dk(col,.07));blob(L,ty,f,56,14,col);
+    for(let i=0;i<3;i++)blob(L-12,ty+5+i*16,24,16,8,dk(col,.15));body(L-22,ty+22)};
+  if(K==='point')point(plY,GLV?m.color:SK,GLV?gTop:plY);
+  else if(K==='press')point(m.id==='hotdog'?plY-6:plY,SK);
+  else if(m.id==='cstylus'){blob(cx-8,plY-70,16,72,3,'#9aa3ad');fist(plY-58,SK,16)}
+  else if(m.id==='pstylus')fist(plY+TP,SK,Math.max(20,pw-30));
+  if(K)flow(cx,0,plY-3);
+  const lw=GLV?pw:pw+20;
+  if(layerPx>0){x.save();x.beginPath();x.rect(cx-lw/2,lyTop,lw,layerPx);x.clip();x.fillStyle=GLV?P.bg:m.color;x.globalAlpha=GLV?.55:.45;x.fill();
+    x.globalAlpha=.5;x.strokeStyle=P.ink;x.lineWidth=1;for(let k=-300;k<lw+340;k+=9){x.beginPath();x.moveTo(cx-lw/2+k,lyTop);x.lineTo(cx-lw/2+k-layerPx,lyTop+layerPx);x.stroke()}x.restore();
+    if(broken){const by=lyTop+layerPx/2;x.fillStyle=P.bg;x.fillRect(cx-lw/2-4,by-5,lw+8,10);x.strokeStyle=P.ink;x.beginPath();x.moveTo(cx-lw/2-4,by-5);x.lineTo(cx+lw/2+4,by-5);x.moveTo(cx-lw/2-4,by+5);x.lineTo(cx+lw/2+4,by+5);x.stroke()}}
+  if(MU){
+    const dL=cx-sp-44,dR=cx-12,sL=cx+12,sR=cx+sp+44,FC=P.acc,ST=P.steal,al=.3+.7*v;
+    x.fillStyle=P.plate;x.fillRect(dL,baseY,dR-dL,TP);x.fillRect(sL,baseY,sR-sL,TP);
+    x.strokeStyle=P.plate;x.lineWidth=3;x.beginPath();x.moveTo(dL+6,baseY+TP);x.lineTo(dL+6,h);x.moveTo(sR-6,baseY+TP);x.lineTo(sR-6,h);x.stroke();
+    x.fillStyle=P.mut;x.font='13px Inter,sans-serif';x.textAlign='left';x.fillText(wide?'Drive (pulsed)':'Drive',dL+14,baseY+TP+22);x.textAlign='right';x.fillText(wide?'Sense (measured)':'Sense',sR-14,baseY+TP+22);
+    const pc=(K==='point'&&m.id!=='tglove')||m.id==='pstylus'?SK:m.color;
+    if(m.id==='hotdog')blob(cx-pw/2,plY-6,pw,TP+6,11,pc);else blob(cx-pw/2,plY,pw,TP,3,pc);
+    const sg=(X,Y,c,plus)=>{x.fillStyle=c;x.beginPath();x.arc(X,Y,6,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.moveTo(X-3,Y);x.lineTo(X+3,Y);if(plus){x.moveTo(X,Y-3);x.lineTo(X,Y+3)}x.stroke()};
+    const sts=arcs.filter(q=>q.st);let si=0;
+    for(const a of arcs){x.globalAlpha=al;
+      if(!a.st){x.strokeStyle=P.mut;x.lineWidth=1.5;x.globalAlpha=al*.45;x.beginPath();x.ellipse(cx,baseY,a.a,a.h,0,Math.PI,2*Math.PI);x.stroke();
+        x.globalAlpha=1;sg(cx+a.a,baseY-1,P.neg,0)}
+      else{const xf=cx-pw/2+pw*(si+.5)/sts.length,ye=plY+TP;si++;
+        x.globalAlpha=al*.4;x.strokeStyle=ST;x.lineWidth=1.5;x.setLineDash([4,5]);x.beginPath();x.ellipse(cx,baseY,a.a,a.h,0,Math.PI,2*Math.PI);x.stroke();x.setLineDash([]);
+        x.globalAlpha=al;x.lineWidth=4;x.beginPath();x.moveTo(cx-a.a,baseY);x.bezierCurveTo(cx-a.a,baseY-fbH*.95,xf,ye+fbH*.5,xf,ye);x.stroke();
+        const B=[cx-a.a,baseY,cx-a.a,baseY-fbH*.95,xf,ye+fbH*.5,xf,ye],bz=(u,i)=>{const q=1-u;return q*q*q*B[i]+3*q*q*u*B[i+2]+3*q*u*u*B[i+4]+u*u*u*B[i+6]};
+        const chev=(u,sz)=>{const X=bz(u,0),Y=bz(u,1),dx=bz(Math.min(1,u+.01),0)-bz(Math.max(0,u-.01),0),dy=bz(Math.min(1,u+.01),1)-bz(Math.max(0,u-.01),1),L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;
+          x.beginPath();x.moveTo(X-ux*sz-uy*sz,Y-uy*sz+ux*sz);x.lineTo(X,Y);x.lineTo(X-ux*sz+uy*sz,Y-uy*sz-ux*sz);x.stroke()};
+        x.lineWidth=3;chev(.97,7);if(slow&&on)for(let j=0;j<3;j++)chev(((t*.45)+j/3+si*.13)%1*.9+.05,6);
+        x.globalAlpha=1;sg(xf,ye+1,P.neg,0)}
+      x.globalAlpha=1;sg(cx-a.a,baseY-1,P.pos,1)}
+    if(!K){x.textAlign='center';x.fillStyle=P.ink;x.font='600 13px Inter,sans-serif';x.fillText(m.g>=.2?'Weak link to ground':'Floating: no path to ground',cx,Math.min(plY-14,baseY-hmax-14))}
+    if(!on){x.textAlign='left';x.fillStyle=P.mut;x.font='13px Inter,sans-serif';x.fillText('Lifted: air gap',cx-bw/2,gTop+lift/2+4)}
+    const got=NA-nSt,who=PLATE1[m.id]||'the object',end={ok:'That drop is big enough for the phone to register a touch.',warn:'That drop is only just big enough, so the touch flickers.',bad:'That drop is too small to count as a touch.'}[r.st];
+    say(!on?`Nothing is touching, so all ${NA} field lines reach the sense electrode. This is the normal, untouched signal.`
+      :m.g>=.85&&nSt?`The conductor (${who}) is stealing ${nSt} of ${NA} field lines. Instead of reaching the sense electrode they end on the conductor, and their charge drains through your body to ground. The sense electrode receives less. ${end}`
+      :m.g>=.85?`The field passes straight through the ${m.layer||'insulator'}, but the conductor (${who}) sits too far above the glass to catch any field lines. Nothing is stolen, so there is no touch.`
+      :`${who[0].toUpperCase()+who.slice(1)} catches field lines, but it has no path to ground, so the charge has nowhere to go and the field carries on to the sense electrode. ${nSt?`Only ${nSt} line${nSt>1?'s are':' is'} stolen.`:'Nothing is stolen.'}`);
+    if(wide){const X0=w-232;x.textAlign='left';
+      x.fillStyle=P.ink;x.font='600 14px Inter,sans-serif';x.fillText('Field lines reaching',X0,34);x.fillText('the sense electrode',X0,52);
+      x.fillStyle=P.ink;x.font='800 40px Archivo,Inter,sans-serif';x.fillText(`${got} of ${NA}`,X0,96);
+      x.font='600 14px Inter,sans-serif';
+      if(nSt){x.fillStyle=ST;x.fillText(`${nSt} stolen and sent to ground`,X0,122)}else{x.fillStyle=P.mut;x.fillText(on?'none stolen':'nothing touching',X0,122)}
+      const ly=Math.max(170,Math.min(plY+TP/2,baseY-70)),ldr=(x1,y1)=>{x.strokeStyle=P.mut;x.lineWidth=1;x.setLineDash([2,3]);x.beginPath();x.moveTo(x1,y1);x.lineTo(X0-30,y1);x.lineTo(X0-8,ly-5);x.stroke();x.setLineDash([])};
+      if(on){ldr(cx+pw/2+8,plY+TP/2);x.fillStyle=P.ink;x.font='600 14px Inter,sans-serif';x.fillText(K?'The conductor':'The object',X0,ly);
+        x.fillStyle=P.mut;x.font='13px Inter,sans-serif';
+        const L2=m.g>=.85?['catches field lines that','rise out of the glass and','drains their charge to ground']:['catches some field, but','has no path to ground,','so it hands it back'];
+        if(!nSt&&m.g>=.85)L2.splice(0,3,'is too far away: the field','passes through the insulator','without reaching it');
+        L2.forEach((q,i)=>x.fillText(q,X0,ly+18+i*17))}}
+    else{x.font='600 14px Inter,sans-serif';const t1=`Sense gets ${got} of ${NA}`,t2=nSt?`, ${nSt} stolen`:'',w1=x.measureText(t1).width,w2=x.measureText(t2).width,x1=cx-(w1+w2)/2;
+      x.textAlign='left';x.fillStyle=P.ink;x.fillText(t1,x1,h-6);x.fillStyle=ST;x.fillText(t2,x1+w1,h-6)}
+    x.textAlign='left';return}
+  say(!on?'Nothing is touching, so there is no capacitor between the object and the screen.':`The ${PLATE1[m.id]||'object'} and the electrode form a capacitor. Each pulse pulls charge onto it${m.g>=.85?' from your body':''}: ${fx(r.Ce,2)} pF of effective capacitance.`);
+  const n=on?Math.round(Math.min(r.Ce,9)/9*20*v):0,nf=on?Math.round(Math.min(r.C,9)/9*20*v):0;
+  const xs=k=>cx-pw/2+pw*(k+.5)/Math.max(1,nf||1);
+  if(on){x.strokeStyle=P.steal;x.lineWidth=2.5;x.globalAlpha=.3+.7*v;
+    for(let k=0;k<nf;k++){const X=xs(k);x.beginPath();x.moveTo(X,baseY-2);x.lineTo(X,plY+TP);x.stroke();
+      const ay=(baseY+plY+TP)/2;x.beginPath();x.moveTo(X-4,ay+4);x.lineTo(X,ay-2);x.lineTo(X+4,ay+4);x.stroke()}x.globalAlpha=1;x.setLineDash([])}
+  x.fillStyle=P.plate;x.fillRect(cx-bw/2,baseY,bw,TP);
+  const ex=cx-bw/2+8;x.strokeStyle=P.plate;x.lineWidth=3;x.beginPath();x.moveTo(ex,baseY+TP);x.lineTo(ex,h);x.stroke();
+  flow(ex,baseY+TP+4,h);
+  x.fillStyle=P.mut;x.font='13px Inter,sans-serif';x.textAlign='left';x.fillText('to the touch controller',ex+12,h-10);x.fillText(wide?'Electrode under the glass, driven by pulses':'Electrode, driven by pulses',ex+12,baseY+TP+22);
+  const pc=(K==='point'&&m.id!=='tglove')||m.id==='pstylus'?SK:m.color;
+  if(m.id==='hotdog')blob(cx-pw/2,plY-6,pw,TP+6,11,pc);else blob(cx-pw/2,plY,pw,TP,3,pc);
+  const sign=(X,Y,c,plus)=>{x.fillStyle=c;x.beginPath();x.arc(X,Y,7,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.moveTo(X-3.5,Y);x.lineTo(X+3.5,Y);if(plus){x.moveTo(X,Y-3.5);x.lineTo(X,Y+3.5)}x.stroke()};
+  const nb=on?nf:Math.round(v*3);
+  for(let k=0;k<nb;k++)sign(on?cx-pw/2+pw*(k+.5)/Math.max(nb,1):cx-bw/2+bw*(k+.5)/Math.max(nb,1),baseY-1,P.pos,1);
+  const nn=Math.max(n,m.g<.85&&on?nf:0);
+  for(let k=0;k<nn;k++)sign(cx-pw/2+pw*(k+.5)/Math.max(nn,1),plY+TP+1,P.neg,0);
+  if(m.g<.85&&on)for(let k=0;k<nf-n;k++)sign(cx-pw/2+pw*(k+.5)/Math.max(nf-n,1),plY-1,P.pos,1);
+  if(!K){x.textAlign='center';x.fillStyle=P.ink;x.font='600 13px Inter,sans-serif';x.strokeStyle=P.ink;x.lineWidth=1.5;
+    x.setLineDash([4,4]);x.beginPath();x.moveTo(cx,plY);x.lineTo(cx,plY-26);x.stroke();x.setLineDash([]);x.fillText(m.g>=.2?'Weak link to ground':'Floating: no path to ground',cx,plY-34)}
+  x.textAlign='center';
+  if(!on){x.fillStyle=P.mut;x.font='13px Inter,sans-serif';x.fillText('Lifted: air gap',cx-bw/2-0,gTop+lift/2+4)}
+  if(wide){
+    const X0=w-232;
+    const lab=(y,c,t1,t2,t3)=>{x.fillStyle=c;x.beginPath();x.roundRect(X0,y-11,12,12,3);x.fill();x.textAlign='left';x.fillStyle=P.ink;x.font='600 14px Inter,sans-serif';x.fillText(t1,X0+20,y);
+      x.fillStyle=P.mut;x.font='13px Inter,sans-serif';x.fillText(t2,X0+20,y+18);if(t3)x.fillText(t3,X0+20,y+35)};
+    const lead=(x1,y1,y2)=>{x.strokeStyle=P.mut;x.lineWidth=1;x.setLineDash([2,3]);x.beginPath();x.moveTo(x1,y1);x.lineTo(X0-30,y1);x.lineTo(X0-8,y2-5);x.stroke();x.setLineDash([])};
+    const y2=baseY+TP/2+4;let yD=Math.min((plY+TP+baseY)/2-8,y2-62),yP=Math.min(plY+TP/2+4,yD-48);
+    lead(cx+pw/2+8,plY+TP/2,yP);lab(yP,pc,'Plate 1',PLATE1[m.id]||'the object');
+    const mats=(on?'':'air + ')+(m.cond?'':m.layer+' + ')+'glass';
+    x.strokeStyle=P.mut;x.lineWidth=1;const bx=cx+bw/2+40;x.beginPath();x.moveTo(bx-5,plY+TP);x.lineTo(bx,plY+TP);x.lineTo(bx,baseY);x.lineTo(bx-5,baseY);x.stroke();
+    x.textAlign='left';x.fillStyle=P.mut;x.fillText('d',bx+6,(plY+TP+baseY)/2+4);
+    lead(bx+18,(plY+TP+baseY)/2,yD);lab(yD,P.glass,'Insulator (dielectric)',mats,'its thickness sets the gap d');
+    lead(cx+bw/2+2,baseY+TP/2,y2);lab(y2,P.plate,'Plate 2','screen electrode');
+    if(yP>130){const sx=X0+14,sy=58;x.strokeStyle=P.ink;x.lineWidth=2;
+      x.beginPath();x.moveTo(sx,sy-30);x.lineTo(sx,sy-6);x.moveTo(sx,sy+6);x.lineTo(sx,sy+30);x.stroke();
+      x.lineWidth=5;x.strokeStyle=pc;x.beginPath();x.moveTo(sx-16,sy-6);x.lineTo(sx+16,sy-6);x.stroke();
+      x.strokeStyle=P.plate;x.beginPath();x.moveTo(sx-16,sy+6);x.lineTo(sx+16,sy+6);x.stroke();
+      x.textAlign='left';x.fillStyle=P.ink;x.font='600 14px Inter,sans-serif';x.fillText('A capacitor',X0+42,sy-6);
+      x.fillStyle=P.mut;x.font='13px Inter,sans-serif';x.fillText('two conductors with an',X0+42,sy+12);x.fillText('insulator between them',X0+42,sy+29)}}
+  x.textAlign='left';
+}
+
+/* scope */
+function drawScope(t){
+  const[x,w,h]=fit($('#scope'));const P=pal;x.clearRect(0,0,w,h);
+  const win=$('#slow').checked?5:.6,Pd=per(),top=12,bot=h-14,Y=v=>bot-(v/110)*(bot-top);
+  x.strokeStyle=P.line;x.beginPath();x.moveTo(0,Y(0));x.lineTo(w,Y(0));x.stroke();
+  x.setLineDash([2,4]);x.strokeStyle=P.mut;x.beginPath();x.moveTo(0,Y(100));x.lineTo(w,Y(100));x.stroke();x.setLineDash([]);
+  x.fillStyle=P.mut;x.font='13px Inter,sans-serif';x.textAlign='right';x.fillText('no-touch level',w-8,Y(100)-5);x.textAlign='left';
+  x.setLineDash([5,4]);x.strokeStyle=P.bad;x.beginPath();x.moveTo(0,Y(100-THR));x.lineTo(w,Y(100-THR));x.stroke();x.setLineDash([]);
+  x.strokeStyle=P.acc;x.lineWidth=2;x.beginPath();let j=0;const H=S.hist;
+  for(let px=0;px<=w;px++){const tt=t-(1-px/w)*win;while(j<H.length-1&&H[j+1].t<=tt)j++;const e=H[j]||{d:0};
+    const amp=100-e.d+noise(Math.floor(tt/Pd))*(e.d?1:.3),y=Y(V(tt)*amp);px?x.lineTo(px,y):x.moveTo(px,y)}
+  x.stroke();x.fillStyle=P.mut;x.font='13px Inter,sans-serif';x.fillText('touch if pulses stay below',8,Y(100-THR)+16);
+}
+
+let last=0;
+function loop(ms){
+  const t=ms/1000,r=calc(),on=S.touch.on;
+  if(!(ms-last<500)){readPal();last=ms}
+  S.hist.push({t,d:on?r.drop:0});while(S.hist.length&&S.hist[0].t<t-6)S.hist.shift();
+  const det=on&&r.drop+noise(Math.floor(t/per()))>=THR;
+  if(det&&(S.down||!$('#rest').checked||S.strokes.length===0||S.stroke)){
+    if(!S.stroke){S.stroke=[];S.strokes.push(S.stroke);if(S.strokes.length>60)S.strokes.shift()}
+    const p=S.stroke[S.stroke.length-1];if(!p||Math.hypot(p.x-S.touch.x,p.y-S.touch.y)>.004)S.stroke.push({x:S.touch.x,y:S.touch.y})}
+  else if(!det)S.stroke=null;
+  drawPhone(det,r);drawCap(t,r);drawScope(t);
+  requestAnimationFrame(loop);
+}
+
+/* notebook */
+function rec(m,t,A){const r=calc(m,t,A);return{name:m.name,t:m.cond?0:t,A,d:r.d,C:r.C,Ce:r.Ce,drop:r.drop,st:r.st}}
+S.rows=[['finger'],['latex'],['cotton'],['wool'],['cstylus']].map(([id])=>{const m=MATS.find(q=>q.id===id);return{...rec(m,m.t||0,m.A),sample:1}});
+function rowsUI(){
+  $('#rows').innerHTML=S.rows.map(r=>`<tr><td>${r.name}${r.sample?' <span class="tag">sample</span>':''}</td><td class="n">${fx(r.t,2)}</td><td class="n">${r.A}</td><td class="n">${fx(r.Ce,2)}</td><td class="n">${fx(r.drop,1)}%</td><td style="color:var(--${r.st})">${LBL[r.st]}</td></tr>`).join('')||'<tr><td colspan="6" class="small">No measurements yet. Pick an object and press Record.</td></tr>';
+  plot()}
+$('#rec').onclick=()=>{S.rows.push(rec(S.m,S.t,S.A));rowsUI()};
+$('#clr').onclick=()=>{S.rows=[];rowsUI()};
+$('#clrInk').onclick=()=>{S.strokes=[];S.stroke=null};
+$('#inv').onclick=e=>{S.inv=!S.inv;e.target.textContent=S.inv?'Plot against d':'Plot against 1/d';plot()};
+$('#copy').onclick=async e=>{const csv='object,layer_mm,area_mm2,gap_d_over_k_mm,C_pF,effective_C_pF,signal_drop_pct,touch\n'+S.rows.map(r=>[r.name,fx(r.t,2),r.A,fx(r.d,4),fx(r.C,3),fx(r.Ce,3),fx(r.drop,1),LBL[r.st]].join(',')).join('\n');
+  try{await navigator.clipboard.writeText(csv);e.target.textContent='Copied'}catch(_){e.target.textContent='Copy blocked here'}setTimeout(()=>e.target.textContent='Copy as CSV',1800)};
+
+function ticks(max,n=5){const raw=max/n,p=10**Math.floor(Math.log10(raw)),s=[1,2,2.5,5,10].map(k=>k*p).find(k=>k>=raw);const a=[];for(let v=0;v<=max+1e-9;v+=s)a.push(+v.toFixed(6));return a}
+const svg=$('#plot');
+function plot(){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  const L=48,R=14,T=16,B=44,inv=S.inv,xv=r=>inv?1/r.d:r.d;
+  const xmax=Math.max(inv?14:1.6,...S.rows.map(xv))*1.08,ymax=Math.max(8,Math.min(40,Math.max(0,...S.rows.map(r=>r.Ce))*1.15));
+  const X=v=>L+v/xmax*(W-L-R),Y=v=>H-B-Math.min(v,ymax)/ymax*(H-T-B);
+  let curve='';for(let i=0;i<=80;i++){const xx=xmax*(i/80)||1e-3;const c=E0*S.A*(inv?xx:1/xx);curve+=(i?'L':'M')+X(xx).toFixed(1)+' '+Y(c).toFixed(1)}
+  const xt=ticks(xmax,W<520?3:5),yt=ticks(ymax,4);
+  svg.innerHTML=
+   yt.map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${v}</text>`).join('')+
+   xt.map(v=>`<text x="${X(v)}" y="${H-B+18}" text-anchor="middle">${v}</text>`).join('')+
+   `<line x1="${L}" x2="${L}" y1="${T}" y2="${H-B}" stroke="var(--mut)"/><line x1="${L}" x2="${W-R}" y1="${H-B}" y2="${H-B}" stroke="var(--mut)"/>`+
+   `<path d="${curve}" fill="none" stroke="var(--acc)" stroke-width="2" opacity=".55"/>`+
+   `<line x1="${L}" x2="${W-R}" y1="${Y(1.5)}" y2="${Y(1.5)}" stroke="var(--bad)" stroke-dasharray="5 4"/>`+
+   `<text x="${W-R}" y="${Y(1.5)-6}" text-anchor="end" style="fill:var(--bad)">detection threshold ≈ 1.5 pF</text>`+
+   `<text x="${W-R}" y="${T+12}" text-anchor="end" style="fill:var(--acc)">C = ε₀A/d for A = ${S.A} mm²</text>`+
+   S.rows.map(r=>`<circle cx="${X(xv(r))}" cy="${Y(r.Ce)}" r="6" fill="var(--${r.st})" stroke="var(--bg)" stroke-width="2"><title>${r.name}: ${fx(r.Ce,2)} pF</title></circle>`).join('')+
+   `<text x="${(L+W-R)/2}" y="${H-8}" text-anchor="middle" style="fill:var(--ink)">${inv?'1 ÷ effective gap (1/mm)':'Effective gap d/κ (mm)'}</text>`+
+   `<text x="${L}" y="${T-4}" style="fill:var(--ink)">C (pF)</text>`;
+}
+const ro=new ResizeObserver(plot);ro.observe(svg);
+['#tS','#aS'].forEach(s=>$(s).addEventListener('input',plot));
+tray.addEventListener('click',()=>setTimeout(plot));
+
+setMat(MATS[0]);readPal();rowsUI();requestAnimationFrame(loop);
+}
+</script>
+
+</body></html>
