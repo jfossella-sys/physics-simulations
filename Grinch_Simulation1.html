@@ -1,0 +1,1566 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Grinch's Great Physics Escape</title>
+<style>
+  :root {
+    --bg-deep: #091522;
+    --bg-mid: #102438;
+    --panel-bg: rgba(20, 44, 64, 0.88);
+    --panel-border: rgba(116, 165, 194, 0.28);
+    --card-bg: rgba(11, 27, 41, 0.72);
+    --gold: #ffe3a0;
+    --gold-bright: #ffd166;
+    --crimson: #c83e47;
+    --crimson-hover: #dc4b54;
+    --pine: #2a8555;
+    --text-main: #f0f6f8;
+    --text-muted: #b5cedb;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: radial-gradient(circle at 20% 0%, #163654 0%, var(--bg-mid) 45%, var(--bg-deep) 100%);
+    color: var(--text-main);
+    font: 15px/1.5 'Segoe UI', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+  }
+
+  main {
+    max-width: 1240px;
+    margin: auto;
+    padding: 20px 18px 36px;
+  }
+
+  header.hero {
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--panel-border);
+  }
+
+  h1 {
+    margin: 0;
+    color: var(--gold);
+    font-size: clamp(24px, 3.8vw, 38px);
+    letter-spacing: -0.02em;
+    text-shadow: 0 2px 12px rgba(255, 215, 115, 0.22);
+  }
+
+  header.hero p {
+    margin: 6px 0 0;
+    color: var(--text-muted);
+    max-width: 78ch;
+  }
+
+  h2 {
+    font-size: 18px;
+    margin: 0 0 12px;
+    color: #fff6df;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    letter-spacing: 0.01em;
+  }
+
+  h3 {
+    font-size: 16px;
+    margin: 14px 0 6px;
+    color: var(--gold);
+  }
+
+  p { margin: 8px 0; }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 1.52fr 1fr;
+    gap: 14px;
+    align-items: start;
+  }
+
+  .panel {
+    background: var(--panel-bg);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--panel-border);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 10px 28px rgba(4, 12, 20, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+
+  button, select, input { font: inherit; }
+
+  button, select {
+    border: 1px solid rgba(138, 179, 202, 0.38);
+    border-radius: 10px;
+    padding: 9px 13px;
+    background: linear-gradient(180deg, #2b546b 0%, #1f4053 100%);
+    color: #fff;
+    touch-action: manipulation;
+    transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  button {
+    cursor: pointer;
+    font-weight: 500;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+  }
+
+  button:hover:not(:disabled), select:hover:not(:disabled) {
+    border-color: rgba(255, 227, 160, 0.65);
+    background: linear-gradient(180deg, #33627c 0%, #254b61 100%);
+  }
+
+  button:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  button:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  button.primary {
+    background: linear-gradient(180deg, #d1454e 0%, #a82e36 100%);
+    border-color: #f07b82;
+    font-weight: 700;
+    box-shadow: 0 4px 14px rgba(200, 62, 71, 0.35);
+  }
+
+  button.primary:hover:not(:disabled) {
+    background: linear-gradient(180deg, #e0525b 0%, #b8353e 100%);
+  }
+
+  button.good {
+    background: linear-gradient(180deg, #2f915d 0%, #226e45 100%);
+    border-color: #6bd49b;
+  }
+
+  input[type=range] {
+    width: 100%;
+    accent-color: var(--gold-bright);
+    touch-action: pan-y;
+    cursor: pointer;
+    margin-top: 4px;
+  }
+
+  input[type=number] {
+    width: 100%;
+    margin-top: 4px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(138, 179, 202, 0.38);
+    background: var(--card-bg);
+    color: #fff;
+  }
+
+  select {
+    width: 100%;
+    margin-top: 4px;
+    cursor: pointer;
+  }
+
+  label {
+    display: block;
+    margin: 10px 0;
+    font-size: 13.5px;
+    color: #dcebf2;
+  }
+
+  label b {
+    color: var(--gold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .houses, .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .houses button {
+    text-align: left;
+    min-height: 78px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: linear-gradient(180deg, rgba(38, 74, 96, 0.9) 0%, rgba(25, 52, 70, 0.95) 100%);
+  }
+
+  .houses button small {
+    color: var(--gold);
+    font-weight: 600;
+    font-size: 12px;
+  }
+
+  .stats div {
+    background: var(--card-bg);
+    border: 1px solid rgba(116, 165, 194, 0.18);
+    padding: 9px 10px;
+    border-radius: 10px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .stats b {
+    display: block;
+    font-size: 19px;
+    margin-top: 2px;
+    color: var(--gold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bar {
+    height: 14px;
+    background: #081824;
+    border: 1px solid rgba(116, 165, 194, 0.25);
+    border-radius: 999px;
+    overflow: hidden;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.45);
+  }
+
+  .bar i {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, #43b574 0%, #8ce69e 100%);
+    box-shadow: 0 0 10px rgba(116, 199, 138, 0.5);
+    transition: width 0.15s ease;
+  }
+
+  .small {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  svg#scene {
+    width: 100%;
+    display: block;
+    border-radius: 12px;
+    border: 1px solid rgba(152, 200, 226, 0.3);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    background: #0d1f36;
+  }
+
+  canvas {
+    width: 100%;
+    display: block;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin-bottom: 10px;
+  }
+
+  td, th {
+    padding: 8px 7px;
+    border-bottom: 1px solid rgba(116, 165, 194, 0.22);
+    text-align: left;
+  }
+
+  th {
+    color: var(--gold);
+    font-weight: 600;
+    background: rgba(11, 27, 41, 0.55);
+  }
+
+  tr:hover td {
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  .scroll { overflow: auto; }
+
+  .status {
+    color: var(--gold);
+    font-weight: 600;
+    min-height: 44px;
+    background: rgba(10, 25, 38, 0.65);
+    border-left: 3px solid var(--gold-bright);
+    padding: 9px 12px;
+    border-radius: 0 8px 8px 0;
+    margin: 10px 0;
+  }
+
+  @media(max-width: 820px) {
+    .layout { grid-template-columns: 1fr; }
+    .houses { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .coach {
+    background: var(--card-bg);
+    border: 1px solid rgba(116, 165, 194, 0.3);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin: 12px 0;
+  }
+
+  .coach h3 {
+    margin: 0 0 8px;
+    color: var(--gold);
+    font-size: 15px;
+  }
+
+  .coach p { font-size: 13px; }
+  .coach .bad { color: #ff9e85; }
+  .coach .good { color: #8ce69e; }
+  .coach ul {
+    padding-left: 18px;
+    font-size: 13px;
+    line-height: 1.5;
+    margin: 8px 0;
+    color: #dcebf2;
+  }
+
+  .formula-box {
+    background: var(--card-bg);
+    border: 1px solid rgba(116, 165, 194, 0.22);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 15px;
+    color: #fff3d1;
+    text-align: center;
+  }
+
+  .celebrate {
+    animation: festiveGlow 1.25s ease-in-out infinite alternate;
+    transform-origin: 320px 56px;
+  }
+
+  @keyframes festiveGlow {
+    from { filter: drop-shadow(0 0 3px #f5b844); opacity: .9; }
+    to { filter: drop-shadow(0 0 11px #ffdb67); opacity: 1; }
+  }
+
+  @media(prefers-reduced-motion: reduce) {
+    .celebrate { animation: none; }
+  }
+
+  .energygrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .energyplot {
+    min-width: 0;
+    background: var(--card-bg);
+    border: 1px solid rgba(116, 165, 194, 0.24);
+    border-radius: 11px;
+    padding: 9px 10px;
+  }
+
+  .plothead {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px;
+    font-size: 13px;
+    margin-bottom: 4px;
+  }
+
+  .plothead span {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+  }
+
+  @media(max-width: 480px) {
+    .energygrid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <h1>🎄 The Grinch's Great Physics Escape</h1>
+    <p>Raid Whoville, fuel up, and haul your loot to Mount Crumpit. Can you deliver the most presents without running out of energy or pulling force?</p>
+  </header>
+
+  <div class="layout">
+    <div>
+      <section class="panel">
+        <h2 id="phase">1 · The Whoville raid</h2>
+        <svg id="scene" viewBox="0 0 640 320" role="img" aria-label="Animated snowy mountain and sled">
+          <defs>
+            <!-- Sky & Atmosphere -->
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#09172e"/>
+              <stop offset="52%" stop-color="#193b5e"/>
+              <stop offset="100%" stop-color="#3f6c85"/>
+            </linearGradient>
+            <linearGradient id="aurora1" x1="0" y1="0" x2="1" y2="0.4">
+              <stop offset="0%" stop-color="#2ee59d" stop-opacity="0"/>
+              <stop offset="35%" stop-color="#38ef9d" stop-opacity="0.22"/>
+              <stop offset="70%" stop-color="#48c6ef" stop-opacity="0.18"/>
+              <stop offset="100%" stop-color="#2ee59d" stop-opacity="0"/>
+            </linearGradient>
+            <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fff7d6" stop-opacity="0.95"/>
+              <stop offset="32%" stop-color="#ffeaa8" stop-opacity="0.35"/>
+              <stop offset="100%" stop-color="#ffeaa8" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="triumphBurst" cx="50%" cy="62%" r="68%">
+              <stop offset="0%" stop-color="#fff4b8" stop-opacity="0.92"/>
+              <stop offset="34%" stop-color="#ffd166" stop-opacity="0.52"/>
+              <stop offset="68%" stop-color="#ff7b89" stop-opacity="0.28"/>
+              <stop offset="100%" stop-color="#48c6ef" stop-opacity="0"/>
+            </radialGradient>
+
+            <!-- Terrain & Snow Gradients -->
+            <linearGradient id="farPeak" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#537d96"/>
+              <stop offset="100%" stop-color="#2d4c63"/>
+            </linearGradient>
+            <linearGradient id="midPeak" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#7ba3b8"/>
+              <stop offset="100%" stop-color="#3d6178"/>
+            </linearGradient>
+            <linearGradient id="snowSlope" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="18%" stop-color="#e5f2f8"/>
+              <stop offset="100%" stop-color="#b6d2e0"/>
+            </linearGradient>
+            <linearGradient id="sledWood" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#d44950"/>
+              <stop offset="100%" stop-color="#8f242a"/>
+            </linearGradient>
+            <linearGradient id="sackGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#b6c2cc"/>
+              <stop offset="60%" stop-color="#8c99a6"/>
+              <stop offset="100%" stop-color="#697682"/>
+            </linearGradient>
+            <linearGradient id="grinchFur" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#a2d94e"/>
+              <stop offset="100%" stop-color="#6fa32b"/>
+            </linearGradient>
+            <linearGradient id="santaSuit" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#dc444b"/>
+              <stop offset="100%" stop-color="#9e242a"/>
+            </linearGradient>
+            <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#091a29" flood-opacity="0.45"/>
+            </filter>
+
+            <!-- Vector Markers -->
+            <marker id="arrow" markerWidth="6.5" markerHeight="6.5" refX="5.5" refY="3" orient="auto">
+              <path d="M0 0.5L6 3L0 5.5Z" fill="context-stroke"/>
+            </marker>
+            <marker id="arrowRed" markerWidth="6.5" markerHeight="6.5" refX="5.5" refY="3" orient="auto">
+              <path d="M0 0.5L6 3L0 5.5Z" fill="#ff3b3b"/>
+            </marker>
+            <marker id="arrowYellow" markerWidth="6.5" markerHeight="6.5" refX="5.5" refY="3" orient="auto">
+              <path d="M0 0.5L6 3L0 5.5Z" fill="#ffe63b"/>
+            </marker>
+            <marker id="arrowWhite" markerWidth="6.5" markerHeight="6.5" refX="5.5" refY="3" orient="auto">
+              <path d="M0 0.5L6 3L0 5.5Z" fill="#ffffff"/>
+            </marker>
+          </defs>
+
+          <!-- Sky & Northern Lights -->
+          <rect width="640" height="320" fill="url(#sky)"/>
+          <path d="M90 75 Q220 20 350 65 T610 30 L610 95 Q470 120 340 90 T90 120 Z" fill="url(#aurora1)"/>
+          <g id="stars"></g>
+
+          <!-- Glowing Full Moon -->
+          <circle cx="72" cy="54" r="64" fill="url(#moonGlow)"/>
+          <circle cx="72" cy="54" r="25" fill="#fff6d1"/>
+          <circle cx="64" cy="48" r="4" fill="#eedfa6" opacity="0.6"/>
+          <circle cx="80" cy="60" r="5.5" fill="#eedfa6" opacity="0.5"/>
+          <circle cx="67" cy="64" r="2.5" fill="#eedfa6" opacity="0.55"/>
+
+          <!-- Distant Mountain Range with Snow Caps -->
+          <path d="M-10 245 L115 112 L205 188 L355 48 L445 142 L565 36 L650 135 V320 H-10 Z" fill="url(#farPeak)"/>
+          <!-- Snow highlights on distant peaks -->
+          <path d="M115 112 L92 138 L108 134 L118 145 L132 130 Z" fill="#cde3ee" opacity="0.7"/>
+          <path d="M355 48 L322 86 L342 80 L356 96 L372 78 L385 84 Z" fill="#dbecf5" opacity="0.8"/>
+          <path d="M565 36 L532 76 L552 70 L566 86 L584 68 L596 74 Z" fill="#e5f2f8" opacity="0.85"/>
+
+          <!-- Midground Ridge & Pine Forest -->
+          <path d="M-10 265 Q140 195 290 235 T650 165 V320 H-10 Z" fill="url(#midPeak)" opacity="0.65"/>
+          <g id="trees"></g>
+
+          <!-- Falling Snow -->
+          <g id="snow"></g>
+
+          <!-- Victory Cutscene Background Rays (Rendered behind hill/characters) -->
+          <g id="victoryBg" style="display:none"></g>
+
+          <!-- Main Foreground Snow Hill / Slope -->
+          <path d="M0 280L640 95V320H0" fill="url(#snowSlope)" id="hill"/>
+          <path d="M0 280L640 95" stroke="#ffffff" stroke-width="3" opacity="0.85" id="hillRim"/>
+
+          <!-- Whoville Village (Raid Phase) -->
+          <g id="village"></g>
+
+          <!-- Mount Crumpit Summit Flag (Climb Phase) -->
+          <g id="flag" filter="url(#softShadow)">
+            <ellipse cx="600" cy="106" rx="14" ry="4" fill="#9bbcd0" opacity="0.6"/>
+            <path d="M600 105V45" stroke="#4a332a" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="600" cy="44" r="3.5" fill="#ffd166"/>
+            <path d="M602 47 L638 57 L602 69 Z" fill="#dc444b"/>
+            <path d="M608 52 L614 58 L624 50" fill="none" stroke="#fff5d6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+
+          <!-- The Sled, Gifts, Grinch & Max Rig -->
+          <g id="rig" filter="url(#softShadow)">
+            <!-- Snow contact shadow -->
+            <ellipse cx="22" cy="1" rx="98" ry="4.5" fill="#7da3b8" opacity="0.45"/>
+
+            <!-- Sled -->
+            <g id="sled">
+              <!-- Metallic Runner & Curly Front -->
+              <path d="M-68 -2 H22 Q39 -2 39 -17 Q39 -23 33 -23 Q28 -23 28 -18" stroke="#c8dce6" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+              <path d="M-68 -5 H21 Q36 -5 36 -17" stroke="#8a2227" stroke-width="3" fill="none" stroke-linecap="round"/>
+              <!-- Sled Struts -->
+              <path d="M-52 -5 V-11 M-18 -5 V-11 M14 -5 V-11" stroke="#633a2c" stroke-width="3.5"/>
+              <!-- Sled Body -->
+              <path d="M-66 -28 H26 L21 -9 H-61 Z" fill="url(#sledWood)" stroke="#6e191e" stroke-width="1.2"/>
+              <path d="M-67 -28 H27" stroke="#ffcf70" stroke-width="2.5" stroke-linecap="round"/>
+              <!-- Piled Gifts -->
+              <g id="gifts"></g>
+            </g>
+
+            <!-- Tow Rope -->
+            <path d="M24 -21 Q58 -19 94 -22" stroke="#c79c63" stroke-width="2.6" fill="none" stroke-dasharray="4 1"/>
+
+            <!-- The Grinch -->
+            <g transform="translate(48 -4)">
+              <!-- Legs -->
+              <path id="gl1" d="M-8 -13L-12 0" stroke="#7ab332" stroke-width="6.5" stroke-linecap="round"/>
+              <path id="gl2" d="M8 -13L12 0" stroke="#7ab332" stroke-width="6.5" stroke-linecap="round"/>
+              <!-- Santa Coat -->
+              <path d="M-13 -39 Q0 -48 13 -39 L19 -13 H-19 Z" fill="url(#santaSuit)"/>
+              <path d="M0 -42 V-13" stroke="#ffffff" stroke-width="3"/>
+              <path d="M-17 -14 H17" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round"/>
+              <!-- Belt -->
+              <path d="M-15 -24 H15" stroke="#222" stroke-width="3.5"/>
+              <rect x="-3" y="-26.5" width="6" height="5" rx="1" fill="none" stroke="#ffd166" stroke-width="1.5"/>
+              <!-- Head -->
+              <ellipse cy="-52" rx="14" ry="15.5" fill="url(#grinchFur)"/>
+              <!-- Cheek Fluff -->
+              <path d="M-14 -50 L-18 -47 L-13 -45 M14 -50 L18 -47 L13 -45" stroke="#85bd3b" stroke-width="2.5" stroke-linecap="round"/>
+              <!-- Yellow Eyes & Mischievous Brows -->
+              <ellipse cx="-5.5" cy="-53" rx="3.2" ry="4" fill="#fff394"/>
+              <ellipse cx="6.5" cy="-53" rx="3.2" ry="4" fill="#fff394"/>
+              <circle cx="-4.8" cy="-53" r="1.6" fill="#1e301d"/>
+              <circle cx="7.2" cy="-53" r="1.6" fill="#1e301d"/>
+              <path d="M-10 -58 L-2 -55 M3 -55 L11 -59" stroke="#243b22" stroke-width="2.2" stroke-linecap="round"/>
+              <!-- Grinch Smirk -->
+              <path d="M-7 -45 Q1 -42 9 -46" fill="none" stroke="#243b22" stroke-width="1.8" stroke-linecap="round"/>
+              <!-- Santa Hat -->
+              <path d="M-15 -60 L6 -83 L16 -59 Z" fill="url(#santaSuit)"/>
+              <path d="M-16 -60 H16" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round"/>
+              <circle cx="6" cy="-84" r="4.5" fill="#ffffff"/>
+              <!-- Pulling Arm -->
+              <path d="M7 -35 L25 -22" stroke="#85bd3b" stroke-width="6.5" stroke-linecap="round"/>
+              <circle cx="25" cy="-22" r="3.5" fill="#85bd3b"/>
+            </g>
+
+            <!-- Max the Dog -->
+            <g transform="translate(108 -5)">
+              <!-- Wagging Tail -->
+              <path d="M-20 -19 Q-35 -22 -30 -36" stroke="#b57e4c" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+              <!-- Legs -->
+              <path id="leg1" d="M-15 -10L-18 0" stroke="#9e6b3d" stroke-width="5.5" stroke-linecap="round"/>
+              <path id="leg2" d="M15 -10L18 0" stroke="#b57e4c" stroke-width="5.5" stroke-linecap="round"/>
+              <!-- Body -->
+              <ellipse cy="-17" rx="22" ry="12.5" fill="#b57e4c"/>
+              <!-- Red Harness / Collar -->
+              <path d="M14 -28 L10 -9" stroke="#c83e47" stroke-width="5.5" stroke-linecap="round"/>
+              <circle cx="13" cy="-12" r="2.5" fill="#ffd166"/>
+              <!-- Head & Snout -->
+              <circle cx="22" cy="-27" r="11.5" fill="#c79563"/>
+              <ellipse cx="31" cy="-22" rx="8.5" ry="5" fill="#e3ba8d"/>
+              <circle cx="38" cy="-24" r="3" fill="#2b211e"/>
+              <circle cx="25" cy="-30" r="2.2" fill="#1e1816"/>
+              <circle cx="25.6" cy="-30.6" r="0.7" fill="#fff"/>
+              <!-- Floppy Ear -->
+              <path d="M15 -33 Q8 -24 12 -14 Q17 -15 17 -26 Z" fill="#754d38"/>
+              <!-- Tied Antler -->
+              <path d="M21 -38 L22 -41" stroke="#c83e47" stroke-width="4"/>
+              <path d="M22 -40 L19 -58 L10 -63 M19 -58 L30 -64 M20 -49 L27 -52" stroke="#8c6438" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+
+            <!-- Dynamic Snow Spray Particles -->
+            <g id="spray"></g>
+          </g>
+
+          <!-- Physics Vectors Layer -->
+          <g id="vectors"></g>
+
+          <!-- Food Speech Bubble -->
+          <g id="foodBubble" style="display:none" pointer-events="none" filter="url(#softShadow)">
+            <rect x="200" y="36" width="240" height="52" rx="24" fill="#fffbe6" stroke="#d49b42" stroke-width="2.5"/>
+            <path d="M280 87 L295 105 L309 87" fill="#fffbe6" stroke="#d49b42" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M281 86 H308" stroke="#fffbe6" stroke-width="3"/>
+            <text id="foodWords" x="320" y="69" text-anchor="middle" font-size="19" font-weight="bold" fill="#2a5934"></text>
+          </g>
+
+          <!-- Victory Cutscene Foreground Layer -->
+          <g id="victory" style="display:none"></g>
+
+          <!-- Scene Pill Label -->
+          <g transform="translate(12 10)">
+            <rect width="198" height="24" rx="12" fill="#091729" opacity="0.72" stroke="#5c8aa6" stroke-width="1"/>
+            <text x="12" y="16" fill="#fff5d6" font-size="11.5" font-weight="600" letter-spacing="0.04em" id="sceneLabel">WHOVILLE • Christmas Eve</text>
+          </g>
+        </svg>
+
+        <p class="status" id="status" aria-live="polite">Choose houses. Every visit adds presents and usable food energy, but costs travel energy.</p>
+
+        <div id="raid">
+          <div class="houses" id="houses"></div>
+          <p class="small">Food is shared with Max using dog-safe equivalents. Each visit costs 12 kJ of usable energy. Food is converted at 25% efficiency.</p>
+        </div>
+
+        <div class="buttons">
+          <button class="primary" id="start">Begin mountain climb</button>
+          <button id="pause">Pause</button>
+          <button id="drop">Return 10 kg of gifts</button>
+          <button id="reset">New adventure</button>
+          <button id="replay" hidden>Replay victory</button>
+          <button id="lab">Physics lab mode</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>📊 Energy & motion history</h2>
+        <div class="energygrid">
+          <div class="energyplot">
+            <div class="plothead" style="color:#81dc91"><b>Usable energy reserve</b><span id="read0">0</span></div>
+            <canvas id="graph0" width="640" height="330" role="img" aria-label="Usable energy reserve versus time"></canvas>
+          </div>
+          <div class="energyplot">
+            <div class="plothead" style="color:#80bfff"><b>Gravitational potential energy</b><span id="read1">0</span></div>
+            <canvas id="graph1" width="640" height="330" role="img" aria-label="Gravitational potential energy versus time"></canvas>
+          </div>
+          <div class="energyplot">
+            <div class="plothead" style="color:#ffb56b"><b>Friction heat</b><span id="read2">0</span></div>
+            <canvas id="graph2" width="640" height="330" role="img" aria-label="Friction heat versus time"></canvas>
+          </div>
+          <div class="energyplot">
+            <div class="plothead" style="color:#e9a7ff"><b>Kinetic energy</b><span id="read3">0</span></div>
+            <canvas id="graph3" width="640" height="330" role="img" aria-label="Kinetic energy versus time"></canvas>
+          </div>
+        </div>
+        <p class="small">Each graph has its own automatically scaled vertical axis and the same simulated time axis. Kinetic energy is shown in J; other energies in kJ. Potential and kinetic energy include the moving team and sled; friction heat is from the sled.</p>
+      </section>
+    </div>
+
+    <div>
+      <section class="panel">
+        <h2>🧭 Physics dashboard</h2>
+        <div class="stats" id="stats"></div>
+        <p class="small" style="margin-top:12px">Usable energy reserve</p>
+        <div class="bar"><i id="energybar"></i></div>
+        <p class="small" id="budget"></p>
+        <div class="coach" id="coach"></div>
+
+        <label>Route
+          <select id="route">
+            <option value="15">Max's scenic route · 15°</option>
+            <option value="25" selected>Mountain trail · 25°</option>
+            <option value="40">Grinch's shortcut · 40°</option>
+          </select>
+        </label>
+        <label>Sled friction μₖ: <b id="mul"></b>
+          <input id="mu" type="range" min="0.01" max="0.15" step="0.005" value="0.04">
+        </label>
+        <label>Grinch effort: <b id="grl"></b>
+          <input id="gr" type="range" min="0" max="100" value="85">
+        </label>
+        <label>Max effort: <b id="mal"></b>
+          <input id="ma" type="range" min="0" max="100" value="85">
+        </label>
+        <label>Traction (paws / boots):
+          <select id="traction">
+            <option value="0.95">Firm snow</option>
+            <option value="0.65">Packed snow</option>
+            <option value="0.25">Ice</option>
+          </select>
+        </label>
+        <label>Physics Vision
+          <select id="vision">
+            <option value="forces">Sled force vectors</option>
+            <option value="components">Weight components</option>
+            <option value="off">Adventure only</option>
+          </select>
+        </label>
+        <label>Animation speed
+          <select id="speed">
+            <option value="1">1×</option>
+            <option value="4" selected>4×</option>
+            <option value="12">12×</option>
+          </select>
+        </label>
+
+        <div id="labcontrols" hidden>
+          <label>Gift mass (kg)<input id="lm" type="number" min="0" max="300" value="100"></label>
+          <label>Usable energy (kJ)<input id="le" type="number" min="0" max="2000" value="250"></label>
+          <button id="apply" class="good" style="width:100%;margin-top:6px">Apply lab setup</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>📐 Physics behind the adventure</h2>
+        <div class="formula-box">
+          W = Fd cos φ &nbsp;•&nbsp; U = mgh &nbsp;•&nbsp; fₖ = μₖN &nbsp;•&nbsp; P = Fv &nbsp;•&nbsp; 1 kcal = 4.184 kJ
+        </div>
+        <p id="forces" class="small" style="margin-top:10px;color:#e6f2f7"></p>
+        <p class="small">The sled has a 20 kg base mass; the team has a combined 100 kg mass. The summit is 100 m above town. The team is modeled as a coupled pulling system with limited traction, strength and power. Energy is available immediately; no resting metabolism is modeled. Static sled friction is 1.05 times kinetic friction. Returning gifts removes their stored mechanical energy from the tracked system.</p>
+      </section>
+    </div>
+  </div>
+
+  <section class="panel">
+    <h2>📋 Trial report & history</h2>
+    <p id="report">Complete a trial to receive a physics explanation.</p>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Trial</th>
+            <th>Route</th>
+            <th>μₖ</th>
+            <th>Gifts delivered</th>
+            <th>Height</th>
+            <th>Energy used</th>
+            <th>Result</th>
+          </tr>
+        </thead>
+        <tbody id="history"></tbody>
+      </table>
+    </div>
+    <button id="csv">Export trial data (CSV)</button>
+  </section>
+
+  <section class="panel">
+    <h2>🎓 Classroom challenges</h2>
+    <p>1. Compare two routes with identical cargo and friction. Which requires more force? Which requires more work? 2. Find a case where energy is sufficient but traction is not. 3. Reduce sled friction while keeping traction fixed. Explain the change in the energy graph. 4. Watch a rollback: why does friction reverse direction? 5. Find the greatest cargo you can deliver and defend your strategy with data.</p>
+    <h3>Maximum Friction Challenge</h3>
+    <p>Use lab mode: 150 kg of gifts, 400 kJ of usable energy, 15° route, firm snow and both efforts at 85%. Try μₖ = 0.020, 0.040, 0.080 and 0.120. Keep all other settings fixed, including during each climb. Narrow the interval between success and failure using 0.005 increments. Record the initial friction and outcome in trial history. Then deliberately reduce effort during a separate climb and watch the white rollback arrow and red uphill friction arrow.</p>
+  </section>
+</main>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id), g = 9.81, team = 100, base = 20, H = 100;
+const houses = [
+  ['Cookie cottage', 12, 120],
+  ['Roast beast hall', 35, 150],
+  ['Candy lane', 8, 85],
+  ['Pudding palace', 60, 90],
+  ['Pie shop', 20, 135],
+  ['Gift mansion', 75, 55]
+];
+let s, history = [], last = 0, acc = 0;
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const num = id => +$(id).value;
+
+let foodTimer;
+function hideFood() {
+  clearTimeout(foodTimer);
+  $('foodBubble').style.display = 'none';
+}
+function showFood(i) {
+  hideFood();
+  $('foodWords').textContent = ['Yummy!', 'Delicious!', 'So sweet!', 'Mmm, tasty!', 'Mmm, cinnamon!', 'Scrumptious!'][i];
+  $('foodBubble').style.display = '';
+  foodTimer = setTimeout(hideFood, 2200);
+}
+
+function reset(lab = false) {
+  hideFood();
+  victoryStart = null;
+  $('victory').style.display = 'none';
+  $('victoryBg').style.display = 'none';
+  $('rig').style.display = '';
+  $('replay').hidden = true;
+  s = {
+    lab, phase: 'raid', gift: 0, E: 85, E0: 85, x: 0, v: 0, t: 0,
+    heat: 0, used: 0, visited: [], samples: [], paused: false,
+    stall: 0, removed: 0, brake: 0, peak: 0
+  };
+  $('labcontrols').hidden = !lab;
+  $('raid').hidden = lab;
+  $('coach').innerHTML = '';
+  $('report').textContent = 'Complete a trial to receive a physics explanation.';
+  $('status').textContent = lab
+    ? 'Set cargo and energy, apply the setup, then begin.'
+    : 'Choose houses. Every visit adds presents and usable food energy, but costs travel energy.';
+  renderHouses();
+  update();
+}
+
+function renderHouses() {
+  $('houses').innerHTML = '';
+  houses.forEach((h, i) => {
+    let b = document.createElement('button');
+    b.innerHTML = '<span>🏠 ' + h[0] + '</span><small>+' + h[1] + ' kg · ' + h[2] + ' kcal</small>';
+    b.disabled = s.visited.includes(i) || s.phase !== 'raid';
+    b.onclick = () => {
+      s.visited.push(i);
+      s.gift += h[1];
+      s.E = Math.max(0, s.E - 12) + h[2] * 4.184 * .25;
+      s.E0 = s.E;
+      $('status').textContent = h[0] + ': gifts loaded, food converted to usable energy.';
+      renderHouses();
+      update();
+      showFood(i);
+    };
+    $('houses').append(b);
+  });
+}
+
+function params() {
+  let a = num('route') * Math.PI / 180,
+      mu = num('mu'),
+      m = base + s.gift,
+      M = m + team,
+      N = m * g * Math.cos(a),
+      fr = mu * N,
+      grav = M * g * Math.sin(a),
+      traction = Math.max(0, num('traction') * team * g * Math.cos(a)),
+      strength = 950 * num('gr') / 100 + 350 * num('ma') / 100,
+      power = 1100 * num('gr') / 100 + 450 * num('ma') / 100,
+      drive = s.E > 0 ? Math.min(traction, strength, power / Math.max(.4, Math.abs(s.v))) : 0;
+  return { a, mu, m, M, N, fr, grav, drive, L: H / Math.sin(a), traction, strength, power };
+}
+
+function diagnosis(p) {
+  const remaining = Math.max(0, p.L - s.x),
+        need = (p.grav + p.fr) * remaining / 1000,
+        launch = p.grav + 1.05 * p.fr,
+        cap = Math.min(p.traction, p.strength),
+        gap = Math.max(0, need - s.E),
+        forceGap = Math.max(0, launch - cap),
+        tips = [];
+  const energyOK = gap < .001, forceOK = cap > launch, n = x => x.toFixed(0), k = x => x.toFixed(1);
+
+  if (!energyOK) {
+    tips.push(`Energy shortage: ${k(gap)} kJ. ${s.phase === 'raid' ? (s.lab ? 'Increase usable energy in lab setup and press Apply.' : 'Visit food-rich houses, but account for their added cargo.') : 'For the next trial, start with more usable energy.'} At 25% efficiency this gap equals about ${n(gap / 1.046)} additional food kcal, assuming unchanged cargo and no travel cost.`);
+  }
+  if (!forceOK) {
+    tips.push(`Starting-force shortage: ${n(forceGap)} N (the drive must exceed static resistance). ${p.traction <= p.strength ? 'Traction is the limiting factor: choose firmer snow for paws and boots. Increasing effort alone cannot exceed the traction limit.' : 'Muscular effort is the limiting factor: increase the Grinch or Max effort sliders.'}`);
+  }
+  if (!energyOK || !forceOK) {
+    if (s.gift > 0) tips.push(`Reduce cargo: each 10 kg removed saves about ${k(10 * g * (Math.sin(p.a) + p.mu * Math.cos(p.a)) * remaining / 1000)} kJ of remaining steady-speed work and ${n(10 * g * (Math.sin(p.a) + 1.05 * p.mu * Math.cos(p.a)))} N of starting resistance.`);
+    if (p.mu > .01) tips.push(`Reduce sled friction: lowering μₖ to 0.01 saves about ${k((p.mu - .01) * p.N * remaining / 1000)} kJ. Sled friction and paw traction are separate controls.`);
+    if (!forceOK && num('route') > 15) tips.push('Try a gentler route on your next trial: it reduces uphill gravitational force, but the longer path may increase frictional work.');
+    if (!energyOK && num('route') < 40) tips.push('A steeper route may save frictional work, but check whether the team can supply enough force.');
+  }
+  if (s.v < -.03) tips.push('Rollback: the white arrow shows downhill motion, not a force. Red friction points uphill and reduces backward acceleration. More sled friction helps slow rollback but costs extra energy during the climb.');
+  if (energyOK && forceOK) tips.push('Both low-speed checks pass. At higher speeds, available drive can fall because power is limited. Watch the velocity and energy gauges.');
+
+  return `<h3>🔎 Physics Troubleshooter</h3>
+    <p class="${energyOK ? 'good' : 'bad'}"><b>Energy: ${energyOK ? 'PASS' : 'SHORT'}</b> — ${k(s.E)} kJ available / ${k(need)} kJ estimated remaining work.</p>
+    <p class="${forceOK ? 'good' : 'bad'}"><b>Starting force: ${forceOK ? 'PASS' : 'LIMITED'}</b> — ${n(cap)} N available with energy / ${n(launch)} N static resistance.</p>
+    <p>Traction ceiling: ${n(p.traction)} N · Effort ceiling: ${n(p.strength)} N · Moving resistance: ${n(p.grav + p.fr)} N.</p>
+    <ul>${tips.map(t => '<li>' + t + '</li>').join('')}</ul>
+    <p class="small">Estimates assume unchanged settings and steady uphill motion; starting force includes static sled friction. Current kinetic energy is not credited.</p>`;
+}
+
+function sample() {
+  let p = params();
+  s.samples.push([s.t, s.E, p.M * g * s.x * Math.sin(p.a) / 1000, s.heat, .5 * p.M * s.v * s.v / 1000]);
+  if (s.samples.length > 1800) s.samples.splice(1, 1);
+}
+
+function start() {
+  if (s.phase !== 'raid') return;
+  hideFood();
+  s.phase = 'climb';
+  s.E0 = s.E;
+  s.mu0 = num('mu');
+  s.route = num('route');
+  s.initialGift = s.gift;
+  s.initialNeed = (params().grav + params().fr) * params().L / 1000;
+  sample();
+  renderHouses();
+  $('status').textContent = 'Climbing! Adjust effort and watch the forces.';
+  update();
+}
+
+function finish(ok, reason) {
+  if (ok) {
+    victoryStart = performance.now();
+    $('replay').hidden = false;
+  }
+  s.phase = 'done';
+  s.ok = ok;
+  s.failureCoach = ok ? '' : diagnosis(params());
+  sample();
+  let p = params(), h = s.x * Math.sin(p.a);
+  history.push({ route: s.route, mu: s.mu0, gift: ok ? s.gift : 0, height: h, used: s.used, result: reason });
+  $('history').innerHTML = history.map((r, i) => `<tr><td>${i + 1}</td><td>${r.route}°</td><td>${r.mu.toFixed(3)}</td><td>${r.gift} kg</td><td>${r.height.toFixed(1)} m</td><td>${r.used.toFixed(1)} kJ</td><td>${r.result}</td></tr>`).join('');
+  $('status').textContent = ok
+    ? '🎉 Summit reached! Max and the Grinch made it.'
+    : 'Challenge ended: ' + reason + '. See the Physics Troubleshooter for specific changes.';
+  $('report').textContent = `${reason}. Starting usable energy: ${s.E0.toFixed(1)} kJ; initial steady-speed work estimate: ${s.initialNeed.toFixed(1)} kJ. Peak height: ${s.peak.toFixed(1)} m. ${ok ? 'Your team overcame gravity and sled friction.' : 'Compare available traction and pulling force with the uphill resistance, and compare energy with required work.'} Gift energy removed: ${s.removed.toFixed(1)} kJ. Braking heat: ${s.brake.toFixed(1)} kJ.`;
+}
+
+function step(dt) {
+  let p = params(), old = s.v, drive = p.drive, net = drive - p.grav, f;
+  if (Math.abs(old) < .0001 && Math.abs(net) <= 1.05 * p.fr) {
+    s.v = 0;
+    f = net;
+  } else {
+    f = p.fr * Math.sign(Math.abs(old) > .0001 ? old : net);
+    s.v = old + (net - f) / p.M * dt;
+    if (old * s.v < 0) s.v = 0;
+  }
+  let dx = (old + s.v) * .5 * dt;
+  if (dx > 0 && drive * dx / 1000 > s.E) {
+    drive = s.E * 1000 / Math.max(dx, 1e-9);
+    s.v = old + (drive - p.grav - f) / p.M * dt;
+    dx = Math.max(0, (old + s.v) * .5 * dt);
+  }
+  let next = clamp(s.x + dx, 0, p.L);
+  dx = next - s.x;
+  let w = drive * dx / 1000;
+  if (w >= 0) {
+    s.E = Math.max(0, s.E - w);
+    s.used += w;
+  } else {
+    s.brake -= w;
+  }
+  s.heat += p.fr * Math.abs(dx) / 1000;
+  s.x = next;
+  s.t += dt;
+  s.peak = Math.max(s.peak, s.x * Math.sin(p.a));
+  if (s.x >= p.L - 1e-6) {
+    finish(true, 'Summit reached');
+    return;
+  }
+  if (s.x === 0 && s.v < 0) s.v = 0;
+  if (Math.abs(s.v) < .03) s.stall += dt;
+  else s.stall = 0;
+  if (s.stall > 12) {
+    finish(false, s.E < .01 ? 'Energy exhausted' : 'Insufficient uphill force or traction');
+    return;
+  }
+  if (s.E < .001 && Math.abs(s.v) < .03) {
+    finish(false, 'Energy exhausted');
+    return;
+  }
+  if (Math.floor(s.t * 2) > Math.floor((s.t - dt) * 2)) sample();
+}
+
+function renderGiftStack(count, startX, startY, cols, stepX, stepY) {
+  const palette = [
+    ['#d94e4e', '#ffe699'],
+    ['#eab543', '#b83238'],
+    ['#3c9d6e', '#ffe699'],
+    ['#5d84c9', '#ffe699']
+  ];
+  return Array.from({ length: count }, (_, i) => {
+    const gx = startX + (i % cols) * stepX;
+    const gy = startY - Math.floor(i / cols) * stepY;
+    const [boxCol, ribCol] = palette[i % 4];
+    return `<g transform="translate(${gx} ${gy})">
+      <rect x="0" y="-15" width="18" height="15" rx="2.5" fill="${boxCol}" stroke="#29171c" stroke-width="0.8"/>
+      <path d="M9 -15 V0 M0 -7.5 H18" stroke="${ribCol}" stroke-width="2.2"/>
+      <path d="M9 -15 C5 -19 2 -17 9 -15 C16 -17 13 -19 9 -15" fill="none" stroke="${ribCol}" stroke-width="1.5"/>
+    </g>`;
+  }).join('');
+}
+
+function update() {
+  let p = params(),
+      a = p.a,
+      h = s.x * Math.sin(a),
+      need = (p.grav + p.fr) * (p.L - s.x) / 1000,
+      raid = s.phase === 'raid',
+      moving = s.phase === 'climb';
+
+  $('phase').textContent = raid ? (s.lab ? 'Physics lab · Setup' : '1 · The Whoville raid') : '2 · Mount Crumpit';
+  $('sceneLabel').textContent = raid ? 'WHOVILLE • Christmas Eve' : 'MOUNT CRUMPIT • ' + num('route') + '° incline';
+  $('start').disabled = !raid;
+  $('pause').disabled = !moving;
+  $('pause').textContent = s.paused ? 'Resume' : 'Pause';
+  $('drop').disabled = !moving || s.gift === 0;
+  $('route').disabled = !raid;
+  $('apply').disabled = !raid;
+  $('mul').textContent = p.mu.toFixed(3);
+  $('grl').textContent = num('gr') + '%';
+  $('mal').textContent = num('ma') + '%';
+
+  $('stats').innerHTML = [
+    ['Gift cargo', s.gift + ' kg'],
+    ['Sled mass', p.m + ' kg'],
+    ['Energy', s.E.toFixed(1) + ' kJ'],
+    ['Elevation', h.toFixed(1) + ' m'],
+    ['Velocity', s.v.toFixed(2) + ' m/s'],
+    ['Team drive', p.drive.toFixed(0) + ' N'],
+    ['Uphill resistance', (p.grav + p.fr).toFixed(0) + ' N'],
+    ['Sled friction', p.fr.toFixed(0) + ' N'],
+    ['Work remaining', need.toFixed(1) + ' kJ']
+  ].map(x => `<div>${x[0]}<b>${x[1]}</b></div>`).join('');
+
+  $('energybar').style.width = 100 * clamp(s.E / Math.max(s.E0, 1), 0, 1) + '%';
+  $('budget').textContent = (s.E >= need ? 'Energy budget looks sufficient.' : 'Energy budget is short.') + ' ' +
+    (Math.min(p.traction, p.strength) >= p.grav + p.fr ? 'Uphill force looks sufficient at low speed.' : 'Uphill force is limited by traction or strength.');
+
+  $('coach').innerHTML = s.phase === 'done'
+    ? (s.ok ? '<h3>✓ Summit reached!</h3><p>Your strategy worked. Review the trial report below.</p>' : '<p><b>Diagnosis at the end of your trial</b></p>' + s.failureCoach)
+    : diagnosis(p);
+
+  let sign = Math.abs(s.v) > .001 ? Math.sign(s.v) : Math.sign(p.drive - p.grav),
+      f = sign * p.fr;
+  if (Math.abs(s.v) < .001 && Math.abs(p.drive - p.grav) <= 1.05 * p.fr) f = p.drive - p.grav;
+  let accel = (p.drive - p.grav - f) / p.M,
+      T = Math.max(0, p.m * accel + p.m * g * Math.sin(a) + f);
+
+  $('forces').textContent = `Sled weight: ${(p.m * g).toFixed(0)} N · Normal: ${p.N.toFixed(0)} N · Rope pull (model): ${T.toFixed(0)} N · Sled friction: ${Math.abs(f).toFixed(0)} N ${f >= 0 ? 'downhill' : 'uphill'} · Team traction limit: ${p.traction.toFixed(0)} N.`;
+
+  let x = raid ? 90 + s.visited.length * 58 : 85 + 380 * s.x / p.L,
+      y = raid ? 280 : 280 - (x - 85) * Math.tan(a) * .65,
+      ang = raid ? 0 : -Math.atan(Math.tan(a) * .65) * 180 / Math.PI;
+
+  const hillPath = raid
+    ? 'M0 280H640V320H0Z'
+    : `M0 ${280 + 85 * Math.tan(a) * .65}L640 ${280 - 555 * Math.tan(a) * .65}V320H0Z`;
+  const rimPath = raid
+    ? 'M0 280H640'
+    : `M0 ${280 + 85 * Math.tan(a) * .65}L640 ${280 - 555 * Math.tan(a) * .65}`;
+
+  $('hill').setAttribute('d', hillPath);
+  $('hillRim').setAttribute('d', rimPath);
+  $('rig').setAttribute('transform', `translate(${x} ${y}) rotate(${ang})`);
+  $('village').style.display = raid ? '' : 'none';
+  $('trees').style.display = raid ? 'none' : '';
+  $('flag').style.display = raid ? 'none' : '';
+  $('flag').setAttribute('transform', `translate(-135 ${280 - 380 * Math.tan(a) * .65 - 105})`);
+
+  const giftCount = Math.min(16, Math.ceil(s.gift / 13));
+  $('gifts').innerHTML = renderGiftStack(giftCount, -61, -28, 4, 20, 16.5);
+
+  let q = s.phase === 'climb' && !s.paused ? Math.sin(s.t * 12) * Math.min(10, Math.abs(s.v) * 7) : 0;
+  for (let [id, b, k] of [['leg1', -15, 1], ['leg2', 15, -1], ['gl1', -8, -1], ['gl2', 8, 1]]) {
+    $(id).setAttribute('d', `M${b} -10L${b + q * k} 0`);
+  }
+
+  // Snow spray behind sled when moving
+  if (moving && !s.paused && Math.abs(s.v) > 0.15) {
+    const dir = s.v > 0 ? -1 : 1;
+    $('spray').innerHTML = Array.from({ length: 5 }, (_, i) => {
+      const phase = ((s.t * 18 + i * 0.2) % 1);
+      const sx = (dir > 0 ? 34 : -68) + dir * phase * 22;
+      const sy = -2 - Math.sin(phase * Math.PI) * (7 + i * 1.5);
+      return `<circle cx="${sx}" cy="${sy}" r="${2.5 * (1 - phase)}" fill="#ffffff" opacity="${0.8 * (1 - phase)}"/>`;
+    }).join('');
+  } else {
+    $('spray').innerHTML = '';
+  }
+
+  // Crisp Force Vectors with Pill Labels
+  let vec = $('vision').value,
+      ox = x - 18,
+      oy = y - 40,
+      scale = 65 / Math.max(p.m * g, 1);
+
+  function arrow(dx, dy, c, label) {
+    let ex = ox + dx * scale, ey = oy + dy * scale;
+    const mid = c === '#ff3b3b' ? 'arrowRed' : c === '#ffe63b' ? 'arrowYellow' : 'arrow';
+    const w = label.length * 7 + 12;
+    return `<g>
+      <line x1="${ox}" y1="${oy}" x2="${ex}" y2="${ey}" stroke="#091729" stroke-width="5" stroke-linecap="round" opacity="0.6"/>
+      <line x1="${ox}" y1="${oy}" x2="${ex}" y2="${ey}" stroke="${c}" stroke-width="3" stroke-linecap="round" marker-end="url(#${mid})"/>
+      <rect x="${ex + 4}" y="${ey - 15}" width="${w}" height="17" rx="5" fill="#091729" opacity="0.82" stroke="${c}" stroke-width="1"/>
+      <text x="${ex + 4 + w / 2}" y="${ey - 3}" text-anchor="middle" fill="${c}" font-size="11" font-weight="bold">${label}</text>
+    </g>`;
+  }
+
+  let c = Math.cos(a), sn = Math.sin(a);
+  $('vectors').innerHTML = raid || vec === 'off'
+    ? ''
+    : arrow(T * c, -T * sn, '#6ef797', 'T') +
+      arrow(-p.N * sn, -p.N * c, '#6cd6ff', 'N') +
+      arrow(-f * c, f * sn, '#ff3b3b', 'f') +
+      (vec === 'components'
+        ? arrow(-p.m * g * sn * c, p.m * g * sn * sn, '#ffe63b', 'mg sin θ') +
+          arrow(p.m * g * c * sn, p.m * g * c * c, '#ffe63b', 'mg cos θ')
+        : arrow(0, p.m * g, '#ffe63b', 'mg'));
+
+  if (!raid && vec !== 'off' && s.v < -.03) {
+    let bx = x - 12, by = y + 17, ex = bx - 70 * c, ey = by + 70 * sn;
+    $('vectors').innerHTML += `
+      <line x1="${bx}" y1="${by}" x2="${ex}" y2="${ey}" stroke="#091729" stroke-width="7" stroke-linecap="round"/>
+      <line x1="${bx}" y1="${by}" x2="${ex}" y2="${ey}" stroke="#ffffff" stroke-width="3" stroke-dasharray="7 4" marker-end="url(#arrowWhite)"/>
+      <rect x="${bx - 58}" y="${by + 12}" width="116" height="18" rx="6" fill="#091729" opacity="0.85" stroke="#ffffff" stroke-width="1"/>
+      <text x="${bx}" y="${by + 24}" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="bold">Rollback (velocity)</text>`;
+  }
+
+  if (s.ok && $('victory').style.display !== 'none') {
+    $('vectors').innerHTML = '';
+    $('rig').style.display = 'none';
+  }
+
+  if (moving && !s.paused) {
+    $('status').textContent = s.v < -.03
+      ? '⚠ Sliding backward! White arrow = downhill motion; red friction acts uphill.'
+      : s.E < .01
+        ? 'Energy exhausted — watch the sled coast or roll back.'
+        : Math.abs(s.v) < .03
+          ? 'Struggling to move — check force and traction.'
+          : 'Climbing Mount Crumpit!';
+  }
+  graph();
+}
+
+function graph() {
+  const d = s.samples.length ? s.samples : [[0, s.E, 0, 0, 0]],
+        tm = Math.max(1, s.t),
+        colors = ['#81dc91', '#80bfff', '#ffb56b', '#e9a7ff'],
+        fills = ['rgba(129,220,145,0.18)', 'rgba(128,191,255,0.18)', 'rgba(255,181,107,0.18)', 'rgba(233,167,255,0.18)'];
+
+  colors.forEach((color, i) => {
+    const cv = $('graph' + i),
+          c = cv.getContext('2d'),
+          w = cv.width,
+          h = cv.height,
+          mult = i === 3 ? 1000 : 1,
+          unit = i === 3 ? 'J' : 'kJ',
+          vals = d.map(r => r[i + 1] * mult),
+          lastVal = vals[vals.length - 1];
+
+    $('read' + i).textContent = lastVal.toLocaleString(undefined, { maximumFractionDigits: 2 }) + ' ' + unit;
+
+    const lo = Math.min(...vals),
+          hi = Math.max(...vals),
+          span = hi - lo,
+          pad = span > 0 ? span * .08 : Math.max(Math.abs(hi) * .05, i === 3 ? .1 : .01),
+          min = Math.max(0, lo - pad),
+          max = Math.max(min + pad, hi + pad),
+          left = 108,
+          right = w - 22,
+          top = 30,
+          bottom = h - 60;
+
+    const fmt = v => Number(v.toPrecision(3)).toString();
+    c.clearRect(0, 0, w, h);
+    c.font = '600 20px system-ui, sans-serif';
+    c.fillStyle = '#9ec0d1';
+    c.fillText(unit, 12, 23);
+
+    for (let j = 0; j <= 4; j++) {
+      const y = top + (bottom - top) * j / 4;
+      c.strokeStyle = 'rgba(116, 165, 194, 0.25)';
+      c.lineWidth = 1.5;
+      c.setLineDash(j === 4 ? [] : [5, 5]);
+      c.beginPath();
+      c.moveTo(left, y);
+      c.lineTo(right, y);
+      c.stroke();
+      c.setLineDash([]);
+
+      c.fillStyle = '#b5cedb';
+      c.textAlign = 'right';
+      c.fillText(fmt(max - (max - min) * j / 4), left - 10, y + 7);
+
+      const x = left + (right - left) * j / 4;
+      c.textAlign = 'center';
+      c.fillText(fmt(tm * j / 4), x, bottom + 28);
+    }
+
+    c.fillStyle = '#9ec0d1';
+    c.fillText('Time (s)', (left + right) / 2, h - 6);
+    c.textAlign = 'left';
+
+    // Area Fill under curve
+    if (d.length > 1) {
+      c.fillStyle = fills[i];
+      c.beginPath();
+      d.forEach((r, j) => {
+        const x = left + r[0] / tm * (right - left);
+        const y = bottom - (vals[j] - min) / (max - min) * (bottom - top);
+        j ? c.lineTo(x, y) : c.moveTo(x, y);
+      });
+      const lastX = left + d[d.length - 1][0] / tm * (right - left);
+      const firstX = left + d[0][0] / tm * (right - left);
+      c.lineTo(lastX, bottom);
+      c.lineTo(firstX, bottom);
+      c.closePath();
+      c.fill();
+    }
+
+    // Main Line
+    c.strokeStyle = color;
+    c.lineWidth = 4.5;
+    c.lineJoin = 'round';
+    c.lineCap = 'round';
+    c.beginPath();
+    d.forEach((r, j) => {
+      const x = left + r[0] / tm * (right - left),
+            y = bottom - (vals[j] - min) / (max - min) * (bottom - top);
+      j ? c.lineTo(x, y) : c.moveTo(x, y);
+    });
+    c.stroke();
+
+    // Glowing Endpoint Dot
+    const x = left + d[d.length - 1][0] / tm * (right - left),
+          y = bottom - (lastVal - min) / (max - min) * (bottom - top);
+    c.fillStyle = fills[i];
+    c.beginPath();
+    c.arc(x, y, 11, 0, Math.PI * 2);
+    c.fill();
+
+    c.fillStyle = color;
+    c.beginPath();
+    c.arc(x, y, 5.5, 0, Math.PI * 2);
+    c.fill();
+  });
+}
+
+$('start').onclick = start;
+$('pause').onclick = () => { s.paused = !s.paused; update(); };
+$('reset').onclick = () => reset();
+$('lab').onclick = () => reset(true);
+$('apply').onclick = () => {
+  s.gift = clamp(num('lm') || 0, 0, 300);
+  s.E = s.E0 = clamp(num('le') || 0, 0, 2000);
+  update();
+};
+$('drop').onclick = () => {
+  let d = Math.min(10, s.gift);
+  s.removed += d * (g * s.x * Math.sin(params().a) + .5 * s.v * s.v) / 1000;
+  s.gift -= d;
+  update();
+};
+['route', 'mu', 'gr', 'ma', 'traction', 'vision', 'speed'].forEach(id => $(id).addEventListener('input', update));
+
+$('csv').onclick = () => {
+  let a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([
+    'trial,route_deg,initial_mu,gifts_delivered_kg,height_m,energy_used_kJ,result\n' +
+    history.map((r, i) => [i + 1, r.route, r.mu, r.gift, r.height, r.used, r.result].join(',')).join('\n')
+  ], { type: 'text/csv' }));
+  a.download = 'mount_crumpit_trials.csv';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+
+// Populate Stars, Falling Snow, Pine Trees & Whoville Houses
+$('stars').innerHTML = Array.from({ length: 38 }, (_, i) => {
+  const sx = (i * 97 + 19) % 630;
+  const sy = (i * 37 + 11) % 145;
+  const sr = (i % 2 === 0 ? 1.4 : 0.9);
+  return `<circle cx="${sx}" cy="${sy}" r="${sr}" fill="#fffbe8" opacity="${0.35 + (i % 5) * 0.12}"/>`;
+}).join('');
+
+$('snow').innerHTML = Array.from({ length: 70 }, (_, i) => {
+  const r = (i % 3) * 0.85 + 1.1;
+  return `<circle cx="${(i * 83) % 640}" cy="${(i * 47) % 285}" r="${r}" fill="#ffffff" opacity="${0.35 + (i % 4) * 0.14}"/>`;
+}).join('');
+
+$('trees').innerHTML = [42, 130, 215, 310, 415, 515].map((tx, i) => {
+  const ty = 248 - i * 16;
+  const sc = 0.75 + (i % 3) * 0.18;
+  return `<g transform="translate(${tx} ${ty}) scale(${sc})">
+    <rect x="-3" y="-8" width="6" height="10" fill="#3a2822"/>
+    <path d="M-18 -8 L0 -32 L18 -8 Z" fill="#234d4b"/>
+    <path d="M-14 -20 L0 -42 L14 -20 Z" fill="#2b5e5b"/>
+    <path d="M-10 -31 L0 -50 L10 -31 Z" fill="#35706c"/>
+    <path d="M-6 -39 L0 -50 L6 -39 L2 -37 L0 -40 L-2 -37 Z" fill="#e5f2f8"/>
+  </g>`;
+}).join('');
+
+$('village').innerHTML = houses.map((h, i) => {
+  const wall = ['#b84a54', '#3d7a74', '#b5894c'][i % 3];
+  const trim = ['#ffd166', '#ff858d', '#8ce6b0'][i % 3];
+  return `<g transform="translate(${42 + i * 103} 280)">
+    <!-- Chimney & Smoke -->
+    <rect x="12" y="-84" width="9" height="22" fill="#6b3e37"/>
+    <circle cx="17" cy="-91" r="4" fill="#d8e8f0" opacity="0.45"/>
+    <circle cx="21" cy="-99" r="5.5" fill="#d8e8f0" opacity="0.28"/>
+    <!-- House Body -->
+    <rect x="-28" y="-56" width="56" height="56" rx="2" fill="${wall}" stroke="#241c24" stroke-width="1"/>
+    <!-- Whoville Curved Snow Roof -->
+    <path d="M-38 -54 Q-16 -72 0 -92 Q16 -72 38 -54 Q18 -58 0 -54 Q-18 -58 -38 -54 Z" fill="#f4f9fc" stroke="#b6d2e0" stroke-width="1"/>
+    <!-- Holiday Garland Lights -->
+    <path d="M-28 -53 Q0 -46 28 -53" fill="none" stroke="#244a38" stroke-width="2"/>
+    <circle cx="-18" cy="-50" r="2" fill="${trim}"/>
+    <circle cx="0" cy="-49" r="2" fill="#fff"/>
+    <circle cx="18" cy="-50" r="2" fill="${trim}"/>
+    <!-- Arched Door -->
+    <path d="M-8 0 V-20 Q0 -27 8 -20 V0 Z" fill="#5e3a32" stroke="#ffe3a0" stroke-width="1"/>
+    <circle cx="4" cy="-10" r="1.3" fill="#ffd166"/>
+    <!-- Warm Glowing Windows -->
+    <rect x="-22" y="-44" width="13" height="14" rx="2" fill="#ffe494" stroke="#5e3a32" stroke-width="1.2"/>
+    <path d="M-15.5 -44 V-30 M-22 -37 H-9" stroke="#5e3a32" stroke-width="1"/>
+    <rect x="9" y="-44" width="13" height="14" rx="2" fill="#ffe494" stroke="#5e3a32" stroke-width="1.2"/>
+    <path d="M15.5 -44 V-30 M9 -37 H22" stroke="#5e3a32" stroke-width="1"/>
+  </g>`;
+}).join('');
+
+let victoryStart = null;
+$('replay').onclick = () => { if (s.ok) victoryStart = performance.now(); };
+
+function victoryFrame(now) {
+  if (victoryStart === null || !s.ok) return;
+  const t = Math.min(12, (now - victoryStart) / 1000),
+        lift = clamp((t - .2) / 1.4, 0, 1),
+        ride = clamp((t - 3.5) / 5.5, 0, 1),
+        town = clamp((t - 9) / 2, 0, 1);
+
+  const layer = $('victory');
+  const bgLayer = $('victoryBg');
+  layer.style.display = '';
+  $('rig').style.display = 'none';
+  $('vectors').innerHTML = '';
+  $('village').style.display = 'none';
+  $('trees').style.display = 'none';
+  $('flag').style.display = 'none';
+
+  const colors = ['#d94e4e', '#eab543', '#3c9d6e', '#5d84c9'];
+  function gift(x, y, i, r = 0) {
+    return `<g transform="translate(${x} ${y}) rotate(${r})">
+      <rect x="-9" y="-8" width="18" height="16" rx="2.5" fill="${colors[i % 4]}" stroke="#29171c" stroke-width="0.9"/>
+      <path d="M0 -8 V8 M-9 0 H9" stroke="#fff0c7" stroke-width="2.2"/>
+      <path d="M0 -8 q-10 -9 -6 -11 q6 -2 6 11 q8 -11 11 -6 q2 4 -11 6" fill="none" stroke="#fff0c7" stroke-width="1.8"/>
+    </g>`;
+  }
+
+  const count = Math.min(16, Math.ceil(s.gift / 13));
+
+  // Classic sled for downhill return ride
+  function sled(n) {
+    return `<path d="M-66 -3 H46 Q62 -3 62 -18" stroke="#c8dce6" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <rect x="-64" y="-27" width="112" height="19" rx="5" fill="url(#sledWood)" stroke="#6e191e"/>
+      ${Array.from({ length: n }, (_, i) => gift(-53 + (i % 5) * 20, -37 - Math.floor(i / 5) * 17, i)).join('')}`;
+  }
+
+  // Heroic Summit Sled piled high with giant burlap sacks, wreaths & tree (like the clip)
+  function megaSled(hasCargo) {
+    return `<g>
+      <!-- Sled Runners & Frame -->
+      <path d="M-92 -2 H76 Q96 -2 96 -20 Q96 -27 89 -27 Q83 -27 83 -21" stroke="#c8dce6" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+      <path d="M-92 -8 H74 Q91 -8 91 -21" stroke="#781c21" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <path d="M-74 -8 V-16 M-35 -8 V-16 M5 -8 V-16 M48 -8 V-16" stroke="#4f2d22" stroke-width="4"/>
+      <path d="M-86 -34 H78 L71 -14 H-80 Z" fill="url(#sledWood)" stroke="#4d1014" stroke-width="1.5"/>
+      <path d="M-88 -34 H80" stroke="#ffd166" stroke-width="3" stroke-linecap="round"/>
+
+      ${hasCargo ? `
+      <!-- Bulging Burlap Toy Sacks -->
+      <path d="M-78 -34 C-112 -46 -116 -104 -68 -124 C-32 -140 12 -118 18 -88 C24 -58 6 -34 -24 -34 Z" fill="url(#sackGrad)" stroke="#3e4852" stroke-width="1.8"/>
+      <path d="M-12 -34 C-22 -64 -16 -128 32 -142 C78 -154 118 -114 112 -74 C106 -44 78 -34 45 -34 Z" fill="url(#sackGrad)" stroke="#3e4852" stroke-width="1.8"/>
+      <!-- Sack Creases & Rope Ties -->
+      <path d="M-64 -76 Q-36 -66 -12 -82 M18 -96 Q54 -84 86 -102 M36 -136 Q48 -98 28 -58" fill="none" stroke="#535f6b" stroke-width="2" stroke-linecap="round"/>
+      <path d="M-24 -108 Q8 -94 34 -112" fill="none" stroke="#70482e" stroke-width="3" stroke-linecap="round"/>
+      <!-- Wreaths with Red Bows -->
+      <g transform="translate(-54 -88)">
+        <circle r="11" fill="none" stroke="#2d7a47" stroke-width="6"/>
+        <circle r="11" fill="none" stroke="#45a866" stroke-width="2" stroke-dasharray="3 3"/>
+        <path d="M-6 -10 L0 -6 L6 -10 L4 -15 L0 -11 L-4 -15 Z" fill="#dc444b"/>
+      </g>
+      <g transform="translate(86 -72) rotate(15)">
+        <circle r="10" fill="none" stroke="#2d7a47" stroke-width="5.5"/>
+        <path d="M-5 -9 L0 -5 L5 -9 L3 -14 L0 -10 L-3 -14 Z" fill="#dc444b"/>
+      </g>
+      <!-- Presents & Whoville Tree Peeking Out Top -->
+      <g transform="translate(68 -134) rotate(22)">
+        <rect x="-12" y="-12" width="24" height="20" rx="2" fill="#e05375" stroke="#3b1622" stroke-width="1.2"/>
+        <path d="M0 -12 V8 M-12 -2 H12" stroke="#5cc9f5" stroke-width="3"/>
+      </g>
+      <g transform="translate(94 -120) rotate(42)">
+        <path d="M0 -34 L-16 -6 L-6 -8 L-20 12 L20 12 L6 -8 L16 -6 Z" fill="#2c8c4b" stroke="#184d29" stroke-width="1.2"/>
+        <circle cx="-4" cy="-12" r="2.2" fill="#ffd166"/>
+        <circle cx="5" cy="2" r="2.2" fill="#ff5964"/>
+        <rect x="-3" y="12" width="6" height="8" fill="#6e4228"/>
+      </g>` : ''}
+
+      <!-- Dangling Max Hanging from Left Runner (just like the clip!) -->
+      <g transform="translate(-76 2) rotate(${Math.sin(t * 9) * 8})">
+        <!-- Paws gripping the runner -->
+        <path d="M-5 -5 V10 M5 -5 V10" stroke="#b57e4c" stroke-width="4.5" stroke-linecap="round"/>
+        <!-- Body -->
+        <ellipse cx="0" cy="21" rx="8.5" ry="13" fill="#b57e4c"/>
+        <!-- Red Collar -->
+        <path d="M-8 12 H8" stroke="#c83e47" stroke-width="3.5" stroke-linecap="round"/>
+        <!-- Head & Floppy Ears -->
+        <circle cx="0" cy="9" r="8" fill="#c79563"/>
+        <path d="M-7 7 Q-13 14 -10 21 Q-6 20 -6 12 Z" fill="#754d38"/>
+        <path d="M7 7 Q13 14 10 21 Q6 20 6 12 Z" fill="#754d38"/>
+        <circle cx="0" cy="11" r="2.2" fill="#2b211e"/>
+        <circle cx="-2.8" cy="7.5" r="1.4" fill="#1e1816"/>
+        <circle cx="2.8" cy="7.5" r="1.4" fill="#1e1816"/>
+        <!-- Antler -->
+        <path d="M0 1 L-2 -8 L-7 -11 M-2 -8 L4 -11" stroke="#8c6438" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <!-- Kicking Hind Legs & Wagging Tail -->
+        <path d="M-4 32 L-7 42 M4 32 L7 42" stroke="#9e6b3d" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M7 28 Q15 26 14 20" stroke="#b57e4c" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </g>
+    </g>`;
+  }
+
+  function grinch(up) {
+    if (up) {
+      // Heroic wide-legged stance with outstretched arms holding the sled
+      return `<g>
+        <!-- Wide Legs & Red Elf Boots -->
+        <path d="M-7 -16 L-15 -3 M7 -16 L15 -3" stroke="#7ab332" stroke-width="6.5" stroke-linecap="round"/>
+        <path d="M-12 -3 H-23 Q-27 -3 -26 -8 Q-22 -5 -18 -6 L-12 -6 Z" fill="#dc444b"/>
+        <path d="M12 -3 H23 Q27 -3 26 -8 Q22 -5 18 -6 L12 -6 Z" fill="#dc444b"/>
+        <!-- Santa Coat -->
+        <path d="M-13 -42 Q0 -51 13 -42 L19 -15 H-19 Z" fill="url(#santaSuit)"/>
+        <path d="M-17 -16 H17" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round"/>
+        <!-- Glowing Growing Heart -->
+        <path d="M0 -21 C-4 -26 -14 -32 -12 -38 C-10 -44 -3 -43 0 -37 C3 -43 10 -44 12 -38 C14 -32 4 -26 0 -21Z" fill="#ff49ae" stroke="#ffd6ef" stroke-width="1.5" style="filter:drop-shadow(0 0 7px #ff69bc)"/>
+        <!-- Head & Triumphant Grin -->
+        <ellipse cy="-54" rx="14" ry="15" fill="url(#grinchFur)"/>
+        <ellipse cx="-5.5" cy="-56" rx="3.8" ry="4.5" fill="#fff7b2"/>
+        <ellipse cx="5.5" cy="-56" rx="3.8" ry="4.5" fill="#fff7b2"/>
+        <circle cx="-5" cy="-56" r="2" fill="#1e301d"/>
+        <circle cx="5" cy="-56" r="2" fill="#1e301d"/>
+        <path d="M-8 -47 Q0 -36 8 -47" fill="none" stroke="#1e301d" stroke-width="2.2" stroke-linecap="round"/>
+        <!-- Santa Hat -->
+        <path d="M-15 -62 L3 -84 L15 -61 Z" fill="url(#santaSuit)"/>
+        <path d="M-16 -62 H16" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="3" cy="-85" r="4" fill="#ffffff"/>
+        <!-- Outstretched Arms Hoisting Sled -->
+        <path d="M-11 -39 L-34 -72 M11 -39 L34 -72" stroke="#85bd3b" stroke-width="6.5" stroke-linecap="round"/>
+        <path d="M-40 -72 H-27 M27 -72 H40" stroke="#85bd3b" stroke-width="5.5" stroke-linecap="round"/>
+      </g>`;
+    }
+    return `<path d="M-13 -39 Q0 -49 13 -39 L18 -13 H-18 Z" fill="url(#santaSuit)"/>
+      <path d="M-15 -14 H16" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+      <ellipse cy="-51" rx="14.5" ry="15.5" fill="url(#grinchFur)"/>
+      <path d="M-16 -58 L5 -81 L17 -57 Z" fill="url(#santaSuit)"/>
+      <path d="M-17 -58 H17" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="5" cy="-82" r="4.5" fill="#fff"/>
+      <ellipse cx="-6" cy="-52" rx="4.5" ry="5.5" fill="#fffbd5"/>
+      <ellipse cx="7" cy="-52" rx="4.5" ry="5.5" fill="#fffbd5"/>
+      <circle cx="-5" cy="-51" r="2.5" fill="#263d25"/>
+      <circle cx="6" cy="-51" r="2.5" fill="#263d25"/>
+      <path d="M-8 -45 Q0 -33 10 -45" fill="none" stroke="#263d25" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M-10 -34 L-24 -18 M10 -34 L24 -18 M-8 -13 L-12 0 M8 -13 L12 0" stroke="#85bd3b" stroke-width="6.5" stroke-linecap="round"/>
+      <path d="M0 -17 C-4 -22 -15 -28 -13 -34 C-11 -41 -3 -40 0 -34 C3 -40 11 -41 13 -34 C15 -28 4 -22 0 -17Z" fill="#ff49ae" stroke="#ffd0ec" stroke-width="1.5" style="filter:drop-shadow(0 0 6px #ff69bc)"/>`;
+  }
+
+  function dog(up) {
+    return `<ellipse cy="-17" rx="23" ry="13" fill="#b57e4c"/>
+      <circle cx="23" cy="-27" r="12" fill="#c79563"/>
+      <ellipse cx="32" cy="-22" rx="9" ry="5" fill="#e3ba8d"/>
+      <circle cx="39" cy="-24" r="3" fill="#2b211e"/>
+      <circle cx="26" cy="-30" r="2.2" fill="#1e1816"/>
+      <path d="M16 -34 L13 -14" stroke="#c83e47" stroke-width="6" stroke-linecap="round"/>
+      <path d="M23 -38 L20 -57 L10 -62 M20 -57 L31 -64" stroke="#8c6438" stroke-width="3.8" fill="none" stroke-linecap="round"/>
+      <path d="M-20 -20 Q-35 -22 -31 -35 M-15 -10 L-18 0 M15 -10 L18 0" stroke="#b57e4c" stroke-width="5" fill="none" stroke-linecap="round"/>
+      ${up ? '<path d="M-12 -20 L-20 -94 M12 -20 L20 -94" stroke="#b57e4c" stroke-width="5.5" stroke-linecap="round"/>' : ''}`;
+  }
+
+  let art = '';
+  if (t < 3.5) {
+    bgLayer.style.display = '';
+    const pulse = 1 + 0.06 * Math.sin(t * 8);
+    // Radiating sunburst rays centered on the Grinch at (320, 225)
+    const rays = Array.from({ length: 36 }, (_, i) => {
+      const ang = (i * 10 + t * 14) * Math.PI / 180;
+      const r2 = 460;
+      const x2 = 320 + Math.cos(ang) * r2;
+      const y2 = 225 + Math.sin(ang) * r2;
+      const col = i % 3 === 0 ? '#ffd166' : i % 3 === 1 ? '#ff858d' : '#7ae7ff';
+      return `<line x1="320" y1="225" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${col}" stroke-width="${i % 2 === 0 ? 3 : 1.5}" opacity="0.34"/>`;
+    }).join('');
+    bgLayer.innerHTML = `<circle cx="320" cy="225" r="${250 * pulse}" fill="url(#triumphBurst)"/>${rays}`;
+
+    // Sharp snowy Mount Crumpit precipice peak at (320, 252) — closed properly to bottom corners!
+    $('hill').setAttribute('d', 'M175 320 L320 250 L465 320 Z');
+    $('hillRim').setAttribute('d', 'M175 320 L320 250 L465 320');
+
+    const liftY = -66 - 10 * lift;
+    const tilt = -6 * lift;
+    art = `<g transform="translate(320 254)" filter="url(#softShadow)">
+      <!-- Summit Ridge Accent -->
+      <path d="M-24 12 Q0 2 24 12 L16 26 H-16 Z" fill="#9bc2d9" opacity="0.55"/>
+      <!-- Grinch standing heroically at the tip -->
+      <g transform="translate(0 0)">${grinch(true)}</g>
+      <!-- Giant Sled & Burlap Sacks hoisted high overhead -->
+      <g transform="translate(6 ${liftY}) rotate(${tilt})">${megaSled(s.gift > 0)}</g>
+    </g>`;
+  } else {
+    bgLayer.style.display = 'none';
+    $('hill').setAttribute('d', 'M0 280H155L640 95V320H0Z');
+    $('hillRim').setAttribute('d', 'M0 280H155L640 95');
+    $('village').style.display = '';
+    let x = 500 - 400 * ride - 20 * town,
+        y = 95 + (640 - x) * 185 / 485;
+    y = Math.min(280, y);
+    let n = Math.max(0, Math.ceil(count * (1 - ride)));
+    art = `<g transform="translate(${x} ${y}) rotate(${ride < 1 ? -19 : 0})" filter="url(#softShadow)">
+      <g transform="scale(-1 1)">
+        ${sled(n)}
+        <g transform="translate(-10 -25)">${grinch(false)}</g>
+        <g transform="translate(38 -25) scale(.65)">${dog(false)}</g>
+      </g>
+    </g>`;
+    for (let i = 0; i < count; i++) {
+      let age = t - (3.7 + i * 4.8 / Math.max(1, count));
+      if (age >= 0) {
+        let u = clamp(age / 1.7, 0, 1),
+            sx = 500 - 400 * clamp((.2 + i * 4.8 / Math.max(1, count)) / 5.5, 0, 1),
+            sy = Math.min(280, 95 + (640 - sx) * 185 / 485) - 40,
+            tx = 42 + (i % 6) * 103;
+        art += gift(sx + (tx - sx) * u, sy + (266 - sy) * u - 85 * Math.sin(Math.PI * u), i, 360 * u);
+      }
+    }
+  }
+
+  const title = t < 3.5 ? 'SUMMIT SUCCESS!' : t < 9 ? 'BACK TO WHOVILLE!' : 'CHRISTMAS IS SAVED!';
+  layer.innerHTML = t >= 9
+    ? art + `<g class="celebrate">
+        <rect x="18" y="12" width="604" height="82" rx="22" fill="#123632" stroke="#f9d77b" stroke-width="2.5"/>
+        <text x="320" y="64" text-anchor="middle" fill="#fff0ae" stroke="#8f4818" stroke-width="1.2" paint-order="stroke" font-family="Georgia, Times New Roman, serif" font-style="italic" font-weight="bold" font-size="42" textLength="540" lengthAdjust="spacingAndGlyphs">Christmas Is Saved!</text>
+        ${Array.from({ length: 12 }, (_, i) => `<text x="${32 + i * 52}" y="${i % 2 ? 83 : 30}" fill="#fff4bd" font-size="${12 + 6 * Math.sin(t * 3 + i)}">✦</text>`).join('')}
+      </g>`
+    : art + `<rect x="115" y="12" width="410" height="36" rx="18" fill="#0d2538" opacity=".92" stroke="#ffd166" stroke-width="1.5"/>
+      <text x="320" y="36" text-anchor="middle" fill="#ffe3a0" font-size="20" font-weight="bold" letter-spacing="0.04em">${title}</text>`;
+
+  $('phase').textContent = '3 · The victory ride';
+  $('sceneLabel').parentElement.style.display = 'none';
+  $('status').textContent = t < 3.5
+    ? '🎉 They lift the sled in triumph!'
+    : t < 9
+      ? 'Gravity brings them back down the mountain — presents fly!'
+      : '🎁 Christmas is saved! Your uphill trial data is preserved.';
+
+  if (t >= 12) {
+    victoryStart = null;
+    bgLayer.style.display = 'none';
+    $('sceneLabel').parentElement.style.display = '';
+  }
+}
+
+reset();
+function loop(now) {
+  let dt = Math.min(.1, (now - (last || now)) / 1000);
+  last = now;
+  if (s.phase === 'climb' && !s.paused) {
+    acc += dt * num('speed');
+    while (acc >= .02 && s.phase === 'climb') {
+      step(.02);
+      acc -= .02;
+    }
+    update();
+  } else {
+    acc = 0;
+  }
+  victoryFrame(now);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
