@@ -1,0 +1,1219 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demolition Derby | 2D Momentum Lab</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101922;color:#e8f0f6;font:16px system-ui,sans-serif}
+main{max-width:1250px;margin:auto;padding:20px}
+h1{margin:0;font-size:clamp(25px,4vw,40px)}
+h2{font-size:20px;margin:8px 0}
+p{line-height:1.5;color:#b9cbd8}
+header{margin-bottom:20px}
+.tag{color:#6ee7b7;font-size:12px;letter-spacing:2px;font-weight:bold}
+.layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,1fr);gap:16px}
+.panel{background:#1a2935;border:1px solid #344958;border-radius:14px;padding:16px;margin-bottom:16px;box-shadow:0 6px 20px rgba(0,0,0,.22)}
+canvas{width:100%;display:block;background:#101e28;border-radius:9px;border:1px solid #3b5263;box-shadow:inset 0 0 24px rgba(0,0,0,.6)}
+button{background:#304858;color:white;border:1px solid #567080;border-radius:8px;padding:12px;font:600 14px system-ui;cursor:pointer;touch-action:manipulation;transition:background .15s,border-color .15s,transform .08s}
+button:hover:not(:disabled){background:#3a5669;border-color:#7492a6}
+button:active:not(:disabled){transform:translateY(1px)}
+button.primary{background:#08794c;border-color:#31b77e}
+button.primary:hover:not(:disabled){background:#0a915b;border-color:#4ade80}
+button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,input:focus-visible{outline:3px solid #fbbf24}
+.buttons{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+input[type=range]{width:100%;height:30px;accent-color:#36c68c}
+label{display:block;margin-top:10px}
+output{float:right;font-weight:bold}
+.blue{color:#60a5fa}
+.red{color:#fb7185}
+.green{color:#4ade80}
+.steps{display:flex;gap:5px}
+.steps span{flex:1;height:6px;border-radius:5px;background:#405463;transition:background .25s}
+.steps .done{background:#198554}
+.steps .active{background:#4ade80}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.big{font-size:clamp(19px,3vw,30px);font-weight:bold}
+.muted{font-size:13px;color:#b9cbd8}
+.scroll{overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+td,th{padding:9px;text-align:right;border-bottom:1px solid #405463;white-space:nowrap}
+td:first-child,th:first-child{text-align:left}
+#explain{transition:opacity .8s}
+.bar{height:14px;background:#d97706;border-radius:5px;overflow:hidden}
+.bar div{height:100%;background:#60a5fa}
+details{margin-top:12px}
+summary{cursor:pointer}
+@media(max-width:800px){
+  .layout{grid-template-columns:1fr}
+  main{padding:10px}
+  .panel{padding:12px}
+}
+.guide h3{font-size:15px;color:#6ee7b7;margin:20px 0 6px}
+.guide p{margin:6px 0 12px}
+.guide .formula{background:#101e28;border:1px solid #2b4050;border-radius:8px;padding:12px;font-size:19px;color:#fff;text-align:center}
+.vec{display:inline-block;position:relative;line-height:1}
+.vec:after{content:'→';position:absolute;left:0;right:0;top:-.72em;font-size:.72em;line-height:1;text-align:center;font-family:Arial,sans-serif}
+.guide .think{border-left:3px solid #fbbf24;padding-left:12px}
+.guide{position:sticky;top:12px}
+.settings .panel{max-width:none}
+@media(max-width:800px){
+  .guide{position:static}
+  .layout{display:flex;flex-direction:column}
+  .layout section{display:contents}
+  .layout aside{order:0}
+  .layout section>.panel:first-child{order:-1}
+  .layout section>.panel:not(:first-child){order:1}
+}
+</style>
+<main>
+  <header>
+    <div class="tag">PHYSICS • VIRTUAL COLLISION LAB</div>
+    <h1>Demolition Derby</h1>
+    <h2>Conservation of momentum in two dimensions</h2>
+    <p>Predict the total momentum using vector addition. Watch the crash. Compare the outgoing momentum vectors with your prediction.</p>
+  </header>
+  <div class="layout">
+    <section>
+      <div class="panel">
+        <div class="steps" id="steps"></div>
+        <h2 id="stageTitle"></h2>
+        <p id="instruction" aria-live="polite"></p>
+        <canvas id="arena" width="900" height="540" aria-label="Animated overhead collision and momentum vector diagram"></canvas>
+        <div class="muted" style="margin-top:8px">
+          <span class="blue">━ Car A</span>　
+          <span class="red">━ Car B</span>　
+          <span class="green">━ Total momentum</span>　
+          <span style="color:#67e8f9">━ Crash resultant</span>
+        </div>
+        <div class="buttons">
+          <button class="primary" id="next">Next stage →</button>
+          <button id="play">▶ Play all</button>
+          <button id="pause">Pause</button>
+          <button id="reset">Reset trial</button>
+        </div>
+        <label style="display:inline-block"><input type="checkbox" id="slow"> Slow motion</label>　
+        <label style="display:inline-block"><input type="checkbox" id="trails" checked> Motion trails</label>
+      </div>
+      <div class="panel" id="verify" hidden>
+        <div class="tag">VERIFYING CONSERVATION OF MOMENTUM</div>
+        <div class="compare">
+          <div>
+            <p>Vector Addition Prediction</p>
+            <div class="big green" id="pred"></div>
+            <div id="pd"></div>
+          </div>
+          <div>
+            <p>Results of Crash</p>
+            <div class="big" style="color:#67e8f9" id="actual"></div>
+            <div id="ad"></div>
+          </div>
+        </div>
+        <div id="explain">
+          <h2 class="green" id="match"></h2>
+          <p id="explainText"></p>
+        </div>
+      </div>
+      <div class="panel" id="results" hidden>
+        <h2>Experimental results</h2>
+        <div class="scroll"><table id="data"></table></div>
+        <p id="keLabel"></p>
+        <div class="bar"><div id="keBar"></div></div>
+        <p class="muted">Blue: kinetic energy retained · Orange: energy transformed</p>
+        <button class="primary" id="record">Record completed trial</button> <span id="recordStatus" role="status"></span>
+      </div>
+    </section>
+    <aside>
+      <div class="panel guide">
+        <div class="tag">YOUR LEARNING GUIDE</div>
+        <h2 id="guideTitle"></h2>
+        <div id="guideBody" aria-live="polite"></div>
+        <details>
+          <summary>Model assumptions</summary>
+          <p>Cars are idealized nonrotating bodies. The contact normal is aligned with the incoming relative velocity, giving a central impact. Restitution reverses and scales relative velocity. No external impulse, friction, or finite-duration deformation is modeled. The frozen final view is a snapshot, not a physical stop. Car graphics are schematic.</p>
+        </details>
+      </div>
+    </aside>
+  </div>
+  <div class="settings">
+    <div class="panel">
+      <h2>Collision settings — prepare your next trial</h2>
+      <p class="muted">Changing a setting returns you to stage 1. Try changing only one variable at a time.</p>
+      <label>Elasticity <output id="eo"></output><input id="e" type="range" min="0" max="1" step=".05" value="1"></label>
+      <div class="muted">0 = stick together · 1 = perfectly elastic</div>
+      <div class="buttons">
+        <button data-e="0">Stick</button>
+        <button data-e=".5">Partial</button>
+        <button data-e="1">Elastic</button>
+      </div>
+      <h2 class="blue">Car A</h2>
+      <label>Mass <output id="mao"></output><input id="ma" type="range" min="500" max="2500" step="100" value="1000"></label>
+      <label>Speed <output id="vao"></output><input id="va" type="range" min="2" max="20" step="1" value="10"></label>
+      <h2 class="red">Car B</h2>
+      <label>Mass <output id="mbo"></output><input id="mb" type="range" min="500" max="2500" step="100" value="1000"></label>
+      <label>Speed <output id="vbo"></output><input id="vb" type="range" min="2" max="20" step="1" value="6"></label>
+      <label>Approach angle <output id="ao"></output><input id="a" type="range" min="30" max="180" step="5" value="90"></label>
+      <p class="muted">Car A travels east. Car B approaches at the selected angle measured counterclockwise from east.</p>
+      <button id="defaults">Restore default settings</button>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>Trial history</h2>
+    <p class="muted">Record completed trials, then export CSV for Google Sheets. Change one parameter at a time to isolate relationships.</p>
+    <div class="buttons">
+      <button id="export">Download CSV</button>
+      <button id="clear">Clear history</button>
+    </div>
+    <div class="scroll"><table id="history"></table></div>
+  </div>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),ctx=$('arena').getContext('2d'),B='#60a5fa',R='#fb7185',G='#4ade80';
+const add=(a,b)=>a.map((x,i)=>x+b[i]),sub=(a,b)=>a.map((x,i)=>x-b[i]),mul=(a,s)=>a.map(x=>x*s),mag=a=>Math.hypot(...a),fmt=x=>Math.round(x).toLocaleString('en-US'),dir=a=>mag(a)<1e-7?'Undefined (zero vector)':((Math.atan2(a[1],a[0])*180/Math.PI+360)%360).toFixed(1)+'° from east';
+let D,stage=0,t=-2.5,elapsed=0,auto=false,paused=false,last=0,history=[],recorded=false;
+const titles=['Initial momentum vectors','Vector addition prediction','Observe the crash','Reveal the outgoing vectors','Verify conservation of momentum'],notes=['Examine the two incoming momentum vectors. Which is larger?','Watch the vectors join tip-to-tail. Predict the total momentum of the system.','Watch the cars approach and collide. The vector overlays temporarily disappear.','Motion is frozen. The outgoing momentum vectors grow from the cars’ final positions.','Compare the mathematical prediction with the combined momentum resulting from the crash.'];
+
+const guides=[
+['What is momentum?', 'Compare the blue and red arrows. A longer arrow means more momentum. The arrow points in the direction the car is moving.', 'Momentum depends on both mass and velocity. Doubling either one doubles momentum if the other stays the same.', '<span class="vec">p</span> = m <span class="vec">v</span>', 'Can a slower car have more momentum than a faster car? What would have to be true?'],
+['Adding vectors in 2D', 'Watch the red arrow move into position at the tip of the blue arrow. The green arrow connects the starting point to the final tip.', 'The green arrow is the total momentum of both cars. Add horizontal components together and vertical components together. Do not simply add arrow lengths unless they point in the same direction.', 'Pₓ = pₐₓ + pᵦₓ<br>Pᵧ = pₐᵧ + pᵦᵧ', 'Does the green arrow predict the motion of each car, or the combined momentum of both cars?'],
+['What happens during impact?', 'Watch for changes in speed and direction as the cars collide. Do they stick together or separate?', 'During impact, each car pushes on the other with an equal and opposite force (Newton’s third law). Their momentum changes are equal and opposite. The collision setting controls how much they rebound in this model.', 'Δ<span class="vec">p</span>ₐ = −Δ<span class="vec">p</span>ᵦ', 'If one car gains momentum in a particular direction, what happens to the other car’s momentum?'],
+['Where did the momentum go?', 'Compare the outgoing arrows with the original arrows. The cars are frozen on screen so you can study their momentum, not because they have actually stopped.', 'Each car can gain or lose momentum or change direction. If the cars stick together, they share the same velocity, but their momenta may differ if their masses differ.', '<span class="vec">p</span><sub>f</sub> = m <span class="vec">v</span><sub>f</sub>', 'Did both cars keep their original momentum? Must they do so for total momentum to be conserved?'],
+['Did our prediction work?', 'Watch the green prediction and cyan crash result alternate. The blue and red arrows may change, but the resultant stays in the same place. Its tip and direction match exactly. If total momentum is zero, both views show the same zero point.', 'With no external impulse, total momentum is conserved in both directions. Kinetic energy is conserved in a perfectly elastic crash; in an inelastic crash some becomes other forms of energy, such as deformation and heat.', '<span class="vec">P</span><sub>initial</sub> = <span class="vec">P</span><sub>final</sub>', 'Repeat the trial with a different elasticity. Does total momentum change? Does the kinetic energy retained change?']
+];
+
+function updateGuide(s){const [title,observe,physics,formula,think]=guides[s];$('guideTitle').textContent=title;let extra='';if(s===0)extra='<p class="muted">In this trial: <span class="blue">A: '+fmt(mag(D.pa))+'</span> · <span class="red">B: '+fmt(mag(D.pb))+'</span> kg·m/s</p>';if(s===2)extra='<p class="muted">Selected collision: '+(D.e===0?'perfectly inelastic — stick together':D.e===1?'perfectly elastic — no kinetic energy lost':'partially inelastic — some rebound')+'</p>';if(s===4)extra='<p class="muted">This trial retained '+(100*D.kf/D.ki).toFixed(1)+'% of its initial kinetic energy.</p>';$('guideBody').innerHTML='<h3>LOOK FOR</h3><p>'+observe+'</p><h3>THE PHYSICS</h3><p>'+physics+'</p><div class="formula">'+formula+'</div>'+extra+'<h3>THINK ABOUT IT</h3><p class="think">'+think+'</p>';}
+
+// ============================================================================
+// VISUAL ASSETS & PARTICLE / ARENA CACHE (Zero effect on physics math)
+// ============================================================================
+let arenaBgCanvas = null;
+let sparks = [];
+let smokePuffs = [];
+let dustPuffs = [];
+let lastSimTime = -2.5;
+let impactTriggered = false;
+
+function seededRand(seed) {
+  let s = seed % 2147483647;
+  if (s <= 0) s += 2147483646;
+  return () => (s = (s * 16807) % 2147483647) / 2147483647;
+}
+
+// Pre-render rich Demolition Derby dirt stadium arena onto offscreen canvas
+function getArenaBackground() {
+  if (arenaBgCanvas) return arenaBgCanvas;
+  const c = document.createElement('canvas');
+  c.width = 900;
+  c.height = 540;
+  const g = c.getContext('2d');
+  const rand = seededRand(1337);
+
+  // 1. Base rich dark earth/clay dirt gradient with warm stadium center spotlight
+  const baseGrad = g.createRadialGradient(450, 250, 40, 450, 260, 560);
+  baseGrad.addColorStop(0, '#3a2d24');
+  baseGrad.addColorStop(0.55, '#2b211a');
+  baseGrad.addColorStop(1, '#1b1410');
+  g.fillStyle = baseGrad;
+  g.fillRect(0, 0, 900, 540);
+
+  // 2. Subtle dirt grain, pebbles, and compacted mud patches
+  for (let i = 0; i < 2400; i++) {
+    const x = rand() * 900;
+    const y = rand() * 540;
+    const r = 0.7 + rand() * 2.1;
+    const shade = rand();
+    g.fillStyle = shade > 0.65
+      ? 'rgba(130, 102, 78, 0.14)'
+      : shade > 0.3
+      ? 'rgba(24, 17, 13, 0.22)'
+      : 'rgba(168, 134, 102, 0.08)';
+    g.beginPath();
+    g.arc(x, y, r, 0, Math.PI * 2);
+    g.fill();
+  }
+
+  // 3. Organic curving tire ruts & derby tracks worn into the dirt
+  g.save();
+  for (let k = 0; k < 14; k++) {
+    const cx = 450 + (rand() - 0.5) * 280;
+    const cy = 250 + (rand() - 0.5) * 160;
+    const rx = 140 + rand() * 230;
+    const ry = 80 + rand() * 130;
+    const rot = (rand() - 0.5) * 0.6;
+    g.strokeStyle = k % 2 === 0 ? 'rgba(20, 14, 10, 0.26)' : 'rgba(110, 86, 65, 0.12)';
+    g.lineWidth = 5 + rand() * 6;
+    g.beginPath();
+    g.ellipse(cx, cy, rx, ry, rot, 0, Math.PI * 2);
+    g.stroke();
+  }
+  g.restore();
+
+  // 4. Subtle physics coordinate grid blended over dirt so alignment remains readable
+  g.strokeStyle = 'rgba(220, 238, 255, 0.065)';
+  g.lineWidth = 1;
+  for (let x = 0; x <= 900; x += 30) {
+    g.beginPath();
+    g.moveTo(x, 0);
+    g.lineTo(x, 540);
+    g.stroke();
+  }
+  for (let y = 0; y <= 540; y += 30) {
+    g.beginPath();
+    g.moveTo(0, y);
+    g.lineTo(900, y);
+    g.stroke();
+  }
+  // Major crosshairs through impact zone (450, 245)
+  g.strokeStyle = 'rgba(255, 255, 255, 0.09)';
+  g.setLineDash([4, 6]);
+  g.beginPath();
+  g.moveTo(0, 245);
+  g.lineTo(900, 245);
+  g.moveTo(450, 0);
+  g.lineTo(450, 540);
+  g.stroke();
+  g.setLineDash([]);
+
+  // 5. Perimeter Demolition Derby Concrete Barrier Wall & Hazard Stripes
+  const wallT = 18;
+  // Outer dark apron
+  g.fillStyle = '#14191f';
+  g.fillRect(0, 0, 900, wallT);
+  g.fillRect(0, 540 - wallT, 900, wallT);
+  g.fillRect(0, 0, wallT, 540);
+  g.fillRect(900 - wallT, 0, wallT, 540);
+
+  // Weathered concrete blocks along top & bottom walls
+  const blockW = 45;
+  for (let x = 0; x < 900; x += blockW) {
+    const tone = 68 + Math.floor(rand() * 18);
+    g.fillStyle = `rgb(${tone},${tone + 4},${tone + 8})`;
+    g.fillRect(x + 1, 2, blockW - 2, wallT - 4);
+    g.fillRect(x + 1, 540 - wallT + 2, blockW - 2, wallT - 4);
+
+    // Hazard stripe accent every 3rd block
+    if ((x / blockW) % 3 === 1) {
+      g.fillStyle = '#eab308';
+      g.fillRect(x + 6, wallT - 5, blockW - 12, 3);
+      g.fillRect(x + 6, 540 - wallT + 2, blockW - 12, 3);
+    }
+  }
+  // Left & right concrete walls
+  const blockH = 45;
+  for (let y = wallT; y < 540 - wallT; y += blockH) {
+    const tone = 66 + Math.floor(rand() * 18);
+    g.fillStyle = `rgb(${tone},${tone + 4},${tone + 8})`;
+    g.fillRect(2, y + 1, wallT - 4, blockH - 2);
+    g.fillRect(900 - wallT + 2, y + 1, wallT - 4, blockH - 2);
+  }
+
+  // Inner wall shadow border
+  g.strokeStyle = 'rgba(0, 0, 0, 0.75)';
+  g.lineWidth = 3;
+  g.strokeRect(wallT, wallT, 900 - wallT * 2, 540 - wallT * 2);
+
+  // Stacked rubber bumper tires along corners & mid-walls
+  const drawTireStack = (tx, ty) => {
+    g.save();
+    g.fillStyle = 'rgba(0,0,0,0.45)';
+    g.beginPath();
+    g.arc(tx + 2, ty + 3, 11, 0, Math.PI * 2);
+    g.fill();
+
+    g.fillStyle = '#181c20';
+    g.strokeStyle = '#333b42';
+    g.lineWidth = 2;
+    g.beginPath();
+    g.arc(tx, ty, 10, 0, Math.PI * 2);
+    g.fill();
+    g.stroke();
+
+    g.fillStyle = '#2d231c';
+    g.beginPath();
+    g.arc(tx, ty, 4, 0, Math.PI * 2);
+    g.fill();
+    g.restore();
+  };
+
+  const tireCoords = [
+    [28, 28], [46, 26], [26, 46],
+    [872, 28], [854, 26], [874, 46],
+    [28, 512], [46, 514], [26, 494],
+    [872, 512], [854, 514], [874, 494],
+    [260, 24], [640, 24], [260, 516], [640, 516],
+    [24, 175], [24, 365], [876, 175], [876, 365]
+  ];
+  tireCoords.forEach(([tx, ty]) => drawTireStack(tx, ty));
+
+  // 6. Stadium Floodlight Corner Beams
+  const corners = [
+    [0, 0], [900, 0], [0, 540], [900, 540]
+  ];
+  corners.forEach(([cx, cy]) => {
+    const lg = g.createRadialGradient(cx, cy, 5, cx, cy, 240);
+    lg.addColorStop(0, 'rgba(255, 248, 220, 0.22)');
+    lg.addColorStop(0.4, 'rgba(255, 244, 200, 0.06)');
+    lg.addColorStop(1, 'rgba(255, 244, 200, 0)');
+    g.fillStyle = lg;
+    g.fillRect(0, 0, 900, 540);
+  });
+
+  arenaBgCanvas = c;
+  return c;
+}
+
+function resetVisualEffects() {
+  sparks = [];
+  smokePuffs = [];
+  dustPuffs = [];
+  impactTriggered = false;
+  lastSimTime = t;
+}
+
+function spawnImpactSparks() {
+  const cx = 450, cy = 245;
+  const count = 38;
+  for (let i = 0; i < count; i++) {
+    const ang = Math.random() * Math.PI * 2;
+    const spd = 70 + Math.random() * 260;
+    sparks.push({
+      x: cx + (Math.random() - 0.5) * 18,
+      y: cy + (Math.random() - 0.5) * 18,
+      vx: Math.cos(ang) * spd,
+      vy: Math.sin(ang) * spd,
+      life: 0.35 + Math.random() * 0.45,
+      maxLife: 0.8,
+      size: 1.5 + Math.random() * 2.5,
+      color: Math.random() > 0.35 ? '#fde047' : '#fb923c'
+    });
+  }
+}
+
+function updateVisualParticles(dt) {
+  if (!D) return;
+  // Detect crossing t = 0 during active collision stage
+  if (stage === 2 && !paused) {
+    if (lastSimTime < 0 && t >= 0 && !impactTriggered) {
+      spawnImpactSparks();
+      impactTriggered = true;
+    }
+    if (t < 0) impactTriggered = false;
+
+    // Emit rear tire dirt dust while cars are moving
+    [0, 1].forEach(i => {
+      const q = pos(i, t);
+      const v = t < 0 ? (i === 0 ? D.u : D.v) : (i === 0 ? D.f : D.g);
+      const spd = mag(v);
+      if (spd > 0.8 && Math.random() < 0.55) {
+        const ang = Math.atan2(-v[1], v[0]);
+        const backX = q[0] - Math.cos(ang) * 22 + (Math.random() - 0.5) * 12;
+        const backY = q[1] - Math.sin(ang) * 22 + (Math.random() - 0.5) * 12;
+        dustPuffs.push({
+          x: backX,
+          y: backY,
+          vx: -Math.cos(ang) * 18 + (Math.random() - 0.5) * 14,
+          vy: -Math.sin(ang) * 18 + (Math.random() - 0.5) * 14,
+          r: 4 + Math.random() * 4,
+          life: 0.45 + Math.random() * 0.35,
+          maxLife: 0.8
+        });
+      }
+
+      // Emit engine smoke after impact (denser when elasticity is low / more KE lost)
+      if (t > 0.05 && Math.random() < (0.22 + (1 - D.e) * 0.45)) {
+        const ang = Math.atan2(-v[1], v[0]);
+        const hoodX = q[0] + Math.cos(ang) * 12 + (Math.random() - 0.5) * 8;
+        const hoodY = q[1] + Math.sin(ang) * 12 + (Math.random() - 0.5) * 8;
+        smokePuffs.push({
+          x: hoodX,
+          y: hoodY,
+          vx: (Math.random() - 0.5) * 14,
+          vy: -16 - Math.random() * 18,
+          r: 5 + Math.random() * 5,
+          life: 0.7 + Math.random() * 0.6,
+          maxLife: 1.3,
+          dark: D.e < 0.4
+        });
+      }
+    });
+  }
+  lastSimTime = t;
+
+  // Step particles
+  for (let i = sparks.length - 1; i >= 0; i--) {
+    const p = sparks[i];
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.vx *= 0.92;
+    p.vy *= 0.92;
+    p.life -= dt;
+    if (p.life <= 0) sparks.splice(i, 1);
+  }
+  for (let i = dustPuffs.length - 1; i >= 0; i--) {
+    const p = dustPuffs[i];
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.r += 14 * dt;
+    p.life -= dt;
+    if (p.life <= 0) dustPuffs.splice(i, 1);
+  }
+  for (let i = smokePuffs.length - 1; i >= 0; i--) {
+    const p = smokePuffs[i];
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.r += 12 * dt;
+    p.life -= dt;
+    if (p.life <= 0) smokePuffs.splice(i, 1);
+  }
+}
+
+function renderParticles() {
+  // Dirt dust puffs
+  for (const p of dustPuffs) {
+    const alpha = Math.max(0, (p.life / p.maxLife) * 0.35);
+    ctx.fillStyle = `rgba(168, 138, 108, ${alpha})`;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // Hood smoke wisps
+  for (const p of smokePuffs) {
+    const alpha = Math.max(0, (p.life / p.maxLife) * 0.42);
+    ctx.fillStyle = p.dark
+      ? `rgba(45, 52, 60, ${alpha})`
+      : `rgba(203, 213, 225, ${alpha})`;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // Metallic crash sparks
+  for (const p of sparks) {
+    const alpha = Math.max(0, p.life / p.maxLife);
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = p.color;
+    ctx.lineWidth = p.size;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+    ctx.lineTo(p.x - p.vx * 0.03, p.y - p.vy * 0.03);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+// ============================================================================
+// CORE PHYSICS & UI FUNCTIONS (PRESERVED IDENTICALLY)
+// ============================================================================
+function setup(){let m=+$('ma').value,n=+$('mb').value,s=+$('va').value,w=+$('vb').value,a=+$('a').value,e=+$('e').value,u=[s,0],v=[w*Math.cos(a*Math.PI/180),w*Math.sin(a*Math.PI/180)],pa=mul(u,m),pb=mul(v,n),p=add(pa,pb),com=mul(p,1/(m+n)),f=sub(com,mul(sub(u,com),e)),g=sub(com,mul(sub(v,com),e)),fa=mul(f,m),fb=mul(g,n),pf=add(fa,fb),normal=mul(sub(u,v),1/mag(sub(u,v)));D={m,n,s,w,a,e,u,v,pa,pb,p,com,f,g,fa,fb,pf,normal,ki:.5*m*s*s+.5*n*w*w,kf:.5*m*mag(f)**2+.5*n*mag(g)**2,scale:Math.min(14,145/(2.5*Math.max(s,w,mag(f),mag(g)))),ps:110/Math.max(mag(pa),mag(pb),mag(fa),mag(fb),mag(p),1)};for(let [id,val] of [['ma',m+' kg'],['mb',n+' kg'],['va',s+' m/s'],['vb',w+' m/s'],['a',a+'°'],['e',e.toFixed(2)]])$(id+'o').textContent=val;reset()}
+function reset(){auto=false;paused=false;recorded=false;$('pause').textContent='Pause';setStage(0)}
+function setStage(s){stage=s;elapsed=0;t=s<3?-2.5:2.5;resetVisualEffects();$('stageTitle').textContent=(s+1)+' / 5 — '+titles[s];$('instruction').textContent=notes[s];$('steps').innerHTML=titles.map((_,i)=>'<span class="'+(i===s?'active':i<s?'done':'')+'"></span>').join('');$('next').disabled=s===2;$('next').textContent=s===4?'Repeat lesson ↻':'Next stage →';$('verify').hidden=s!==4;$('results').hidden=s!==4;$('explain').style.opacity=0;if(s===4)results();updateGuide(s);draw()}
+function results(){ $('pred').textContent=fmt(mag(D.p))+' kg·m/s';$('actual').textContent=fmt(mag(D.pf))+' kg·m/s';$('pd').textContent=dir(D.p);$('ad').textContent=dir(D.pf);$('match').textContent=mag(D.p)<1e-7?'✓ BOTH TOTAL VECTORS ARE ZERO':'✓ SAME MAGNITUDE AND DIRECTION';$('explainText').textContent='The combined momentum after the crash matches the original vector addition prediction. Individual momentum vectors may change, but total momentum remains constant when external impulse is negligible. This demonstrates the Law of Conservation of Momentum.';let rows=[['Car A x-momentum',D.pa[0],D.fa[0]],['Car A y-momentum',D.pa[1],D.fa[1]],['Car B x-momentum',D.pb[0],D.fb[0]],['Car B y-momentum',D.pb[1],D.fb[1]],['Total x-momentum',D.p[0],D.pf[0]],['Total y-momentum',D.p[1],D.pf[1]],['Total momentum',mag(D.p),mag(D.pf)],['Kinetic energy (J)',D.ki,D.kf]];$('data').innerHTML='<tr><th>Quantity (momentum in kg·m/s)</th><th>Initial</th><th>Final</th></tr>'+rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+fmt(r[1])+'</td><td>'+fmt(r[2])+'</td></tr>').join('');$('keLabel').textContent='Kinetic energy retained: '+(100*D.kf/D.ki).toFixed(1)+'% · Transformed: '+fmt(D.ki-D.kf)+' J';$('keBar').style.width=Math.min(100,100*D.kf/D.ki)+'%';$('record').disabled=recorded;$('recordStatus').textContent=recorded?'Trial recorded':''}
+
+// High-legibility text helper with subtle dark drop-shadow
+function text(s,x,y,col='#e8f0f6',size=16,align='left'){
+  ctx.save();
+  ctx.font='700 '+size+'px system-ui, sans-serif';
+  ctx.textAlign=align;
+  ctx.shadowColor='rgba(5, 10, 15, 0.92)';
+  ctx.shadowBlur=6;
+  ctx.shadowOffsetX=0;
+  ctx.shadowOffsetY=1;
+  ctx.fillStyle=col;
+  ctx.fillText(s,x,y);
+  ctx.restore();
+}
+
+// High-legibility badge pill for momentum readouts over dirt/cars
+function pillText(s,x,y,col='#e8f0f6',size=14){
+  ctx.save();
+  ctx.font='700 '+size+'px system-ui, sans-serif';
+  ctx.textAlign='center';
+  ctx.textBaseline='middle';
+  const w=ctx.measureText(s).width+16;
+  const h=size+9;
+  ctx.fillStyle='rgba(11, 18, 26, 0.86)';
+  ctx.strokeStyle=col;
+  ctx.lineWidth=1.5;
+  ctx.beginPath();
+  ctx.roundRect(x-w/2,y-h/2,w,h,6);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle=col;
+  ctx.fillText(s,x,y+0.5);
+  ctx.restore();
+}
+
+// Enhanced vector arrow with dark outline halo so vectors pop against dirt & cars
+function arrow(x,y,v,scale,col,width=5,grow=1,dash=false){
+  let dx=v[0]*scale*grow,dy=-v[1]*scale*grow,L=Math.hypot(dx,dy);
+  if(L<1)return;
+  let a=Math.atan2(dy,dx),ex=x+dx,ey=y+dy,h=Math.min(24,Math.max(16,width*2.8),L*.42);
+  ctx.save();
+  ctx.lineCap='round';
+  ctx.lineJoin='round';
+
+  // Dark contrast halo behind arrow shaft & head
+  ctx.strokeStyle='rgba(7, 12, 18, 0.85)';
+  ctx.fillStyle='rgba(7, 12, 18, 0.85)';
+  ctx.lineWidth=width+4;
+  ctx.setLineDash(dash?[7,6]:[]);
+  ctx.beginPath();
+  ctx.moveTo(x,y);
+  ctx.lineTo(ex,ey);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath();
+  ctx.moveTo(ex+Math.cos(a)*2,ey+Math.sin(a)*2);
+  ctx.lineTo(ex-(h+2)*Math.cos(a-.52),ey-(h+2)*Math.sin(a-.52));
+  ctx.lineTo(ex-(h+2)*Math.cos(a+.52),ey-(h+2)*Math.sin(a+.52));
+  ctx.closePath();
+  ctx.fill();
+
+  // Main colored vector arrow
+  ctx.strokeStyle=col;
+  ctx.fillStyle=col;
+  ctx.lineWidth=width;
+  ctx.setLineDash(dash?[7,6]:[]);
+  ctx.beginPath();
+  ctx.moveTo(x,y);
+  ctx.lineTo(ex,ey);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath();
+  ctx.moveTo(ex,ey);
+  ctx.lineTo(ex-h*Math.cos(a-.48),ey-h*Math.sin(a-.48));
+  ctx.lineTo(ex-h*Math.cos(a+.48),ey-h*Math.sin(a+.48));
+  ctx.closePath();
+  ctx.fill();
+
+  // Origin pivot dot
+  ctx.fillStyle='#ffffff';
+  ctx.beginPath();
+  ctx.arc(x,y,Math.max(2.5,width*0.48),0,Math.PI*2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function pos(i,time){let off=mul(D.normal,i===0?-25:25),v=time<0?(i===0?D.u:D.v):(i===0?D.f:D.g);return [450+off[0]+v[0]*time*D.scale,245-off[1]-v[1]*time*D.scale]}
+
+// ============================================================================
+// DETAILED DEMOLITION DERBY STOCK CAR RENDERER (1.5x SCALE)
+// ============================================================================
+function car(q, v, col, label, idx = 0) {
+  const mass = idx === 0 ? D.m : D.n;
+  // 50% larger base scale (1.5x) plus subtle mass scaling (500kg -> 0.94x, 2500kg -> 1.12x)
+  const mScale = 1.5 * (0.94 + ((mass - 500) / 2000) * 0.18);
+  const heading = Math.atan2(-v[1], v[0]);
+  const isPostImpact = t >= 0 && stage >= 2;
+  const crumple = isPostImpact ? Math.min(1, 0.28 + (1 - D.e) * 0.72) : 0;
+
+  // Authentic derby paint & mismatched replacement panel palette
+  const pal = idx === 0
+    ? {
+        body: '#1d4ed8',
+        light: '#60a5fa',
+        dark: '#1e3a8a',
+        primer: '#64748b',   // Salvage grey primer fender
+        stripe: '#f8fafc',
+        accent: '#facc15',
+        number: '07'
+      }
+    : {
+        body: '#be123c',
+        light: '#fb7185',
+        dark: '#881337',
+        primer: '#9a3412',   // Rusty red-oxide primer door/fender
+        stripe: '#fde047',
+        accent: '#38bdf8',
+        number: '88'
+      };
+
+  ctx.save();
+  ctx.translate(q[0], q[1]);
+  ctx.scale(mScale, mScale);
+  ctx.rotate(heading);
+
+  // 1. Headlight beams when approaching (t < 0)
+  if (t < 0 && stage <= 2) {
+    const beamGrad = ctx.createLinearGradient(24, 0, 92, 0);
+    beamGrad.addColorStop(0, 'rgba(254, 249, 195, 0.26)');
+    beamGrad.addColorStop(1, 'rgba(254, 249, 195, 0)');
+    ctx.fillStyle = beamGrad;
+    ctx.beginPath();
+    ctx.moveTo(23, -10);
+    ctx.lineTo(92, -25);
+    ctx.lineTo(92, 25);
+    ctx.lineTo(23, 10);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // 2. Ground drop shadow
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.52)';
+  ctx.beginPath();
+  ctx.roundRect(-26, -15, 54, 33, 7);
+  ctx.fill();
+
+  // 3. Exposed knobby dirt-track tires with steel rims & lug hubs (cut wheel arches)
+  const tirePositions = [
+    [-16.5, -17.5], [12.5, -17.5],
+    [-16.5, 11.5],  [12.5, 11.5]
+  ];
+  tirePositions.forEach(([tx, ty], ti) => {
+    ctx.save();
+    // Bent tie-rod wheel splay after heavy inelastic hit
+    if (crumple > 0.35 && (ti === 1 || ti === 3)) {
+      ctx.translate(tx + 5.5, ty + 3);
+      ctx.rotate((ti === 1 ? -1 : 1) * crumple * 0.22);
+      ctx.translate(-(tx + 5.5), -(ty + 3));
+    }
+    // Chunky tire carcass
+    ctx.fillStyle = '#0c0f14';
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    ctx.roundRect(tx, ty, 11.5, 6.2, 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Knobby dirt tread blocks
+    ctx.fillStyle = '#334155';
+    for (let k = 1.5; k < 10; k += 2.6) {
+      ctx.fillRect(tx + k, ty - 0.3, 1.4, 1.4);
+      ctx.fillRect(tx + k, ty + 5.1, 1.4, 1.4);
+    }
+    // Painted steel rim lip
+    ctx.fillStyle = pal.accent;
+    ctx.fillRect(tx + 3.5, ty + (ty < 0 ? 0.5 : 4.7), 4.5, 1);
+    ctx.restore();
+  });
+
+  // 4. Heavy welded rear steel I-beam crash bumper + tow shackles
+  ctx.fillStyle = '#94a3b8';
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = 1.1;
+  ctx.beginPath();
+  ctx.roundRect(-27.5, -13.5, 4.2, 27, 1.5);
+  ctx.fill();
+  ctx.stroke();
+  // Rear bumper gusset bolts & red tow hooks
+  ctx.fillStyle = '#334155';
+  ctx.fillRect(-26.5, -10, 2, 2.5);
+  ctx.fillRect(-26.5, 7.5, 2, 2.5);
+  ctx.strokeStyle = '#ef4444';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.arc(-28.2, -7.5, 1.5, 0, Math.PI * 2);
+  ctx.arc(-28.2, 7.5, 1.5, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // 5. Main Demolition Derby Stock Car Chassis (with front-end accordion crumple)
+  const frontX = 24 - crumple * 5.2;
+  const frontHalfW = 13.5 - crumple * 2.2;
+
+  const bodyGrad = ctx.createLinearGradient(0, -14.5, 0, 14.5);
+  bodyGrad.addColorStop(0, pal.light);
+  bodyGrad.addColorStop(0.5, pal.body);
+  bodyGrad.addColorStop(1, pal.dark);
+
+  ctx.fillStyle = bodyGrad;
+  ctx.strokeStyle = '#090d16';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(-24, -13.5);
+  ctx.lineTo(6, -14.8);
+  ctx.lineTo(frontX, -frontHalfW);
+  ctx.quadraticCurveTo(frontX + 2.2, 0, frontX, frontHalfW);
+  ctx.lineTo(6, 14.8);
+  ctx.lineTo(-24, 13.5);
+  ctx.quadraticCurveTo(-25.5, 0, -24, -13.5);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // 6. Salvage / mismatched replacement fender & quarter panel
+  ctx.fillStyle = pal.primer;
+  ctx.beginPath();
+  if (idx === 0) {
+    // Front-left primer fender
+    ctx.moveTo(7, -14.6);
+    ctx.lineTo(frontX - 1, -frontHalfW);
+    ctx.lineTo(frontX - 2, -8.5);
+    ctx.lineTo(7, -9.5);
+  } else {
+    // Rear-right rust-primer quarter panel
+    ctx.moveTo(-23.5, 9);
+    ctx.lineTo(-10, 9.5);
+    ctx.lineTo(-10, 14.2);
+    ctx.lineTo(-23.5, 13.2);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#1e293b';
+  ctx.lineWidth = 0.8;
+  ctx.stroke();
+
+  // 7. Cut wheel-well flare cutouts (exposing tires derby-style)
+  ctx.fillStyle = '#0f172a';
+  [[-16.5, -14.6], [12.5, -14.2], [-16.5, 12.6], [12.5, 12.2]].forEach(([wx, wy]) => {
+    ctx.beginPath();
+    ctx.roundRect(wx, wy, 11.5, 2.2, 1);
+    ctx.fill();
+  });
+
+  // 8. Faded racing stripes + spray-painted side door numbers
+  ctx.fillStyle = pal.stripe;
+  ctx.globalAlpha = 0.82;
+  ctx.fillRect(-23, -4.5, frontX + 22, 2.2);
+  ctx.fillRect(-23, 2.3, frontX + 22, 2.2);
+  ctx.globalAlpha = 1;
+
+  // Side door spray-painted derby numbers
+  ctx.save();
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '900 5.5px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.translate(-3, -11.8);
+  ctx.fillText(pal.number, 0, 0);
+  ctx.restore();
+
+  ctx.save();
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '900 5.5px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.translate(-3, 11.8);
+  ctx.rotate(Math.PI);
+  ctx.fillText(pal.number, 0, 0);
+  ctx.restore();
+
+  // 9. Welded door seam reinforcement plates & X-brace welds
+  ctx.strokeStyle = '#cbd5e1';
+  ctx.lineWidth = 1.1;
+  [-12.8, 12.8].forEach(dy => {
+    ctx.beginPath();
+    ctx.moveTo(-8, dy);
+    ctx.lineTo(2, dy);
+    ctx.stroke();
+    // Weld cross-stitches
+    ctx.lineWidth = 0.8;
+    for (let wx = -7; wx <= 1; wx += 2.5) {
+      ctx.beginPath();
+      ctx.moveTo(wx - 0.8, dy - 1);
+      ctx.lineTo(wx + 0.8, dy + 1);
+      ctx.stroke();
+    }
+    ctx.lineWidth = 1.1;
+  });
+
+  // 10. Stripped-out cabin, tubular roll cage & steel windshield bars
+  // Open stripped cabin recess
+  ctx.fillStyle = '#090d16';
+  ctx.beginPath();
+  ctx.moveTo(-17.5, -10.2);
+  ctx.lineTo(10.5, -9.8);
+  ctx.lineTo(10.5, 9.8);
+  ctx.lineTo(-17.5, 10.2);
+  ctx.closePath();
+  ctx.fill();
+
+  // Racing bucket seat inside cabin
+  ctx.fillStyle = '#334155';
+  ctx.beginPath();
+  ctx.roundRect(-6.5, -7.5, 6.5, 6.5, 1.5);
+  ctx.fill();
+
+  // Internal tubular roll-cage bars (bright safety yellow/white)
+  ctx.strokeStyle = pal.accent;
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  // Main hoop & halo bars
+  ctx.rect(-14, -8.8, 22, 17.6);
+  // Diagonal cross-brace behind driver
+  ctx.moveTo(-14, -8.8);
+  ctx.lineTo(-4, 8.8);
+  ctx.moveTo(-4, -8.8);
+  ctx.lineTo(-14, 8.8);
+  ctx.stroke();
+
+  // Heavy vertical steel safety bars welded across windshield opening (no glass!)
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.lineWidth = 1.1;
+  [-6.5, -3.2, 0, 3.2, 6.5].forEach(by => {
+    ctx.beginPath();
+    ctx.moveTo(3.5, by);
+    ctx.lineTo(10.2, by * 0.92);
+    ctx.stroke();
+  });
+
+  // 11. Cut-out hood opening with protruding V8 engine & dual zoomie exhaust stacks
+  const engX = 11.5 - crumple * 1.5;
+  // Hood cutout dark engine bay
+  ctx.fillStyle = '#090d16';
+  ctx.fillRect(engX - 1, -5.2, 8.5, 10.4);
+
+  // V8 Engine block & chrome valve covers
+  ctx.fillStyle = '#94a3b8';
+  ctx.strokeStyle = '#1e293b';
+  ctx.lineWidth = 0.8;
+  ctx.fillRect(engX, -4.2, 6.8, 8.4);
+  ctx.strokeRect(engX, -4.2, 6.8, 8.4);
+
+  // Blower / carburetor scoop on top of V8
+  ctx.fillStyle = '#e2e8f0';
+  ctx.fillRect(engX + 1.2, -2.2, 4.5, 4.4);
+  ctx.fillStyle = '#ef4444';
+  ctx.fillRect(engX + 5.2, -1.7, 1.4, 1.3);
+  ctx.fillRect(engX + 5.2, 0.4, 1.4, 1.3);
+
+  // Dual upright chrome exhaust headers sticking out of hood
+  [-5.2, 5.2].forEach(ey => {
+    ctx.fillStyle = '#cbd5e1';
+    ctx.beginPath();
+    ctx.arc(engX + 2.2, ey, 1.3, 0, Math.PI * 2);
+    ctx.arc(engX + 4.8, ey, 1.3, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Subtle exhaust flame flicker when revving/approaching
+    if (stage === 2 && Math.sin(elapsed * 45 + idx) > 0.35) {
+      ctx.fillStyle = '#fb923c';
+      ctx.beginPath();
+      ctx.arc(engX + 3.5, ey + (ey < 0 ? -1.4 : 1.4), 1.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  });
+
+  // 12. Trunk hold-down pins & mud/rust weathering speckles
+  ctx.fillStyle = '#e2e8f0';
+  ctx.fillRect(-20, -8, 1.5, 1.5);
+  ctx.fillRect(-20, 6.5, 1.5, 1.5);
+
+  // Mud splatter along lower rocker panels
+  ctx.fillStyle = 'rgba(58, 42, 28, 0.72)';
+  [[-14, -13.5], [-2, -14.2], [9, -13.5], [-12, 13.5], [1, 14.2], [10, 13.2]].forEach(([mx, my]) => {
+    ctx.beginPath();
+    ctx.arc(mx, my, 1.8, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // 13. Heavy welded front steel I-beam ram bumper with vertical bull-bar teeth
+  ctx.save();
+  ctx.translate(frontX + 1.8, 0);
+  if (crumple > 0) {
+    // Bent & twisted bumper post-crash
+    ctx.rotate((idx === 0 ? 1 : -1) * crumple * 0.18);
+  }
+  ctx.fillStyle = '#cbd5e1';
+  ctx.strokeStyle = '#090d16';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.roundRect(-1.8, -frontHalfW - 0.8, 4.4, (frontHalfW + 0.8) * 2, 1.8);
+  ctx.fill();
+  ctx.stroke();
+
+  // Welded vertical push-bar upright guards
+  ctx.fillStyle = '#334155';
+  ctx.fillRect(0.8, -9, 2.6, 2.8);
+  ctx.fillRect(0.8, -1.4, 2.6, 2.8);
+  ctx.fillRect(0.8, 6.2, 2.6, 2.8);
+  ctx.restore();
+
+  // 14. Accordion hood crumple creases & radiator steam post-impact
+  if (crumple > 0) {
+    ctx.strokeStyle = 'rgba(9, 13, 22, 0.82)';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(16, -9);
+    ctx.lineTo(19, -4);
+    ctx.lineTo(17, 2);
+    ctx.lineTo(20, 8);
+    ctx.moveTo(18, -6);
+    ctx.lineTo(21, 0);
+    ctx.lineTo(18, 6);
+    ctx.stroke();
+
+    // Leaked radiator coolant puddle/mist tint near nose
+    ctx.fillStyle = 'rgba(74, 222, 128, 0.25)';
+    ctx.beginPath();
+    ctx.arc(frontX + 2, 0, 5 + crumple * 4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 15. Partial roof cap with mounted Demolition Derby roof number fin
+  ctx.fillStyle = pal.body;
+  ctx.strokeStyle = '#090d16';
+  ctx.lineWidth = 1.1;
+  ctx.beginPath();
+  ctx.roundRect(-12.5, -9.2, 14.5, 18.4, 2.5);
+  ctx.fill();
+  ctx.stroke();
+
+  // Roof-mounted derby roof-sign bracket
+  ctx.fillStyle = '#1e293b';
+  ctx.fillRect(-7.5, -1.2, 6, 2.4);
+
+  ctx.restore();
+
+  // 16. Upright High-Contrast Roof Derby Number Sign ("A" / "B")
+  ctx.save();
+  ctx.translate(q[0], q[1]);
+  // Outer steel sign ring
+  ctx.fillStyle = '#0f172a';
+  ctx.strokeStyle = col;
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.arc(0, 0, 12.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '900 15px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(label, 0, 0.5);
+  ctx.restore();
+}
+
+// Clean vector-diagram grid background for Stage 1 & Stage 4 telemetry views
+function drawTelemetryGrid(accentCol) {
+  const bg = ctx.createRadialGradient(450, 270, 50, 450, 270, 540);
+  bg.addColorStop(0, '#162836');
+  bg.addColorStop(1, '#0d1720');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, 900, 540);
+
+  // Subtle blueprint grid
+  ctx.strokeStyle = 'rgba(148, 197, 233, 0.08)';
+  ctx.lineWidth = 1;
+  for (let x = 0; x <= 900; x += 30) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, 540);
+    ctx.stroke();
+  }
+  for (let y = 0; y <= 540; y += 30) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(900, y);
+    ctx.stroke();
+  }
+
+  // Telemetry corner frame brackets
+  ctx.strokeStyle = accentCol;
+  ctx.globalAlpha = 0.35;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(14, 14, 872, 512);
+  ctx.globalAlpha = 1;
+}
+
+function diagram(x,y,scale,pa,pb,p,grow=1,overlay=false){
+  arrow(x,y,pa,scale,B,5);
+  arrow(x+pa[0]*scale,y-pa[1]*scale,pb,scale,R,5,Math.min(1,grow*2));
+  if(overlay)arrow(x,y,D.p,scale,'#d1d5db',10,1,true);
+  if(grow>.4)arrow(x,y,p,scale,G,5,Math.min(1,(grow-.4)/.6));
+}
+
+function draw(){
+  if(!D)return;
+  let grow=Math.min(1,elapsed/1.2);
+
+  // Stage 4: Comparison View
+  if(stage===4){
+    drawTelemetryGrid('#67e8f9');
+    drawComparison();
+    return;
+  }
+
+  // Stage 1: Vector Addition Prediction View
+  if(stage===1){
+    drawTelemetryGrid(G);
+    text('VECTOR ADDITION PREDICTION',450,45,'white',25,'center');
+    // Subtle origin axes
+    ctx.strokeStyle='rgba(148, 163, 184, 0.25)';
+    ctx.setLineDash([4,6]);
+    ctx.beginPath();
+    ctx.moveTo(120,300);ctx.lineTo(780,300);
+    ctx.moveTo(420,90);ctx.lineTo(420,420);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    diagram(420,300,D.ps*1.65,D.pa,D.pb,D.p,grow);
+    if(grow>=1){
+      text(fmt(mag(D.p))+' kg·m/s',450,452,G,30,'center');
+      text(dir(D.p),450,484,'#cbd5e1',18,'center');
+    }
+    return;
+  }
+
+  // Stages 0, 2, 3: Demolition Derby Arena View
+  ctx.save();
+
+  // Brief, subtle camera shake right at moment of crash in Stage 2 (settles completely before Stage 3)
+  if (stage === 2 && Math.abs(t) < 0.22) {
+    const intensity = (1 - Math.abs(t) / 0.22) * (4.5 + (1 - D.e) * 4);
+    const sx = Math.sin(elapsed * 95) * intensity;
+    const sy = Math.cos(elapsed * 110) * intensity;
+    ctx.translate(sx, sy);
+  }
+
+  // Draw pre-rendered Demolition Derby dirt arena
+  ctx.drawImage(getArenaBackground(), 0, 0);
+
+  let q=[pos(0,t),pos(1,t)],vs=t<0?[D.u,D.v]:[D.f,D.g],ps=t<0?[D.pa,D.pb]:[D.fa,D.fb];
+
+  // Painted chalk collision zone ring at (450, 245)
+  ctx.save();
+  ctx.strokeStyle='rgba(255, 255, 255, 0.22)';
+  ctx.lineWidth=2;
+  ctx.setLineDash([8,6]);
+  ctx.beginPath();
+  ctx.arc(450,245,50,0,Math.PI*2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='rgba(255, 255, 255, 0.03)';
+  ctx.beginPath();
+  ctx.arc(450,245,50,0,Math.PI*2);
+  ctx.fill();
+  ctx.restore();
+
+  // Dual tire skid marks & dashed trajectory trails when Motion Trails is enabled
+  for(let i=0;i<2;i++){
+    let col=i?R:B;
+    if($('trails').checked&&stage>=2){
+      const pStart = pos(i, -2.5);
+      const pMid = pos(i, Math.min(t, 0));
+      const pEnd = q[i];
+
+      // Dark tire skid tracks in dirt
+      ctx.save();
+      ctx.strokeStyle='rgba(15, 10, 7, 0.45)';
+      ctx.lineWidth=14;
+      ctx.lineCap='round';
+      ctx.beginPath();
+      ctx.moveTo(...pStart);
+      ctx.lineTo(...pMid);
+      if(t>0)ctx.lineTo(...pEnd);
+      ctx.stroke();
+
+      // Colored physics trajectory dashed guide
+      ctx.globalAlpha=0.75;
+      ctx.strokeStyle=col;
+      ctx.lineWidth=2.5;
+      ctx.setLineDash([7,6]);
+      ctx.beginPath();
+      ctx.moveTo(...pStart);
+      ctx.lineTo(...pMid);
+      if(t>0)ctx.lineTo(...pEnd);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
+  }
+
+  // Render kicked-up dirt dust behind cars
+  renderParticles();
+
+  // Render the two Demolition Derby cars
+  for(let i=0;i<2;i++){
+    let col=i?R:B;
+    car(q[i],mag(vs[i])>.001?vs[i]:i?D.v:D.u,col,i?'B':'A',i);
+  }
+
+  // Inelastic coupling weld sparks & bracket when cars stick together (D.e === 0 && t >= 0)
+  if(t>=0&&D.e===0){
+    ctx.save();
+    ctx.strokeStyle='#fbbf24';
+    ctx.lineWidth=4;
+    ctx.beginPath();
+    ctx.moveTo(...q[0]);
+    ctx.lineTo(...q[1]);
+    ctx.stroke();
+    // Welded clamp ring at midpoint
+    const mx=(q[0][0]+q[1][0])/2, my=(q[0][1]+q[1][1])/2;
+    ctx.fillStyle='#f59e0b';
+    ctx.strokeStyle='#0f172a';
+    ctx.lineWidth=2;
+    ctx.beginPath();
+    ctx.arc(mx,my,6,0,Math.PI*2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Multi-layered impact flash & shockwave during collision window
+  if(stage===2&&Math.abs(t)<.22){
+    const norm = 1 - Math.abs(t)/0.22;
+    ctx.save();
+    // Bright radial flash at impact center
+    const flash = ctx.createRadialGradient(450, 245, 2, 450, 245, 55 + norm * 35);
+    flash.addColorStop(0, `rgba(255, 255, 255, ${norm * 0.85})`);
+    flash.addColorStop(0.45, `rgba(251, 191, 36, ${norm * 0.55})`);
+    flash.addColorStop(1, 'rgba(251, 146, 60, 0)');
+    ctx.fillStyle = flash;
+    ctx.beginPath();
+    ctx.arc(450, 245, 90, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Expanding shockwave rings
+    ctx.strokeStyle=`rgba(251, 191, 36, ${0.4 + norm * 0.6})`;
+    ctx.lineWidth=4;
+    ctx.beginPath();
+    ctx.arc(450,245,36+Math.abs(t)*130,0,Math.PI*2);
+    ctx.stroke();
+
+    ctx.strokeStyle=`rgba(255, 255, 255, ${norm * 0.65})`;
+    ctx.lineWidth=2;
+    ctx.beginPath();
+    ctx.arc(450,245,20+Math.abs(t)*85,0,Math.PI*2);
+    ctx.stroke();
+
+    text('IMPACT!',450,136,'#fde047',30,'center');
+    ctx.restore();
+  }
+
+  // Momentum vector arrows & high-contrast readout badges (Stages 0 & 3+)
+  for(let i=0;i<2;i++){
+    let col=i?R:B;
+    if(stage===0||stage>=3){
+      arrow(...q[i],ps[i],D.ps,col,5,grow);
+      if(grow>.9){
+        pillText(fmt(mag(ps[i]))+' kg·m/s',q[i][0],q[i][1]+48+i*24,col,13);
+      }
+    }
+  }
+
+  // Stage banner header
+  text(stage===0?'INITIAL MOMENTUM':stage===2?(t<0?'APPROACHING':D.e===0?'MOVING TOGETHER':'AFTER IMPACT'):'FINAL MOMENTUM — FROZEN SNAPSHOT',450,36,'white',21,'center');
+
+  ctx.restore();
+}
+
+function drawComparison(){
+ const actual=Math.floor(elapsed/2)%2===1, pa=actual?D.fa:D.pa,pb=actual?D.fb:D.pb,p=actual?D.pf:D.p,col=actual?'#67e8f9':G;
+ const points=[[0,0],D.pa,D.fa,D.p,D.pf], xs=points.map(v=>v[0]),ys=points.map(v=>v[1]);
+ const loX=Math.min(...xs),hiX=Math.max(...xs),loY=Math.min(...ys),hiY=Math.max(...ys);
+ const sc=Math.min(3*D.ps,650/Math.max(1,hiX-loX),270/Math.max(1,hiY-loY)),x=450-(loX+hiX)*sc/2,y=260+(loY+hiY)*sc/2;
+ text(actual?'RESULTS OF CRASH':'VECTOR ADDITION PREDICTION',450,48,col,30,'center');
+ text(actual?'Adding the outgoing momentum vectors':'Adding the incoming momentum vectors',450,80,'#b9cbd8',19,'center');
+ ctx.strokeStyle='#647887';ctx.setLineDash([4,6]);ctx.beginPath();ctx.moveTo(70,y);ctx.lineTo(830,y);ctx.moveTo(x,95);ctx.lineTo(x,420);ctx.stroke();ctx.setLineDash([]);
+ arrow(x,y,pa,sc,B,6);arrow(x+pa[0]*sc,y-pa[1]*sc,pb,sc,R,6);
+ const ex=x+p[0]*sc,ey=y-p[1]*sc;
+ // Draw the tip guide before the resultant so it cannot cover the arrowhead.
+ ctx.strokeStyle='#e8f0f6';ctx.lineWidth=2;ctx.beginPath();ctx.arc(ex,ey,14,0,Math.PI*2);ctx.stroke();
+ arrow(x,y,p,sc,col,10);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill();
+ if(mag(p)<1e-7)text('ZERO TOTAL MOMENTUM',450,420,col,23,'center');
+ text(fmt(mag(p))+' kg·m/s  •  '+dir(p),450,455,col,24,'center');
+ text('Watch the resultant tip: it does not move.',450,498,'white',21,'center');
+ if(elapsed>1.5)$('explain').style.opacity=1;
+}
+
+function loop(now){let dt=Math.min(.05,(now-last)/1000||0);last=now;if(!paused){elapsed+=dt;if(stage===2){t+=dt*($('slow').checked?.35:1);if(t>=2.5)setStage(3)}else if(auto&&elapsed>[3,4,0,3,8][stage]){if(stage===4)auto=false;else setStage(stage+1)}}updateVisualParticles(dt);draw();requestAnimationFrame(loop)}
+$('next').onclick=()=>{auto=false;paused=false;$('pause').textContent='Pause';if(stage===4)reset();else setStage(stage+1)};$('play').onclick=()=>{reset();auto=true};$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Resume':'Pause'};$('reset').onclick=reset;['ma','mb','va','vb','a','e'].forEach(id=>$(id).addEventListener('input',setup));document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{$('e').value=b.dataset.e;setup()});$('defaults').onclick=()=>{for(let [id,v] of Object.entries({ma:1000,mb:1000,va:10,vb:6,a:90,e:1}))$(id).value=v;setup()};
+const headers=['Trial','Mass A (kg)','Mass B (kg)','Speed A initial (m/s)','Speed B initial (m/s)','Approach angle (deg)','Restitution','Initial px (kg m/s)','Initial py (kg m/s)','Final px (kg m/s)','Final py (kg m/s)','Initial total p (kg m/s)','Final total p (kg m/s)','Final A vx (m/s)','Final A vy (m/s)','Final B vx (m/s)','Final B vy (m/s)','Initial KE (J)','Final KE (J)','KE transformed (J)','KE retained (%)'];function renderHistory(){$('history').innerHTML='<tr>'+['Trial','Mass A','Mass B','Speed A','Speed B','Angle','Elasticity','Initial p','Final p','KE retained (%)'].map(x=>'<th>'+x+'</th>').join('')+'</tr>'+history.map(r=>'<tr>'+[0,1,2,3,4,5,6,11,12,20].map(i=>'<td>'+Number(r[i].toFixed(2))+'</td>').join('')+'</tr>').join('');$('export').disabled=!history.length;$('clear').disabled=!history.length}
+$('record').onclick=()=>{if(stage!==4||recorded)return;history.push([history.length+1,D.m,D.n,D.s,D.w,D.a,D.e,...D.p,...D.pf,mag(D.p),mag(D.pf),...D.f,...D.g,D.ki,D.kf,D.ki-D.kf,100*D.kf/D.ki]);recorded=true;results();renderHistory()};$('clear').onclick=()=>{if(confirm('Clear all recorded trials?')){history=[];recorded=false;renderHistory();if(stage===4)results()}};$('export').onclick=()=>{let csv=[headers.join(','),...history.map(r=>r.map(x=>Number(x.toFixed(6))).join(','))].join('\n'),url=URL.createObjectURL(new Blob([csv],{type:'text/csv'})),a=document.createElement('a');a.href=url;a.download='momentum_trials.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)};setup();renderHistory();requestAnimationFrame(loop);
+</script>
+</html>
