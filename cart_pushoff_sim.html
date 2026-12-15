@@ -1,0 +1,1562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conservation of Momentum: Roller Cart Simulation</title>
+    <style>
+        :root {
+            --bg-page: #f4f6f9;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --red-primary: #dc2626;
+            --red-light: #fef2f2;
+            --blue-primary: #2563eb;
+            --blue-light: #eff6ff;
+            --green-primary: #059669;
+            --indigo-primary: #4f46e5;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            margin: 0;
+            padding: 16px;
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .wrapper {
+            width: 100%;
+            max-width: 1040px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        header .subtitle {
+            margin: 2px 0 0 0;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .momentum-overlay {
+            background: #fff;
+            border-bottom: 1px solid var(--border-color);
+            padding: 7px 12px 5px;
+        }
+        .momentum-overlay-head {
+            display: flex; justify-content: space-between; align-items: center;
+            gap: 10px; flex-wrap: wrap; margin: 0 2px 3px;
+            font-size: 0.78rem; color: var(--text-muted);
+        }
+        .momentum-overlay-head strong { color: var(--text-main); font-size: 0.86rem; }
+
+        /* Diverging momentum bars: each bar grows in the direction its cart's momentum points */
+        .pbar-wrap { width:420px; max-width:100%; margin:6px auto 2px; }
+        .pbar {
+            display:flex; align-items:center; height:22px;
+        }
+        .pbar-half {
+            flex:1; height:100%; background:#f1f5f9; display:flex; overflow:hidden;
+        }
+        .pbar-half.left { justify-content:flex-end; border-radius:5px 0 0 5px; }
+        .pbar-half.right { justify-content:flex-start; border-radius:0 5px 5px 0; }
+        .pbar-fill { height:100%; width:0%; transition:width 55ms linear; }
+        .pbar-fill.red { background:#dc2626; border-radius:4px 0 0 4px; }
+        .pbar-fill.blue { background:#2563eb; border-radius:0 4px 4px 0; }
+        .pbar-center { width:3px; height:30px; background:#334155; border-radius:2px; }
+        .pbar-labels {
+            display:flex; justify-content:space-between; font-size:.72rem; font-weight:800;
+            margin-top:3px; font-variant-numeric:tabular-nums;
+        }
+        .pbar-labels .red { color:#dc2626; }
+        .pbar-labels .blue { color:#2563eb; }
+        .pbar-labels .tot { color:#059669; }
+        .momentum-note { text-align:center; color:var(--text-muted); font-size:.68rem; margin-top:2px; }
+
+        .backpack-row {
+            display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;
+        }
+        .backpack-pill { padding:4px 9px; font-size:.78rem; }
+
+        #momentum-position-canvas { display:block; width:100%; height:112px; }
+        @media (max-width: 600px) { #momentum-position-canvas { height:96px; } }
+
+        /* Simulation Viewport Card */
+        .sim-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+            overflow: hidden;
+        }
+
+        /* Top Action & Telemetry Bar inside Simulation Window */
+        .sim-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            background: #f8fafc;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .telemetry-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .telem-badge {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 4px 10px;
+            font-size: 0.82rem;
+            font-variant-numeric: tabular-nums;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .telem-badge span.lbl {
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .telem-badge span.val {
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .telem-badge.red { border-left: 3px solid var(--red-primary); }
+        .telem-badge.blue { border-left: 3px solid var(--blue-primary); }
+
+        .sim-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: transform 0.08s ease, filter 0.15s ease;
+        }
+
+        .btn:active { transform: scale(0.97); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .btn-push {
+            background: var(--green-primary);
+            color: #fff;
+            box-shadow: 0 2px 6px rgba(5, 150, 105, 0.25);
+        }
+        .btn-push:hover:not(:disabled) { filter: brightness(1.06); }
+
+        .btn-reset {
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+        .btn-reset:hover { background: #cbd5e1; }
+
+        .btn-collect {
+            background: var(--indigo-primary);
+            color: #fff;
+            box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);
+        }
+        .btn-collect:hover { filter: brightness(1.07); }
+
+        .friction-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #fff;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-main);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        #sim-svg {
+            width: 100%;
+            height: 330px;
+            display: block;
+            background: linear-gradient(180deg, #f8fafc 0%, #eef2f6 76%, #cbd5e1 76%, #94a3b8 100%);
+        }
+
+        /* Controls Row */
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 14px;
+        }
+
+        .control-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 14px 16px;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+        }
+
+        .control-card h3 {
+            margin: 0 0 10px 0;
+            font-size: 0.98rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .student-selector {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .sel-btn {
+            flex: 1;
+            padding: 7px 10px;
+            border: 1px solid var(--border-color);
+            background: #f8fafc;
+            border-radius: 7px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            color: var(--text-main);
+        }
+
+        .sel-btn.active-red {
+            background: var(--red-primary);
+            color: #fff;
+            border-color: var(--red-primary);
+        }
+
+        .sel-btn.active-blue {
+            background: var(--blue-primary);
+            color: #fff;
+            border-color: var(--blue-primary);
+        }
+
+        .mass-readout {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--indigo-primary);
+            cursor: pointer;
+        }
+
+        /* Live Physics & Data Lab Grid */
+        .bottom-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        .panel-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .panel-header h2 {
+            margin: 0;
+            font-size: 1.05rem;
+            color: #0f172a;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+        }
+
+        th, td {
+            padding: 8px 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background: #f8fafc;
+            font-weight: 700;
+            color: #334155;
+        }
+
+        .lab-layout {
+            display: grid;
+            grid-template-columns: 1.25fr 1fr;
+            gap: 16px;
+            align-items: start;
+        }
+
+        @media (max-width: 820px) {
+            .lab-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .table-scroll {
+            max-height: 290px;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+        }
+
+        .graph-box {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px;
+            background: #fafbfc;
+        }
+
+        .axis-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 10px;
+            font-size: 0.82rem;
+            align-items: center;
+        }
+
+        select {
+            padding: 5px 8px;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+            background: #fff;
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+
+        #graph-canvas {
+            width: 100%;
+            height: 240px;
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            display: block;
+        }
+
+        .concept-canvas {
+            width: 100%;
+            height: 240px;
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            display: block;
+        }
+
+        @media (max-width: 820px) {
+            .lab-layout[style*="grid-template-columns:1fr 1fr"] {
+                grid-template-columns: 1fr !important;
+            }
+        }
+
+        .del-btn {
+            background: none;
+            border: none;
+            color: #ef4444;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .toast {
+            font-size: 0.82rem;
+            color: var(--green-primary);
+            font-weight: 700;
+            opacity: 0;
+            transition: opacity 0.25s;
+        }
+    </style>
+</head>
+<body>
+<div class="wrapper">
+    <header>
+        <div>
+            <h1>Conservation of Momentum: Roller Cart Push-Off</h1>
+            <p class="subtitle">Observe equal and opposite impulses, measure real-time kinematics, and plot experimental trials.</p>
+        </div>
+    </header>
+
+    <!-- Main Simulation Viewport -->
+    <div class="sim-card">
+        <div class="sim-toolbar">
+            <div class="telemetry-strip">
+                <div class="telem-badge"><span class="lbl">Time:</span><span class="val" id="hud-time">0.00 s</span></div>
+                <div class="telem-badge red">
+                    <span class="lbl">Cart 1:</span>
+                    <span class="val" id="hud-x1">Δx = 0.00 m</span> |
+                    <span class="val" id="hud-v1">v = 0.00 m/s</span>
+                </div>
+                <div class="telem-badge blue">
+                    <span class="lbl">Cart 2:</span>
+                    <span class="val" id="hud-x2">Δx = 0.00 m</span> |
+                    <span class="val" id="hud-v2">v = 0.00 m/s</span>
+                </div>
+            </div>
+
+            <div class="sim-actions">
+                <button class="btn btn-push" id="btn-push" onclick="startSimulation()">▶ PUSH OFF!</button>
+                <button class="btn btn-reset" onclick="resetSimulation()">↺ Reset</button>
+                <button class="btn btn-collect" id="btn-collect" onclick="collectData()" disabled title="Run a push-off first">+ Record Trial</button>
+                <label class="friction-pill">
+                    <input type="checkbox" id="friction-toggle"> Friction (μ = 0.08)
+                </label>
+            </div>
+        </div>
+
+        <div class="momentum-overlay">
+            <div class="momentum-overlay-head">
+                <strong>Momentum traveling with each cart</strong>
+                <span>Horizontal position matches the animation · vertical distance shows signed momentum</span>
+                <span><b style="color:#dc2626">● Cart 1</b> &nbsp; <b style="color:#2563eb">● Cart 2</b></span>
+            </div>
+            <canvas id="momentum-position-canvas" width="1000" height="112" aria-label="Live spatial traces of each cart's momentum"></canvas>
+            <div class="pbar-wrap" role="img" aria-label="Momentum bars: Cart 1's bar grows to the left and Cart 2's bar grows to the right, showing both size and direction of momentum.">
+                <div class="pbar">
+                    <div class="pbar-half left"><div class="pbar-fill red" id="momentum-bar-1"></div></div>
+                    <div class="pbar-center" aria-hidden="true"></div>
+                    <div class="pbar-half right"><div class="pbar-fill blue" id="momentum-bar-2"></div></div>
+                </div>
+                <div class="pbar-labels">
+                    <span class="red" id="pbar-lbl-1">← Cart 1: 0</span>
+                    <span class="tot" id="pbar-lbl-tot">Total: 0</span>
+                    <span class="blue" id="pbar-lbl-2">Cart 2: 0 →</span>
+                </div>
+            </div>
+            <div class="momentum-note">Bar length = how much momentum. Bar direction = which way it points. Equal lengths in opposite directions add to zero.</div>
+        </div>
+
+        <svg id="sim-svg" viewBox="0 0 1000 330" preserveAspectRatio="xMidYMid meet">
+            <defs>
+                <!-- Lockers / Hallway Wall Pattern -->
+                <pattern id="locker-pattern" width="60" height="190" patternUnits="userSpaceOnUse">
+                    <rect x="2" y="10" width="56" height="175" rx="3" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="1.5"/>
+                    <line x1="14" y1="26" x2="46" y2="26" stroke="#94a3b8" stroke-width="2"/>
+                    <line x1="14" y1="33" x2="46" y2="33" stroke="#94a3b8" stroke-width="2"/>
+                    <line x1="14" y1="40" x2="46" y2="40" stroke="#94a3b8" stroke-width="2"/>
+                    <rect x="46" y="92" width="4" height="16" rx="2" fill="#64748b"/>
+                </pattern>
+            </defs>
+
+            <!-- Hallway Background -->
+            <rect x="0" y="35" width="1000" height="190" fill="url(#locker-pattern)" opacity="0.65"/>
+            <!-- Baseboard -->
+            <rect x="0" y="225" width="1000" height="12" fill="#94a3b8"/>
+            <!-- Floor -->
+            <rect x="0" y="237" width="1000" height="93" fill="#cbd5e1"/>
+            <line x1="0" y1="237" x2="1000" y2="237" stroke="#64748b" stroke-width="2"/>
+
+            <!-- Center Origin Line -->
+            <line x1="500" y1="25" x2="500" y2="295" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5,5"/>
+            <text x="500" y="20" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">Origin (0.0 m)</text>
+
+            <!-- Calibrated Meter Track -->
+            <g id="meter-track"></g>
+
+            <!-- Live Displacement Dimension Lines -->
+            <g id="displacement-markers"></g>
+
+            <!-- Force Reaction Callout (visible during push) -->
+            <g id="force-callout" opacity="0">
+                <rect x="405" y="42" width="190" height="28" rx="14" fill="#0f172a" opacity="0.9"/>
+                <text x="500" y="60" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">Action-Reaction: F₁₂ = -F₂₁</text>
+            </g>
+
+            <!-- Cart 1 Group (Left, Red) -->
+            <g id="cart1-group"></g>
+
+            <!-- Cart 2 Group (Right, Blue) -->
+            <g id="cart2-group"></g>
+        </svg>
+    </div>
+
+    <!-- Setup Controls -->
+    <div class="controls-grid">
+        <div class="control-card">
+            <h3 style="color: var(--red-primary);">
+                <span>Cart 1 (Left)</span>
+                <span id="m1-badge">65 kg</span>
+            </h3>
+            <div class="student-selector" id="m1-btns">
+                <button class="sel-btn active-red" onclick="setStudents(1, 1)">1 Student</button>
+                <button class="sel-btn" onclick="setStudents(1, 2)">2 Students</button>
+                <button class="sel-btn" onclick="setStudents(1, 3)">3 Students</button>
+            </div>
+            <div class="backpack-row">
+                <div class="mass-readout">Cart 5 kg + students 60 kg each</div>
+                <label class="friction-pill backpack-pill"><input type="checkbox" id="bp1" onchange="setBackpack(1, this.checked)"> 🎒 +10 kg</label>
+            </div>
+        </div>
+
+        <div class="control-card">
+            <h3>
+                <span>Push Impulse (J = F·Δt)</span>
+                <span id="impulse-val" style="color: var(--indigo-primary);">120 N·s</span>
+            </h3>
+            <input type="range" id="impulse-slider" min="60" max="240" step="10" value="120" oninput="updateImpulse()">
+            <div class="mass-readout">Equal & opposite impulse applied over 0.35 s</div>
+        </div>
+
+        <div class="control-card">
+            <h3 style="color: var(--blue-primary);">
+                <span>Cart 2 (Right)</span>
+                <span id="m2-badge">65 kg</span>
+            </h3>
+            <div class="student-selector" id="m2-btns">
+                <button class="sel-btn active-blue" onclick="setStudents(2, 1)">1 Student</button>
+                <button class="sel-btn" onclick="setStudents(2, 2)">2 Students</button>
+                <button class="sel-btn" onclick="setStudents(2, 3)">3 Students</button>
+            </div>
+            <div class="backpack-row">
+                <div class="mass-readout">Cart 5 kg + students 60 kg each</div>
+                <label class="friction-pill backpack-pill"><input type="checkbox" id="bp2" onchange="setBackpack(2, this.checked)"> 🎒 +10 kg</label>
+            </div>
+        </div>
+    </div>
+
+    <!-- Real-Time Momentum Table -->
+    <div class="panel-card">
+        <div class="panel-header">
+            <h2>Real-Time Kinematics & Momentum</h2>
+            <span style="font-size: 0.85rem; color: var(--text-muted); font-family: monospace;">
+                p_initial = 0 = m₁v₁ + m₂v₂
+            </span>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>System Component</th>
+                    <th>Total Mass (kg)</th>
+                    <th>Displacement Δx (m)</th>
+                    <th>Velocity v (m/s)</th>
+                    <th>Momentum p (kg·m/s)</th>
+                    <th>Kinetic Energy KE (J)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td style="color: var(--red-primary); font-weight: 700;">Cart 1 (Left)</td>
+                    <td id="tbl-m1">65</td>
+                    <td id="tbl-x1">0.00</td>
+                    <td id="tbl-v1">0.00</td>
+                    <td id="tbl-p1">0.00</td>
+                    <td id="tbl-ke1">0</td>
+                </tr>
+                <tr>
+                    <td style="color: var(--blue-primary); font-weight: 700;">Cart 2 (Right)</td>
+                    <td id="tbl-m2">65</td>
+                    <td id="tbl-x2">0.00</td>
+                    <td id="tbl-v2">0.00</td>
+                    <td id="tbl-p2">0.00</td>
+                    <td id="tbl-ke2">0</td>
+                </tr>
+                <tr style="background: #f8fafc; font-weight: 700;">
+                    <td>Net System Total</td>
+                    <td id="tbl-mtot">130</td>
+                    <td>—</td>
+                    <td>—</td>
+                    <td id="tbl-ptot">0.00</td>
+                    <td id="tbl-ketot">0</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Live Concept Graphs -->
+    <div class="panel-card">
+        <div class="panel-header">
+            <h2>What's Happening to Momentum and Impulse?</h2>
+            <span style="font-size:0.85rem; color:var(--text-muted);">Live graphs update as the carts move</span>
+        </div>
+        <div class="lab-layout" style="grid-template-columns:1fr 1fr;">
+            <div class="graph-box">
+                <h3 style="margin:0 0 8px; font-size:0.95rem;">Momentum vs. Time</h3>
+                <p style="margin:0 0 8px; color:var(--text-muted); font-size:0.82rem;">
+                    The individual momenta change during the push; the system total stays at zero when no external force acts.
+                </p>
+                <canvas id="momentum-time-canvas" class="concept-canvas" width="520" height="280"></canvas>
+                <div style="display:flex; gap:12px; flex-wrap:wrap; font-size:0.78rem; margin-top:7px;">
+                    <span style="color:#dc2626;">● Cart 1 momentum</span>
+                    <span style="color:#2563eb;">● Cart 2 momentum</span>
+                    <span style="color:#059669;">● Total momentum</span>
+                </div>
+            </div>
+            <div class="graph-box">
+                <h3 style="margin:0 0 8px; font-size:0.95rem;">Force vs. Time</h3>
+                <p style="margin:0 0 8px; color:var(--text-muted); font-size:0.82rem;">
+                    The signed area under each force curve is the impulse delivered to that cart.
+                </p>
+                <canvas id="force-time-canvas" class="concept-canvas" width="520" height="280"></canvas>
+                <div style="display:flex; gap:12px; flex-wrap:wrap; font-size:0.78rem; margin-top:7px;">
+                    <span style="color:#dc2626;">● Force on Cart 1</span>
+                    <span style="color:#2563eb;">● Force on Cart 2</span>
+                </div>
+                <div id="force-readout" style="font-size:0.82rem; color:var(--text-muted); margin-top:7px;">
+                    Push force: 343 N on each cart, in opposite directions.
+                </div>
+            </div>
+        </div>
+        <p style="margin:12px 0 0; color:var(--text-muted); font-size:0.82rem;">
+            Try changing the cart masses and impulse. Then compare the momentum gained by each cart. Turn friction on to investigate how an external force changes the system's total momentum after the push.
+        </p>
+    </div>
+
+    <!-- Data Collection & Graphing Lab -->
+    <div class="panel-card">
+        <div class="panel-header">
+            <h2>Saved Trials & Interactive Graphing Lab</h2>
+            <div style="display:flex; align-items:center; gap:10px;">
+                <span class="toast" id="collect-toast">✓ Trial recorded!</span>
+                <button class="btn btn-reset" style="padding:5px 10px; font-size:0.8rem;" onclick="exportCSV()">Export CSV</button>
+                <button class="btn btn-reset" style="padding:5px 10px; font-size:0.8rem;" onclick="clearTrials()">Clear All</button>
+            </div>
+        </div>
+
+        <div class="lab-layout">
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Trial</th>
+                            <th>m₁ (kg)</th>
+                            <th>m₂ (kg)</th>
+                            <th>|v₁| (m/s)</th>
+                            <th>|v₂| (m/s)</th>
+                            <th>m₂/m₁</th>
+                            <th>|v₁/v₂|</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="trials-tbody">
+                        <tr>
+                            <td colspan="8" style="color: var(--text-muted); padding: 20px;">
+                                Run a push-off, then click <strong>"+ Record Trial"</strong> to log it here.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p style="margin:0; padding:8px 10px; font-size:0.76rem; color:var(--text-muted); border-top:1px solid var(--border-color);">
+                    Speeds are measured just after the push ends and include a little measurement uncertainty, like a real lab.
+                </p>
+            </div>
+
+            <div class="graph-box">
+                <div class="axis-controls">
+                    <label><strong>X-Axis:</strong></label>
+                    <select id="x-axis-select" onchange="drawGraph()">
+                        <option value="massRatio" selected>Mass Ratio (m₂ / m₁)</option>
+                        <option value="m1">Cart 1 Mass m₁ (kg)</option>
+                        <option value="invM1">1 / m₁ (kg⁻¹)</option>
+                        <option value="impulse">Push Impulse J (N·s)</option>
+                    </select>
+
+                    <label><strong>Y-Axis:</strong></label>
+                    <select id="y-axis-select" onchange="drawGraph()">
+                        <option value="velRatio" selected>Speed Ratio (|v₁| / |v₂|)</option>
+                        <option value="v1">Cart 1 Speed |v₁| (m/s)</option>
+                        <option value="v2">Cart 2 Speed |v₂| (m/s)</option>
+                        <option value="pMag">Momentum Magnitude |p| (kg·m/s)</option>
+                    </select>
+                </div>
+                <canvas id="graph-canvas" width="440" height="240"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Physics & Rendering Constants
+    const CART_MASS = 5;
+    const STUDENT_MASS = 60;
+    const PIXELS_PER_METER = 100; // 100 px = 1.0 m
+    const PUSH_DURATION = 0.35;   // seconds for arm extension push phase
+    const FLOOR_Y = 237;
+    const WHEEL_R = 13;
+    const DECK_Y = FLOOR_Y - WHEEL_R * 2 - 12; // top of cart deck = 199
+
+    // Simulation State
+    let n1 = 1, n2 = 1;
+    let bp1 = false, bp2 = false; // optional 10 kg backpack on each cart
+    const BACKPACK_MASS = 10;
+    const MEASUREMENT_ERROR = 0.03; // ±3% speed measurement uncertainty on recorded trials
+    let m1 = 65, m2 = 65;
+    let launchV1 = null, launchV2 = null; // actual velocities at the instant the push ends
+    let trialRecorded = false;
+    let impulse = 120;
+
+    let simState = 'ready'; // 'ready' | 'pushing' | 'coasting' | 'stopped'
+    let elapsed = 0;
+    let pushProgress = 0;   // 0 (bent) -> 1 (extended)
+    let dx1 = 0, dx2 = 0;   // displacement in meters
+    let v1 = 0, v2 = 0;     // instantaneous velocity in m/s
+    let wheelAngle1 = 0, wheelAngle2 = 0;
+    let lastTimestamp = null;
+    let rafId = null;
+    // Timestamped samples preserve the actual momentum history for both live plots.
+    let momentumHistory = [];
+
+    // Collected Trials
+    let trials = [];
+
+    // Build Calibrated Meter Track
+    function buildMeterTrack() {
+        const track = document.getElementById('meter-track');
+        let html = `<rect x="40" y="264" width="920" height="22" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>`;
+        for (let m = -4.5; m <= 4.5; m += 0.1) {
+            const roundedM = Math.round(m * 10) / 10;
+            const px = 500 + roundedM * PIXELS_PER_METER;
+            const isMajor = Math.abs(roundedM % 1) < 0.01;
+            const isHalf = Math.abs((roundedM * 2) % 1) < 0.01 && !isMajor;
+            const tickH = isMajor ? 12 : (isHalf ? 8 : 5);
+            html += `<line x1="${px}" y1="264" x2="${px}" y2="${264 + tickH}" stroke="#78350f" stroke-width="${isMajor ? 1.8 : 1}"/>`;
+            if (isMajor) {
+                html += `<text x="${px}" y="283" text-anchor="middle" font-size="10" font-weight="700" fill="#78350f">${Math.abs(roundedM).toFixed(0)}m</text>`;
+            }
+        }
+        track.innerHTML = html;
+    }
+
+    // Render a Cart and Seated Students with Shoulder-Anchored Arms
+    function renderCarts() {
+        // Cart width scales with number of students so they sit in tandem
+        const w1 = 92 + (n1 - 1) * 44;
+        const w2 = 92 + (n2 - 1) * 44;
+
+        // When ready (pushProgress = 0), palms meet at x = 500.
+        // Front student shoulder is 28px back from the front bumper of their cart.
+        // At pushProgress = 0, bent arm reach from shoulder to palm is 26px.
+        // Front bumper at ready is at 500 +/- 16px, so shoulder is at 500 +/- 44px.
+        // Reach from shoulder to palm = 26 + 18 * pushProgress (from 26px bent to 44px extended).
+        const bumperGap = 16;
+        const frontBumper1 = 500 - bumperGap + dx1 * PIXELS_PER_METER;
+        const frontBumper2 = 500 + bumperGap + dx2 * PIXELS_PER_METER;
+
+        const cart1Left = frontBumper1 - w1;
+        const cart2Left = frontBumper2;
+
+        document.getElementById('cart1-group').innerHTML = buildCartSVG({
+            cartLeft: cart1Left,
+            cartWidth: w1,
+            numStudents: n1,
+            facing: 1, // facing right
+            backpack: bp1,
+            shirtColor: '#dc2626',
+            shirtDark: '#991b1b',
+            stripeColor: '#ef4444',
+            wheelAngle: wheelAngle1,
+            pushProgress: pushProgress,
+            isMoving: simState === 'pushing' || simState === 'coasting',
+            velocity: v1
+        });
+
+        document.getElementById('cart2-group').innerHTML = buildCartSVG({
+            cartLeft: cart2Left,
+            cartWidth: w2,
+            numStudents: n2,
+            facing: -1, // facing left
+            backpack: bp2,
+            shirtColor: '#2563eb',
+            shirtDark: '#1e40af',
+            stripeColor: '#3b82f6',
+            wheelAngle: wheelAngle2,
+            pushProgress: pushProgress,
+            isMoving: simState === 'pushing' || simState === 'coasting',
+            velocity: v2
+        });
+
+        // Update floor displacement span indicators
+        const dispG = document.getElementById('displacement-markers');
+        let dispHtml = '';
+        if (Math.abs(dx1) > 0.02) {
+            const xEnd1 = 500 + dx1 * PIXELS_PER_METER;
+            dispHtml += `
+                <line x1="500" y1="250" x2="${xEnd1}" y2="250" stroke="#dc2626" stroke-width="2.5"/>
+                <circle cx="${xEnd1}" cy="250" r="3.5" fill="#dc2626"/>
+                <text x="${(500 + xEnd1)/2}" y="246" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b91c1c">${dx1.toFixed(2)} m</text>
+            `;
+        }
+        if (Math.abs(dx2) > 0.02) {
+            const xEnd2 = 500 + dx2 * PIXELS_PER_METER;
+            dispHtml += `
+                <line x1="500" y1="250" x2="${xEnd2}" y2="250" stroke="#2563eb" stroke-width="2.5"/>
+                <circle cx="${xEnd2}" cy="250" r="3.5" fill="#2563eb"/>
+                <text x="${(500 + xEnd2)/2}" y="246" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8">+${dx2.toFixed(2)} m</text>
+            `;
+        }
+        // Center-of-mass marker (each cart + riders treated as a point at the cart's center).
+        // A faint tick marks where the CM started so students can see whether it moves.
+        const cmAt = (b1, b2) => (m1 * (b1 - w1 / 2) + m2 * (b2 + w2 / 2)) / (m1 + m2);
+        const cmNow = cmAt(frontBumper1, frontBumper2);
+        const cmStart = cmAt(500 - bumperGap, 500 + bumperGap);
+        if (Math.abs(cmNow - cmStart) > 1.5) {
+            dispHtml += `<line x1="${cmStart}" y1="288" x2="${cmStart}" y2="302" stroke="#94a3b8" stroke-width="2" stroke-dasharray="3,2"/>`;
+        }
+        dispHtml += `
+            <polygon points="${cmNow},289 ${cmNow - 6},300 ${cmNow + 6},300" fill="#0f172a"/>
+            <text x="${cmNow}" y="313" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">center of mass</text>
+        `;
+        dispG.innerHTML = dispHtml;
+    }
+
+    function buildCartSVG(cfg) {
+        const {
+            cartLeft, cartWidth, numStudents, facing,
+            shirtColor, shirtDark, stripeColor,
+            wheelAngle, pushProgress, isMoving, velocity
+        } = cfg;
+
+        let svg = `<g transform="translate(${cartLeft}, 0)">`;
+
+        // Optional backpack sitting on the rear of the deck
+        if (cfg.backpack) {
+            const bx = facing === 1 ? 8 : cartWidth - 28;
+            svg += `
+                <rect x="${bx}" y="${DECK_Y - 24}" width="20" height="24" rx="6" fill="#a16207" stroke="#713f12" stroke-width="1.5"/>
+                <rect x="${bx + 4}" y="${DECK_Y - 12}" width="12" height="8" rx="2" fill="#ca8a04" stroke="#713f12" stroke-width="1"/>
+                <path d="M ${bx + 5} ${DECK_Y - 24} Q ${bx + 10} ${DECK_Y - 32} ${bx + 15} ${DECK_Y - 24}" fill="none" stroke="#713f12" stroke-width="2"/>
+                <text x="${bx + 10}" y="${DECK_Y - 15}" text-anchor="middle" font-size="7" font-weight="800" fill="#fff">10kg</text>
+            `;
+        }
+
+        // Wheels (left & right casters)
+        const wheelPositions = [22, cartWidth - 22];
+        wheelPositions.forEach(wx => {
+            const wy = FLOOR_Y - WHEEL_R;
+            svg += `
+                <g transform="translate(${wx}, ${wy}) rotate(${wheelAngle})">
+                    <circle cx="0" cy="0" r="${WHEEL_R}" fill="#1e293b"/>
+                    <circle cx="0" cy="0" r="${WHEEL_R - 4}" fill="${stripeColor}"/>
+                    <line x1="-7" y1="0" x2="7" y2="0" stroke="#fff" stroke-width="2"/>
+                    <line x1="0" y1="-7" x2="0" y2="7" stroke="#fff" stroke-width="2"/>
+                    <circle cx="0" cy="0" r="2.5" fill="#0f172a"/>
+                </g>
+            `;
+        });
+
+        // Cart Deck & Rubber Bumpers
+        svg += `
+            <rect x="0" y="${DECK_Y}" width="${cartWidth}" height="12" rx="4" fill="#1e293b"/>
+            <rect x="4" y="${DECK_Y + 4}" width="${cartWidth - 8}" height="4" rx="2" fill="${stripeColor}"/>
+            <rect x="-4" y="${DECK_Y - 1}" width="7" height="14" rx="3" fill="#475569"/>
+            <rect x="${cartWidth - 3}" y="${DECK_Y - 1}" width="7" height="14" rx="3" fill="#475569"/>
+        `;
+
+        // Students seated from front to back
+        const hairColors = ['#291d18', '#1e293b', '#475569'];
+        for (let i = 0; i < numStudents; i++) {
+            const isFront = (i === 0);
+            // Seat X position in cart local coordinates
+            const seatX = facing === 1
+                ? (cartWidth - 32 - i * 44)
+                : (32 + i * 44);
+
+            // Flip local student coordinate group horizontally if facing left
+            svg += `<g transform="translate(${seatX}, ${DECK_Y}) scale(${facing}, 1)">`;
+
+            // Seated Legs (thigh on cart, lower leg bent down at front edge)
+            svg += `
+                <path d="M -6 -5 L 16 -5 L 22 10 L 13 10 L 9 1 L -6 1 Z" fill="#1e293b"/>
+                <rect x="13" y="7" width="14" height="5" rx="2.5" fill="${shirtColor}"/>
+            `;
+
+            // Torso
+            svg += `
+                <path d="M -12 -52 L 10 -52 L 14 -4 L -15 -4 Z" fill="${shirtColor}" stroke="${shirtDark}" stroke-width="1.5"/>
+                <text x="-1" y="-22" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800" transform="scale(${facing}, 1)">60kg</text>
+            `;
+
+            // Neck & Head
+            svg += `
+                <rect x="-4" y="-60" width="8" height="9" rx="3" fill="#eab38a"/>
+                <circle cx="0" cy="-73" r="15" fill="#f1c29b" stroke="#7c2d12" stroke-width="1.6"/>
+                <!-- Hair -->
+                <path d="M -14 -75 A 15 15 0 0 1 11 -84 C 4 -84 -5 -79 -7 -71 C -9 -67 -14 -68 -14 -75 Z" fill="${hairColors[i % 3]}"/>
+                <!-- Eye & Focused Expression -->
+                <circle cx="7" cy="-74" r="2.2" fill="#0f172a"/>
+                <line x1="4" y1="-79" x2="10" y2="-78" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/>
+                <path d="M 5 -66 Q 9 -64 12 -67" fill="none" stroke="#7c2d12" stroke-width="1.8" stroke-linecap="round"/>
+            `;
+
+            // Shoulder-Anchored Arm Group (origin at exact shoulder joint: x = 4, y = -44)
+            svg += `<g transform="translate(4, -44)">`;
+            if (isFront) {
+                // Exact 2-link arm kinematics anchored at (0,0):
+                // Bent (pushProgress = 0): hand at (24, 0), elbow dropped down & back at (10, 14)
+                // Extended (pushProgress = 1): hand at (42, 0), elbow nearly straight at (21, 3)
+                const handX = 24 + 18 * pushProgress;
+                const handY = 0;
+                const elbowX = 10 + 11 * pushProgress;
+                const elbowY = 14 - 11 * pushProgress;
+
+                // Upper arm (shoulder to elbow)
+                svg += `<line x1="0" y1="0" x2="${elbowX}" y2="${elbowY}" stroke="#e0a980" stroke-width="8.5" stroke-linecap="round"/>`;
+                // Short sleeve cuff over upper arm
+                svg += `<line x1="0" y1="0" x2="${elbowX * 0.55}" y2="${elbowY * 0.55}" stroke="${shirtColor}" stroke-width="10.5" stroke-linecap="round"/>`;
+                // Forearm (elbow to wrist/hand)
+                svg += `<line x1="${elbowX}" y1="${elbowY}" x2="${handX}" y2="${handY}" stroke="#f1c29b" stroke-width="7.5" stroke-linecap="round"/>`;
+                // Palm/Hand pushing flat
+                svg += `<rect x="${handX - 3}" y="${handY - 9}" width="6.5" height="18" rx="3.2" fill="#f1c29b" stroke="#7c2d12" stroke-width="1.5"/>`;
+            } else {
+                // Back passenger holds onto the cart / student ahead
+                svg += `
+                    <path d="M 0 0 L -4 18 L 10 34" fill="none" stroke="#f1c29b" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <line x1="0" y1="0" x2="-2" y2="10" stroke="${shirtColor}" stroke-width="10" stroke-linecap="round"/>
+                    <circle cx="10" cy="34" r="4.5" fill="#f1c29b" stroke="#7c2d12" stroke-width="1.2"/>
+                `;
+            }
+            svg += `</g>`; // End shoulder group
+            svg += `</g>`; // End student group
+        }
+
+        // Velocity Vector Arrow above cart when moving
+        if (isMoving && Math.abs(velocity) > 0.03) {
+            const centerX = cartWidth / 2;
+            const arrowLen = Math.min(110, Math.abs(velocity) * 38);
+            const dir = velocity < 0 ? -1 : 1;
+            const endX = centerX + dir * arrowLen;
+            svg += `
+                <g transform="translate(0, 82)">
+                    <line x1="${centerX}" y1="0" x2="${endX}" y2="0" stroke="${shirtColor}" stroke-width="3"/>
+                    <polygon points="${endX},0 ${endX - dir * 8},-5 ${endX - dir * 8},5" fill="${shirtColor}"/>
+                    <text x="${(centerX + endX)/2}" y="-7" text-anchor="middle" font-size="11" font-weight="800" fill="${shirtColor}">${velocity.toFixed(2)} m/s</text>
+                </g>
+            `;
+        }
+
+        svg += `</g>`;
+        return svg;
+    }
+
+    // Live concept graphs: use the simulation's actual signed momentum and force.
+    function drawConceptGraphs() {
+        drawMomentumPositionGraph();
+        drawMomentumTimeGraph();
+        drawForceTimeGraph();
+    }
+
+    function drawMomentumPositionGraph() {
+        const canvas = document.getElementById('momentum-position-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width, H = canvas.height;
+        const midY = H / 2;
+        const pScale = Math.max(impulse * 1.22, Math.abs(m1 * v1) * 1.22,
+                                Math.abs(m2 * v2) * 1.22, 50);
+        const y = p => midY - (p / pScale) * (H * 0.39);
+        const x = displacement => W * (500 + displacement * PIXELS_PER_METER) / 1000;
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+        // Light guides and the center push-off origin, aligned to the animation below.
+        ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+        for (let i = 0; i <= 10; i++) {
+            const gx = W * i / 10;
+            ctx.beginPath(); ctx.moveTo(gx, 8); ctx.lineTo(gx, H - 8); ctx.stroke();
+        }
+        ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(0, midY); ctx.lineTo(W, midY); ctx.stroke();
+        ctx.setLineDash([4, 4]); ctx.strokeStyle = '#94a3b8';
+        ctx.beginPath(); ctx.moveTo(W / 2, 5); ctx.lineTo(W / 2, H - 5); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#64748b'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('push-off origin', W / 2, 11);
+        ctx.textAlign = 'left'; ctx.fillText('−p', 5, 12);
+        ctx.textAlign = 'right'; ctx.fillText('+p', W - 5, 12);
+
+        const drawTrail = (keyX, keyP, color) => {
+            if (!momentumHistory.length) return;
+            ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+            ctx.beginPath();
+            momentumHistory.forEach((sample, i) => {
+                const px = x(sample[keyX]), py = y(sample[keyP]);
+                if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            });
+            ctx.stroke();
+            const last = momentumHistory[momentumHistory.length - 1];
+            const px = x(last[keyX]), py = y(last[keyP]);
+            ctx.fillStyle = color; ctx.beginPath(); ctx.arc(px, py, 4.5, 0, Math.PI * 2); ctx.fill();
+        };
+        drawTrail('x1', 'p1', '#dc2626');
+        drawTrail('x2', 'p2', '#2563eb');
+        // Keep the current cart positions visually tied to the matching x-axis locations.
+        ctx.fillStyle = '#dc2626'; ctx.textAlign = 'center'; ctx.font = 'bold 10px sans-serif';
+        ctx.fillText('Cart 1', Math.max(24, Math.min(W - 24, x(dx1))), H - 3);
+        ctx.fillStyle = '#2563eb';
+        ctx.fillText('Cart 2', Math.max(24, Math.min(W - 24, x(dx2))), H - 3);
+    }
+
+    function drawMomentumTimeGraph() {
+        const canvas = document.getElementById('momentum-time-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width, H = canvas.height;
+        const pad = { left: 58, right: 16, top: 18, bottom: 38 };
+        const pw = W - pad.left - pad.right, ph = H - pad.top - pad.bottom;
+        const tMax = Math.max(PUSH_DURATION * 3, elapsed * 1.12, 1.05);
+        const pScale = Math.max(impulse * 1.25, Math.abs(m1 * v1) * 1.2,
+                                Math.abs(m2 * v2) * 1.2, 50);
+        const x = t => pad.left + (t / tMax) * pw;
+        const y = p => pad.top + ph / 2 - (p / pScale) * (ph * 0.43);
+
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+        for (let i = 0; i <= 4; i++) {
+            const gx = pad.left + pw * i / 4;
+            ctx.beginPath(); ctx.moveTo(gx, pad.top); ctx.lineTo(gx, pad.top + ph); ctx.stroke();
+        }
+        for (let i = 0; i <= 4; i++) {
+            const val = pScale - 2 * pScale * i / 4;
+            const gy = y(val);
+            ctx.beginPath(); ctx.moveTo(pad.left, gy); ctx.lineTo(pad.left + pw, gy); ctx.stroke();
+            ctx.fillStyle = '#64748b'; ctx.font = '10px sans-serif'; ctx.textAlign = 'right';
+            ctx.fillText(val.toFixed(0), pad.left - 7, gy + 3);
+        }
+        // Zero reference line.
+        ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(pad.left, y(0)); ctx.lineTo(pad.left + pw, y(0)); ctx.stroke();
+
+        const currentT = Math.min(elapsed, tMax);
+        const drawHistorySeries = (key, color, width, total=false) => {
+            if (momentumHistory.length < 2) return;
+            ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath();
+            momentumHistory.forEach((sample, i) => {
+                const value = total ? sample.p1 + sample.p2 : sample[key];
+                if (i === 0) ctx.moveTo(x(sample.t), y(value));
+                else ctx.lineTo(x(sample.t), y(value));
+            });
+            ctx.stroke();
+        };
+        drawHistorySeries('p1', '#dc2626', 2.8);
+        drawHistorySeries('p2', '#2563eb', 2.8);
+        drawHistorySeries('', '#059669', 2.5, true);
+        // Mark the end of the push.
+        ctx.setLineDash([4, 4]); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(x(PUSH_DURATION), pad.top); ctx.lineTo(x(PUSH_DURATION), pad.top + ph); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#64748b'; ctx.font = '10px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('Push ends', x(PUSH_DURATION), pad.top + 11);
+        for (let i = 0; i <= 4; i++) {
+            ctx.fillText((tMax * i / 4).toFixed(1), pad.left + pw * i / 4, H - 20);
+        }
+        ctx.fillStyle = '#334155'; ctx.font = 'bold 11px sans-serif';
+        ctx.fillText('Time (s)', pad.left + pw / 2, H - 4);
+        ctx.save(); ctx.translate(13, pad.top + ph / 2); ctx.rotate(-Math.PI / 2);
+        ctx.fillText('Momentum (kg·m/s)', 0, 0); ctx.restore();
+    }
+
+    function drawForceTimeGraph() {
+        const canvas = document.getElementById('force-time-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width, H = canvas.height;
+        const pad = { left: 58, right: 16, top: 18, bottom: 38 };
+        const pw = W - pad.left - pad.right, ph = H - pad.top - pad.bottom;
+        const tMax = Math.max(PUSH_DURATION * 3, elapsed * 1.12, 1.05);
+        const force = impulse / PUSH_DURATION;
+        const fScale = Math.max(force * 1.3, 100);
+        const x = t => pad.left + (t / tMax) * pw;
+        const y = f => pad.top + ph / 2 - (f / fScale) * (ph * 0.43);
+
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+        for (let i = 0; i <= 4; i++) {
+            const gx = pad.left + pw * i / 4;
+            ctx.beginPath(); ctx.moveTo(gx, pad.top); ctx.lineTo(gx, pad.top + ph); ctx.stroke();
+        }
+        for (let i = 0; i <= 4; i++) {
+            const val = fScale - 2 * fScale * i / 4;
+            const gy = y(val);
+            ctx.beginPath(); ctx.moveTo(pad.left, gy); ctx.lineTo(pad.left + pw, gy); ctx.stroke();
+            ctx.fillStyle = '#64748b'; ctx.font = '10px sans-serif'; ctx.textAlign = 'right';
+            ctx.fillText(val.toFixed(0), pad.left - 7, gy + 3);
+        }
+        ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(pad.left, y(0)); ctx.lineTo(pad.left + pw, y(0)); ctx.stroke();
+
+        // Shade the signed area: its magnitude is the impulse on each cart.
+        const activeEnd = Math.min(Math.max(elapsed, 0), PUSH_DURATION);
+        if (activeEnd > 0) {
+            ctx.fillStyle = 'rgba(220,38,38,0.10)';
+            ctx.fillRect(x(0), y(-force), x(activeEnd) - x(0), y(0) - y(-force));
+            ctx.fillStyle = 'rgba(37,99,235,0.10)';
+            ctx.fillRect(x(0), y(0), x(activeEnd) - x(0), y(force) - y(0));
+        }
+        const pushIsActive = simState === 'pushing';
+        const shownEnd = pushIsActive ? Math.min(elapsed, PUSH_DURATION) : PUSH_DURATION;
+        if (shownEnd > 0) {
+            ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 2.8;
+            ctx.beginPath(); ctx.moveTo(x(0), y(-force)); ctx.lineTo(x(shownEnd), y(-force)); ctx.stroke();
+            ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2.8;
+            ctx.beginPath(); ctx.moveTo(x(0), y(force)); ctx.lineTo(x(shownEnd), y(force)); ctx.stroke();
+        }
+        // A vertical marker shows how much of the push interval has elapsed.
+        if (elapsed > 0) {
+            ctx.setLineDash([4, 4]); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(x(Math.min(elapsed, tMax)), pad.top);
+            ctx.lineTo(x(Math.min(elapsed, tMax)), pad.top + ph); ctx.stroke();
+            ctx.setLineDash([]);
+        }
+        for (let i = 0; i <= 4; i++) {
+            ctx.fillStyle = '#64748b'; ctx.font = '10px sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText((tMax * i / 4).toFixed(1), pad.left + pw * i / 4, H - 20);
+        }
+        ctx.fillStyle = '#334155'; ctx.font = 'bold 11px sans-serif';
+        ctx.fillText('Time (s)', pad.left + pw / 2, H - 4);
+        ctx.save(); ctx.translate(13, pad.top + ph / 2); ctx.rotate(-Math.PI / 2);
+        ctx.fillText('Force (N)', 0, 0); ctx.restore();
+
+        const readout = document.getElementById('force-readout');
+        if (readout) {
+            readout.textContent = `Push force: ${force.toFixed(0)} N on each cart in opposite directions; full-push impulse = ±${impulse.toFixed(0)} N·s over ${PUSH_DURATION.toFixed(2)} s. Shaded area represents impulse.`;
+        }
+    }
+
+    // Controls Handlers
+    function setStudents(cartNum, count) {
+        if (simState === 'pushing' || simState === 'coasting') resetSimulation();
+        if (cartNum === 1) {
+            n1 = count;
+            Array.from(document.getElementById('m1-btns').children).forEach((b, idx) => {
+                b.className = 'sel-btn' + (idx + 1 === count ? ' active-red' : '');
+            });
+        } else {
+            n2 = count;
+            Array.from(document.getElementById('m2-btns').children).forEach((b, idx) => {
+                b.className = 'sel-btn' + (idx + 1 === count ? ' active-blue' : '');
+            });
+        }
+        recomputeMasses();
+    }
+
+    function setBackpack(cartNum, on) {
+        if (simState === 'pushing' || simState === 'coasting') resetSimulation();
+        if (cartNum === 1) bp1 = on; else bp2 = on;
+        recomputeMasses();
+    }
+
+    function recomputeMasses() {
+        m1 = CART_MASS + n1 * STUDENT_MASS + (bp1 ? BACKPACK_MASS : 0);
+        m2 = CART_MASS + n2 * STUDENT_MASS + (bp2 ? BACKPACK_MASS : 0);
+        document.getElementById('m1-badge').textContent = `${m1} kg`;
+        document.getElementById('m2-badge').textContent = `${m2} kg`;
+        updateTelemetry();
+        renderCarts();
+    }
+
+    function setCollectEnabled(on) {
+        const b = document.getElementById('btn-collect');
+        b.disabled = !on;
+        b.title = on ? 'Save this push-off as a trial' : (trialRecorded ? 'Already recorded. Run another push-off.' : 'Run a push-off first');
+    }
+
+    function updateImpulse() {
+        impulse = Number(document.getElementById('impulse-slider').value);
+        document.getElementById('impulse-val').textContent = `${impulse} N·s`;
+        drawConceptGraphs();
+    }
+
+    function startSimulation() {
+        if (simState === 'pushing' || simState === 'coasting') return;
+        if (simState === 'stopped') resetSimulation();
+
+        simState = 'pushing';
+        momentumHistory = [{t:0, x1:0, p1:0, x2:0, p2:0}];
+        elapsed = 0;
+        pushProgress = 0;
+        launchV1 = null; launchV2 = null;
+        trialRecorded = false;
+        setCollectEnabled(false);
+        document.getElementById('btn-push').disabled = true;
+        document.getElementById('force-callout').setAttribute('opacity', '1');
+        lastTimestamp = performance.now();
+        rafId = requestAnimationFrame(step);
+    }
+
+    function resetSimulation() {
+        if (rafId) cancelAnimationFrame(rafId);
+        simState = 'ready';
+        momentumHistory = [{t:0, x1:0, p1:0, x2:0, p2:0}];
+        elapsed = 0;
+        pushProgress = 0;
+        dx1 = 0;
+        dx2 = 0;
+        v1 = 0;
+        v2 = 0;
+        launchV1 = null;
+        launchV2 = null;
+        trialRecorded = false;
+        wheelAngle1 = 0;
+        wheelAngle2 = 0;
+        setCollectEnabled(false);
+        document.getElementById('btn-push').disabled = false;
+        document.getElementById('force-callout').setAttribute('opacity', '0');
+        updateTelemetry();
+        renderCarts();
+    }
+
+    function step(now) {
+        const dt = Math.min((now - lastTimestamp) / 1000, 0.05);
+        lastTimestamp = now;
+        elapsed += dt;
+
+        const useFriction = document.getElementById('friction-toggle').checked;
+        const mu = 0.08;
+        const g = 9.81;
+
+        if (simState === 'pushing' || simState === 'coasting') {
+            // Constant, equal-and-opposite push force acts only during the push interval.
+            if (simState === 'pushing') {
+                const tNorm = Math.min(elapsed / PUSH_DURATION, 1);
+                pushProgress = 1 - Math.pow(1 - tNorm, 2); // smooth ease-out arm extension
+                const pushDt = Math.max(0, Math.min(dt, PUSH_DURATION - (elapsed - dt)));
+                const F = impulse / PUSH_DURATION;
+                v1 -= (F / m1) * pushDt;
+                v2 += (F / m2) * pushDt;
+            }
+            // Friction (an external force) opposes motion during the push AND while coasting.
+            if (useFriction) {
+                const decel = mu * g * dt;
+                if (v1 < 0) v1 = Math.min(0, v1 + decel);
+                if (v2 > 0) v2 = Math.max(0, v2 - decel);
+            }
+            dx1 += v1 * dt;
+            dx2 += v2 * dt;
+
+            if (simState === 'pushing' && elapsed >= PUSH_DURATION) {
+                simState = 'coasting';
+                pushProgress = 1;
+                launchV1 = v1;
+                launchV2 = v2;
+                setCollectEnabled(true);
+                document.getElementById('force-callout').setAttribute('opacity', '0');
+            }
+        }
+
+        // Rotate wheels proportionally to distance rolled
+        wheelAngle1 = (dx1 * PIXELS_PER_METER / WHEEL_R) * (180 / Math.PI);
+        wheelAngle2 = (dx2 * PIXELS_PER_METER / WHEEL_R) * (180 / Math.PI);
+
+        // Stop if cart reaches hallway bumper limits or stops from friction
+        const w1 = 92 + (n1 - 1) * 44;
+        const w2 = 92 + (n2 - 1) * 44;
+        const leftEdge = 500 - 16 + dx1 * PIXELS_PER_METER - w1;
+        const rightEdge = 500 + 16 + dx2 * PIXELS_PER_METER + w2;
+
+        if (leftEdge <= 12) {
+            dx1 = (12 + w1 - 484) / PIXELS_PER_METER;
+            v1 = 0;
+        }
+        if (rightEdge >= 988) {
+            dx2 = (988 - w2 - 516) / PIXELS_PER_METER;
+            v2 = 0;
+        }
+
+        updateTelemetry();
+        renderCarts();
+
+        if ((v1 === 0 && v2 === 0 && elapsed > PUSH_DURATION) || (leftEdge <= 12 && rightEdge >= 988)) {
+            simState = 'stopped';
+            document.getElementById('btn-push').disabled = false;
+            return;
+        }
+
+        rafId = requestAnimationFrame(step);
+    }
+
+    function updateTelemetry() {
+        const p1 = m1 * v1;
+        const p2 = m2 * v2;
+        // Bar height represents momentum magnitude; opposite directions are identified by color.
+        const bar1 = document.getElementById('momentum-bar-1');
+        const bar2 = document.getElementById('momentum-bar-2');
+        // Bars grow outward from the center line in the direction each momentum points.
+        if (bar1) bar1.style.width = `${Math.min(100, Math.max(0, -p1) / 240 * 100)}%`;
+        if (bar2) bar2.style.width = `${Math.min(100, Math.max(0, p2) / 240 * 100)}%`;
+        const ptot = p1 + p2;
+        document.getElementById('pbar-lbl-1').textContent = `← Cart 1: ${p1.toFixed(0)}`;
+        document.getElementById('pbar-lbl-2').textContent = `Cart 2: ${p2 >= 0.5 ? '+' : ''}${p2.toFixed(0)} →`;
+        document.getElementById('pbar-lbl-tot').textContent = `Total: ${Math.abs(ptot) < 0.5 ? '0' : (ptot > 0 ? '+' : '') + ptot.toFixed(0)} kg·m/s`;
+        const ke1 = 0.5 * m1 * v1 * v1, ke2 = 0.5 * m2 * v2 * v2;
+        document.getElementById('tbl-ke1').textContent = ke1.toFixed(0);
+        document.getElementById('tbl-ke2').textContent = ke2.toFixed(0);
+        document.getElementById('tbl-ketot').textContent = (ke1 + ke2).toFixed(0);
+        document.getElementById('hud-time').textContent = `${elapsed.toFixed(2)} s`;
+        document.getElementById('hud-x1').textContent = `Δx = ${dx1.toFixed(2)} m`;
+        document.getElementById('hud-v1').textContent = `v = ${v1.toFixed(2)} m/s`;
+        document.getElementById('hud-x2').textContent = `Δx = ${dx2 >= 0 ? '+' : ''}${dx2.toFixed(2)} m`;
+        document.getElementById('hud-v2').textContent = `v = ${v2 >= 0 ? '+' : ''}${v2.toFixed(2)} m/s`;
+
+        document.getElementById('tbl-m1').textContent = m1;
+        document.getElementById('tbl-m2').textContent = m2;
+        document.getElementById('tbl-mtot').textContent = m1 + m2;
+        document.getElementById('tbl-x1').textContent = dx1.toFixed(2);
+        document.getElementById('tbl-x2').textContent = (dx2 >= 0 ? '+' : '') + dx2.toFixed(2);
+        document.getElementById('tbl-v1').textContent = v1.toFixed(2);
+        document.getElementById('tbl-v2').textContent = (v2 >= 0 ? '+' : '') + v2.toFixed(2);
+        document.getElementById('tbl-p1').textContent = p1.toFixed(1);
+        document.getElementById('tbl-p2').textContent = (p2 >= 0 ? '+' : '') + p2.toFixed(1);
+        document.getElementById('tbl-ptot').textContent = (p1 + p2).toFixed(2);
+        if (simState === 'pushing' || simState === 'coasting') {
+            const sample = {t: elapsed, x1: dx1, p1, x2: dx2, p2};
+            const last = momentumHistory[momentumHistory.length - 1];
+            if (!last || sample.t > last.t + 0.0001) momentumHistory.push(sample);
+            else momentumHistory[momentumHistory.length - 1] = sample;
+        }
+        drawConceptGraphs();
+    }
+
+    // Data Collection & Graphing
+    function collectData() {
+        // Record the speeds actually reached when the push ended, "measured" with a small
+        // random error so the data scatters around the trend like real lab data.
+        if (launchV1 === null || launchV2 === null || trialRecorded) return;
+        const noisy = v => Math.abs(v) * (1 + (Math.random() * 2 - 1) * MEASUREMENT_ERROR);
+        const s1 = noisy(launchV1);
+        const s2 = noisy(launchV2);
+
+        trials.push({
+            m1,
+            m2,
+            impulse,
+            v1: s1,
+            v2: s2,
+            invM1: 1 / m1,
+            massRatio: m2 / m1,
+            velRatio: s1 / s2,
+            pMag: m1 * s1
+        });
+        trialRecorded = true;
+        setCollectEnabled(false);
+
+        const toast = document.getElementById('collect-toast');
+        toast.style.opacity = '1';
+        setTimeout(() => { toast.style.opacity = '0'; }, 1400);
+
+        renderTrialsTable();
+        drawGraph();
+    }
+
+    function deleteTrial(idx) {
+        trials.splice(idx, 1);
+        renderTrialsTable();
+        drawGraph();
+    }
+
+    function clearTrials() {
+        trials = [];
+        renderTrialsTable();
+        drawGraph();
+    }
+
+    function renderTrialsTable() {
+        const tbody = document.getElementById('trials-tbody');
+        if (trials.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="8" style="color: var(--text-muted); padding: 20px;">Run a push-off, then click <strong>"+ Record Trial"</strong> to log it here.</td></tr>`;
+            return;
+        }
+        tbody.innerHTML = trials.map((t, i) => `
+            <tr>
+                <td><strong>#${i + 1}</strong></td>
+                <td>${t.m1}</td>
+                <td>${t.m2}</td>
+                <td>${t.v1.toFixed(2)}</td>
+                <td>${t.v2.toFixed(2)}</td>
+                <td>${t.massRatio.toFixed(2)}</td>
+                <td>${t.velRatio.toFixed(2)}</td>
+                <td><button class="del-btn" onclick="deleteTrial(${i})" title="Remove">✕</button></td>
+            </tr>
+        `).join('');
+    }
+
+    function exportCSV() {
+        if (trials.length === 0) return;
+        const header = "Trial,m1_kg,m2_kg,Impulse_Ns,Speed1_ms,Speed2_ms,MassRatio_m2_m1,SpeedRatio_v1_v2\n";
+        const rows = trials.map((t, i) => `${i+1},${t.m1},${t.m2},${t.impulse},${t.v1.toFixed(3)},${t.v2.toFixed(3)},${t.massRatio.toFixed(3)},${t.velRatio.toFixed(3)}`).join("\n");
+        const blob = new Blob([header + rows], { type: 'text/csv' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'momentum_pushoff_trials.csv';
+        a.click();
+    }
+
+    function drawGraph() {
+        const canvas = document.getElementById('graph-canvas');
+        const ctx = canvas.getContext('2d');
+        const xKey = document.getElementById('x-axis-select').value;
+        const yKey = document.getElementById('y-axis-select').value;
+
+        const W = canvas.width;
+        const H = canvas.height;
+        const pad = { left: 48, right: 20, top: 20, bottom: 36 };
+        const plotW = W - pad.left - pad.right;
+        const plotH = H - pad.top - pad.bottom;
+
+        ctx.clearRect(0, 0, W, H);
+
+        const labels = {
+            massRatio: 'Mass Ratio (m₂ / m₁)',
+            m1: 'Cart 1 Mass m₁ (kg)',
+            invM1: '1 / m₁ (kg⁻¹)',
+            impulse: 'Push Impulse J (N·s)',
+            velRatio: 'Speed Ratio (|v₁| / |v₂|)',
+            v1: 'Cart 1 Speed |v₁| (m/s)',
+            v2: 'Cart 2 Speed |v₂| (m/s)',
+            pMag: 'Momentum |p| (kg·m/s)'
+        };
+
+        // Determine axis ranges
+        let xMax = 3.2, yMax = 3.2;
+        if (trials.length > 0) {
+            xMax = Math.max(...trials.map(t => t[xKey])) * 1.2;
+            yMax = Math.max(...trials.map(t => t[yKey])) * 1.2;
+        }
+        if (xKey === 'massRatio' && yKey === 'velRatio') {
+            const m = Math.max(xMax, yMax, 3.2);
+            xMax = m; yMax = m;
+        }
+
+        // Grid & Axes
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1;
+        for (let i = 0; i <= 4; i++) {
+            const gx = pad.left + (plotW * i) / 4;
+            const gy = pad.top + (plotH * i) / 4;
+            ctx.beginPath(); ctx.moveTo(gx, pad.top); ctx.lineTo(gx, pad.top + plotH); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(pad.left, gy); ctx.lineTo(pad.left + plotW, gy); ctx.stroke();
+
+            ctx.fillStyle = '#64748b';
+            ctx.font = '10px sans-serif';
+            ctx.textAlign = 'center';
+            const tick = (v, max) => v.toFixed(max < 0.1 ? 3 : 1);
+            ctx.fillText(tick((xMax * i) / 4, xMax), gx, pad.top + plotH + 14);
+            ctx.textAlign = 'right';
+            ctx.fillText(tick((yMax * (4 - i)) / 4, yMax), pad.left - 6, gy + 3);
+        }
+
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, pad.top);
+        ctx.lineTo(pad.left, pad.top + plotH);
+        ctx.lineTo(pad.left + plotW, pad.top + plotH);
+        ctx.stroke();
+
+        // Axis Titles
+        ctx.fillStyle = '#1e293b';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(labels[xKey], pad.left + plotW / 2, H - 6);
+
+        ctx.save();
+        ctx.translate(14, pad.top + plotH / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillText(labels[yKey], 0, 0);
+        ctx.restore();
+
+        // Theoretical 1:1 line for Mass Ratio vs Speed Ratio
+        if (xKey === 'massRatio' && yKey === 'velRatio') {
+            ctx.strokeStyle = '#94a3b8';
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            ctx.moveTo(pad.left, pad.top + plotH);
+            ctx.lineTo(pad.left + plotW, pad.top);
+            ctx.stroke();
+            ctx.setLineDash([]);
+        }
+
+        if (trials.length === 0) {
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '12px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('Collect trials to plot data points', pad.left + plotW / 2, pad.top + plotH / 2);
+            return;
+        }
+
+        // Plot Points
+        trials.forEach((t, idx) => {
+            const px = pad.left + (t[xKey] / xMax) * plotW;
+            const py = pad.top + plotH - (t[yKey] / yMax) * plotH;
+
+            ctx.fillStyle = '#4f46e5';
+            ctx.beginPath();
+            ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 10px sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText(`#${idx + 1}`, px + 7, py - 5);
+        });
+    }
+
+    // Initialize
+    buildMeterTrack();
+    momentumHistory = [{t:0, x1:0, p1:0, x2:0, p2:0}];
+    updateTelemetry();
+    renderCarts();
+    drawGraph();
+    drawConceptGraphs();
+</script>
+</body>
+</html>
