@@ -1,0 +1,1678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rotational Inertia & Torque Simulation</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+        /* Custom range slider styling for crisp lab controls */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 6px;
+            background: #cbd5e1;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #2563eb;
+            cursor: pointer;
+            border: 2px solid #ffffff;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+            background: #1d4ed8;
+        }
+        input[type="range"]:disabled { opacity: .35; cursor: not-allowed; }
+        input[type="range"]:disabled::-webkit-slider-thumb { background: #94a3b8; cursor: not-allowed; }
+        .experiment-rule { font-size: clamp(1rem, 2vw, 1.3rem); line-height: 1.25; letter-spacing: .015em; }
+        .role-pill { display:inline-flex; align-items:center; gap:.35rem; border-radius:999px; padding:.22rem .6rem; font-size:10px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; }
+        .role-active { background:#dbeafe; color:#1d4ed8; }
+        .role-fixed { background:#e2e8f0; color:#475569; }
+        .law-meter { height:11px; background:#334155; border-radius:999px; overflow:hidden; }
+        .law-fill { height:100%; border-radius:999px; transition:width .18s ease; }
+        .locked-control { opacity:.72; background:#f1f5f9 !important; }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-6">
+
+    <div class="max-w-7xl mx-auto">
+        <!-- Header & Newton's 2nd Law Purpose Banner -->
+        <header class="mb-5">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 mb-3">
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-bold text-slate-900 tracking-tight">Rotational Dynamics Lab</h1>
+                    <p class="text-sm text-slate-500">Exploring Newton&rsquo;s Second Law for Rotation (&tau; = I &middot; &alpha;)</p>
+                </div>
+                <div class="inline-flex items-center gap-3 bg-white px-3.5 py-2 rounded-xl border border-slate-200 shadow-sm text-xs font-medium text-slate-700">
+                    <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-rose-500"></span>Torque (&tau;)</span>
+                    <span class="text-slate-300">|</span>
+                    <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-indigo-500"></span>Inertia (<em>I</em>)</span>
+                    <span class="text-slate-300">|</span>
+                    <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Ang. Accel (&alpha;)</span>
+                </div>
+            </div>
+
+            <section class="bg-white rounded-2xl p-4 mb-4 border border-slate-200 shadow-sm">
+              <h2 class="text-lg font-bold mb-2">One law, two kinds of motion</h2>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div class="rounded-xl bg-slate-50 p-3 border border-slate-200 text-center"><h3 class="font-bold">Linear motion — a pushed cart</h3><svg viewBox="0 0 260 85" style="width:100%;height:85px"><path d="M20 72 H240" stroke="#94a3b8" stroke-width="2"/><rect x="45" y="30" width="75" height="36" rx="5" fill="#c7d2fe" stroke="#6366f1"/><circle cx="60" cy="68" r="6" fill="#475569"/><circle cx="105" cy="68" r="6" fill="#475569"/><text x="82" y="53" text-anchor="middle" fill="#4338ca" font-size="19">m</text><path d="M120 45 H200 V40 L214 48 L200 56 V51 H120 Z" fill="#e11d48"/><text x="165" y="38" fill="#be123c">F</text><path d="M65 13 H135 V9 L148 15 L135 21 V17 H65 Z" fill="#059669"/><text x="155" y="19" fill="#047857">a</text></svg><div class="text-2xl font-bold"><span class="text-rose-600">F<sub>net</sub></span> = <span class="text-indigo-600">m</span> × <span class="text-emerald-600">a</span></div><p class="text-sm">Net force = mass × acceleration</p></div>
+                <div class="rounded-xl bg-slate-50 p-3 border border-slate-200 text-center"><h3 class="font-bold">Rotational motion — a spinning bar</h3><svg viewBox="0 0 260 85" style="width:100%;height:85px"><ellipse cx="130" cy="43" rx="80" ry="28" fill="none" stroke="#94a3b8" stroke-dasharray="4 4"/><path d="M60 60 L200 26" stroke="#64748b" stroke-width="9" stroke-linecap="round"/><circle cx="75" cy="56" r="12" fill="#818cf8"/><circle cx="185" cy="30" r="12" fill="#818cf8"/><circle cx="130" cy="43" r="6" fill="#334155"/><defs><marker id="torque-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#e11d48"/></marker></defs><path d="M75 24 Q130 -4 180 18" fill="none" stroke="#e11d48" stroke-width="3" marker-end="url(#torque-tip)"/><text x="125" y="13" fill="#be123c">τ</text><defs><marker id="alpha-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#059669"/></marker></defs><path d="M185 61 Q130 88 78 67" fill="none" stroke="#059669" stroke-width="3" marker-end="url(#alpha-tip)"/><text x="130" y="82" fill="#047857">α</text><text x="145" y="52" fill="#4338ca">I</text></svg><div class="text-2xl font-bold"><span class="text-rose-600">τ<sub>net</sub></span> = <span class="text-indigo-600">I</span> × <span class="text-emerald-600">α</span></div><p class="text-sm">Net torque = rotational inertia × angular acceleration</p></div>
+              </div>
+              <p class="text-sm mt-3"><strong class="text-rose-600">Cause:</strong> force or torque. <strong class="text-indigo-600">Resistance to change:</strong> mass or rotational inertia. <strong class="text-emerald-600">Response:</strong> acceleration or angular acceleration. More push gives more acceleration; more inertia gives less acceleration for the same push.</p>
+              <p class="text-sm mt-2">Unlike mass, rotational inertia also depends on where the mass is located. Moving the collars outward makes the bar harder to speed up without adding mass.</p>
+              <div class="mt-3 rounded-lg bg-blue-50 p-3 text-sm"><strong>Both laws act in this apparatus at once.</strong> The falling mass obeys F<sub>net</sub> = mg − T = ma; the rotating bar obeys τ<sub>net</sub> = Tr = Iα. The string links their accelerations: a = rα. Assume negligible friction, a light string and pulley, and no slipping. <div id="linear-live" class="font-mono mt-2"></div></div>
+            </section>
+            <!-- Interactive 2-Step Guided Lab Investigation Banner -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-blue-600">Guided Lab Investigation</span>
+                        <h2 class="text-sm md:text-base font-bold text-slate-900">How do Net Torque (&tau;) and Rotational Inertia (<em>I</em>) govern Angular Acceleration (&alpha;)?</h2>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5" id="investigation-tabs">
+                        <button type="button" onclick="setInvestigationStep(1)" id="step-btn-1" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-blue-600 text-white shadow-sm">
+                            1. Vary Torque (&tau; vs. &alpha;)
+                        </button>
+                        <button type="button" onclick="setInvestigationStep(2)" id="step-btn-2" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-slate-100 text-slate-600 hover:bg-slate-200">
+                            2. Vary Inertia (&alpha; vs. <em>I</em>)
+                        </button>
+                    </div>
+                </div>
+
+                <div class="rounded-xl border-2 border-blue-300 bg-blue-50 p-4 space-y-3">
+                    <div class="text-blue-900 font-black experiment-rule">CHANGE ONE VARIABLE. HOLD EVERYTHING ELSE CONSTANT.</div>
+                    <div class="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-3 items-center">
+                        <div>
+                            <p id="step-goal" class="text-sm md:text-base font-bold text-slate-900">Question: How does changing torque affect angular acceleration?</p>
+                            <p id="step-instructions" class="mt-1 text-sm text-slate-700 leading-relaxed">Change ONLY the hanging mass. Keep rotational inertia and spool radius fixed. Record at least 3 trials.</p>
+                        </div>
+                        <div class="bg-white rounded-lg border border-blue-200 px-3 py-2 text-center min-w-[130px]">
+                            <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Progress</div>
+                            <div id="step-badge" class="font-mono text-sm font-black text-blue-800">0 / 3 trials</div>
+                            <button type="button" onclick="applyRecommendedSetup()" class="mt-1 text-xs font-bold text-blue-700 underline">Load example setup</button>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap gap-2 text-xs">
+                        <span id="role-m" class="role-pill role-active">● Change: Hanging mass</span>
+                        <span id="role-I" class="role-pill role-fixed">🔒 Hold: Inertia</span>
+                        <span id="role-r" class="role-pill role-fixed">🔒 Hold: Spool radius</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main 3-Column Responsive Workspace -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <!-- Left Column: Apparatus Controls & Live Net-Effect Hints (4 cols) -->
+            <div class="lg:col-span-4 bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+                <div class="border-b border-slate-100 pb-3">
+                    <h2 class="text-base font-bold text-slate-800">Apparatus Controls</h2>
+                    <p class="text-xs text-slate-500">Adjust variables and read the live net-effect feedback</p>
+                </div>
+
+                <!-- Hanging Mass Slider -->
+                <div class="space-y-1.5 bg-slate-50/70 p-3 rounded-xl border border-slate-200/70">
+                    <div class="flex justify-between items-center text-sm">
+                        <label for="slider-m" class="font-semibold text-slate-800">Hanging Mass (<em>m</em>)</label>
+                        <span id="val-m" class="font-mono font-bold text-blue-700 bg-blue-50 border border-blue-200/60 px-2 py-0.5 rounded text-xs">0.20 kg</span>
+                    </div>
+                    <div class="flex justify-between items-center mb-1"><span class="text-[10px] font-extrabold tracking-wider text-slate-500">HANGING MASS</span><span id="lock-m" class="text-xs font-extrabold text-slate-500">LOCKED</span></div>
+                    <input type="range" id="slider-m" min="0.05" max="1.00" step="0.05" value="0.20" class="w-full">
+                    <div class="flex justify-between text-[10px] font-medium text-slate-400">
+                        <span>Light (0.05 kg)</span>
+                        <span>Heavy (1.00 kg)</span>
+                    </div>
+                    <div id="hint-m" class="text-[11px] text-slate-600 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200/80 leading-snug">
+                        Moderate pull (<em>F<sub>g</sub></em> = 1.96 N) &rarr; produces steady string tension <em>T</em> and moderate torque &tau;.
+                    </div>
+                </div>
+
+                <!-- Mass Distribution / Rotational Inertia Slider -->
+                <div class="space-y-1.5 bg-slate-50/70 p-3 rounded-xl border border-slate-200/70">
+                    <div class="flex justify-between items-center text-sm">
+                        <label for="slider-I" class="font-semibold text-slate-800">Weight Position / Inertia (<em>I</em>)</label>
+                        <span id="val-I" class="font-mono font-bold text-indigo-700 bg-indigo-50 border border-indigo-200/60 px-2 py-0.5 rounded text-xs">0.020 kg&middot;m&sup2;</span>
+                    </div>
+                    <div class="flex justify-between items-center mb-1"><span class="text-[10px] font-extrabold tracking-wider text-slate-500">ROTATIONAL INERTIA</span><span id="lock-I" class="text-xs font-extrabold text-slate-500">LOCKED</span></div>
+                    <input type="range" id="slider-I" min="0.005" max="0.100" step="0.005" value="0.020" class="w-full">
+                    <div class="flex justify-between text-[10px] font-medium text-slate-400">
+                        <span>Center (Low <em>I</em>)</span>
+                        <span>&larr; Slide Collars &rarr;</span>
+                        <span>Ends (High <em>I</em>)</span>
+                    </div>
+                    <div id="hint-I" class="text-[11px] text-slate-600 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200/80 leading-snug">
+                        Collars near inner-mid shaft &rarr; low rotational inertia <em>I</em> &rarr; responds quickly to applied torque.
+                    </div>
+                </div>
+
+                <!-- Spool Radius Slider -->
+                <div class="space-y-1.5 bg-slate-50/70 p-3 rounded-xl border border-slate-200/70">
+                    <div class="flex justify-between items-center text-sm">
+                        <label for="slider-r" class="font-semibold text-slate-800">Spool Lever Arm (<em>r</em>)</label>
+                        <span id="val-r" class="font-mono font-bold text-amber-700 bg-amber-50 border border-amber-200/60 px-2 py-0.5 rounded text-xs">0.020 m</span>
+                    </div>
+                    <div class="flex justify-between items-center mb-1"><span class="text-[10px] font-extrabold tracking-wider text-slate-500">SPOOL RADIUS</span><span id="lock-r" class="text-xs font-extrabold text-slate-500">LOCKED</span></div>
+                    <input type="range" id="slider-r" min="0.010" max="0.050" step="0.005" value="0.020" class="w-full">
+                    <div class="flex justify-between text-[10px] font-medium text-slate-400">
+                        <span>Narrow (0.010 m)</span>
+                        <span>Wide (0.050 m)</span>
+                    </div>
+                    <div id="hint-r" class="text-[11px] text-slate-600 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200/80 leading-snug">
+                        Standard spool radius &rarr; torque &tau; = <em>T &middot; r</em> scales directly with this lever arm.
+                    </div>
+                </div>
+
+                <!-- Live Newton's Second Law Equation Card -->
+                <div class="bg-slate-900 text-white rounded-xl p-3.5 shadow-sm space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Rotational Newton&rsquo;s Second Law (during fall)</span>
+                        <span id="regime-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-400/30">Balanced Spin-Up</span>
+                    </div>
+
+                    <!-- Color-Coded Live Equation: tau = I * alpha -->
+                    <div class="bg-slate-800/90 rounded-lg p-2.5 text-center font-mono text-xs sm:text-sm border border-slate-700">
+                        <span class="text-rose-400 font-bold" id="eq-tau">0.0389 N&middot;m</span>
+                        <span class="text-slate-400 mx-1">=</span>
+                        <span class="text-indigo-300 font-bold" id="eq-I">0.020 kg&middot;m&sup2;</span>
+                        <span class="text-slate-400 mx-1">&times;</span>
+                        <span class="text-emerald-400 font-bold" id="eq-alpha">1.95 rad/s&sup2;</span>
+                    </div>
+
+                    <div class="space-y-2.5 rounded-lg bg-slate-800/70 p-3 border border-slate-700">
+                        <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-300">See the rotational law at work</div>
+                        <div><div class="flex justify-between text-[11px] mb-1"><span class="text-rose-300 font-bold">Torque τ · rotational push</span><span id="meter-tau" class="font-mono text-white">0.000 N·m</span></div><div class="law-meter"><div id="bar-tau" class="law-fill bg-rose-400" style="width:0%"></div></div></div>
+                        <div><div class="flex justify-between text-[11px] mb-1"><span class="text-indigo-200 font-bold">Inertia I · resistance to change</span><span id="meter-I" class="font-mono text-white">0.000 kg·m²</span></div><div class="law-meter"><div id="bar-I" class="law-fill bg-indigo-300" style="width:0%"></div></div></div>
+                        <div><div class="flex justify-between text-[11px] mb-1"><span class="text-emerald-300 font-bold">Angular acceleration α · response</span><span id="meter-alpha" class="font-mono text-white">0.00 rad/s²</span></div><div class="law-meter"><div id="bar-alpha" class="law-fill bg-emerald-400" style="width:0%"></div></div></div>
+                        <p class="text-[11px] text-slate-300 leading-snug">More torque produces more angular acceleration. More rotational inertia produces less angular acceleration for the same torque.</p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 text-[11px] pt-0.5">
+                        <div class="flex justify-between bg-slate-800/50 px-2.5 py-1 rounded">
+                            <span class="text-slate-400">Tension (<em>T</em>):</span>
+                            <span id="disp-tension" class="font-mono font-semibold text-amber-300">1.954 N</span>
+                        </div>
+                        <div class="flex justify-between bg-slate-800/50 px-2.5 py-1 rounded">
+                            <span class="text-slate-400">Drop Accel (<em>a</em>):</span>
+                            <span id="disp-a" class="font-mono font-semibold text-slate-200">0.039 m/s&sup2;</span>
+                        </div>
+                    </div>
+                    <!-- Hidden compatibility spans for existing references -->
+                    <span id="disp-torque" class="hidden">0.0000 N&middot;m</span>
+                    <span id="disp-alpha" class="hidden">0.00 rad/s&sup2;</span>
+                </div>
+
+            </div>
+
+            <!-- Center Column: Upright 3D-Projected Apparatus Canvas (5 cols) -->
+            <div class="lg:col-span-5 bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-800">Upright Apparatus View</h2>
+                        <p class="text-xs text-slate-500">3/4 perspective of central spool, unwinding string &amp; rotating bar</p>
+                    </div>
+                    <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 cursor-pointer select-none">
+                        <input type="checkbox" id="toggle-labels" checked class="rounded text-blue-600 focus:ring-blue-500">
+                        <span>Annotations</span>
+                    </label>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="grid grid-cols-3 gap-2 mb-3">
+                    <button id="btn-run" onclick="toggleRun()" class="col-span-1 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-semibold py-3 px-3 rounded-xl shadow-sm transition text-sm">
+                        Start
+                    </button>
+                    <button id="btn-reset" onclick="resetSim()" class="col-span-1 bg-slate-200 hover:bg-slate-300 active:bg-slate-400 text-slate-800 font-semibold py-3 px-3 rounded-xl transition text-sm">
+                        Reset
+                    </button>
+                    <button id="btn-record" onclick="recordData()" class="col-span-1 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-semibold py-3 px-3 rounded-xl shadow-sm transition text-sm">
+                        Record
+                    </button>
+                </div>
+
+                <!-- Responsive High-DPI Canvas Container -->
+                <div class="relative w-full rounded-xl overflow-hidden border border-slate-200 bg-gradient-to-b from-slate-50 to-slate-100/70">
+                    <canvas id="simCanvas" width="540" height="480"></canvas>
+                </div>
+
+                <!-- Kinematics Readout Strip -->
+                <div class="grid grid-cols-3 gap-2 mt-3 bg-slate-50 rounded-xl p-3 border border-slate-200/80 text-center">
+                    <div>
+                        <div class="text-[11px] font-semibold uppercase text-slate-400">Elapsed Time</div>
+                        <div class="font-mono text-sm font-bold text-slate-800"><span id="time-display">0.00</span> s</div>
+                    </div>
+                    <div class="border-x border-slate-200">
+                        <div class="text-[11px] font-semibold uppercase text-slate-400">Angle (&theta;)</div>
+                        <div class="font-mono text-sm font-bold text-blue-600"><span id="angle-display">0.0</span> rad</div>
+                    </div>
+                    <div>
+                        <div class="text-[11px] font-semibold uppercase text-slate-400">Drop Height</div>
+                        <div class="font-mono text-sm font-bold text-slate-800"><span id="height-display">1.00</span> m</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Experimental Data, Multi-Mode Graph & Data Coach (3 cols) -->
+            <div class="lg:col-span-3 bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col space-y-3.5">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-800">Lab Data &amp; Analysis</h2>
+                        <p class="text-xs text-slate-500">Compare trials &amp; identify patterns</p>
+                    </div>
+                    <button onclick="clearTrials()" class="text-xs font-medium text-rose-600 hover:text-rose-700 hover:underline">
+                        Clear Trials
+                    </button>
+                </div>
+
+                <button type="button" onclick="downloadCSV()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 px-3 rounded-xl text-sm">Download CSV Data</button>
+                <p class="text-xs text-slate-500">Export recorded trials from both investigations for Google Sheets or Excel.</p>
+
+                <!-- Data Table -->
+                <div class="max-h-36 overflow-y-auto rounded-lg border border-slate-200">
+                    <table id="dataTable" class="w-full text-xs text-center border-collapse">
+                        <thead class="bg-slate-100 text-slate-700 sticky top-0">
+                            <tr>
+                                <th class="py-1.5 px-1 border-b border-slate-200">#</th><th class="py-1.5 px-1 border-b border-slate-200">Step</th>
+                                <th class="py-1.5 px-1 border-b border-slate-200">&tau; (N&middot;m)</th>
+                                <th class="py-1.5 px-1 border-b border-slate-200"><em>I</em> (kg&middot;m&sup2;)</th>
+                                <th class="py-1.5 px-1 border-b border-slate-200">&alpha; (rad/s&sup2;)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 font-mono text-slate-700">
+                            <tr>
+                                <td colspan="5" class="py-3.5 text-slate-400 font-sans italic">Click &ldquo;Record&rdquo; to log trial data</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Graph Mode Switcher Tabs -->
+                <div>
+                    <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-lg mb-2">
+                        <button type="button" onclick="setGraphMode('tau_vs_alpha')" id="gmode-tau_vs_alpha" class="py-1 px-1.5 rounded-md text-[11px] font-bold bg-white text-blue-700 shadow-sm transition">
+                            &tau; vs. &alpha;
+                        </button>
+                        <button type="button" onclick="setGraphMode('alpha_vs_I')" id="gmode-alpha_vs_I" class="py-1 px-1.5 rounded-md text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition">
+                            &alpha; vs. <em>I</em>
+                        </button>
+                    </div>
+
+                    <div class="rounded-xl border border-slate-200 bg-slate-50 p-1">
+                        <canvas id="graphCanvas" width="300" height="225"></canvas>
+                    </div>
+                    <p id="graph-caption" class="text-[11px] text-slate-500 text-center mt-1">
+                        Linear relationship: <strong>Slope = Rotational Inertia (<em>I</em>)</strong>
+                    </p>
+                </div>
+
+                <!-- Automated Data Coach / Student Insight Box -->
+                <div id="data-coach" class="bg-blue-50/80 border border-blue-200/80 rounded-xl p-3 text-xs text-slate-700 space-y-1">
+                    <div class="flex items-center gap-1.5 font-bold text-blue-900">
+                        <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+                        <span>Data Coach</span>
+                    </div>
+                    <p id="coach-message" class="leading-relaxed text-slate-700">
+                        Record your first trial to start building a dataset. Try varying <strong>Hanging Mass (<em>m</em>)</strong> while keeping <strong><em>I</em></strong> fixed to verify &tau; = <em>I</em>&middot;&alpha;.
+                    </p>
+                    <div class="border-t border-blue-200 pt-2 mt-2"><strong>Think like a physicist</strong><p id="reflection-prompt">If torque doubles while inertia stays fixed, what happens to angular acceleration? How is this like doubling the force on a cart?</p></div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. PHYSICS CONSTANTS & SIMULATION STATE
+        // =========================================================================
+        const g = 9.81; // Gravitational acceleration (m/s^2)
+        const maxFallDistance = 1.00; // Maximum string drop distance (meters)
+
+        // Adjustable Apparatus Parameters
+        let m = 0.20;      // Hanging mass (kg)
+        let I = 0.020;     // Rotational inertia of PVC T-bar assembly (kg*m^2)
+        let r = 0.020;     // Central vertical spool radius (m)
+
+        // Dynamic Kinematic State
+        let time = 0;      // Elapsed time (s)
+        let theta = 0;     // Angular displacement of T-bar (rad)
+        let omega = 0;     // Angular velocity (rad/s)
+        let alpha = 0;     // Angular acceleration (rad/s^2)
+        let y_pos = 0;     // Distance mass has fallen (m)
+        let v_y = 0;       // Linear downward velocity of hanging mass (m/s)
+        let tension = 0;   // String tension force (N)
+        let torque = 0;    // Net torque applied to central shaft (N*m)
+
+        let isRunning = false;
+        let animationId = null;
+        let lastTime = 0;
+        let showAnnotations = true;
+        let trials = [];
+        let graphMode = 'tau_vs_alpha'; // 'tau_vs_alpha' | 'alpha_vs_I'
+        let currentStep = 1;
+        let stepBaseline = null;
+
+        // =========================================================================
+        // 2. DOM REFERENCES & HIGH-DPI CANVAS SETUP
+        // =========================================================================
+        const sliderM = document.getElementById('slider-m');
+        const sliderI = document.getElementById('slider-I');
+        const sliderR = document.getElementById('slider-r');
+        const valM = document.getElementById('val-m');
+        const valI = document.getElementById('val-I');
+        const valR = document.getElementById('val-r');
+
+        const hintM = document.getElementById('hint-m');
+        const hintI = document.getElementById('hint-I');
+        const hintR = document.getElementById('hint-r');
+
+        const eqTau = document.getElementById('eq-tau');
+        const eqI = document.getElementById('eq-I');
+        const eqAlpha = document.getElementById('eq-alpha');
+        const regimeBadge = document.getElementById('regime-badge');
+
+        const dispTorque = document.getElementById('disp-torque');
+        const dispAlpha = document.getElementById('disp-alpha');
+        const dispA = document.getElementById('disp-a');
+        const dispTension = document.getElementById('disp-tension');
+
+        const timeDisp = document.getElementById('time-display');
+        const angleDisp = document.getElementById('angle-display');
+        const heightDisp = document.getElementById('height-display');
+        const btnRun = document.getElementById('btn-run');
+        const toggleLabels = document.getElementById('toggle-labels');
+
+        const simCanvas = document.getElementById('simCanvas');
+        const ctx = simCanvas.getContext('2d');
+        const graphCanvas = document.getElementById('graphCanvas');
+        const gCtx = graphCanvas.getContext('2d');
+
+        // Logical coordinate dimensions (kept consistent regardless of DPR scaling)
+        const SIM_W = 540;
+        const SIM_H = 480;
+        const GRAPH_W = 300;
+        const GRAPH_H = 225;
+
+        function setupHighDPICanvas(canvas, context, logicalW, logicalH) {
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = logicalW * dpr;
+            canvas.height = logicalH * dpr;
+            context.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        setupHighDPICanvas(simCanvas, ctx, SIM_W, SIM_H);
+        setupHighDPICanvas(graphCanvas, gCtx, GRAPH_W, GRAPH_H);
+
+        // =========================================================================
+        // 3. EVENT LISTENERS & GUIDED INVESTIGATION CONTROLS
+        // =========================================================================
+        sliderM.addEventListener('input', (e) => {
+            resetSim();
+            const prevM = m;
+            m = parseFloat(e.target.value);
+            valM.textContent = m.toFixed(2) + ' kg';
+            updateCalculations(m > prevM ? 'm_up' : 'm_down');
+            drawGraph();
+            if (!isRunning) draw();
+        });
+
+        sliderI.addEventListener('input', (e) => {
+            resetSim();
+            const prevI = I;
+            I = parseFloat(e.target.value);
+            valI.textContent = I.toFixed(3) + ' kg·m²';
+            updateCalculations(I > prevI ? 'I_up' : 'I_down');
+            drawGraph();
+            if (!isRunning) draw();
+        });
+
+        sliderR.addEventListener('input', (e) => {
+            resetSim();
+            const prevR = r;
+            r = parseFloat(e.target.value);
+            valR.textContent = r.toFixed(3) + ' m';
+            updateCalculations(r > prevR ? 'r_up' : 'r_down');
+            drawGraph();
+            if (!isRunning) draw();
+        });
+
+        toggleLabels.addEventListener('change', (e) => {
+            showAnnotations = e.target.checked;
+            if (!isRunning) draw();
+        });
+
+        function setInvestigationStep(step) {
+            currentStep = step;
+            resetSim();
+            stepBaseline = trials.find(t => t.step === step) || null;
+            if (stepBaseline) { m = stepBaseline.m; I = stepBaseline.I; r = stepBaseline.r; syncSettings(); }
+            [1, 2].forEach(s => {
+                const btn = document.getElementById(`step-btn-${s}`);
+                btn.className = s === step
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-blue-600 text-white shadow-sm'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-slate-100 text-slate-600 hover:bg-slate-200';
+            });
+            const goalEl = document.getElementById('step-goal');
+            const instEl = document.getElementById('step-instructions');
+            if (step === 1) {
+                goalEl.innerHTML = 'Question: How does changing torque affect angular acceleration?';
+                instEl.innerHTML = 'Change ONLY the hanging mass (<strong>m</strong>). Keep rotational inertia (<strong>I</strong>) and spool radius (<strong>r</strong>) fixed. Record at least 3 trials. The τ vs. α graph should be linear; its slope is I.';
+                setGraphMode('tau_vs_alpha');
+            } else if (step === 2) {
+                goalEl.innerHTML = 'Question: How does rotational inertia affect angular acceleration?';
+                instEl.innerHTML = 'Change ONLY rotational inertia (<strong>I</strong>) by moving the collars. Keep hanging mass (<strong>m</strong>) and spool radius (<strong>r</strong>) fixed. Record at least 3 trials. The same collar mass moves farther from the axis; actual torque varies slightly with tension.';
+                setGraphMode('alpha_vs_I');
+            }
+            const prompt = document.getElementById("reflection-prompt");
+            if (prompt) prompt.textContent = step === 1 ? "If torque doubles at fixed inertia, what happens to angular acceleration? How is this like doubling the force on a cart?" : "Why does moving the collars outward reduce angular acceleration even though no mass was added? How is this like pushing a heavier cart?";
+            updateControlRoles();
+            updateInvestigationProgress();
+            updateDataCoach();
+        }
+
+        function updateControlRoles() {
+            const active = currentStep === 1 ? 'm' : (currentStep === 2 ? 'I' : null);
+            ['m','I','r'].forEach(key => {
+                const slider = document.getElementById(`slider-${key}`);
+                const card = slider.closest('[class*="space-y-1.5"]');
+                const locked = active !== key;
+                slider.disabled = locked;
+                if (card) card.classList.toggle('locked-control', locked);
+                const status = document.getElementById(`lock-${key}`);
+                if (status) {
+                    status.textContent = locked ? '🔒 HOLD CONSTANT' : '● CHANGE THIS';
+                    status.className = locked ? 'text-xs font-extrabold text-slate-500' : 'text-xs font-black text-blue-700';
+                }
+            });
+            const roleLabels = {
+                m: currentStep === 1 ? '● Change: Hanging mass' : '🔒 Hold: Hanging mass',
+                I: currentStep === 2 ? '● Change: Inertia' : '🔒 Hold: Inertia',
+                r: '🔒 Hold: Spool radius'
+            };
+            ['m','I','r'].forEach(key => {
+                const el = document.getElementById(`role-${key}`);
+                el.textContent = roleLabels[key];
+                el.className = `role-pill ${active === key ? 'role-active' : 'role-fixed'}`;
+            });
+        }
+
+        function syncSettings() {
+            sliderM.value = m; sliderI.value = I; sliderR.value = r;
+            valM.textContent = m.toFixed(2) + ' kg'; valI.textContent = I.toFixed(3) + ' kg·m²'; valR.textContent = r.toFixed(3) + ' m';
+            updateCalculations(); draw();
+        }
+        function applyRecommendedSetup() {
+            if (trials.some(t => t.step === currentStep)) { alert('Clear trials before changing the fixed setup.'); return; }
+            resetSim();
+            if (currentStep === 1) {
+                I = 0.030;
+                m = 0.25;
+                r = 0.025;
+            } else {
+                m = 0.40;
+                r = 0.030;
+                I = 0.015;
+            }
+            sliderM.value = m;
+            sliderI.value = I;
+            sliderR.value = r;
+            valM.textContent = m.toFixed(2) + ' kg';
+            valI.textContent = I.toFixed(3) + ' kg·m²';
+            valR.textContent = r.toFixed(3) + ' m';
+            updateCalculations();
+            updateControlRoles();
+            draw();
+            drawGraph();
+        }
+
+        function setGraphMode(mode) {
+            graphMode = mode;
+            ['tau_vs_alpha', 'alpha_vs_I'].forEach(mKey => {
+                const btn = document.getElementById(`gmode-${mKey}`);
+                if (!btn) return;
+                if (mKey === mode) {
+                    btn.className = 'py-1 px-1.5 rounded-md text-[11px] font-bold bg-white text-blue-700 shadow-sm transition';
+                } else {
+                    btn.className = 'py-1 px-1.5 rounded-md text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition';
+                }
+            });
+
+            const captionEl = document.getElementById('graph-caption');
+            if (mode === 'tau_vs_alpha') {
+                captionEl.innerHTML = 'Linear law (&tau; = <em>I</em>&middot;&alpha;): <strong>Slope = Rotational Inertia (<em>I</em>)</strong>';
+            } else if (mode === 'alpha_vs_I') {
+                captionEl.innerHTML = 'Increasing rotational inertia lowers angular acceleration. Hanging mass is fixed; actual string torque varies slightly.';
+            }
+            drawGraph();
+        }
+
+        // =========================================================================
+        // 4. PHYSICS ENGINE & LIVE SLIDER NET-EFFECT HINTS
+        // =========================================================================
+        function updateCalculations(lastAction = null) {
+            // Coupled translational + rotational equations of motion:
+            //   m*g - T = m*a
+            //   Tau = T*r = I*alpha
+            //   a = alpha * r
+            // Solving for alpha:
+            //   alpha = (m * g * r) / (I + m * r^2)
+            alpha = (m * g * r) / (I + m * r * r);
+            const a_linear = alpha * r;
+            tension = m * (g - a_linear);
+            document.getElementById("linear-live").textContent = `F net = ${(m*a_linear).toFixed(4)} N = ${m.toFixed(2)} kg × ${a_linear.toFixed(4)} m/s² (while falling)`;
+            torque = tension * r;
+
+            dispAlpha.textContent = alpha.toFixed(2) + ' rad/s²';
+            dispA.textContent = a_linear.toFixed(3) + ' m/s²';
+            dispTension.textContent = tension.toFixed(3) + ' N';
+            dispTorque.textContent = torque.toFixed(4) + ' N·m';
+
+            // Update color-coded live equation card
+            eqTau.textContent = torque.toFixed(4) + ' N·m';
+            eqI.textContent = I.toFixed(3) + ' kg·m²';
+            eqAlpha.textContent = alpha.toFixed(2) + ' rad/s²';
+            document.getElementById('meter-tau').textContent = torque.toFixed(4) + ' N·m';
+            document.getElementById('meter-I').textContent = I.toFixed(3) + ' kg·m²';
+            document.getElementById('meter-alpha').textContent = alpha.toFixed(2) + ' rad/s²';
+            document.getElementById('bar-tau').style.width = `${Math.min(100, torque / 0.5 * 100)}%`;
+            document.getElementById('bar-I').style.width = `${Math.min(100, I / 0.1 * 100)}%`;
+            document.getElementById('bar-alpha').style.width = `${Math.min(100, alpha / 20 * 100)}%`;
+
+            // Qualitative dynamical regime badge
+            if (alpha >= 8.0) {
+                regimeBadge.textContent = 'High Torque / Low I → Rapid Spin-Up';
+                regimeBadge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
+            } else if (alpha <= 1.2) {
+                regimeBadge.textContent = 'Low Torque / High I → Sluggish Spin-Up';
+                regimeBadge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30';
+            } else {
+                regimeBadge.textContent = 'Moderate Torque & Inertia';
+                regimeBadge.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-400/30';
+            }
+
+            updateSliderNetEffectHints(lastAction);
+        }
+
+        function updateSliderNetEffectHints(lastAction) {
+            const weightN = m * g;
+
+            // 1. Hanging Mass (m) Net-Effect Hint
+            if (lastAction === 'm_up') {
+                hintM.innerHTML = `<strong class="text-blue-700">&uarr; Heavier Mass (<em>F<sub>g</sub></em> = ${weightN.toFixed(2)} N):</strong> Increases string tension <em>T</em> &rarr; boosts Net Torque (&tau; = ${torque.toFixed(4)} N&middot;m) &rarr; faster spin-up (&alpha; = ${alpha.toFixed(2)} rad/s&sup2;).`;
+            } else if (lastAction === 'm_down') {
+                hintM.innerHTML = `<strong class="text-blue-700">&darr; Lighter Mass (<em>F<sub>g</sub></em> = ${weightN.toFixed(2)} N):</strong> Reduces string tension <em>T</em> &rarr; lowers Net Torque (&tau; = ${torque.toFixed(4)} N&middot;m) &rarr; gentler angular acceleration (&alpha;).`;
+            } else if (m <= 0.15) {
+                hintM.innerHTML = `Light driving pull (<em>F<sub>g</sub></em> = ${weightN.toFixed(2)} N) &rarr; small string tension <em>T</em> = ${tension.toFixed(2)} N &rarr; low Net Torque &tau;.`;
+            } else if (m >= 0.70) {
+                hintM.innerHTML = `Heavy driving pull (<em>F<sub>g</sub></em> = ${weightN.toFixed(2)} N) &rarr; strong tension <em>T</em> = ${tension.toFixed(2)} N &rarr; large Net Torque &tau;.`;
+            } else {
+                hintM.innerHTML = `Moderate pull (<em>F<sub>g</sub></em> = ${weightN.toFixed(2)} N) &rarr; produces steady string tension <em>T</em> = ${tension.toFixed(2)} N and moderate torque &tau;.`;
+            }
+
+            // 2. Weight Position / Rotational Inertia (I) Net-Effect Hint
+            if (lastAction === 'I_up') {
+                hintI.innerHTML = `<strong class="text-indigo-700">&uarr; Weights Slid Outward:</strong> Mass moves farther from axis (<em>I</em> = ${I.toFixed(3)} kg&middot;m&sup2;) &rarr; greater resistance to rotation &rarr; lower &alpha; (${alpha.toFixed(2)} rad/s&sup2;).`;
+            } else if (lastAction === 'I_down') {
+                hintI.innerHTML = `<strong class="text-indigo-700">&darr; Weights Slid Inward:</strong> Mass concentrates near axis (<em>I</em> = ${I.toFixed(3)} kg&middot;m&sup2;) &rarr; less resistance to rotation &rarr; higher &alpha; (${alpha.toFixed(2)} rad/s&sup2;).`;
+            } else if (I <= 0.015) {
+                hintI.innerHTML = `Collars close to center &rarr; very low rotational inertia <em>I</em> &rarr; spins up rapidly even under modest torque.`;
+            } else if (I >= 0.070) {
+                hintI.innerHTML = `Collars near outer tips &rarr; high rotational inertia <em>I</em> &rarr; strongly resists angular acceleration (&alpha; drops).`;
+            } else {
+                hintI.innerHTML = `Collars at mid-span &rarr; balanced rotational inertia <em>I</em> &rarr; moderate resistance to changes in spin.`;
+            }
+
+            // 3. Spool Lever Arm (r) Net-Effect Hint
+            if (lastAction === 'r_up') {
+                hintR.innerHTML = `<strong class="text-amber-700">&uarr; Wider Spool Radius:</strong> Longer lever arm (<em>r</em> = ${r.toFixed(3)} m) gives string tension greater leverage &rarr; increases Torque &tau; = <em>T&middot;r</em>.`;
+            } else if (lastAction === 'r_down') {
+                hintR.innerHTML = `<strong class="text-amber-700">&darr; Narrower Spool Radius:</strong> Shorter lever arm (<em>r</em> = ${r.toFixed(3)} m) reduces mechanical leverage &rarr; decreases Torque &tau; = <em>T&middot;r</em>.`;
+            } else if (r <= 0.015) {
+                hintR.innerHTML = `Narrow spool lever arm (<em>r</em> = ${r.toFixed(3)} m) &rarr; produces less torque &tau; for the same string tension <em>T</em>.`;
+            } else if (r >= 0.040) {
+                hintR.innerHTML = `Wide spool lever arm (<em>r</em> = ${r.toFixed(3)} m) &rarr; maximizes torque &tau; = <em>T&middot;r</em> from the same hanging mass.`;
+            } else {
+                hintR.innerHTML = `Standard spool radius &rarr; torque &tau; = <em>T &middot; r</em> scales directly with this lever arm.`;
+            }
+        }
+
+        function toggleRun() {
+            if (y_pos >= maxFallDistance) {
+                resetSim();
+            }
+            isRunning = !isRunning;
+            if (isRunning) {
+                btnRun.textContent = 'Pause';
+                btnRun.classList.remove('bg-blue-600', 'hover:bg-blue-700');
+                btnRun.classList.add('bg-amber-600', 'hover:bg-amber-700');
+                lastTime = performance.now();
+                animationId = requestAnimationFrame(loop);
+            } else {
+                btnRun.textContent = 'Resume';
+                btnRun.classList.remove('bg-amber-600', 'hover:bg-amber-700');
+                btnRun.classList.add('bg-blue-600', 'hover:bg-blue-700');
+                cancelAnimationFrame(animationId);
+            }
+        }
+
+        function resetSim() {
+            isRunning = false;
+            cancelAnimationFrame(animationId);
+            btnRun.textContent = 'Start';
+            btnRun.classList.remove('bg-amber-600', 'hover:bg-amber-700');
+            btnRun.classList.add('bg-blue-600', 'hover:bg-blue-700');
+
+            time = 0;
+            theta = 0;
+            omega = 0;
+            y_pos = 0;
+            v_y = 0;
+            updateCalculations();
+            updateTextDisplays();
+            draw();
+        }
+
+        function loop(timestamp) {
+            if (!isRunning) return;
+
+            let dt = (timestamp - lastTime) / 1000;
+            lastTime = timestamp;
+            if (dt > 0.08) dt = 0.08; // Stability clamp
+
+            // Integrate kinematics
+            omega += alpha * dt;
+            theta += omega * dt;
+
+            const a_linear = alpha * r;
+            v_y += a_linear * dt;
+            y_pos += v_y * dt;
+            time += dt;
+
+            if (y_pos >= maxFallDistance) {
+                y_pos = maxFallDistance;
+                isRunning = false;
+                btnRun.textContent = 'Restart';
+                btnRun.classList.remove('bg-amber-600', 'hover:bg-amber-700');
+                btnRun.classList.add('bg-blue-600', 'hover:bg-blue-700');
+                updateTextDisplays();
+                draw();
+                return;
+            }
+
+            updateTextDisplays();
+            draw();
+            animationId = requestAnimationFrame(loop);
+        }
+
+        function updateTextDisplays() {
+            timeDisp.textContent = time.toFixed(2);
+            angleDisp.textContent = theta.toFixed(1);
+            heightDisp.textContent = Math.max(0, maxFallDistance - y_pos).toFixed(2);
+        }
+
+        // =========================================================================
+        // 5. UPRIGHT 3/4 PERSPECTIVE APPARATUS RENDERING
+        // =========================================================================
+        function createCylinderGradient(x, width, baseColor, highlightColor, shadowColor) {
+            const safeW = Math.max(2, width);
+            const grad = ctx.createLinearGradient(x - safeW / 2, 0, x + safeW / 2, 0);
+            grad.addColorStop(0.0, shadowColor);
+            grad.addColorStop(0.32, highlightColor);
+            grad.addColorStop(0.62, baseColor);
+            grad.addColorStop(1.0, shadowColor);
+            return grad;
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, SIM_W, SIM_H);
+
+            // Subtle technical blueprint grid background
+            ctx.save();
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+            ctx.lineWidth = 1;
+            const gridStep = 24;
+            for (let gx = 0; gx <= SIM_W; gx += gridStep) {
+                ctx.beginPath();
+                ctx.moveTo(gx, 0);
+                ctx.lineTo(gx, SIM_H);
+                ctx.stroke();
+            }
+            for (let gy = 0; gy <= SIM_H; gy += gridStep) {
+                ctx.beginPath();
+                ctx.moveTo(0, gy);
+                ctx.lineTo(SIM_W, gy);
+                ctx.stroke();
+            }
+            ctx.restore();
+
+            // Key anchor coordinates for the upright 3/4 isometric perspective
+            const axisX = 305;          // Central vertical axis X
+            const baseCenterY = 398;    // Base plate center Y
+            const topHubY = 128;        // Top T-hub Y where horizontal tube rotates
+            const spoolCenterY = 238;   // Central spool & string wrap Y
+            const pulleyX = 112;        // Pulley center X
+            const pulleyY = 238;        // Aligned horizontally with spool tangent
+            const pulleyRadius = 24;
+
+            // Visual spool radius scales smoothly with r (0.010m -> 11px, 0.050m -> 24px)
+            const spoolVisRadius = 11 + ((r - 0.010) / 0.040) * 13;
+
+            // 1. Base Plate & C-Clamp Anchor (No table needed)
+            drawBaseAndClamp(axisX, baseCenterY);
+
+            // 2. Vertical Central PVC Mast & Bearing Collars
+            drawCentralMast(axisX, topHubY, baseCenterY);
+
+            // 3. Central Spool & Unwinding Helical String Coils
+            drawSpoolAndStringCoils(axisX, spoolCenterY, spoolVisRadius, pulleyX, pulleyY, pulleyRadius);
+
+            // 4. Low-Friction Pulley Stand & Rotating Wheel
+            drawPulleyAssembly(pulleyX, pulleyY, pulleyRadius, baseCenterY);
+
+            // 5. Simplified 20% Wider Rotating Horizontal Tube & Sliding Inertia Collars
+            drawRotatingTBar(axisX, topHubY);
+
+            // 6. Hanging Mass & Vertical String Drop
+            drawHangingMass(pulleyX, pulleyY, pulleyRadius);
+
+            // 7. Clean Technical Annotations
+            if (showAnnotations) {
+                drawTechnicalAnnotations(axisX, topHubY, spoolCenterY, spoolVisRadius, pulleyX, pulleyY, pulleyRadius);
+            }
+        }
+
+        function drawBaseAndClamp(cx, cy) {
+            ctx.save();
+
+            // Soft ambient drop shadow beneath base plate
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.12)';
+            ctx.beginPath();
+            ctx.ellipse(cx, cy + 16, 86, 26, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 3/4 Isometric dark anodized base plate
+            const w = 136;
+            const d = 44;
+            const skew = 22;
+
+            // Plate thickness side
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.moveTo(cx - w / 2 - skew, cy + d / 2);
+            ctx.lineTo(cx + w / 2 - skew, cy + d / 2);
+            ctx.lineTo(cx + w / 2 + skew, cy - d / 2);
+            ctx.lineTo(cx + w / 2 + skew, cy - d / 2 + 10);
+            ctx.lineTo(cx + w / 2 - skew, cy + d / 2 + 10);
+            ctx.lineTo(cx - w / 2 - skew, cy + d / 2 + 10);
+            ctx.closePath();
+            ctx.fill();
+
+            // Top surface of base plate
+            const plateGrad = ctx.createLinearGradient(cx - w / 2, cy - d / 2, cx + w / 2, cy + d / 2);
+            plateGrad.addColorStop(0, '#334155');
+            plateGrad.addColorStop(1, '#1e293b');
+            ctx.fillStyle = plateGrad;
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(cx - w / 2 + skew, cy - d / 2);
+            ctx.lineTo(cx + w / 2 + skew, cy - d / 2);
+            ctx.lineTo(cx + w / 2 - skew, cy + d / 2);
+            ctx.lineTo(cx - w / 2 - skew, cy + d / 2);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Corner mounting bolts
+            const bolts = [
+                [cx - w / 2 + skew + 14, cy - d / 2 + 8],
+                [cx + w / 2 + skew - 14, cy - d / 2 + 8],
+                [cx - w / 2 - skew + 14, cy + d / 2 - 8],
+                [cx + w / 2 - skew - 14, cy + d / 2 - 8]
+            ];
+            ctx.fillStyle = '#94a3b8';
+            bolts.forEach(([bx, by]) => {
+                ctx.beginPath();
+                ctx.ellipse(bx, by, 3.5, 2, 0, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // C-Clamp detail on front-left edge of base plate (matching schematic)
+            const clampX = cx - w / 2 - skew + 22;
+            const clampY = cy + d / 2 - 2;
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 5;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(clampX + 6, clampY - 4);
+            ctx.lineTo(clampX - 8, clampY - 4);
+            ctx.lineTo(clampX - 8, clampY + 26);
+            ctx.lineTo(clampX + 6, clampY + 26);
+            ctx.stroke();
+
+            // Clamp screw & T-handle
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(clampX + 2, clampY - 12);
+            ctx.lineTo(clampX + 2, clampY + 34);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(clampX - 5, clampY - 12);
+            ctx.lineTo(clampX + 9, clampY - 12);
+            ctx.stroke();
+
+            // Base flange collar where vertical PVC mast inserts
+            ctx.fillStyle = '#cbd5e1';
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.ellipse(cx, cy + 2, 22, 9, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#e2e8f0';
+            ctx.fillRect(cx - 16, cy - 12, 32, 14);
+            ctx.strokeRect(cx - 16, cy - 12, 32, 14);
+            ctx.beginPath();
+            ctx.ellipse(cx, cy - 12, 16, 6, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        function drawCentralMast(cx, topY, baseY) {
+            ctx.save();
+            const pipeW = 20;
+            const mastTop = topY + 12;
+            const mastBottom = baseY - 12;
+
+            // Main vertical PVC column with cylindrical shading
+            ctx.fillStyle = createCylinderGradient(cx, pipeW, '#f8fafc', '#ffffff', '#cbd5e1');
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.rect(cx - pipeW / 2, mastTop, pipeW, mastBottom - mastTop);
+            ctx.fill();
+            ctx.stroke();
+
+            // Low-friction thrust bearing collar just below rotating T-hub
+            const bearingY = topY + 24;
+            ctx.fillStyle = createCylinderGradient(cx, pipeW + 8, '#cbd5e1', '#f1f5f9', '#64748b');
+            ctx.beginPath();
+            ctx.roundRect(cx - (pipeW + 8) / 2, bearingY, pipeW + 8, 12, 3);
+            ctx.fill();
+            ctx.stroke();
+
+            // Bearing seam line
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(cx - (pipeW + 8) / 2, bearingY + 6);
+            ctx.lineTo(cx + (pipeW + 8) / 2, bearingY + 6);
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        function drawSpoolAndStringCoils(cx, spoolY, spoolVisR, pulleyX, pulleyY, pulleyR) {
+            ctx.save();
+
+            const spoolW = spoolVisR * 2;
+            const spoolH = 44;
+            const spoolTop = spoolY - spoolH / 2;
+
+            // Spool drum body mounted coaxially around the central axis
+            ctx.fillStyle = createCylinderGradient(cx, spoolW, '#e2e8f0', '#ffffff', '#94a3b8');
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.roundRect(cx - spoolVisR, spoolTop, spoolW, spoolH, 3);
+            ctx.fill();
+            ctx.stroke();
+
+            // Top and bottom retaining flanges of the spool
+            ctx.fillStyle = '#64748b';
+            ctx.beginPath();
+            ctx.ellipse(cx, spoolTop, spoolVisR + 3, 4.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.ellipse(cx, spoolTop + spoolH, spoolVisR + 3, 4.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Helical string turns wrapped around the spool (visibly unwind as y_pos increases)
+            const totalInitialTurns = 11;
+            const fractionRemaining = Math.max(0.08, 1 - (y_pos / maxFallDistance) * 0.88);
+            const visibleTurns = Math.max(1, Math.round(totalInitialTurns * fractionRemaining));
+            const turnSpacing = 2.6;
+            const bottomCoilY = spoolTop + spoolH - 6;
+
+            ctx.strokeStyle = '#b45309'; // High-contrast braided amber/brown cord
+            ctx.lineWidth = 2.1;
+            for (let i = 0; i < visibleTurns; i++) {
+                const coilY = bottomCoilY - i * turnSpacing;
+                ctx.beginPath();
+                ctx.moveTo(cx - spoolVisR, coilY + 1.2);
+                ctx.quadraticCurveTo(cx, coilY + 4.2, cx + spoolVisR, coilY - 0.8);
+                ctx.stroke();
+            }
+
+            // Active unwind point at top of remaining coil stack
+            const activeUnwindY = bottomCoilY - (visibleTurns - 1) * turnSpacing + 1;
+            const tangentX = cx - spoolVisR;
+            const pulleyTopTangentY = pulleyY - pulleyR;
+
+            // Taut horizontal/slightly angled string from spool tangent to top of pulley wheel
+            ctx.strokeStyle = '#92400e';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(tangentX, activeUnwindY);
+            ctx.lineTo(pulleyX, pulleyTopTangentY);
+            ctx.stroke();
+
+            // Small anchor pin / knot dot at unwind point
+            ctx.fillStyle = '#d97706';
+            ctx.beginPath();
+            ctx.arc(tangentX, activeUnwindY, 2.8, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        function drawPulleyAssembly(px, py, pr, baseY) {
+            ctx.save();
+
+            // Clamp foot & vertical support post for pulley
+            const postBottom = baseY + 10;
+            ctx.fillStyle = '#1e293b';
+            ctx.beginPath();
+            ctx.roundRect(px - 22, postBottom - 6, 44, 12, 3);
+            ctx.fill();
+
+            // Vertical support rod
+            ctx.fillStyle = createCylinderGradient(px, 8, '#64748b', '#cbd5e1', '#334155');
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 1.4;
+            ctx.fillRect(px - 4, py, 8, postBottom - py - 6);
+            ctx.strokeRect(px - 4, py, 8, postBottom - py - 6);
+
+            // Outer grooved pulley wheel (rotates in sync with linear drop y_pos)
+            const wheelAngle = -(y_pos * 180) / Math.max(1, pr);
+            ctx.save();
+            ctx.translate(px, py);
+            ctx.rotate(wheelAngle);
+
+            // Outer rim
+            ctx.fillStyle = '#e2e8f0';
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(0, 0, pr, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Inner groove track
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(0, 0, pr - 4, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // 4 Spokes so rotation is clearly visible
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 2.5;
+            for (let s = 0; s < 4; s++) {
+                const a = (s * Math.PI) / 2;
+                ctx.beginPath();
+                ctx.moveTo(Math.cos(a) * 5, Math.sin(a) * 5);
+                ctx.lineTo(Math.cos(a) * (pr - 4), Math.sin(a) * (pr - 4));
+                ctx.stroke();
+            }
+            ctx.restore();
+
+            // Pulley clevis bracket & axle bolt
+            ctx.fillStyle = '#334155';
+            ctx.beginPath();
+            ctx.arc(px, py, 5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        function drawRotatingTBar(cx, hubY) {
+            ctx.save();
+
+            // 20% wider continuous horizontal PVC tube (148px -> 178px half-span)
+            const armHalfSpan = 178;
+            const tiltFactor = 0.30; // 3/4 isometric foreshortening along Y
+            const tubeHalfThick = 9.5;
+
+            const cosT = Math.cos(theta);
+            const sinT = Math.sin(theta);
+
+            // Radial position of sliding inertia collars scales with sqrt(I)
+            const minCollarR = 34;
+            const maxCollarR = armHalfSpan - 20;
+            const normI = (I - 0.005) / (0.100 - 0.005);
+            const collarR = minCollarR + Math.sqrt(Math.max(0, normI)) * (maxCollarR - minCollarR);
+
+            // Helper to project local radial coordinate s along rotating tube into 3/4 screen coords
+            function projectArmPoint(s) {
+                return {
+                    x: cx + s * cosT,
+                    y: hubY + s * sinT * tiltFactor,
+                    depth: s * sinT // > 0 means closer to viewer (front), < 0 means behind mast
+                };
+            }
+
+            const endA = projectArmPoint(-armHalfSpan);
+            const endB = projectArmPoint(armHalfSpan);
+            const collarA = projectArmPoint(-collarR);
+            const collarB = projectArmPoint(collarR);
+
+            // Direction perpendicular to tube axis in 2D screen space for clean cylindrical thickness
+            const dx = endB.x - endA.x;
+            const dy = endB.y - endA.y;
+            const len = Math.hypot(dx, dy) || 1;
+            const nx = -dy / len;
+            const ny = dx / len;
+
+            // Continuous horizontal PVC tube body
+            const tubeGrad = ctx.createLinearGradient(
+                cx + nx * tubeHalfThick,
+                hubY + ny * tubeHalfThick,
+                cx - nx * tubeHalfThick,
+                hubY - ny * tubeHalfThick
+            );
+            tubeGrad.addColorStop(0.0, '#cbd5e1');
+            tubeGrad.addColorStop(0.32, '#ffffff');
+            tubeGrad.addColorStop(0.68, '#f1f5f9');
+            tubeGrad.addColorStop(1.0, '#94a3b8');
+
+            ctx.fillStyle = tubeGrad;
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 1.7;
+            ctx.beginPath();
+            ctx.moveTo(endA.x + nx * tubeHalfThick, endA.y + ny * tubeHalfThick);
+            ctx.lineTo(endB.x + nx * tubeHalfThick, endB.y + ny * tubeHalfThick);
+            ctx.lineTo(endB.x - nx * tubeHalfThick, endB.y - ny * tubeHalfThick);
+            ctx.lineTo(endA.x - nx * tubeHalfThick, endA.y - ny * tubeHalfThick);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Clean elliptical PVC end-caps on both ends of the tube
+            const armAngle2D = Math.atan2(dy, dx);
+            [endA, endB].forEach((endPt) => {
+                ctx.save();
+                ctx.translate(endPt.x, endPt.y);
+                ctx.rotate(armAngle2D);
+                ctx.fillStyle = '#e2e8f0';
+                ctx.strokeStyle = '#1e293b';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.ellipse(0, 0, 4.2, tubeHalfThick, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.restore();
+            });
+
+            // Central T-hub sleeve joining the rotating horizontal tube to the vertical mast
+            ctx.save();
+            ctx.translate(cx, hubY);
+            ctx.rotate(armAngle2D);
+            const hubGrad = ctx.createLinearGradient(0, -13, 0, 13);
+            hubGrad.addColorStop(0, '#cbd5e1');
+            hubGrad.addColorStop(0.35, '#ffffff');
+            hubGrad.addColorStop(1, '#94a3b8');
+            ctx.fillStyle = hubGrad;
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 1.7;
+            ctx.beginPath();
+            ctx.roundRect(-20, -12.5, 40, 25, 4);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+
+            // Depth-sorted sliding inertia weights with orange thumbscrews
+            const collars = [collarA, collarB].sort((a, b) => a.depth - b.depth);
+            collars.forEach((cPt) => {
+                drawInertiaCollar(cPt.x, cPt.y, armAngle2D, tubeHalfThick);
+            });
+
+            // Subtle curved directional arrow above hub showing rotation direction
+            drawRotationIndicator(cx, hubY - 26);
+
+            ctx.restore();
+        }
+
+        function drawInertiaCollar(x, y, armAngle2D, tubeHalfThick) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(armAngle2D);
+
+            const collarW = 16;
+            const collarH = tubeHalfThick * 2 + 8;
+
+            const grad = ctx.createLinearGradient(0, -collarH / 2, 0, collarH / 2);
+            grad.addColorStop(0.0, '#1e293b');
+            grad.addColorStop(0.35, '#475569');
+            grad.addColorStop(0.75, '#1e293b');
+            grad.addColorStop(1.0, '#0f172a');
+
+            ctx.fillStyle = grad;
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.roundRect(-collarW / 2, -collarH / 2, collarW, collarH, 3.5);
+            ctx.fill();
+            ctx.stroke();
+
+            // Orange locking thumbscrew knob on top of collar
+            ctx.fillStyle = '#f97316';
+            ctx.strokeStyle = '#9a3412';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(0, -collarH / 2 - 3.5, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        function drawRotationIndicator(cx, y) {
+            ctx.save();
+            ctx.strokeStyle = isRunning ? '#2563eb' : '#94a3b8';
+            ctx.fillStyle = isRunning ? '#2563eb' : '#94a3b8';
+            ctx.lineWidth = 1.8;
+
+            ctx.beginPath();
+            ctx.ellipse(cx, y, 36, 8, 0, Math.PI * 0.15, Math.PI * 0.85);
+            ctx.stroke();
+
+            // Arrowhead on right end of arc
+            const ax = cx + 36 * Math.cos(Math.PI * 0.15);
+            const ay = y + 8 * Math.sin(Math.PI * 0.15);
+            ctx.beginPath();
+            ctx.moveTo(ax, ay);
+            ctx.lineTo(ax - 7, ay - 3);
+            ctx.lineTo(ax - 4, ay + 4);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        function drawHangingMass(pulleyX, pulleyY, pulleyR) {
+            ctx.save();
+
+            // String drops vertically from left tangent of pulley wheel
+            const stringX = pulleyX - pulleyR;
+            const startY = pulleyY;
+            const minDropPx = 34;
+            const maxDropPx = 152;
+            const currentDropPx = minDropPx + (y_pos / maxFallDistance) * (maxDropPx - minDropPx);
+            const hookY = startY + currentDropPx;
+
+            // Vertical string segment
+            ctx.strokeStyle = '#92400e';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(stringX, startY);
+            ctx.lineTo(stringX, hookY);
+            ctx.stroke();
+
+            // Mass cylinder dimensions scale gently with m (0.05 kg -> 1.00 kg)
+            const cylW = 22 + ((m - 0.05) / 0.95) * 14;
+            const cylH = 26 + ((m - 0.05) / 0.95) * 18;
+            const topY = hookY + 6;
+
+            // Eye-hook loop connecting string to mass top
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(stringX, hookY + 3, 3.5, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Metallic cylindrical slotted mass body
+            const massGrad = createCylinderGradient(stringX, cylW, '#dc2626', '#f87171', '#991b1b');
+            ctx.fillStyle = massGrad;
+            ctx.strokeStyle = '#7f1d1d';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.rect(stringX - cylW / 2, topY, cylW, cylH);
+            ctx.fill();
+            ctx.stroke();
+
+            // Bottom ellipse of cylinder
+            ctx.beginPath();
+            ctx.ellipse(stringX, topY + cylH, cylW / 2, 4.5, 0, 0, Math.PI);
+            ctx.fill();
+            ctx.stroke();
+
+            // Top ellipse of cylinder
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath();
+            ctx.ellipse(stringX, topY, cylW / 2, 4.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Mass label directly on or beside cylinder
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 10px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(m.toFixed(2) + 'kg', stringX, topY + cylH / 2 + 4);
+
+            ctx.restore();
+        }
+
+        function drawTechnicalAnnotations(axisX, hubY, spoolY, spoolVisR, pulleyX, pulleyY, pulleyR) {
+            ctx.save();
+            ctx.font = '600 11px Inter, sans-serif';
+
+            // 1. Sliding Inertia Weights Callout (Top-Right)
+            ctx.strokeStyle = '#6366f1';
+            ctx.fillStyle = '#312e81';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(axisX + 95, hubY - 8);
+            ctx.lineTo(axisX + 122, hubY - 38);
+            ctx.lineTo(axisX + 218, hubY - 38);
+            ctx.stroke();
+            ctx.textAlign = 'left';
+            ctx.fillText('Sliding Weights (I)', axisX + 124, hubY - 43);
+
+            // 2. Central Spool & Torque Callout (Middle-Right)
+            ctx.strokeStyle = '#d97706';
+            ctx.fillStyle = '#92400e';
+            ctx.beginPath();
+            ctx.moveTo(axisX + spoolVisR + 4, spoolY);
+            ctx.lineTo(axisX + spoolVisR + 36, spoolY - 22);
+            ctx.lineTo(axisX + spoolVisR + 178, spoolY - 22);
+            ctx.stroke();
+            ctx.fillText(`Spool (r = ${r.toFixed(3)} m)`, axisX + spoolVisR + 38, spoolY - 27);
+
+            // 3. String Tension Vector Arrow (Between Spool & Pulley)
+            const midStringX = (axisX - spoolVisR + pulleyX) / 2;
+            const stringY = pulleyY - pulleyR - 12;
+            ctx.strokeStyle = '#e11d48';
+            ctx.fillStyle = '#be123c';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(midStringX + 26, stringY);
+            ctx.lineTo(midStringX - 26, stringY);
+            ctx.stroke();
+
+            // Leftward Tension Arrowhead
+            ctx.beginPath();
+            ctx.moveTo(midStringX - 28, stringY);
+            ctx.lineTo(midStringX - 20, stringY - 4);
+            ctx.lineTo(midStringX - 20, stringY + 4);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.textAlign = 'center';
+            ctx.fillText(`Tension T = ${tension.toFixed(2)} N`, midStringX, stringY - 7);
+
+            // 4. Hanging Mass Callout (Bottom-Left)
+            ctx.fillStyle = '#475569';
+            ctx.textAlign = 'left';
+            ctx.fillText('Falling Mass (m)', 22, pulleyY + 18);
+            ctx.font = '10px Inter, sans-serif';
+            ctx.fillText('Drives torque τ = T·r', 22, pulleyY + 31);
+
+            ctx.restore();
+        }
+
+        // =========================================================================
+        // 6. EXPERIMENTAL DATA TABLE, MULTI-MODE GRAPH & DATA COACH
+        // =========================================================================
+        function recordData() {
+            const activeValue = currentStep === 1 ? m : I;
+            const fixedValues = currentStep === 1 ? { I, r } : { m, r };
+            const priorStepTrials = trials.filter(t => t.step === currentStep);
+            if (!stepBaseline) {
+                stepBaseline = { ...fixedValues, activeValue };
+            } else {
+                const fixedChanged = Object.keys(fixedValues).some(k => Math.abs(fixedValues[k] - stepBaseline[k]) > 1e-8);
+                if (fixedChanged) {
+                    alert('A held-constant variable changed. Restore the locked settings before recording this trial.');
+                    return;
+                }
+                if (priorStepTrials.some(t => Math.abs(activeValue - t.activeValue) < 1e-8)) {
+                    alert('Change the one active variable before recording the next trial.');
+                    return;
+                }
+            }
+            trials.push({ id: trials.length + 1, step: currentStep, m, r, tau: torque, I, alpha, activeValue });
+            updateTable();
+            updateInvestigationProgress();
+            updateDataCoach();
+            drawGraph();
+        }
+
+        function downloadCSV() {
+            if (!trials.length) {
+                alert('Record at least one trial before downloading data.');
+                return;
+            }
+            const rows = [['Trial','Investigation','Hanging mass (kg)','Spool radius (m)','Net torque (N m)','Rotational inertia (kg m^2)','Angular acceleration (rad/s^2)','String tension (N)','Linear acceleration (m/s^2)','Net force on hanging mass (N)']];
+            trials.forEach(t => rows.push([t.id, t.step, t.m, t.r, t.tau.toFixed(8), t.I, t.alpha.toFixed(8), (t.tau/t.r).toFixed(8), (t.alpha*t.r).toFixed(8), (t.m*t.alpha*t.r).toFixed(8)]));
+            const csv = rows.map(row => row.join(',')).join('\r\n') + '\r\n';
+            const url = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8;'}));
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'rotational_dynamics_trials.csv';
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 30000);
+        }
+
+        function clearTrials() {
+            trials = [];
+            stepBaseline = null;
+            updateTable();
+            updateInvestigationProgress();
+            updateDataCoach();
+            drawGraph();
+        }
+
+        function updateTable() {
+            const tbody = document.querySelector('#dataTable tbody');
+            if (!tbody) return;
+            if (trials.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="py-3.5 text-slate-400 font-sans italic">Click &ldquo;Record&rdquo; to log trial data</td></tr>';
+                return;
+            }
+            tbody.innerHTML = trials.map(t => `
+                <tr class="hover:bg-slate-50">
+                    <td class="py-1.5 px-1 font-semibold text-slate-600">${t.id}</td><td class="py-1.5 px-1 text-slate-500">${t.step}</td>
+                    <td class="py-1.5 px-1 text-rose-600 font-semibold">${t.tau.toFixed(4)}</td>
+                    <td class="py-1.5 px-1 text-indigo-700 font-semibold">${t.I.toFixed(3)}</td>
+                    <td class="py-1.5 px-1 text-emerald-600 font-semibold">${t.alpha.toFixed(2)}</td>
+                </tr>
+            `).join('');
+        }
+
+        function updateInvestigationProgress() {
+            const badge = document.getElementById('step-badge');
+            if (!badge) return;
+            if (currentStep === 1) {
+                const count = trials.filter(t => t.step === 1).length;
+                badge.textContent = `${Math.min(3, count)} / 3 torque trials`;
+            } else {
+                const uniqueI = new Set(trials.filter(t => t.step === 2).map(t => t.I.toFixed(3))).size;
+                badge.textContent = `${Math.min(3, uniqueI)} / 3 inertia trials`;
+            }
+        }
+
+        function computeLinearRegression(points) {
+            if (points.length < 2) return null;
+            const n = points.length;
+            let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
+            points.forEach(p => {
+                sumX += p.x;
+                sumY += p.y;
+                sumXY += p.x * p.y;
+                sumXX += p.x * p.x;
+            });
+            const denom = n * sumXX - sumX * sumX;
+            if (Math.abs(denom) < 1e-12) return null;
+            const slope = (n * sumXY - sumX * sumY) / denom;
+            const intercept = (sumY - slope * sumX) / n;
+            return { slope, intercept };
+        }
+
+        function updateDataCoach() {
+            const coachEl = document.getElementById('coach-message');
+            if (!coachEl) return;
+            const activeTrials = trials.filter(t => t.step === currentStep);
+            if (activeTrials.length === 0) {
+                coachEl.innerHTML = currentStep === 1
+                    ? `Record a starting trial. Then change ONLY hanging mass (<strong>m</strong>). The inertia and spool radius sliders are locked so this is a fair test.`
+                    : `Record a starting trial. Then change ONLY rotational inertia (<strong>I</strong>). Hanging mass and spool radius stay fixed for a fair test.`;
+                return;
+            }
+            if (activeTrials.length === 1) {
+                coachEl.innerHTML = `Trial 1 saved. Now move ONLY the active slider to a new value, then record again. Keep every locked setting unchanged.`;
+                return;
+            }
+            if (currentStep === 1) {
+                const reg = computeLinearRegression(activeTrials.map(t => ({x:t.alpha, y:t.tau})));
+                coachEl.innerHTML = reg
+                    ? `<strong>Compare the slope:</strong> Your measured τ-versus-α slope is <strong>${reg.slope.toFixed(3)} kg·m²</strong>. The apparatus inertia is <strong>${activeTrials[0].I.toFixed(3)} kg·m²</strong>.`
+                    : `Keep changing only hanging mass and record more trials to build the graph.`;
+            } else {
+                const sorted = [...activeTrials].sort((a,b) => a.I-b.I);
+                const low = sorted[0], high = sorted[sorted.length-1];
+                coachEl.innerHTML = `As inertia increased from <strong>${low.I.toFixed(3)}</strong> to <strong>${high.I.toFixed(3)} kg·m²</strong>, angular acceleration changed from <strong>${low.alpha.toFixed(2)}</strong> to <strong>${high.alpha.toFixed(2)} rad/s²</strong>. The same idea appears in F = ma: greater resistance to a change in motion means less acceleration for a given push. The string torque changes slightly as tension changes.`;
+            }
+        }
+
+        function drawGraph() {
+            gCtx.clearRect(0, 0, GRAPH_W, GRAPH_H);
+
+            const padL = 44;
+            const padR = 14;
+            const padT = 22;
+            const padB = 34;
+            const plotW = GRAPH_W - padL - padR;
+            const plotH = GRAPH_H - padT - padB;
+
+            // Subtle gridlines
+            gCtx.strokeStyle = '#e2e8f0';
+            gCtx.lineWidth = 1;
+            for (let i = 1; i <= 4; i++) {
+                const gx = padL + (plotW * i) / 4;
+                const gy = padT + (plotH * i) / 4;
+                gCtx.beginPath();
+                gCtx.moveTo(gx, padT);
+                gCtx.lineTo(gx, padT + plotH);
+                gCtx.stroke();
+
+                gCtx.beginPath();
+                gCtx.moveTo(padL, gy);
+                gCtx.lineTo(padL + plotW, gy);
+                gCtx.stroke();
+            }
+
+            // Axes
+            gCtx.strokeStyle = '#334155';
+            gCtx.lineWidth = 1.6;
+            gCtx.beginPath();
+            gCtx.moveTo(padL, padT);
+            gCtx.lineTo(padL, padT + plotH);
+            gCtx.lineTo(padL + plotW, padT + plotH);
+            gCtx.stroke();
+
+            if (graphMode === 'tau_vs_alpha') {
+                drawGraphTauVsAlpha(padL, padT, plotW, plotH);
+            } else if (graphMode === 'alpha_vs_I') {
+                drawGraphAlphaVsI(padL, padT, plotW, plotH);
+            }
+        }
+
+        function drawGraphTauVsAlpha(padL, padT, plotW, plotH) {
+            // Labels
+            gCtx.fillStyle = '#475569';
+            gCtx.font = '600 10px Inter, sans-serif';
+            gCtx.textAlign = 'center';
+            gCtx.fillText('Angular Accel α (rad/s²)', padL + plotW / 2, GRAPH_H - 8);
+
+            gCtx.save();
+            gCtx.translate(13, padT + plotH / 2);
+            gCtx.rotate(-Math.PI / 2);
+            gCtx.fillText('Torque τ (N·m)', 0, 0);
+            gCtx.restore();
+
+            let maxAlpha = Math.max(10, alpha * 1.25);
+            let maxTau = Math.max(0.10, torque * 1.25);
+            if (trials.length > 0) {
+                maxAlpha = Math.max(maxAlpha, ...trials.map(t => t.alpha * 1.2));
+                maxTau = Math.max(maxTau, ...trials.map(t => t.tau * 1.2));
+            }
+
+            // Tick values
+            gCtx.fillStyle = '#64748b';
+            gCtx.font = '10px monospace';
+            gCtx.textAlign = 'right';
+            gCtx.fillText(maxTau.toFixed(2), padL - 5, padT + 6);
+            gCtx.fillText('0', padL - 5, padT + plotH + 3);
+            gCtx.textAlign = 'center';
+            gCtx.fillText(maxAlpha.toFixed(0), padL + plotW, padT + plotH + 13);
+
+            // Theoretical reference line for current I: tau = I * alpha
+            gCtx.save();
+            gCtx.strokeStyle = '#e11d48';
+            gCtx.lineWidth = 1.6;
+            gCtx.setLineDash([5, 4]);
+            gCtx.beginPath();
+            gCtx.moveTo(padL, padT + plotH);
+
+            let lineAlpha = maxAlpha;
+            const graphI = trials.find(t => t.step === 1)?.I ?? I;
+            let lineTau = graphI * lineAlpha;
+            if (lineTau > maxTau) {
+                lineTau = maxTau;
+                lineAlpha = lineTau / Math.max(0.0001, graphI);
+            }
+            const endX = padL + (lineAlpha / maxAlpha) * plotW;
+            const endY = padT + plotH - (lineTau / maxTau) * plotH;
+            gCtx.lineTo(endX, endY);
+            gCtx.stroke();
+            gCtx.restore();
+
+            // Slope badge on graph
+            gCtx.fillStyle = '#be123c';
+            gCtx.font = '600 10px Inter, sans-serif';
+            gCtx.textAlign = 'left';
+            gCtx.fillText(`Theory Slope = I (${graphI.toFixed(3)})`, padL + 6, padT + 11);
+
+            // Plot recorded trials
+            trials.filter(t => t.step === 1).forEach(t => {
+                const px = padL + (t.alpha / maxAlpha) * plotW;
+                const py = padT + plotH - (t.tau / maxTau) * plotH;
+                gCtx.beginPath();
+                gCtx.arc(px, py, 4.5, 0, Math.PI * 2);
+                gCtx.fillStyle = '#2563eb';
+                gCtx.fill();
+                gCtx.strokeStyle = '#ffffff';
+                gCtx.lineWidth = 1.5;
+                gCtx.stroke();
+            });
+        }
+
+        function drawGraphAlphaVsI(padL, padT, plotW, plotH) {
+            gCtx.fillStyle = '#475569';
+            gCtx.font = '600 10px Inter, sans-serif';
+            gCtx.textAlign = 'center';
+            gCtx.fillText('Rotational Inertia I (kg·m²)', padL + plotW / 2, GRAPH_H - 8);
+
+            gCtx.save();
+            gCtx.translate(13, padT + plotH / 2);
+            gCtx.rotate(-Math.PI / 2);
+            gCtx.fillText('Ang. Accel α (rad/s²)', 0, 0);
+            gCtx.restore();
+
+            const maxI = 0.105;
+            let maxAlpha = Math.max(12, alpha * 1.25);
+            if (trials.length > 0) {
+                maxAlpha = Math.max(maxAlpha, ...trials.map(t => t.alpha * 1.2));
+            }
+
+            gCtx.fillStyle = '#64748b';
+            gCtx.font = '10px monospace';
+            gCtx.textAlign = 'right';
+            gCtx.fillText(maxAlpha.toFixed(0), padL - 5, padT + 6);
+            gCtx.fillText('0', padL - 5, padT + plotH + 3);
+            gCtx.textAlign = 'center';
+            gCtx.fillText(maxI.toFixed(3), padL + plotW, padT + plotH + 13);
+
+            // Theoretical inverse curve for current (m, r): alpha(I) = (m*g*r)/(I + m*r^2)
+            gCtx.save();
+            gCtx.strokeStyle = '#6366f1';
+            gCtx.lineWidth = 1.7;
+            gCtx.setLineDash([5, 4]);
+            gCtx.beginPath();
+            let started = false;
+            for (let iVal = 0.005; iVal <= 0.100; iVal += 0.002) {
+                const ref = trials.find(t => t.step === 2) || {m,r};
+                const aVal = (ref.m * g * ref.r) / (iVal + ref.m * ref.r * ref.r);
+                if (aVal > maxAlpha) continue;
+                const cx = padL + (iVal / maxI) * plotW;
+                const cy = padT + plotH - (aVal / maxAlpha) * plotH;
+                if (!started) {
+                    gCtx.moveTo(cx, cy);
+                    started = true;
+                } else {
+                    gCtx.lineTo(cx, cy);
+                }
+            }
+            gCtx.stroke();
+            gCtx.restore();
+
+            gCtx.fillStyle = '#4338ca';
+            gCtx.font = '600 10px Inter, sans-serif';
+            gCtx.textAlign = 'right';
+            gCtx.fillText('Theory: more inertia, less acceleration', padL + plotW - 4, padT + 11);
+
+            trials.filter(t => t.step === 2).forEach(t => {
+                const px = padL + (t.I / maxI) * plotW;
+                const py = padT + plotH - (t.alpha / maxAlpha) * plotH;
+                gCtx.beginPath();
+                gCtx.arc(px, py, 4.5, 0, Math.PI * 2);
+                gCtx.fillStyle = '#4f46e5';
+                gCtx.fill();
+                gCtx.strokeStyle = '#ffffff';
+                gCtx.lineWidth = 1.5;
+                gCtx.stroke();
+            });
+        }
+
+        // =========================================================================
+        // 7. INITIALIZATION ON LOAD
+        // =========================================================================
+        function initSimulation() {
+            setupHighDPICanvas(simCanvas, ctx, SIM_W, SIM_H);
+            setupHighDPICanvas(graphCanvas, gCtx, GRAPH_W, GRAPH_H);
+            updateCalculations();
+            updateControlRoles();
+            updateTextDisplays();
+            draw();
+            drawGraph();
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initSimulation);
+        } else {
+            initSimulation();
+        }
+        window.addEventListener('load', initSimulation);
+    </script>
+</body>
+</html>
