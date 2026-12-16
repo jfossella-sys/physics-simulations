@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rotational Design Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f1f5f9; --card:#ffffff; --ink:#0f172a; --ink2:#334155; --muted:#64748b; --line:#e2e8f0; --soft:#f8fafc;
+  --blue:#2563eb; --blue-d:#1d4ed8; --blue-l:#dbeafe;
+  --tau:#e11d48; --inert:#4f46e5; --alpha:#059669;
+  --pass:#047857; --pass-l:#d1fae5; --fail:#b91c1c; --fail-l:#fee2e2; --wait:#475569; --wait-l:#e2e8f0;
+  --amber:#b45309; --amber-l:#fef3c7;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+.wrap{max-width:1280px;margin:0 auto;padding:20px 16px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 1px 2px rgba(15,23,42,.05)}
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:14px}
+h1{margin:0;font-size:clamp(1.5rem,3vw,2rem);letter-spacing:-.02em}
+.sub{color:var(--muted);font-size:.92rem;margin:2px 0 0}
+.law{display:inline-flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-weight:700;font-size:1.05rem}
+.law .t{color:var(--tau)} .law .i{color:var(--inert)} .law .a{color:var(--alpha)}
+.law small{font-weight:500;color:var(--muted);font-size:.78rem}
+
+/* scenario tabs */
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 8px;margin-bottom:10px;scrollbar-width:thin}
+.tab{flex:0 0 auto;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 12px;cursor:pointer;text-align:left;font:inherit;color:var(--ink2);min-width:120px;transition:background .15s,border-color .15s}
+.tab:hover{border-color:#93c5fd}
+.tab .n{display:block;font-size:.68rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.tab .nm{display:block;font-weight:700;font-size:.92rem}
+.tab.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.tab.on .n{color:#bfdbfe}
+
+/* brief */
+.brief{padding:16px 18px;margin-bottom:14px;display:grid;grid-template-columns:1.25fr 1fr;gap:18px}
+.brief h2{margin:0 0 4px;font-size:1.2rem}
+.brief p{margin:0 0 8px;color:var(--ink2)}
+.kicker{font-size:.7rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--blue)}
+.map{width:100%;border-collapse:collapse;font-size:.86rem;margin-top:6px}
+.map td{padding:5px 8px;border-top:1px solid var(--line);vertical-align:top}
+.map td:first-child{font-weight:700;color:var(--ink);white-space:nowrap;width:38%}
+.goalbox{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.goalbox h3{margin:0 0 6px;font-size:.95rem}
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.chk{display:flex;align-items:center;gap:8px;font-size:.88rem;border-radius:8px;padding:6px 8px;background:var(--wait-l);color:var(--wait)}
+.chk .ic{font-weight:800;width:18px;text-align:center}
+.chk.pass{background:var(--pass-l);color:var(--pass)}
+.chk.fail{background:var(--fail-l);color:var(--fail)}
+.chk.opt{background:var(--blue-l);color:var(--blue-d)}
+.leaves{margin-top:10px;font-size:.82rem;color:var(--muted)}
+.leaves b{color:var(--ink2)}
+
+/* main grid */
+.main{display:grid;grid-template-columns:300px 1fr 300px;gap:14px;align-items:start}
+.panel{padding:14px}
+.panel h3{margin:0 0 2px;font-size:1rem}
+.panel .hint{margin:0 0 10px;font-size:.8rem;color:var(--muted)}
+.ctl{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin-bottom:8px}
+.ctl .row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.86rem;font-weight:600}
+.ctl .val{font-family:'JetBrains Mono',monospace;font-size:.8rem;font-weight:700;color:var(--blue-d);background:var(--blue-l);padding:1px 7px;border-radius:6px;white-space:nowrap}
+.ctl .what{font-size:.76rem;color:var(--muted);margin-top:1px}
+.ctl input[type=range]{width:100%;margin:8px 0 2px}
+.ctl.design{border-color:#93c5fd;background:#eff6ff}
+.ctl.design .tag{font-size:.62rem;font-weight:800;letter-spacing:.08em;color:var(--blue);text-transform:uppercase}
+.fixed{font-size:.8rem;color:var(--ink2);background:var(--soft);border:1px dashed #cbd5e1;border-radius:12px;padding:8px 11px;margin-top:4px}
+.fixed b{display:block;font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+.fixed div{display:flex;justify-content:space-between;gap:6px;padding:1px 0}
+.fixed span.v{font-family:'JetBrains Mono',monospace;font-size:.76rem}
+.toggle{display:flex;align-items:center;gap:6px;font-size:.8rem;font-weight:600;margin-top:4px;color:var(--ink2)}
+select{font:inherit;font-size:.85rem;padding:4px 6px;border-radius:8px;border:1px solid var(--line);background:#fff}
+input[type=range]{-webkit-appearance:none;appearance:none;height:6px;background:#cbd5e1;border-radius:999px;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--blue);border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.3);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--blue);border:2px solid #fff;cursor:pointer}
+input[type=range]:disabled{opacity:.4}
+.Ibox{margin-top:10px;border-radius:12px;background:#eef2ff;border:1px solid #c7d2fe;padding:9px 11px;font-size:.84rem}
+.Ibox .big{font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--inert);font-size:1rem}
+
+/* center */
+.stage{padding:10px}
+canvas{display:block;width:100%}
+#cv{border-radius:12px;background:linear-gradient(#f8fafc,#eef2f7)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 2px 4px}
+.btn{font:inherit;font-weight:700;font-size:.9rem;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink2);padding:8px 14px;cursor:pointer}
+.btn:hover{border-color:#94a3b8}
+.btn.go{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.go:hover{background:var(--blue-d)}
+.btn.warn{background:var(--amber-l);border-color:#fcd34d;color:var(--amber)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.spacer{flex:1}
+.status{font-size:.82rem;color:var(--muted)}
+.graphcard{margin-top:10px;padding:10px 12px}
+.graphhead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.85rem;font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:.75rem;font-weight:600;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:4px}
+
+/* results */
+.res{display:grid;gap:8px}
+.metric{border:1px solid var(--line);border-radius:12px;padding:8px 11px;background:var(--soft)}
+.metric .lab{font-size:.76rem;color:var(--muted);font-weight:600}
+.metric .num{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:1.12rem;color:var(--ink)}
+.metric .num small{font-size:.75rem;color:var(--muted);font-weight:500}
+.metric.key{border-color:#a5b4fc;background:#eef2ff}
+.live{font-family:'JetBrains Mono',monospace;font-size:.8rem;background:#0f172a;color:#e2e8f0;border-radius:12px;padding:10px 12px;line-height:1.6}
+.live .t{color:#fda4af}.live .i{color:#a5b4fc}.live .a{color:#6ee7b7}
+
+/* trials */
+.trials{margin-top:14px;padding:14px}
+.trialhead{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-bottom:8px}
+.tablewrap{overflow-x:auto}
+table.t{width:100%;border-collapse:collapse;font-size:.82rem}
+table.t th{text-align:left;font-size:.7rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);padding:6px 8px;border-bottom:2px solid var(--line);white-space:nowrap}
+table.t td{padding:6px 8px;border-bottom:1px solid var(--line);font-family:'JetBrains Mono',monospace;white-space:nowrap}
+table.t tr.best td{background:#fefce8}
+.pill{display:inline-block;border-radius:999px;padding:1px 8px;font-size:.72rem;font-weight:800;font-family:'Inter',sans-serif}
+.pill.p{background:var(--pass-l);color:var(--pass)}.pill.f{background:var(--fail-l);color:var(--fail)}
+.del{border:none;background:none;color:#94a3b8;cursor:pointer;font-size:1rem}
+.del:hover{color:var(--fail)}
+.empty{color:var(--muted);font-size:.85rem;padding:10px 0}
+details.howto{margin-top:14px;padding:12px 16px}
+details.howto summary{cursor:pointer;font-weight:700}
+details.howto p, details.howto li{font-size:.88rem;color:var(--ink2)}
+
+@media (max-width:1100px){.main{grid-template-columns:280px 1fr}.right{grid-column:1 / -1}.res{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}}
+@media (max-width:760px){.main{grid-template-columns:1fr}.brief{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Rotational Design Lab</h1>
+      <p class="sub">Use the spinning-bar apparatus as a scale-model test bench for real devices</p>
+    </div>
+    <div class="law"><span class="t">&tau;<sub>net</sub></span> = <span class="i"><em>I</em></span> &middot; <span class="a">&alpha;</span>
+      <small>&nbsp;with&nbsp; <em>I</em> = <em>I</em><sub>bar</sub> + 2<em>MR</em>&sup2;</small></div>
+  </header>
+
+  <nav class="tabs" id="tabs"></nav>
+
+  <section class="card brief" id="brief"></section>
+
+  <div class="main">
+    <!-- controls -->
+    <aside class="card panel" id="ctlPanel">
+      <h3>Design controls</h3>
+      <p class="hint" id="ctlHint">Blue controls are your design choices.</p>
+      <div id="controls"></div>
+      <div id="fixedBox"></div>
+      <div class="Ibox">Rotational inertia of your design<br>
+        <span class="big" id="Iout">—</span>
+        <div style="font-size:.76rem;color:#4338ca;margin-top:2px" id="Iparts"></div>
+      </div>
+    </aside>
+
+    <!-- stage -->
+    <section>
+      <div class="card stage">
+        <canvas id="cv" height="360"></canvas>
+        <div class="bar">
+          <button class="btn go" id="runBtn">&#9654; Run test</button>
+          <button class="btn" id="skipBtn">Skip to end</button>
+          <button class="btn" id="resetBtn">Reset</button>
+          <button class="btn warn" id="loadBtn" title="Apply the load torque now">Apply load now</button>
+          <span class="spacer"></span>
+          <label class="status">Playback
+            <select id="speed"><option value="0.25">0.25&times; (slow motion)</option><option value="0.5">0.5&times;</option><option value="1">1&times; (real time)</option><option value="3">3&times;</option><option value="10" selected>10&times;</option></select>
+          </label>
+        </div>
+        <div class="status" id="status">Ready. Adjust your design, then run a test.</div>
+      </div>
+      <div class="card graphcard">
+        <div class="graphhead"><span>Angular speed &omega; vs. time (last 5 tests)</span>
+          <span class="legend" id="legend"></span></div>
+        <canvas id="gv" height="230"></canvas>
+      </div>
+    </section>
+
+    <!-- results -->
+    <aside class="card panel right">
+      <h3>Test results</h3>
+      <p class="hint">Updated when a test finishes. Every finished test is logged below.</p>
+      <div class="res" id="results"></div>
+      <div class="live" id="live" style="margin-top:10px"></div>
+    </aside>
+  </div>
+
+  <section class="card trials">
+    <div class="trialhead">
+      <div><h3 style="margin:0;font-size:1rem">Design log &mdash; <span id="logName"></span></h3>
+        <div class="status">Each finished test is recorded automatically. &#9733; marks the best design that meets every requirement.</div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" id="csvBtn">Download design log (CSV)</button>
+        <button class="btn" id="traceBtn">Download &omega;&ndash;t data of last test</button>
+        <button class="btn" id="clearBtn">Clear log</button>
+      </div>
+    </div>
+    <div class="tablewrap" id="tablewrap"></div>
+  </section>
+
+  <details class="card howto">
+    <summary>How the model works (for students and teachers)</summary>
+    <ul>
+      <li><b>Apparatus.</b> A light bar (<em>I</em><sub>bar</sub> = 0.004 kg&middot;m&sup2;) carries two collars of mass <em>M</em>, each at distance <em>R</em> from the axle, so <em>I</em> = 0.004 + 2<em>MR</em>&sup2;. A string wound on a spool of radius <em>r</em> drives the bar.</li>
+      <li><b>Drive.</b> A <em>hanging mass</em> gives &tau; = <em>Tr</em> with <em>T</em> = <em>m</em>(<em>g</em> &minus; <em>r</em>&alpha;). A <em>steady pull</em> applies force <em>F</em>, so &tau; = <em>Fr</em>. With a <em>speed limit</em> (a hand, leg, motor, or the wind), the force fades as the cord speeds up: <em>F</em> = <em>F</em><sub>0</sub>(1 &minus; <em>v</em><sub>cord</sub>/<em>v</em><sub>max</sub>), where <em>v</em><sub>cord</sub> = &omega;<em>r</em>.</li>
+      <li><b>Cord length.</b> The drive acts until length <em>L</em> of string has unwound (total angle <em>L</em>/<em>r</em>), and then the bar coasts. "Continuous" means the drive never runs out (a belt, motor, or wind).</li>
+      <li><b>Losses.</b> Bearing friction is a constant torque &tau;<sub>f</sub> that opposes the spin. A <em>load</em> adds a torque &tau;<sub>load</sub> for 0.5 s (clay pressing on a wheel, a gust lull, a bump). So &tau;<sub>net</sub> = &tau;<sub>drive</sub> &minus; &tau;<sub>f</sub> &minus; &tau;<sub>load</sub>.</li>
+      <li><b>Engine cut.</b> With a continuous drive, the drive can be switched off at a set time (the helicopter's engine failure). After the cut, only friction or drag acts, so the rotor slows at α = τ<sub>f</sub>/<em>I</em>. The sim times how long the rotor keeps at least 80% of its speed.</li>
+      <li><b>Scale model.</b> The numbers are for this tabletop apparatus, not a full-size device. Trends and ratios transfer to the real thing. Exact values do not.</li>
+    </ul>
+  </details>
+</div>
+
+<script>
+/* ======================= PHYSICS ENGINE ======================= */
+const G = 9.81, I_BAR = 0.004, PULSE_DUR = 0.5, DT = 0.0002, T_MAX = 60, SAMPLE_DT = 0.02;
+const HOLD_FRAC = 0.8;
+function inertiaOf(p){ return I_BAR + 2*p.M*p.R*p.R; }
+function isContinuous(p){ return p.drive === 'pull' && p.cont; }
+function newRun(){
+  return { t:0, th:0, w:0, s:0, alpha:0, phase:'drive', done:false, stuck:false, endReason:null,
+    tRelease:null, wRelease:null, thRelease:null, tTargetW:null, tTargetTh:null, wAtTargetTh:null,
+    pulseStart:null, wPulseBefore:null, pulseDrop:null, wMax:0, tStop:null, tHold:null,
+    workDrive:0, workLoss:0, tension:null, force:null, tauApplied:0, tauLoss:0,
+    trace:[{t:0,w:0}], nextSample:SAMPLE_DT };
+}
+function isPulseOn(st){ return st.pulseStart !== null && st.t >= st.pulseStart && st.t < st.pulseStart + PULSE_DUR; }
+function startPulse(st){ if (st.pulseStart !== null || st.done) return false; st.pulseStart = st.t; st.wPulseBefore = st.w; return true; }
+function computeAccel(p, st){
+  const I = inertiaOf(p);
+  let tauDrive = 0, Ieff = I, F = null, T = null;
+  if (st.phase === 'drive'){
+    if (p.drive === 'mass'){ tauDrive = p.m*G*p.r; Ieff = I + p.m*p.r*p.r; }
+    else { F = p.F0; if (p.limitOn) F = p.F0*Math.max(0, 1 - st.w*p.r/p.vmax); tauDrive = F*p.r; }
+  }
+  const tauLoss = p.tf + (isPulseOn(st) ? p.tp : 0);
+  let alpha;
+  if (st.w <= 0) alpha = tauDrive > tauLoss ? (tauDrive - tauLoss)/Ieff : 0;
+  else alpha = (tauDrive - tauLoss)/Ieff;
+  if (st.phase === 'drive' && p.drive === 'mass') T = p.m*(G - alpha*p.r);
+  return { alpha, tauDrive, tauLoss, Ieff, I, F, T };
+}
+function finishRun(st, reason){ st.done = true; st.endReason = reason; st.trace.push({t:st.t, w:st.w}); }
+function stepRun(p, st, dt){
+  if (st.done) return;
+  if (p.pulseT > 0 && p.tp > 0 && st.pulseStart === null){
+    const ref = isContinuous(p) ? 0 : st.tRelease;
+    if (ref !== null && st.t >= ref + p.pulseT) startPulse(st);
+  }
+  if (isContinuous(p) && p.cutT > 0 && st.phase === 'drive' && st.t >= p.cutT){
+    st.phase = 'coast'; st.tRelease = st.t; st.wRelease = st.w;
+  }
+  const a = computeAccel(p, st);
+  const w0 = st.w, th0 = st.th, t0 = st.t;
+  let w1 = w0 + a.alpha*dt;
+  if (w1 < 0) w1 = 0;
+  const dth = 0.5*(w0 + w1)*dt;
+  const tauApplied = st.phase === 'drive' ? (p.drive === 'mass' ? a.T*p.r : a.F*p.r) : 0;
+  st.workDrive += tauApplied*dth;
+  st.workLoss += a.tauLoss*dth;
+  st.w = w1; st.th += dth; st.t += dt; st.alpha = a.alpha;
+  st.tension = a.T; st.force = a.F; st.tauApplied = tauApplied; st.tauLoss = a.tauLoss;
+  if (st.phase === 'drive' && !isContinuous(p)){
+    st.s += p.r*dth;
+    if (st.s >= p.L){
+      const ds = p.r*dth;
+      const f = ds > 0 ? 1 - (st.s - p.L)/ds : 1;
+      st.tRelease = t0 + f*dt; st.wRelease = w0 + f*(w1 - w0); st.thRelease = th0 + f*dth;
+      st.s = p.L; st.phase = 'coast';
+    }
+  }
+  if (p.targetW > 0 && st.tTargetW === null && w1 >= p.targetW && w0 < p.targetW){
+    st.tTargetW = t0 + dt*(p.targetW - w0)/(w1 - w0);
+  }
+  if (p.targetTh > 0 && st.tTargetTh === null && st.th >= p.targetTh && dth > 0){
+    const f = (p.targetTh - th0)/dth;
+    st.tTargetTh = t0 + f*dt; st.wAtTargetTh = w0 + f*(w1 - w0);
+  }
+  if (st.w > st.wMax) st.wMax = st.w;
+  if (st.phase === 'coast' && st.tRelease !== null && st.tHold === null && st.w < HOLD_FRAC*st.wRelease && w0 >= HOLD_FRAC*st.wRelease){
+    const tc = w0 > w1 ? t0 + dt*(w0 - HOLD_FRAC*st.wRelease)/(w0 - w1) : st.t;
+    st.tHold = tc - st.tRelease;
+  }
+  if (st.pulseStart !== null && st.pulseDrop === null && st.t >= st.pulseStart + PULSE_DUR){
+    st.pulseDrop = st.wPulseBefore > 0 ? Math.max(0,(st.wPulseBefore - st.w)/st.wPulseBefore) : 0;
+  }
+  if (st.t >= st.nextSample){ st.trace.push({t:st.t, w:st.w}); st.nextSample += SAMPLE_DT; }
+  if (st.w === 0 && !isPulseOn(st)){
+    if (st.phase === 'coast'){ st.tStop = st.t; finishRun(st, 'stopped'); return; }
+    if (a.alpha === 0 && computeAccel(p, st).alpha === 0){ st.stuck = true; finishRun(st, 'stuck'); return; }
+  }
+  if (p.stopAtTh && st.tTargetTh !== null){ finishRun(st, 'contact'); return; }
+  if (p.stopAtHold && st.tHold !== null && st.t >= st.tRelease + st.tHold + 0.5){ finishRun(st, 'hold'); return; }
+  if (p.stopAfter && st.t >= p.stopAfter){ finishRun(st, 'time'); return; }
+  if (st.t >= T_MAX) finishRun(st, 'time');
+}
+function runToEnd(p, st){ let n = 0; while (!st.done && n < 4e6){ stepRun(p, st, DT); n++; } return st; }
+function computeResults(p, st){
+  const I = inertiaOf(p);
+  const tau0 = p.drive === 'mass' ? p.m*G*p.r : p.F0*p.r;
+  const Ieff0 = p.drive === 'mass' ? I + p.m*p.r*p.r : I;
+  const alpha0 = Math.max(0, (tau0 - p.tf)/Ieff0);
+  return { I, tau0, alpha0,
+    tRelease: st.tRelease, wRelease: st.wRelease,
+    rpmRelease: st.wRelease === null ? null : st.wRelease*60/(2*Math.PI),
+    keRelease: st.wRelease === null ? null : 0.5*I*st.wRelease*st.wRelease,
+    tTargetW: st.tTargetW, tTargetTh: st.tTargetTh, wAtTargetTh: st.wAtTargetTh,
+    tHold: st.tHold, wCut: st.wRelease,
+    wMax: st.t > 0 ? st.wMax : null,
+    pulseDrop: st.pulseDrop === null ? null : st.pulseDrop*100,
+    coast: (st.tRelease !== null && st.tStop !== null) ? st.tStop - st.tRelease : null,
+    coastOver: (st.tRelease !== null && st.tStop === null && st.endReason === 'time') ? T_MAX - st.tRelease : null,
+    started: st.t === 0 ? null : (st.stuck ? 'No' : 'Yes'),
+    endReason: st.endReason };
+}
+
+/* ======================= CONTROL DEFINITIONS ======================= */
+// disp: value -> display string ; scale: slider units -> SI
+const CTL = {
+  drive:  {type:'select', label:'Drive type', opts:[['mass','Hanging mass'],['pull','Steady pull / motor']]},
+  m:      {label:'Hanging mass m', min:0.05, max:2, step:0.05, fmt:v=>v.toFixed(2)+' kg'},
+  F0:     {label:'Pull force F', min:0.5, max:60, step:0.5, fmt:v=>v.toFixed(1)+' N'},
+  limitOn:{type:'check', label:'Force fades with cord speed (speed limit)'},
+  vmax:   {label:'Top cord speed v_max', min:0.1, max:5, step:0.1, fmt:v=>v.toFixed(1)+' m/s'},
+  r:      {label:'Spool radius r', min:0.005, max:0.06, step:0.001, fmt:v=>(v*100).toFixed(1)+' cm'},
+  L:      {label:'Cord length L', min:0.1, max:5, step:0.05, fmt:v=>v.toFixed(2)+' m'},
+  cont:   {type:'check', label:'Continuous drive (never runs out)'},
+  M:      {label:'Collar mass M (each)', min:0.05, max:0.5, step:0.01, fmt:v=>v.toFixed(2)+' kg'},
+  R:      {label:'Collar distance R', min:0.03, max:0.40, step:0.005, fmt:v=>(v*100).toFixed(1)+' cm'},
+  tf:     {label:'Friction torque τf', min:0, max:0.1, step:0.001, fmt:v=>v.toFixed(3)+' N·m'},
+  tp:     {label:'Load torque τload (0.5 s)', min:0, max:0.5, step:0.01, fmt:v=>v.toFixed(2)+' N·m'},
+  pulseT: {label:'Load starts (s after release)', min:0, max:30, step:0.5, fmt:v=>v===0?'manual only':v.toFixed(1)+' s'},
+  targetW:{label:'Target ω', min:0, max:100, step:1, fmt:v=>v===0?'off':v.toFixed(0)+' rad/s'},
+  targetTh:{label:'Target angle θ', min:0, max:20, step:0.05, fmt:v=>v===0?'off':v.toFixed(2)+' rad'},
+};
+const ALL_KEYS = ['drive','m','F0','limitOn','vmax','r','L','cont','M','R','tf','tp','pulseT','targetW','targetTh'];
+
+/* ======================= METRICS ======================= */
+const MET = {
+  I:          {lab:'Rotational inertia I', u:'kg·m²', f:v=>v.toFixed(4)},
+  tau0:       {lab:'Drive torque at start', u:'N·m', f:v=>v.toFixed(3)},
+  alpha0:     {lab:'Starting α', u:'rad/s²', f:v=>v.toFixed(1)},
+  tRelease:   {lab:'Drive time (cord runs out)', u:'s', f:v=>v.toFixed(3)},
+  wRelease:   {lab:'ω when cord runs out', u:'rad/s', f:v=>v.toFixed(1)},
+  rpmRelease: {lab:'Spin rate at release', u:'rpm', f:v=>v.toFixed(0)},
+  keRelease:  {lab:'Rotational KE at release', u:'J', f:v=>v.toFixed(2)},
+  coast:      {lab:'Spin time after release', u:'s', f:v=>v.toFixed(1)},
+  tTargetW:   {lab:'Time to reach target ω', u:'s', f:v=>v.toFixed(2)},
+  tTargetTh:  {lab:'Time to rotate target angle', u:'s', f:v=>v.toFixed(3)},
+  wAtTargetTh:{lab:'ω at target angle', u:'rad/s', f:v=>v.toFixed(1)},
+  wCut:       {lab:'ω when engine cuts out', u:'rad/s', f:v=>v.toFixed(1)},
+  tHold:      {lab:'Time rotor keeps ≥ 80% of its speed after engine cut', u:'s', f:v=>v.toFixed(2)},
+  wMax:       {lab:'Top ω reached', u:'rad/s', f:v=>v.toFixed(1)},
+  pulseDrop:  {lab:'ω drop during load', u:'%', f:v=>v.toFixed(1)},
+  started:    {lab:'Started turning?', u:'', f:v=>v},
+};
+function metricText(key, r){
+  if (key === 'coast'){
+    if (r.coast !== null) return MET.coast.f(r.coast);
+    if (r.coastOver !== null) return '> ' + r.coastOver.toFixed(0);
+    return null;
+  }
+  const v = r[key];
+  if (v === null || v === undefined) return null;
+  return MET[key].f(v);
+}
+function metricValue(key, r){
+  if (key === 'coast') return r.coast !== null ? r.coast : (r.coastOver !== null ? r.coastOver : null);
+  return r[key];
+}
+
+/* ======================= SCENARIOS ======================= */
+const BASE = {drive:'pull', m:0.2, F0:20, limitOn:false, vmax:3, r:0.02, L:1, cont:false, M:0.2, R:0.2,
+  tf:0.005, tp:0, pulseT:0, targetW:0, targetTh:0, cutT:0, stopAtTh:false, stopAtHold:false, stopAfter:0};
+
+const SCENARIOS = [
+ { id:'top', speed:10, n:'Scenario 1', name:'Spinning top', title:'Ripcord spinning-top launcher',
+   story:'A toy company wants a ripcord top that spins as long as possible. A kid yanks a 50 cm cord wrapped around the top\'s spool. A hand can only pull so fast, so the force fades as the cord speeds up. You choose the spool size and how the top\'s mass is spread out.',
+   map:[['Steady pull, speed-limited','The kid\'s yank on the ripcord'],['Spool radius r','The spool on the top that the cord wraps around'],['Collars (M, R)','How the top\'s mass is spread from its axis'],['Cord length L','The ripcord (fixed at 0.50 m)'],['Friction τf','Tip friction on the floor']],
+   preset:{drive:'pull', F0:40, limitOn:true, vmax:2.5, L:0.5, r:0.02, M:0.15, R:0.10, tf:0.01},
+   vars:['r','M','R'],
+   metrics:['I','tRelease','wRelease','rpmRelease','coast'],
+   checks:[{key:'tRelease',op:'<=',val:0.6,label:'Pull takes ≤ 0.60 s (a quick yank)'},
+           {key:'wRelease',op:'>=',val:40,label:'Leaves the cord at ≥ 40 rad/s (or it falls over)'}],
+   maximize:{key:'coast',label:'Then: make the spin time as long as possible'},
+   leaves:'air drag, a top that tips over as it slows, the cord slipping.' },
+
+ { id:'bike', speed:1, n:'Scenario 2', name:'Bike wheel', title:'Sprint bike wheel',
+   story:'A track cyclist needs a wheel that gets up to speed fast when the light turns green. It must also not lose too much speed when a headwind gust hits at cruising speed. Total collar mass stands for the rim and spokes. You decide how heavy they are and where the mass sits.',
+   map:[['Continuous pull, speed-limited','The rider\'s legs through the chain (legs push less hard at high cadence)'],['Spool radius r','The rear sprocket (fixed, 3 cm)'],['Collars (M, R)','Rim and spoke mass and how far it sits from the hub'],['Load torque','A headwind gust 8 s into the ride'],['Target ω = 30 rad/s','Sprint speed (~38 km/h on a full-size wheel)']],
+   preset:{drive:'pull', F0:20, limitOn:true, vmax:1.2, r:0.03, cont:true, M:0.30, R:0.30, tf:0.01, tp:0.3, pulseT:8, targetW:30, stopAfter:10},
+   vars:['M','R'],
+   metrics:['I','alpha0','tTargetW','wMax','pulseDrop'],
+   checks:[{key:'tTargetW',op:'<=',val:2.5,label:'Reaches 30 rad/s in ≤ 2.5 s'},
+           {key:'pulseDrop',op:'<=',val:15,label:'Loses ≤ 15% of its speed in the gust'}],
+   maximize:{key:'tTargetW',label:'Then: make the sprint time as short as possible', low:true},
+   leaves:'the rider and frame mass, rolling resistance, a rim that must be strong enough not to fold.' },
+
+ { id:'pot', speed:1, n:'Scenario 3', name:'Pottery wheel', title:'Kick-powered pottery wheel',
+   story:'A ceramics studio wants a kick wheel. The potter gives one strong push, then shapes the clay while the wheel coasts. The wheel must start fast enough to throw a pot. When the potter presses on the clay, the wheel should not slow down much.',
+   map:[['Steady pull over 1.5 m','One strong kick (fixed: 30 N over 1.5 m)'],['Spool radius r','Where the foot pushes (fixed, 3 cm)'],['Collars (M, R)','The flywheel: its mass and radius'],['Load torque','The potter\'s hands pressing the clay, 1 s after the kick'],['Friction τf','Bearing friction']],
+   preset:{drive:'pull', F0:30, limitOn:false, L:1.5, r:0.03, M:0.2, R:0.10, tf:0.005, tp:0.15, pulseT:1, stopAfter:6},
+   vars:['M','R'],
+   metrics:['I','wRelease','rpmRelease','keRelease','pulseDrop'],
+   checks:[{key:'wRelease',op:'>=',val:40,label:'Wheel reaches ≥ 40 rad/s (≈ 380 rpm) after the kick'},
+           {key:'pulseDrop',op:'<=',val:4,label:'Loses ≤ 4% of its speed when the clay is pressed'}],
+   maximize:null,
+   leaves:'more kicks while working, the heavy flywheel\'s cost, how the clay itself spins.' },
+
+ { id:'heli', speed:3, n:'Scenario 4', name:'Helicopter rotor', title:'Helicopter main rotor',
+   story:'A drone-helicopter company is designing a two-blade main rotor. The engine must spin the rotor up to flight speed (20 rad/s on this model) quickly. The rotor also has to be safe: if the engine quits at 8 s, it must keep at least 80% of its speed for 1.5 s while air drag slows it. That gives the pilot time to react and enter autorotation. You choose how heavy the blades are and how far out their mass sits.',
+   map:[['Continuous motor pull, speed-limited','The engine turning the rotor shaft (strong at low rpm, weaker near top speed)'],['Spool radius r','The drive gear on the rotor shaft (fixed, 4 cm)'],['Collars (M, R)','The two blades: their mass and how far from the hub it sits'],['Friction τf','Air drag on the spinning blades (fixed, 0.06 N·m)'],['Engine cut at 8 s','The engine failing in flight: drive torque drops to zero']],
+   preset:{drive:'pull', F0:10, limitOn:true, vmax:1.2, r:0.04, cont:true, M:0.10, R:0.15, tf:0.06, targetW:20, cutT:8, stopAtHold:true, stopAfter:20},
+   vars:['M','R'],
+   metrics:['I','alpha0','tTargetW','wCut','tHold'],
+   checks:[{key:'tTargetW',op:'<=',val:4,label:'Spins up to flight speed (20 rad/s) in ≤ 4 s'},
+           {key:'tHold',op:'>=',val:1.5,label:'After engine cut, keeps ≥ 80% speed for ≥ 1.5 s'}],
+   maximize:{param:'M',label:'Then: use the lightest blades that pass (smallest M). The helicopter has to lift them!', low:true},
+   leaves:'blade lift and pitch changes (real pilots lower the blade pitch to autorotate), drag that grows with speed, the weight of the blades the helicopter must lift.' },
+
+ { id:'robot', speed:0.25, n:'Scenario 5', name:'Robot arm', title:'Pick-and-place robot arm',
+   story:'A warehouse robot must swing its arm 90° (1.57 rad) to grab a box, as fast as possible. The motor is fixed, and like every motor it pushes hard when slow and weakly when fast. You choose the gear (spool) on the motor and where the gripper and battery sit along the arm. The gripper must reach at least 15 cm out.',
+   map:[['Motor pull, speed-limited','The electric motor (20 N stall force, 0.4 m/s no-load speed)'],['Spool radius r','The gear/pulley on the motor shaft'],['Collars at R','Where the gripper and battery are mounted on the arm'],['Collar mass M','Gripper and battery mass (fixed, 0.25 kg each)'],['Target angle 1.57 rad','The 90° move']],
+   preset:{drive:'pull', F0:20, limitOn:true, vmax:0.4, L:5, r:0.01, M:0.25, R:0.30, tf:0.02, targetTh:1.57, stopAtTh:true},
+   vars:['r','R'],
+   metrics:['I','alpha0','tTargetTh','wAtTargetTh'],
+   checks:[{key:'tTargetTh',op:'<=',val:0.35,label:'Completes the 90° move in ≤ 0.35 s'},
+           {param:'R',op:'>=',val:0.15,label:'Gripper reaches at least 15 cm out (R ≥ 15 cm)'}],
+   maximize:{key:'tTargetTh',label:'Then: make the move as fast as possible', low:true},
+   leaves:'stopping the arm at 90° (braking takes torque too), gravity on the arm, gear friction.' },
+
+ { id:'wind', speed:3, n:'Scenario 6', name:'Wind turbine', title:'Small wind turbine for a light breeze',
+   story:'A school wants a small turbine that starts and spins up in a light breeze. It also needs to keep its speed steady when the wind briefly drops. Wind can only push the blades so fast, so its force fades as the blades speed up. You choose the hub size (where the wind force acts) and the blade mass and position.',
+   map:[['Continuous pull, speed-limited','A light, steady breeze (2 N)'],['Spool radius r','The lever arm where wind force acts on the blades'],['Collars (M, R)','Blade mass and how far out it sits'],['Load torque','A short lull or gust load 20 s in'],['Friction τf','Generator and bearing drag']],
+   preset:{drive:'pull', F0:2, limitOn:true, vmax:0.6, cont:true, r:0.02, M:0.2, R:0.30, tf:0.02, tp:0.04, pulseT:20, targetW:10, stopAfter:25},
+   vars:['r','M','R'],
+   metrics:['I','started','tTargetW','wMax','pulseDrop'],
+   checks:[{key:'started',op:'==',val:'Yes',label:'Starts turning in the light breeze'},
+           {key:'tTargetW',op:'<=',val:12,label:'Reaches 10 rad/s within 12 s'},
+           {key:'pulseDrop',op:'<=',val:8,label:'Loses ≤ 8% of its speed in the lull'}],
+   maximize:null,
+   leaves:'real blade aerodynamics, wind that changes direction, electricity being drawn off.' },
+
+ { id:'open', speed:1, n:'Open lab', name:'Your own design', title:'Open lab: model your own device',
+   story:'Every control is unlocked. Pick a real rotating device (a fidget spinner, a merry-go-round, a car flywheel, a ceiling fan) and decide what the drive, spool, collars and load represent. Set a target ω or target angle to have the sim time it for you.',
+   map:[['Drive','Whatever supplies the force: gravity, a hand, a motor, wind'],['Spool radius r','The lever arm where the force acts'],['Collars (M, R)','How the device\'s mass is distributed'],['Load torque','Anything that briefly resists the spin'],['Targets','The speed or angle your design must reach']],
+   preset:{drive:'mass', m:0.2, r:0.02, L:1, M:0.2, R:0.2, tf:0.005},
+   vars:ALL_KEYS,
+   metrics:['I','tau0','alpha0','tRelease','wRelease','coast','tTargetW','tTargetTh','wMax','pulseDrop'],
+   checks:[], maximize:null,
+   leaves:'air drag that grows with speed, and anything that changes I during the spin.' },
+];
+
+/* ======================= STATE ======================= */
+let sc = SCENARIOS[0];
+let P = {};
+let st = newRun();
+let pRun = null;          // params frozen for current run
+let running = false, lastFrame = 0;
+let lastResults = null;
+const traces = {};        // per scenario: array of {trace, label, color, pulse}
+const logs = {};          // per scenario: array of rows
+let trialCounter = {};
+const COLORS = ['#2563eb','#e11d48','#059669','#d97706','#7c3aed'];
+
+/* ======================= UI BUILD ======================= */
+const $ = id => document.getElementById(id);
+function buildTabs(){
+  $('tabs').innerHTML = SCENARIOS.map(s =>
+    `<button class="tab${s===sc?' on':''}" data-id="${s.id}"><span class="n">${s.n}</span><span class="nm">${s.name}</span></button>`).join('');
+  $('tabs').querySelectorAll('.tab').forEach(b => b.onclick = () => selectScenario(b.dataset.id));
+}
+function fmtFixed(k){
+  const c = CTL[k], v = P[k];
+  if (c.type === 'check') return v ? 'on' : 'off';
+  if (c.type === 'select') return c.opts.find(o=>o[0]===v)[1];
+  return c.fmt(v);
+}
+function relevant(k){
+  // hide controls that don't apply to the current drive setup
+  if (k === 'm') return P.drive === 'mass';
+  if (['F0','limitOn','cont'].includes(k)) return P.drive === 'pull';
+  if (k === 'vmax') return P.drive === 'pull' && P.limitOn;
+  if (k === 'L') return !(P.drive === 'pull' && P.cont);
+  if (k === 'pulseT') return P.tp > 0;
+  return true;
+}
+function buildBrief(){
+  const s = sc;
+  const checks = s.checks.map((c,i)=>`<li class="chk" id="chk${i}"><span class="ic">○</span><span>${c.label}</span></li>`).join('')
+    + (s.maximize ? `<li class="chk opt"><span class="ic">★</span><span>${s.maximize.label}</span></li>` : '');
+  $('brief').innerHTML = `
+    <div>
+      <div class="kicker">${s.n} · design brief</div>
+      <h2>${s.title}</h2>
+      <p>${s.story}</p>
+      <table class="map"><tr><td style="color:var(--muted);font-size:.7rem;letter-spacing:.06em;text-transform:uppercase">In the sim</td><td style="color:var(--muted);font-size:.7rem;letter-spacing:.06em;text-transform:uppercase">In the real device</td></tr>
+      ${s.map.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>
+    </div>
+    <div class="goalbox">
+      <h3>${s.checks.length ? 'Design requirements' : 'Your design goal'}</h3>
+      ${s.checks.length || s.maximize ? `<ul class="checks">${checks}</ul>` : `<p style="font-size:.88rem;margin:0">Write your own requirement, for example "reach 20 rad/s in under 3 s" or "spin for at least 30 s". Then test at least three designs against it.</p>`}
+      <p class="leaves"><b>The sim leaves out:</b> ${s.leaves} Name one of these in your write-up and predict how it would change your design.</p>
+    </div>`;
+}
+function buildControls(){
+  const html = [];
+  const fixed = [];
+  for (const k of ALL_KEYS){
+    if (!relevant(k)) continue;
+    const c = CTL[k];
+    const isVar = sc.vars.includes(k);
+    if (!isVar){
+      // show only meaningful fixed values
+      if (k==='tp' && P.tp===0) continue;
+      if ((k==='targetW'||k==='targetTh') && !P[k]) continue;
+      if (k==='limitOn' && !P.limitOn) continue;
+      if (k==='cont' && !P.cont) continue;
+      fixed.push(`<div><span>${c.label}</span><span class="v">${fmtFixed(k)}</span></div>`);
+      continue;
+    }
+    const cls = sc.id === 'open' ? 'ctl' : 'ctl design';
+    const tag = sc.id === 'open' ? '' : '<div class="tag">Design choice</div>';
+    if (c.type === 'select'){
+      html.push(`<div class="${cls}">${tag}<div class="row"><span>${c.label}</span>
+        <select data-k="${k}">${c.opts.map(o=>`<option value="${o[0]}"${P[k]===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select></div></div>`);
+    } else if (c.type === 'check'){
+      html.push(`<div class="${cls}"><label class="toggle"><input type="checkbox" data-k="${k}"${P[k]?' checked':''}> ${c.label}</label></div>`);
+    } else {
+      html.push(`<div class="${cls}">${tag}<div class="row"><label for="s_${k}">${c.label}</label><span class="val" id="v_${k}">${c.fmt(P[k])}</span></div>
+        <input type="range" id="s_${k}" data-k="${k}" min="${c.min}" max="${c.max}" step="${c.step}" value="${P[k]}"></div>`);
+    }
+  }
+  $('controls').innerHTML = html.join('');
+  $('fixedBox').innerHTML = fixed.length ? `<div class="fixed"><b>Fixed for this scenario</b>${fixed.join('')}</div>` : '';
+  $('ctlHint').textContent = sc.id === 'open' ? 'Everything is unlocked. Decide what each control represents.' : 'Blue controls are your design choices. Everything else is fixed by the scenario.';
+  $('controls').querySelectorAll('[data-k]').forEach(el => {
+    const k = el.dataset.k;
+    const handler = () => {
+      if (running) return;
+      if (el.type === 'checkbox') P[k] = el.checked;
+      else if (el.tagName === 'SELECT') P[k] = el.value;
+      else { P[k] = parseFloat(el.value); $('v_'+k).textContent = CTL[k].fmt(P[k]); }
+      if (el.type === 'checkbox' || el.tagName === 'SELECT' || k === 'tp') buildControls();
+      resetRun();
+    };
+    el.addEventListener(el.type === 'range' ? 'input' : 'change', handler);
+  });
+  updateIbox();
+  setControlsEnabled(!running);
+}
+function setControlsEnabled(on){
+  $('controls').querySelectorAll('input,select').forEach(el => el.disabled = !on);
+}
+function updateIbox(){
+  const I = inertiaOf(P);
+  $('Iout').textContent = I.toFixed(4) + ' kg·m²';
+  $('Iparts').innerHTML = `= 0.0040 (bar) + 2 × ${P.M.toFixed(2)} × ${P.R.toFixed(3)}² = 0.0040 + ${(2*P.M*P.R*P.R).toFixed(4)}`;
+}
+function selectScenario(id){
+  if (running) stopRun();
+  sc = SCENARIOS.find(s=>s.id===id);
+  P = Object.assign({}, BASE, sc.preset);
+  if (!traces[sc.id]) traces[sc.id] = [];
+  if (!logs[sc.id]) logs[sc.id] = [];
+  $('speed').value = String(sc.speed || 1);
+  buildTabs(); buildBrief(); buildControls();
+  resetRun();
+  renderLog();
+  try { localStorage.setItem('rdl_scenario', id); } catch(e){}
+}
+
+/* ======================= RUN CONTROL ======================= */
+function resetRun(){
+  running = false; st = newRun(); pRun = null; lastResults = null;
+  $('runBtn').disabled = false; $('runBtn').innerHTML = '&#9654; Run test';
+  setControlsEnabled(true);
+  updateIbox();
+  renderResults(null);
+  updateChecks(null);
+  $('status').textContent = 'Ready. Adjust your design, then run a test.';
+  updateLoadBtn();
+  draw(); drawGraph();
+}
+function updateLoadBtn(){
+  const b = $('loadBtn');
+  const p = pRun || P;
+  const can = running && p.tp > 0 && st.pulseStart === null;
+  b.disabled = !can;
+  if (!(p.tp > 0)) b.title = 'No load in this scenario (load torque is 0)';
+  else if (st.pulseStart !== null) b.title = 'The load has already been applied in this test';
+  else if (!running) b.title = 'Start a test, then press to apply the load torque for 0.5 s';
+  else b.title = 'Apply the load torque for 0.5 s right now';
+}
+function startRun(){
+  if (st.done || st.t > 0){ st = newRun(); }
+  pRun = Object.assign({}, P);
+  running = true; lastFrame = performance.now();
+  $('runBtn').innerHTML = '&#10073;&#10073; Pause';
+  setControlsEnabled(false);
+  $('status').textContent = 'Running…';
+  requestAnimationFrame(loop);
+}
+function stopRun(){ running = false; $('runBtn').innerHTML = '&#9654; Resume'; $('status').textContent = 'Paused.'; updateLoadBtn(); }
+function loop(now){
+  if (!running) return;
+  const speed = parseFloat($('speed').value);
+  let simDt = Math.min(0.05, (now - lastFrame)/1000) * speed;
+  lastFrame = now;
+  const n = Math.ceil(simDt/DT);
+  for (let i=0;i<n && !st.done;i++) stepRun(pRun, st, DT);
+  draw(); drawGraph(true); updateLive(); updateLoadBtn();
+  if (st.done){ finish(); return; }
+  requestAnimationFrame(loop);
+}
+function skipToEnd(){
+  if (!pRun){ pRun = Object.assign({}, P); st = newRun(); }
+  runToEnd(pRun, st);
+  running = false;
+  finish();
+}
+function finish(){
+  running = false;
+  lastResults = computeResults(pRun, st);
+  $('runBtn').innerHTML = '&#9654; Run again';
+  setControlsEnabled(true);
+  const why = {stopped:'The bar coasted to a stop.', stuck:'The drive torque never beat friction, so the bar did not move.', contact:'Reached the target angle.', hold:'Rotor dropped below 80% of its speed after the engine cut.', time: st.t >= T_MAX - 1e-6 ? 'Stopped at the 60 s time limit.' : 'Test window finished.'}[st.endReason] || '';
+  $('status').textContent = `Test finished at t = ${st.t.toFixed(2)} s. ${why}`;
+  if (st.pulseStart !== null && (isContinuous(pRun) ? !(pRun.cutT > 0 && st.pulseStart >= pRun.cutT) : (st.tRelease === null || st.pulseStart < st.tRelease)))
+    $('status').textContent += ' Note: the load hit while the drive was still pushing, so the drive partly made up for it.';
+  // store trace
+  trialCounter[sc.id] = (trialCounter[sc.id]||0) + 1;
+  const label = 'Test ' + trialCounter[sc.id];
+  const tr = traces[sc.id];
+  tr.push({trace: st.trace.slice(), label, pulse: st.pulseStart, p: pRun});
+  while (tr.length > 5) tr.shift();
+  tr.forEach((x,i)=> x.color = COLORS[i % COLORS.length]);
+  // log
+  const ch = evalChecks(pRun, lastResults);
+  logs[sc.id].push({label, p: pRun, r: lastResults, pass: ch.every(c=>c.state==='pass'), traceRef: st.trace.slice()});
+  renderResults(lastResults); updateChecks(lastResults, pRun);
+  renderLog(); draw(); drawGraph(); updateLive(); updateLoadBtn();
+}
+
+/* ======================= CHECKS & RESULTS ======================= */
+function evalChecks(p, r){
+  return sc.checks.map(c => {
+    let v;
+    if (c.param) v = p[c.param];
+    else v = r ? metricValue(c.key, r) : undefined;
+    if (!r && !c.param) return {state:'wait'};
+    if (v === null || v === undefined) return {state:'fail'};
+    let ok;
+    if (c.op === '<=') ok = v <= c.val + 1e-9;
+    else if (c.op === '>=') ok = v >= c.val - 1e-9;
+    else ok = v === c.val;
+    return {state: ok ? 'pass' : 'fail'};
+  });
+}
+function updateChecks(r, p){
+  const res = evalChecks(p || P, r);
+  res.forEach((c,i) => {
+    const el = $('chk'+i); if (!el) return;
+    el.className = 'chk ' + (c.state==='wait' ? '' : c.state);
+    el.querySelector('.ic').textContent = c.state==='pass' ? '✓' : c.state==='fail' ? '✗' : '○';
+  });
+}
+function shownMetrics(p){
+  if (sc.id !== 'open') return sc.metrics;
+  return sc.metrics.filter(k => {
+    if (k === 'tTargetW') return p.targetW > 0;
+    if (k === 'tTargetTh') return p.targetTh > 0;
+    if (k === 'pulseDrop') return p.tp > 0;
+    if (['tRelease','wRelease','coast'].includes(k)) return !isContinuous(p);
+    return true;
+  });
+}
+function renderResults(r){
+  $('results').innerHTML = shownMetrics(r ? pRun : P).map((k,i) => {
+    const m = MET[k];
+    let txt = r ? metricText(k, r) : null;
+    if (k === 'I') txt = MET.I.f(inertiaOf(r ? pRun : P));
+    let unit = m.u;
+    if (txt === null){ txt = r ? 'not reached' : '—'; if (r) unit = ''; }
+    const isKey = sc.checks.some(c=>c.key===k) || (sc.maximize && sc.maximize.key===k);
+    return `<div class="metric${isKey?' key':''}"><div class="lab">${m.lab}</div><div class="num">${txt} <small>${unit}</small></div></div>`;
+  }).join('');
+}
+function updateLive(){
+  const p = pRun || P;
+  const a = computeAccel(p, st);
+  const tauDrive = st.phase==='drive' ? (p.drive==='mass' ? (st.tension??p.m*G)*p.r : (st.force??p.F0)*p.r) : 0;
+  const tauNet = tauDrive - (st.w>0 || tauDrive>a.tauLoss ? a.tauLoss : tauDrive);
+  $('live').innerHTML =
+    `t = ${st.t.toFixed(2)} s &nbsp; θ = ${(st.th/(2*Math.PI)).toFixed(2)} rev<br>`+
+    `ω = ${st.w.toFixed(2)} rad/s<br>`+
+    `<span class="t">τ_drive = ${tauDrive.toFixed(3)} N·m</span><br>`+
+    `<span class="t">τ_loss&nbsp; = ${(st.w>0||st.t===0?a.tauLoss:0).toFixed(3)} N·m${isPulseOn(st)?' (load ON)':''}</span><br>`+
+    `<span class="i">I = ${inertiaOf(p).toFixed(4)} kg·m²</span><br>`+
+    `<span class="a">α = ${(st.t===0? a.alpha : st.alpha).toFixed(2)} rad/s²</span><br>`+
+    `${st.phase==='drive' ? (p.drive==='mass' ? `T = ${(st.tension??p.m*G).toFixed(2)} N` : `F = ${(st.force??p.F0).toFixed(2)} N`) : (isContinuous(p) ? 'drive cut: coasting' : 'cord released: coasting')}`;
+}
+
+/* ======================= LOG / CSV ======================= */
+function paramCols(){
+  const keys = sc.id==='open' ? ['drive','m','F0','vmax','r','L','M','R','tf','tp'] : sc.vars.slice();
+  return keys.filter(k => !['limitOn','cont','drive','pulseT','targetW','targetTh'].includes(k) || k==='drive');
+}
+function renderLog(){
+  $('logName').textContent = sc.title;
+  const rows = logs[sc.id] || [];
+  if (!rows.length){ $('tablewrap').innerHTML = '<div class="empty">No tests yet. Run your first design.</div>'; return; }
+  const pc = paramCols();
+  const mc = shownMetrics(P).filter(k=>k!=='I');
+  let best = -1;
+  if (sc.maximize){
+    let bv = null;
+    rows.forEach((row,i)=>{ if (!row.pass) return; const v = sc.maximize.param ? row.p[sc.maximize.param] : metricValue(sc.maximize.key,row.r); if (v==null) return;
+      if (bv===null || (sc.maximize.low ? v < bv : v > bv)){ bv = v; best = i; } });
+  }
+  const head = ['Test', ...pc.map(k=>CTL[k].label.replace(/ \(.*\)/,'')), 'I (kg·m²)', ...mc.map(k=>`${MET[k].lab}${MET[k].u?' ('+MET[k].u+')':''}`), ...(sc.checks.length?['Meets reqs?']:[]), ''];
+  const body = rows.map((row,i)=>{
+    const cells = [ (i===best?'★ ':'') + row.label,
+      ...pc.map(k => CTL[k].type==='select' ? fmtVal(k,row.p[k]) : CTL[k].fmt(row.p[k])),
+      inertiaOf(row.p).toFixed(4),
+      ...mc.map(k => metricText(k,row.r) ?? '—'),
+    ];
+    if (sc.checks.length) cells.push(row.pass ? '<span class="pill p">YES</span>' : '<span class="pill f">NO</span>');
+    cells.push(`<button class="del" title="Delete" data-i="${i}">✕</button>`);
+    return `<tr class="${i===best?'best':''}">${cells.map(c=>`<td>${c}</td>`).join('')}</tr>`;
+  }).join('');
+  $('tablewrap').innerHTML = `<table class="t"><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>`;
+  $('tablewrap').querySelectorAll('.del').forEach(b => b.onclick = () => { logs[sc.id].splice(+b.dataset.i,1); renderLog(); });
+}
+function fmtVal(k,v){ const c = CTL[k]; return c.type==='select' ? c.opts.find(o=>o[0]===v)[1] : v; }
+function csvEscape(s){ s = String(s); return /[",\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s; }
+function download(name, text){
+  const blob = new Blob([text], {type:'text/csv'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();}, 500);
+}
+function exportLog(){
+  const rows = logs[sc.id] || [];
+  if (!rows.length){ $('status').textContent = 'Nothing to download yet. Run a test first.'; return; }
+  const pk = ['drive','m','F0','limitOn','vmax','r','L','cont','M','R','tf','tp','pulseT','targetW','targetTh','cutT'];
+  const units = {m:'kg',F0:'N',vmax:'m/s',r:'m',L:'m',M:'kg',R:'m',tf:'N·m',tp:'N·m',pulseT:'s',cutT:'s',targetW:'rad/s',targetTh:'rad'};
+  const mk = ['I','tau0','alpha0','tRelease','wRelease','rpmRelease','keRelease','coast','tTargetW','tTargetTh','wAtTargetTh','tHold','wMax','pulseDrop','started'];
+  const head = ['scenario','test', ...pk.map(k=>units[k]?`${k} (${units[k]})`:k), ...mk.map(k=>MET[k].u?`${k} (${MET[k].u})`:k), 'meets_requirements'];
+  const lines = [head.join(',')];
+  rows.forEach(row => {
+    const vals = [sc.name, row.label, ...pk.map(k=>row.p[k]),
+      ...mk.map(k=>{ const v = k==='coast' ? metricValue('coast',row.r) : row.r[k]; return v==null?'':(typeof v==='number'?+v.toPrecision(6):v); }),
+      sc.checks.length ? (row.pass?'yes':'no') : ''];
+    lines.push(vals.map(csvEscape).join(','));
+  });
+  download(`design_log_${sc.id}.csv`, lines.join('\n'));
+}
+function exportTrace(){
+  const rows = logs[sc.id] || [];
+  if (!rows.length){ $('status').textContent = 'Nothing to download yet. Run a test first.'; return; }
+  const row = rows[rows.length-1];
+  const lines = ['t (s),omega (rad/s)'];
+  row.traceRef.forEach(pt => lines.push(pt.t.toFixed(3)+','+pt.w.toFixed(4)));
+  download(`omega_vs_t_${sc.id}_${row.label.replace(' ','')}.csv`, lines.join('\n'));
+}
+
+/* ======================= DRAWING: APPARATUS ======================= */
+const cv = $('cv'), ctx = cv.getContext('2d');
+function fitCanvas(c, h){
+  const dpr = window.devicePixelRatio || 1;
+  const w = c.clientWidth;
+  c.width = Math.round(w*dpr); c.height = Math.round(h*dpr);
+  c.style.height = h + 'px';
+  const g = c.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0);
+  return {w, h};
+}
+let CW = 600, CH = 360, GW = 600, GH = 230;
+function draw(){
+  const g = ctx, W = CW, H = CH;
+  g.clearRect(0,0,W,H);
+  const p = pRun || P;
+  const narrow = W < 520;
+  const cx = narrow ? W*0.40 : W*0.36, cy = H*0.50;
+  const scale = Math.min(cx-20, H*0.46) / 0.42;   // px per metre for the bar
+  const th = st.th;
+  // rotation guide circle
+  g.strokeStyle = '#cbd5e1'; g.setLineDash([4,5]); g.lineWidth = 1;
+  g.beginPath(); g.arc(cx,cy,p.R*scale,0,Math.PI*2); g.stroke(); g.setLineDash([]);
+  // load indicator (brake pad)
+  const loadOn = isPulseOn(st);
+  if (loadOn){
+    g.fillStyle = 'rgba(225,29,72,.15)'; g.beginPath(); g.arc(cx,cy,0.40*scale,0,Math.PI*2); g.fill();
+    g.fillStyle = '#e11d48'; g.font = '700 13px Inter'; g.textAlign='center';
+    g.fillText('LOAD ON', cx, cy + 0.40*scale + 16);
+  }
+  // bar
+  g.save(); g.translate(cx,cy); g.rotate(-th);
+  const half = 0.40*scale;
+  g.fillStyle = '#64748b'; roundRect(g,-half,-5,2*half,10,5); g.fill();
+  // collars
+  const cs = 10 + Math.sqrt(p.M)*26;
+  g.fillStyle = '#818cf8'; g.strokeStyle = '#4338ca'; g.lineWidth = 2;
+  for (const sgn of [-1,1]){ roundRect(g, sgn*p.R*scale - cs/2, -cs/2, cs, cs, 5); g.fill(); g.stroke(); }
+  // marker on bar end so rotation is visible
+  g.fillStyle = '#f59e0b'; g.beginPath(); g.arc(half-4,0,4,0,Math.PI*2); g.fill();
+  g.restore();
+  // spool
+  const rs = Math.max(5, p.r*scale*1.6);
+  g.fillStyle = '#fde68a'; g.strokeStyle = '#b45309'; g.lineWidth = 2;
+  g.beginPath(); g.arc(cx,cy,rs,0,Math.PI*2); g.fill(); g.stroke();
+  g.fillStyle = '#334155'; g.beginPath(); g.arc(cx,cy,3.5,0,Math.PI*2); g.fill();
+  // string + drive
+  const px = Math.min(W - 60, cx + 0.42*scale + 50), py = cy - rs;
+  const pr = 12;
+  g.strokeStyle = '#94a3b8'; g.lineWidth = 2;
+  g.beginPath(); g.arc(px, py+pr, pr, 0, Math.PI*2); g.stroke();
+  g.fillStyle = '#475569'; g.beginPath(); g.arc(px,py+pr,3,0,Math.PI*2); g.fill();
+  const inDrive = st.phase === 'drive';
+  const cont = isContinuous(p);
+  const dropMax = H - (py+pr) - 70;
+  const frac = cont ? 0.35 : Math.min(1, st.s / p.L);
+  const endY = py + pr + 30 + frac*dropMax;
+  if (inDrive){
+    g.strokeStyle = '#475569'; g.lineWidth = 1.6;
+    g.beginPath(); g.moveTo(cx, py); g.lineTo(px, py); g.stroke();
+    g.beginPath(); g.moveTo(px+pr, py+pr); g.lineTo(px+pr, endY); g.stroke();
+    if (p.drive === 'mass'){
+      const mw = 22 + Math.sqrt(p.m)*16;
+      g.fillStyle = '#e11d48'; roundRect(g, px+pr-mw/2, endY, mw, mw*0.8, 4); g.fill();
+      g.fillStyle = '#fff'; g.font = '700 11px Inter'; g.textAlign='center';
+      g.fillText('m', px+pr, endY + mw*0.5);
+    } else {
+      const F = st.force ?? p.F0;
+      const len = 18 + 50*Math.min(1, F/Math.max(1,p.F0));
+      arrow(g, px+pr, endY, px+pr, endY+len, '#e11d48');
+      g.fillStyle = '#be123c'; g.font = '700 12px Inter'; g.textAlign='left';
+      g.fillText(`F = ${F.toFixed(1)} N`, px+pr+8, endY+len/2+4);
+      if (cont){ g.fillStyle='#64748b'; g.font='600 11px Inter'; g.fillText('continuous', px+pr+8, endY+len/2+18); }
+    }
+  } else {
+    g.fillStyle = '#64748b'; g.font = '600 12px Inter'; g.textAlign='center';
+    g.fillText(cont ? 'drive cut — coasting' : 'cord released — coasting', px - 10, py - 12);
+  }
+  // HUD
+  g.textAlign = 'left'; g.fillStyle = '#0f172a'; g.font = '700 13px "JetBrains Mono", monospace';
+  g.fillText(`t = ${st.t.toFixed(2)} s`, 12, 22);
+  g.fillText(`ω = ${st.w.toFixed(1)} rad/s`, 12, 40);
+  g.fillStyle = '#64748b'; g.font = '500 11px Inter';
+  g.fillText(`top view of bar · spool r = ${(p.r*100).toFixed(1)} cm (drawn enlarged)`, 12, H - 12);
+  // targets
+  if (p.targetTh > 0){
+    g.strokeStyle = 'rgba(5,150,105,.7)'; g.setLineDash([6,4]); g.lineWidth = 2;
+    const tl = 0.34*scale;
+    g.beginPath(); g.moveTo(cx,cy); g.lineTo(cx + Math.cos(-p.targetTh)*tl, cy + Math.sin(-p.targetTh)*tl); g.stroke();
+    g.beginPath(); g.moveTo(cx,cy); g.lineTo(cx + tl, cy); g.stroke(); g.setLineDash([]);
+    g.fillStyle = '#047857'; g.font = '700 11px Inter'; g.textAlign='left';
+    g.fillText('target angle', cx + Math.cos(-p.targetTh)*tl + 6, Math.max(14, cy + Math.sin(-p.targetTh)*tl + 4));
+  }
+}
+function roundRect(g,x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
+function arrow(g,x1,y1,x2,y2,col){
+  g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 4;
+  g.beginPath(); g.moveTo(x1,y1); g.lineTo(x2,y2-8); g.stroke();
+  g.beginPath(); g.moveTo(x2,y2); g.lineTo(x2-7,y2-11); g.lineTo(x2+7,y2-11); g.closePath(); g.fill();
+}
+
+/* ======================= DRAWING: GRAPH ======================= */
+const gv = $('gv'), gctx = gv.getContext('2d');
+function niceMax(v){ if (v<=0) return 1; const e = Math.pow(10, Math.floor(Math.log10(v))); const f = v/e; return (f<=1?1:f<=2?2:f<=5?5:10)*e; }
+function drawGraph(live){
+  const g = gctx, W = GW, H = GH;
+  g.clearRect(0,0,W,H);
+  const L = 48, R = 14, T = 12, B = 32;
+  const tr = traces[sc.id] || [];
+  let tmax = 1, wmax = 1;
+  tr.forEach(x => x.trace.forEach(pt => { if (pt.t>tmax) tmax=pt.t; if (pt.w>wmax) wmax=pt.w; }));
+  if (running || (pRun && !st.done)){ st.trace.forEach(pt => { if (pt.t>tmax) tmax=pt.t; if (pt.w>wmax) wmax=pt.w; }); }
+  const p = pRun || P;
+  if (p.targetW > 0) wmax = Math.max(wmax, p.targetW*1.1);
+  tmax = niceMax(tmax*0.999); wmax = niceMax(wmax*1.05);
+  const X = t => L + (W-L-R)*t/tmax, Y = w => H - B - (H-T-B)*w/wmax;
+  // grid
+  g.strokeStyle = '#e2e8f0'; g.lineWidth = 1; g.fillStyle = '#64748b'; g.font = '11px Inter';
+  for (let i=0;i<=5;i++){
+    const w = wmax*i/5, y = Y(w);
+    g.beginPath(); g.moveTo(L,y); g.lineTo(W-R,y); g.stroke();
+    g.textAlign='right'; g.fillText(+w.toPrecision(3), L-6, y+4);
+    const t = tmax*i/5, x = X(t);
+    g.beginPath(); g.moveTo(x,T); g.lineTo(x,H-B); g.stroke();
+    g.textAlign='center'; g.fillText(+t.toPrecision(3), x, H-B+15);
+  }
+  g.fillStyle='#334155'; g.font='600 11px Inter'; g.textAlign='center';
+  g.fillText('time (s)', L+(W-L-R)/2, H-4);
+  g.save(); g.translate(12, T+(H-T-B)/2); g.rotate(-Math.PI/2); g.fillText('ω (rad/s)', 0, 0); g.restore();
+  // target line
+  if (p.targetW > 0){
+    g.strokeStyle = '#059669'; g.setLineDash([6,4]); g.lineWidth = 1.5;
+    g.beginPath(); g.moveTo(L, Y(p.targetW)); g.lineTo(W-R, Y(p.targetW)); g.stroke(); g.setLineDash([]);
+    g.fillStyle='#047857'; g.textAlign='left'; g.font='700 11px Inter'; g.fillText('target ω', L+6, Y(p.targetW)-5);
+  }
+  const plot = (pts, col, wdt) => { g.strokeStyle = col; g.lineWidth = wdt; g.beginPath();
+    pts.forEach((pt,i)=>{ const x=X(pt.t), y=Y(pt.w); i?g.lineTo(x,y):g.moveTo(x,y); }); g.stroke(); };
+  tr.forEach((x,i) => {
+    if (x.pulse !== null){ g.fillStyle='rgba(225,29,72,.08)'; g.fillRect(X(x.pulse), T, X(x.pulse+PULSE_DUR)-X(x.pulse), H-T-B); }
+    plot(x.trace, x.color, i===tr.length-1 && !running ? 2.6 : 1.6);
+  });
+  if (running || (pRun && !st.done && st.t>0)){
+    const pts = st.trace.concat([{t:st.t,w:st.w}]);
+    if (st.pulseStart !== null){ g.fillStyle='rgba(225,29,72,.10)'; g.fillRect(X(st.pulseStart), T, X(st.pulseStart+PULSE_DUR)-X(st.pulseStart), H-T-B); }
+    plot(pts, '#0f172a', 2.4);
+  }
+  $('legend').innerHTML = tr.map(x=>`<span><i style="background:${x.color}"></i>${x.label}</span>`).join('') + ((running||(pRun&&!st.done&&st.t>0))?'<span><i style="background:#0f172a"></i>current</span>':'') + (tr.some(x=>x.pulse!==null)?'<span><i style="background:rgba(225,29,72,.35);height:8px"></i>load</span>':'');
+}
+
+/* ======================= WIRING ======================= */
+$('runBtn').onclick = () => { if (running) stopRun(); else startRun(); };
+$('skipBtn').onclick = () => { if (st.done) { st = newRun(); pRun = Object.assign({},P); } else if (!pRun) { pRun = Object.assign({},P); } skipToEnd(); };
+$('resetBtn').onclick = resetRun;
+$('loadBtn').onclick = () => { if (running && (pRun.tp>0)) { startPulse(st); updateLoadBtn(); } };
+$('csvBtn').onclick = exportLog;
+$('traceBtn').onclick = exportTrace;
+$('clearBtn').onclick = () => { logs[sc.id] = []; traces[sc.id] = []; trialCounter[sc.id] = 0; renderLog(); drawGraph(); };
+function resize(){
+  ({w:CW, h:CH} = fitCanvas(cv, cv.clientWidth < 520 ? 300 : 360));
+  ({w:GW, h:GH} = fitCanvas(gv, 230));
+  draw(); drawGraph();
+}
+window.addEventListener('resize', resize);
+let startId = 'top';
+try { const s = localStorage.getItem('rdl_scenario'); if (s && SCENARIOS.some(x=>x.id===s)) startId = s; } catch(e){}
+selectScenario(startId);
+resize(); updateLive();
+</script>
+</body>
+</html>
