@@ -1,0 +1,1256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Centripetal Force Lab</title>
+<meta name="claude:search" content="An interactive physics lab simulation of the whirling-stopper centripetal force apparatus with clock-in, per-student assigned values, three guided activities with live checklists, data questions, staged reflections and multiple choice, an activity log, downloadable PDF lab summary with embedded data and verification code, early turn-in, and a teacher checker page.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8ebf1);--mute:light-dark(#5a6070,#9aa2b2);--line:light-dark(#d9dde5,#2a303b);--car:light-dark(#c1121f,#ff5a63);--pru:light-dark(#0b4f8a,#6fb3ff);--ok:light-dark(#1d7a3c,#62d38c);--tint:light-dark(#f1f5fa,#151a22);--panel:light-dark(#ffffff,#141920);--warn:light-dark(#fff6e0,#2a2312)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(22px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px;font-weight:700}
+h2{font-size:clamp(24px,2.8vw,32px);line-height:1.1;letter-spacing:-.015em;margin:0 0 6px}
+h3{font-size:20px;line-height:1.2;margin:0}
+.lede{color:var(--mute);max-width:72ch;margin:0}
+.dq-head{font-size:clamp(18px,2vw,21px);margin:10px 0 0;max-width:68ch}
+.top{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);grid-template-rows:auto 1fr;grid-template-areas:"fig side" "graph side";gap:20px 28px;margin-top:20px;align-items:start}
+.top>.fig{grid-area:fig}.top>.side-col{grid-area:side}.top>.gpanel{grid-area:graph}
+.gpanel{border:1px solid var(--line);border-radius:6px;background:var(--tint);padding:14px;display:grid;gap:10px}
+.ghead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.gctl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px;align-items:end}
+.gctl label{font-size:14px;color:var(--mute);display:grid;gap:4px}
+.gctl label.chk{display:flex;color:var(--ink);grid-column:1/-1}
+.fig{position:relative;min-height:340px;aspect-ratio:1.2;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font-family:Literata,Georgia,serif;paint-order:stroke;stroke:var(--panel);stroke-width:4px;fill:var(--ink)}
+.read{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.read div{background:var(--panel);padding:10px 12px}
+.read b{display:block;font-size:clamp(20px,2.2vw,26px);font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.read span{font-size:13px;color:var(--mute)}
+.read .hi b{color:var(--car)}
+.read .q b{color:var(--mute)}
+.status{margin:12px 0 0;padding:10px 12px;border-left:3px solid var(--pru);background:var(--tint);font-size:15px}
+.math{margin-top:10px;padding:10px 12px;border:1px dashed var(--line);border-radius:6px;font-size:14px;font-variant-numeric:tabular-nums}
+.math .ttl{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-bottom:2px}
+.ctl{margin-top:16px;display:grid;gap:14px}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--pru);border-radius:6px;overflow:hidden}
+.seg button{font:inherit;font-size:15px;padding:10px;border:0;background:var(--panel);color:var(--pru);cursor:pointer;min-height:44px}
+.seg button[aria-pressed=true]{background:var(--pru);color:var(--bg)}
+label.s{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:15px}
+label.s output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--pru);height:28px}
+#fhWrap input{accent-color:var(--car)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{font:inherit;font-size:15px;padding:9px 14px;min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.btn:hover{border-color:var(--pru)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.pri{background:var(--pru);border-color:var(--pru);color:var(--bg)}
+.btn.car{background:var(--car);border-color:var(--car);color:#fff}
+.btn.sm{font-size:14px;padding:5px 10px;min-height:34px}
+.msg{margin:0;padding:10px 12px;border-radius:6px;background:var(--warn);font-size:15px}
+.msg:empty{display:none}
+.chk{display:flex;gap:8px;align-items:center;font-size:15px}
+.lab{background:var(--tint);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.scroll{overflow-x:auto;margin-top:16px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-weight:600;font-size:13px;vertical-align:bottom;background:var(--tint)}
+th small{display:block;font-weight:400;color:var(--mute)}
+th.in{color:var(--pru)}
+td small.tag{display:block;font-size:11px;color:var(--pru)}
+td input{width:5.4em;font:inherit;font-size:16px;padding:5px 6px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);text-align:right}
+td.d{color:var(--mute)}
+td.bad{color:var(--car)}
+td button{font:inherit;border:0;background:none;color:var(--mute);cursor:pointer;font-size:18px;min-width:32px;min-height:32px}
+.hint{font-size:14px;color:var(--mute);margin:10px 0 0}
+.gr{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;margin-top:22px;align-items:start}
+.gfig{position:relative;min-height:320px;aspect-ratio:1.5;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+.gfig>svg{position:absolute;inset:0;width:100%;height:100%}
+select{font:inherit;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);width:100%}
+.side{display:grid;gap:12px}
+.side label{font-size:14px;color:var(--mute);display:grid;gap:4px}
+.side label.chk{display:flex;font-size:15px;color:var(--ink)}
+.fit{border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:12px 14px;font-size:15px}
+.fit b{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.presets .btn{font-size:14px;padding:6px 10px;min-height:38px}
+textarea{width:100%;font:15px/1.5 Literata,Georgia,serif;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+#csv{height:120px;font:13px/1.4 ui-monospace,monospace;margin-top:8px}
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.notes h3{font-size:18px;margin:0 0 4px}
+.notes p{margin:0;font-size:15px;color:var(--mute)}
+/* clock-in gate */
+.gate{position:fixed;inset:0;z-index:50;background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px;overflow:auto}
+.gatebox{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:24px;max-width:440px;width:100%;display:grid;gap:12px;box-shadow:0 10px 40px rgba(0,0,0,.15)}
+.gatebox label{display:grid;gap:4px;font-size:15px}
+.rosterbox{border-left:4px solid var(--car);background:var(--warn);padding:10px 12px;border-radius:0 6px 6px 0;font-size:15px}
+.gprev{font-size:15px;padding:8px 10px;border:1px dashed var(--line);border-radius:6px}
+.gprev b{font-size:17px}
+.gatebox input[type=checkbox]{width:20px;height:20px;padding:0;flex:none;accent-color:var(--pru)}
+.gatebox input,.gatebox select{font:inherit;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+/* top bar */
+.bar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;justify-content:space-between;background:var(--panel);border-bottom:1px solid var(--line);font-size:14px;padding:6px max(5vw,16px)}
+.bar b{font-variant-numeric:tabular-nums}
+/* activities */
+.primer{margin-top:16px;padding:12px 14px;border-left:3px solid var(--car);background:var(--panel);border-radius:0 6px 6px 0;font-size:15px;max-width:90ch}
+.keyq{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 16px}
+.keyq summary{cursor:pointer;font-size:16px}
+.kqgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.kq{border-top:1px solid var(--line);padding-top:6px;font-size:14px}
+.kq b{font-size:17px;color:var(--car);margin-right:4px}.kq em{font-style:normal;color:var(--mute);font-size:13px;margin-left:4px}
+.kq p{margin:2px 0 0;color:var(--ink)}
+.mine .wsc{border-color:var(--car);color:var(--car)}.mine .wsc b{font-size:17px;letter-spacing:.08em;margin-left:4px}
+.mine{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px}
+.mine span{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-size:15px;font-variant-numeric:tabular-nums}
+.acts{display:grid;gap:18px;margin-top:20px}
+.act{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px clamp(14px,2vw,22px);display:grid;gap:12px}
+.act.done{border-color:var(--ok)}
+.act header{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.hdr-r{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-left:auto}
+.badge{font-size:14px;font-weight:600;padding:2px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.act.done .badge{color:var(--ok);border-color:var(--ok)}
+.act ol{margin:0;padding-left:22px;font-size:15px}
+.act ol li{margin:2px 0}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+fieldset{border:1px solid var(--line);border-radius:6px;padding:10px 12px;margin:0}
+legend{font-size:14px;font-weight:600;padding:0 4px}
+fieldset label{display:flex;gap:8px;align-items:flex-start;font-size:15px;margin:4px 0}
+fieldset label input{margin-top:5px}
+ul.check{list-style:none;margin:0;padding:0;font-size:15px;display:grid;gap:4px}
+ul.check li::before{content:"○";display:inline-block;width:1.4em;color:var(--mute)}
+ul.check li.ok{color:var(--ok)}
+ul.check li.ok::before{content:"✓";color:var(--ok);font-weight:700}
+.dqs{display:grid;gap:10px}
+.dq{display:grid;gap:4px;font-size:15px}
+.dq .in{display:flex;gap:6px;align-items:center}
+.dq input{font:inherit;font-size:16px;width:8em;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);text-align:right}
+.refl{display:grid;gap:6px;font-size:15px}
+.wsteps{margin:0;padding-left:24px;display:grid;gap:8px;font-size:15px}
+.wsteps li{padding:6px 8px;border-radius:6px}
+.wsteps li.cur{background:var(--warn);outline:1px solid var(--car)}
+.wsteps li.ok{color:var(--mute)}
+.wsteps li .btn{margin-left:6px}
+.wtag,.stag{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:99px;margin-right:4px;vertical-align:1px}
+.wtag{background:var(--car);color:#fff}.stag{background:var(--pru);color:var(--bg)}
+.act.lockedc{opacity:.5}
+.msg.wsmsg{background:var(--panel);border:2px solid var(--car);font-weight:600}
+.ckbox{border:1px solid var(--pru);background:var(--tint);display:grid;gap:6px}
+.ckbox legend,.act fieldset legend{color:var(--pru)}
+.act fieldset textarea{font-size:15px;min-height:52px}
+.refl textarea{min-height:130px}
+.locked{opacity:.55}
+.lockmsg{font-size:14px;color:var(--car)}
+.sub{font-size:13px;color:var(--mute)}
+.mcq{display:grid;gap:14px;margin-top:16px;max-width:820px}
+.tisum{margin:14px 0;display:grid;gap:4px;font-size:15px}
+.early{margin-top:14px;padding:14px;border:1px solid var(--car);border-radius:8px;background:var(--panel);display:grid;gap:10px;max-width:640px}
+footer{font-size:13px;color:var(--mute)}
+footer button{font:inherit;font-size:13px;background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;padding:0}
+footer button.armed{color:#fff;background:var(--car);text-decoration:none;padding:6px 10px;border-radius:6px;font-weight:600}
+/* teacher */
+#teacherView table{font-size:13px}
+#teacherView td,#teacherView th{text-align:left}
+td.okc{color:var(--ok)}td.badc{color:var(--car)}
+@media(max-width:860px){.top{grid-template-areas:"fig" "side" "graph";grid-template-rows:auto}.gctl{grid-template-columns:minmax(0,1fr)}.top,.gr,.cols{grid-template-columns:minmax(0,1fr)}.notes{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.fig{aspect-ratio:.95}.read b{font-size:19px}.read div{padding:8px}}
+@media print{.bar,.gate,button{display:none!important}body.printkey #teacherView>.wrap>*:not(#kOut){display:none!important}body.printkey #kOut .scroll{overflow:visible;border:0}body.printkey #kOut table{font-size:10px}}
+#kOut table td,#kOut table th{text-align:right}#kOut table td:first-child,#kOut table th:first-child{text-align:left}
+</style>
+</head>
+<body>
+
+<!-- Clock-in screen -->
+<div class="gate" id="gate" hidden>
+  <form class="gatebox" id="gateForm" autocomplete="off">
+    <h2>Clock in to start</h2>
+    <div class="rosterbox"><b>Type your name exactly as it appears on <span id="gRoster">the class roster</span>.</b> Same spelling, same first name (no nicknames), same hyphens. Your name and period set your own lab values, and your teacher's answer key uses the roster spelling. If they don't match, your work can't be checked.</div>
+    <label>First name (as on the roster)<input id="gFirst" maxlength="40" required autocapitalize="words" spellcheck="false"></label>
+    <label>Last name (as on the roster)<input id="gLast" maxlength="40" required autocapitalize="words" spellcheck="false"></label>
+    <label>Class period<select id="gPer"></select></label>
+    <div class="gprev" id="gPrev" hidden></div>
+    <label class="chk" style="display:flex;align-items:flex-start;gap:8px"><input type="checkbox" id="gOk" style="margin-top:5px"> <span>I checked: my name and period match the class roster exactly. I understand I can't change them after I start.</span></label>
+    <button class="btn pri" type="submit" style="justify-content:center">Clock in and start the lab</button>
+    <p class="hint" id="gErr" style="color:var(--car);margin:0"></p>
+  </form>
+</div>
+
+<div class="bar" id="bar" hidden>
+  <span id="who"></span>
+  <span>Lab clock <b id="clock">0:00</b></span>
+  <span id="barProg"></span>
+  <a class="btn sm" href="#turnin" id="barTurnin">Turn in</a>
+</div>
+
+<!-- Teacher checker (open with #teacher at the end of the address) -->
+<section class="band" id="teacherView" hidden><div class="wrap">
+  <h1>Teacher checker</h1>
+  <p class="lede">Download the class's submitted PDFs from Google Classroom, then select them all here. Each PDF carries the student's full lab data: its verification code is checked and every trial is re-run with the student's assigned values.</p>
+  <div class="row" style="margin-top:16px">
+    <label class="btn pri" style="cursor:pointer">Select PDFs<input type="file" id="tFiles" accept=".pdf,application/pdf,.html,text/html" multiple hidden></label>
+    <button class="btn" id="tCsv" disabled>Download CSV summary</button>
+    <a class="btn" href="#">Back to the lab</a>
+  </div>
+  <div class="scroll"><table id="tTable"><thead><tr><th>Name</th><th>Per.</th><th>Clock in</th><th>Min</th><th>Runs</th><th>Act. done</th><th>Data match</th><th>MC</th><th>Auto pts</th><th>Code</th><th>Physics</th><th>Flags</th><th>Full report</th></tr></thead><tbody id="tBody"><tr><td colspan="13" class="d">No files loaded.</td></tr></tbody></table></div>
+  <p class="hint">Auto points are out of 70 and are recalculated from the trials and answers. Reflections (30 points) are teacher graded; the CSV has a blank column for them. "Early" marks an early submission.</p>
+
+  <h2 style="margin-top:36px">Class answer key</h2>
+  <p class="lede">For paper worksheets. Paste your roster, one student per line as <b>Full Name, Period</b> (for example <i>Maria Lopez, 3</i>), and get each student's assigned values, worksheet code and expected results. Names must be spelled exactly as students type them at clock-in (capital letters and extra spaces don't matter).</p>
+  <textarea id="kRoster" rows="6" placeholder="Maria Lopez, 3&#10;Jordan Lee, 3&#10;Sam Patel, 5" style="margin-top:12px;max-width:640px"></textarea>
+  <div class="row" style="margin-top:10px"><button class="btn pri" id="kGo">Make answer key</button><button class="btn" id="kPrint" disabled>Print answer key</button></div>
+  <div id="kOut"></div>
+</div></section>
+
+<div id="lab">
+<header class="band" style="padding-bottom:0"><div class="wrap">
+<h1>Centripetal Force Apparatus</h1>
+<p class="dq-head"><b>Driving question:</b> how fast must the stopper whirl to hold up the hanging mass — and is the weight Mg really the centripetal force?</p>
+<p class="lede" style="margin-top:6px">Spin the stopper (m) fast enough and the string's tension holds up the hanging mass (M). Use the activities below: set up, predict, time 10 revolutions, record, then graph your own data.</p>
+</div></header>
+
+<main>
+<section class="band lab" id="acts"><div class="wrap">
+  <h2>Guided activities</h2>
+  <p class="lede" id="actsLede">Each activity follows the same path: <b>1 · Predict</b> what doubling one quantity will do and why, then test it with two trials. <b>2 · Check</b> your prediction against your own numbers. <b>3 · Explain</b> the result with a graph. Only trials you <b>record</b> count, and your prediction locks once you've recorded the doubled trial. Reflections unlock as you finish activities; the multiple choice unlocks after both activities.</p>
+  <div class="mine" id="mine"></div>
+  <div class="primer"><b>Before you start.</b> An object moving in a circle needs a net force pointing toward the center — the <em>centripetal</em> force. It isn't a new kind of force: here the string's tension supplies it. If M hangs still, the tension is about Mg, so we expect Fc = 4π²mL/T² ≈ Mg. Your job is to test that with your own data.</div>
+  <div class="acts" id="actList"></div>
+  <p class="hint">Optional: switch to <em>Spin it yourself</em> to feel how hard it is to hold M steady by hand. Those spins aren't timed or graded.</p>
+</div></section>
+
+<section class="band" id="simSec"><div class="wrap top">
+  <div class="fig" id="fig"><svg id="app" aria-label="Animated centripetal force apparatus"></svg></div>
+  <div class="gpanel" id="gpanel">
+    <div class="ghead"><h3>Graph your trials</h3><span class="sub">Updates each time you click Record trial</span></div>
+    <div class="presets" id="presets"></div>
+    <div class="gfig" id="gfig"><svg id="graph" aria-label="Graph of your recorded trials"></svg></div>
+    <div class="gctl">
+      <label>Trials to plot<select id="gset"><option value="all">All rows in my table</option><option value="1">Activity 1 trials</option><option value="2">Activity 2 trials</option></select></label>
+      <label>Vertical axis (y)<select id="ys"></select></label>
+      <label>Horizontal axis (x)<select id="xs"></select></label>
+      <label class="chk"><input type="checkbox" id="orig"> Force fit through origin</label>
+    </div>
+    <div class="fit" id="fit"></div>
+  </div>
+  <div class="side-col">
+    <div class="read" id="read"></div>
+    <p class="status" id="status"></p>
+    <div class="math" id="math"></div>
+    <div class="ctl">
+      <div class="seg" role="group" aria-label="Mode">
+        <button id="mHold" aria-pressed="true">Hold radius steady</button>
+        <button id="mSpin" aria-pressed="false">Spin it yourself</button>
+      </div>
+      <label class="s" id="fhWrap" hidden>Hand effort (stopper speed you drive) <output id="ofh"></output><input type="range" id="fh" min="0" max="30" step="0.1" value="5"></label>
+      <label class="chk" id="clipWrap" hidden><input type="checkbox" id="clip"> Use the clip (stops M rising past radius L)</label>
+      <label class="s">Stopper mass m <output id="om"></output><input type="range" id="m" min="10" max="50" step="1" value="25"></label>
+      <label class="s">Hanging mass M <output id="oM"></output><input type="range" id="M" min="50" max="500" step="10" value="150"></label>
+      <label class="s" id="LWrap">Radius at clip L <output id="oL"></output><input type="range" id="L" min="20" max="100" step="1" value="60"></label>
+      <label class="s">Starting radius L₀ (before spinning) <output id="oL0"></output><input type="range" id="L0" min="10" max="100" step="1" value="40"></label>
+      <div class="row" id="trialRow">
+        <button class="btn car" id="time">Time 10 revolutions</button>
+        <button class="btn" id="skip" hidden>Skip to end</button>
+        <button class="btn pri" id="rec" disabled>Record trial</button>
+        <button class="btn" id="restart" hidden>Restart from L₀</button>
+      </div>
+      <p class="msg" id="msg" aria-live="polite"></p>
+      <label class="chk"><input type="checkbox" id="arr" checked> Show T and v arrows</label>
+    </div>
+  </div>
+</div></section>
+
+<section class="band lab" id="keySec"><div class="wrap">
+  <details class="keyq" id="keyq" open><summary><b>Key quantities</b> — what the letters mean (click to hide)</summary><p class="sub" style="margin:6px 0 10px">New to the math? Start here. The <b>math, live</b> box next to the simulation plugs your own numbers into these equations after each trial.</p><div class="kqgrid"><div class="kq"><div><b>m</b> <span>stopper mass</span> <em>kg</em></div><p>The rubber stopper you whirl around. The slider shows grams; divide by 1000 for kilograms (25 g = 0.025 kg).</p></div><div class="kq"><div><b>M</b> <span>hanging mass</span> <em>kg</em></div><p>The mass hanging below the tube. It pulls down on the string.</p></div><div class="kq"><div><b>g</b> <span>gravity</span> <em>9.8 m/s²</em></div><p>How hard gravity pulls on each kilogram. Always 9.8 here.</p></div><div class="kq"><div><b>Mg</b> <span>weight of M</span> <em>N (newtons)</em></div><p>M × g: how hard the hanging mass pulls down on the string. Example: 0.150 kg × 9.8 = 1.47 N.</p></div><div class="kq"><div><b>L</b> <span>radius</span> <em>m</em></div><p>The length of string from the top of the tube to the stopper — the size of the circle. The slider shows meters.</p></div><div class="kq"><div><b>N</b> <span>revolutions timed</span> <em>—</em></div><p>How many full circles you time. Always 10 in this lab, which makes the timing more accurate.</p></div><div class="kq"><div><b>t</b> <span>time for 10 revolutions</span> <em>s</em></div><p>What the stopwatch measures when you click Time 10 revolutions.</p></div><div class="kq"><div><b>T</b> <span>period</span> <em>s</em></div><p>Time for one full circle. T = t ÷ 10. Spinning faster means a shorter period.</p></div><div class="kq"><div><b>f</b> <span>frequency</span> <em>rev/s</em></div><p>Circles per second. f = 1 ÷ T, or f = 10 ÷ t. Spinning faster means a bigger frequency.</p></div><div class="kq"><div><b>v</b> <span>speed</span> <em>m/s</em></div><p>How fast the stopper moves along its circle: distance around (2πL) ÷ time for one circle (T).</p></div><div class="kq"><div><b>Fc</b> <span>centripetal force</span> <em>N</em></div><p>The inward pull needed to keep the stopper moving in a circle: Fc = 4π²mL ÷ T². Here 4π² is just a number, about 39.5.</p></div><div class="kq"><div><b>T²</b> <span>period squared</span> <em>s²</em></div><p>T × T. Graphing T² instead of T turns a curved graph into a straight line, which is easier to read.</p></div><div class="kq"><div><b>L₀, Δh</b> <span>starting radius, rise of M</span> <em>m, cm</em></div><p>Where the radius started before spinning, and how far M rose (Δh = L − L₀). You won’t need these for the activities.</p></div><div class="kq"><div><b>ratio</b> <span>comparing two values</span> <em>no units</em></div><p>One value divided by another. A ratio of 2 means twice as big, 1.4 means 40% bigger, 1 means no change, 0.5 means half.</p></div><div class="kq"><div><b>slope</b> <span>steepness of the best-fit line</span> <em>y units ÷ x units</em></div><p>How much y goes up when x goes up by 1. The page calculates it for you under the graph.</p></div></div></details>
+</div></section>
+
+<section class="band" id="dataSec"><div class="wrap">
+  <h2>Lab data</h2>
+  <p class="lede">Recorded sim trials appear here automatically (marked “sim”) and can't be edited. They're plotted in <b>Graph your trials</b> next to the simulation. If you also use the real apparatus, click <b>Add row</b> and enter m, M, L₀, Δh, N and t. Grey columns are calculated for you.</p>
+  <div class="scroll"><table id="tbl"><thead><tr>
+    <th>#</th><th class="in">m<small>g</small></th><th class="in">M<small>g</small></th><th class="in">L₀<small>cm</small></th><th class="in">Δh<small>cm</small></th><th class="in">N<small>revs</small></th><th class="in">t<small>s</small></th>
+    <th>L<small>m</small></th><th>T<small>s</small></th><th>f<small>rev/s</small></th><th>v<small>m/s</small></th><th>Fc = 4π²mL/T²<small>N</small></th><th>Mg<small>N</small></th><th>Fc vs Mg<small>% diff</small></th><th></th>
+  </tr></thead><tbody id="tb"></tbody></table></div>
+  <div class="row" style="margin-top:12px">
+    <button class="btn" id="add">Add row (real apparatus)</button>
+    <button class="btn" id="copy">Copy as CSV</button>
+    <button class="btn" id="clear">Clear table</button>
+  </div>
+  <p class="hint" id="exNote"></p>
+  <textarea id="csv" hidden readonly aria-label="CSV data"></textarea>
+
+</div></section>
+
+<section class="band lab" id="mcSec"><div class="wrap">
+  <h2>Check your understanding</h2>
+  <p class="lede" id="mcLock"></p>
+  <div class="mcq" id="mcList"></div>
+  <p class="hint">Your answers aren't checked here. They're scored when you submit.</p>
+</div></section>
+
+<section class="band" id="turnin"><div class="wrap">
+  <h2>Turn in</h2>
+  <p class="lede">Click <b>Submit</b> to download a short PDF summary of your lab, then upload that PDF to the Google Classroom assignment. If you keep working afterward, submit again — your newest PDF counts.</p>
+  <div class="tisum" id="tiSummary"></div>
+  <div class="row">
+    <button class="btn pri" id="clockout">Submit lab (download PDF)</button>
+    <button class="btn" id="earlyBtn">Submit early…</button>
+  </div>
+  <div class="early" id="earlyForm" hidden>
+    <div id="earlyIntro"><b>Submit early (partial credit).</b> You'll get credit for what you've finished. Locked questions stay locked and earn no credit.</div>
+    <div id="earlyDone" class="sub"></div>
+    <fieldset><legend>Reason</legend>
+      <label><input type="radio" name="er" value="Out of time"> Out of time</label>
+      <label><input type="radio" name="er" value="Device problem"> Device problem</label>
+      <label><input type="radio" name="er" value="Stuck"> Stuck</label>
+      <label><input type="radio" name="er" value="Other"> Other</label>
+    </fieldset>
+    <label style="display:grid;gap:4px;font-size:15px">Note for Dr. F (optional)<textarea id="eNote" rows="3" maxlength="600"></textarea></label>
+    <div class="row"><button class="btn car" id="eGo">Submit early (download PDF)</button><button class="btn" id="eCancel">Cancel</button></div>
+    <p class="hint" id="eErr" style="color:var(--car);margin:0"></p>
+  </div>
+</div></section>
+
+<section class="band lab"><div class="wrap notes">
+  <div><h3>Why the sag doesn't matter</h3><p>The stopper always droops below the tube top. Using the string length L (not the true circle radius) makes it cancel: T sinθ = mω²(L sinθ), so T = mω²L exactly. The speed still uses the true radius, r = L cos α.</p></div>
+  <div><h3>Why Fc usually beats Mg</h3><p>The string rubs on the tube's top edge. Friction lets the stopper need more tension than the hanging weight supplies, so measured Fc comes out a few percent high. Every student's tube in this sim has its own amount of friction — find yours in Activity 1.</p></div>
+  <div><h3>What your hand feels</h3><p>The pull in your fingers is the string's tension. It acts on the stopper inward. "Centrifugal force" appears only if you describe the motion from the spinning frame.</p></div>
+</div></section>
+</main>
+<footer class="band" style="padding-top:12px"><div class="wrap row" style="justify-content:space-between">
+  <span>Centripetal Force Lab · work is saved in this browser on this device.</span>
+  <button id="startOver">Start over on this device</button>
+</div></footer>
+</div>
+
+<script>
+{
+/* ================= TEACHER SETTINGS =================
+   Change these values to suit your class. Everything else can stay as is. */
+const TEACHER={
+  MODE:'paper',            // 'paper': sim runs the trials, the worksheet holds predictions, answers and reflections
+                           // 'online': everything is answered in the sim and submitted as a PDF
+  PERIODS:['1','2','3','4','5','6','7','8','9'],
+  ROSTER_NAME:'the class roster', // shown on the clock-in screen, e.g. 'the Google Classroom roster'
+  MIN_MINUTES:10,          // flag receipts with less time on task than this
+  TRACK_TAB_AWAY:true,     // log when students leave the lab tab
+  TAB_AWAY_FLAG_MIN:5,     // flag if total time away is more than this (minutes)
+  PASTE_FLAG_SHARE:0.5,    // flag a reflection if more than this share was pasted
+  POINTS:{activity:15,data:5,mc:5,reflection:15}, // 2 activities, 4 data Qs, 4 MC, 2 reflections = 100
+  MC_KEY:{q1:'b',q2:'c',q3:'a',q4:'b'},
+  FRICTION_TOL:1.5,        // data question 3: accepted error, percentage points
+  STOPWATCH_ERR:0.06,      // largest stopwatch error per timing, seconds
+  SALT:'centripetal-nutley-change-me' // secret word: sets every student's values AND the verification codes.
+                           // Change it before an assignment starts (e.g. each year), never during one.
+};
+/* ==================================================== */
+
+const SIM_ID='centripetal-force-lab',VERSION=4;
+const g=9.8,TUBE=0.18,LMAX=1.5,STR=LMAX+TUBE,PI2=Math.PI*2,NREV=10,H=0.0005;
+const $=id=>document.getElementById(id);
+const fmt=(x,d=2)=>isFinite(x)?x.toFixed(d):'–';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- per-student values ---------- */
+function h32(s){let h=2166136261>>>0;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}h^=h>>>15;h=Math.imul(h,2246822507);h^=h>>>13;h=Math.imul(h,3266489909);h^=h>>>16;return h>>>0}
+const hf=s=>h32(s)/4294967296;
+const normName=s=>String(s).trim().toLowerCase().replace(/\s+/g,' ');
+function assign(first,last,period){
+  const key=TEACHER.SALT+'|'+[normName(first),normName(last)].filter(Boolean).join(' ')+'|'+String(period).trim();
+  const r=i=>hf(key+'#'+i);
+  const mA=[15,20,25][Math.floor(r(1)*3)];        // stopper; doubled stays within the 50 g slider
+  const MA=100+10*Math.floor(r(2)*16);            // 100–250 g; doubled stays within 500 g
+  const LA=45+Math.floor(r(3)*21);                // radius for Activities 1 and 3, 45–65 cm
+  let LB=25+Math.floor(r(4)*21);                  // Activity 2 starting radius, 25–45 cm (doubled 50–90 cm)
+  if(2*LB===LA)LB+=LB<45?1:-1;                     // keep Activity 2's doubled trial different from Activity 1's
+  const mC=2*mA;
+  const k=+(0.02+Math.floor(r(7)*61)/1000).toFixed(3); // tube friction 2.0–8.0 %
+  return{key,mA,MA,LA,LB,mC,k};
+}
+function trialTime(A,mg,Mg,Lcm){
+  const m=mg/1000,M=Mg/1000,L=Lcm/100;
+  const T=PI2*Math.sqrt(m*L/(M*g*(1+A.k)));
+  const e=(hf(A.key+'|t|'+mg+'|'+Mg+'|'+Lcm)-0.5)*2*TEACHER.STOPWATCH_ERR;
+  return +(NREV*T+e).toFixed(2);
+}
+const FcOf=t=>{const T=t.t/t.N;return 4*Math.PI**2*(t.m/1000)*(t.L/100)/(T*T)};
+const slope0=p=>p.reduce((s,q)=>s+q[0]*q[1],0)/p.reduce((s,q)=>s+q[0]*q[0],0);
+function slopeFree(p){const n=p.length,mx=p.reduce((s,q)=>s+q[0],0)/n,my=p.reduce((s,q)=>s+q[1],0)/n;const sxx=p.reduce((s,q)=>s+(q[0]-mx)**2,0);return sxx?p.reduce((s,q)=>s+(q[0]-mx)*(q[1]-my),0)/sxx:NaN}
+
+/* ---------- activities, data questions, MC ---------- */
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const Lm=v=>(v/100).toFixed(2)+' m';
+const same=(t,s)=>t.m===s.m&&t.M===s.M&&t.L===s.L;
+const words=s=>String(s||'').trim().split(/\s+/).filter(Boolean).length;
+function makeActs(A){
+  const M2=2*A.MA,L2=2*A.LB,m2=2*A.mA;
+  const Mx=[...new Set([clamp(A.MA-50,50,500),clamp(Math.round(A.MA*1.5/10)*10,50,500),clamp(M2+60,50,500)])].filter(v=>v!==A.MA&&v!==M2).slice(0,2);
+  const Lx=[...new Set([clamp(Math.round(A.LB*1.5),20,100),clamp(L2+8,20,100),clamp(A.LB-5,20,100)])].filter(v=>v!==A.LB&&v!==L2).slice(0,2);
+  const mx=[10,35,45,40,50,30].filter(v=>v!==A.mA&&v!==m2).slice(0,2);
+  return[
+    {id:1,title:'What happens to the spin rate when you double M?',vary:'M',varyName:'M',unit:'g',need:4,ex:Mx.join(' and ')+' g',
+     base:{m:A.mA,M:A.MA,L:A.LA},match:t=>t.m===A.mA&&t.L===A.LA,
+     t1:{m:A.mA,M:A.MA,L:A.LA},t2:{m:A.mA,M:M2,L:A.LA},show:t=>`M = ${t.M} g`,
+     t1Text:`Test trial at your M = ${A.MA} g recorded`,t2Text:`Test trial at doubled M = ${M2} g recorded`,
+     ratio:{f:(t1,t2)=>t1.t/t2.t,name:'f ratio'},
+     goal:'Keep your stopper m and radius L the same. Test what doubling the hanging mass M does to the stopper\u2019s spin rate, then use a graph to explain the result.',
+     steps:[`Click <b>Set up Activity 1</b> (m = ${A.mA} g, M = ${A.MA} g, L = ${Lm(A.LA)}).`,'Make your prediction and give a reason.','Click <b>Time 10 revolutions</b>, then <b>Record trial</b>.',`Double M: move the slider to <b>${M2} g</b>. Time and record again.`,'Fill in <b>Check your prediction</b> using those two trials.',`Record at least 2 more M values (for example ${Mx.join(' and ')} g). The graph (Fc vs Mg) shows why doubling M changed f the way it did.`],
+     pred:{q:'If you double M (same m and L), the stopper\u2019s frequency f will be\u2026',o:['the same','about 1.4 \u00d7 as large','2 \u00d7 as large','4 \u00d7 as large','smaller'],ok:1}},
+    {id:2,title:'What happens to the period when you double L?',vary:'L',varyName:'L',unit:'cm',need:4,ex:Lx.map(Lm).join(' and '),
+     base:{m:A.mA,M:A.MA,L:A.LB},match:t=>t.m===A.mA&&t.M===A.MA,
+     t1:{m:A.mA,M:A.MA,L:A.LB},t2:{m:A.mA,M:A.MA,L:L2},show:t=>`L = ${Lm(t.L)}`,
+     t1Text:`Test trial at starting L = ${Lm(A.LB)} recorded`,t2Text:`Test trial at doubled L = ${Lm(L2)} recorded`,
+     ratio:{f:(t1,t2)=>t2.t/t1.t,name:'T ratio'},
+     goal:'Keep m and M the same. Test what doubling the radius L does to the period T, then use a graph to explain the result.',
+     steps:[`Click <b>Set up Activity 2</b> (m = ${A.mA} g, M = ${A.MA} g, L = ${Lm(A.LB)}).`,'Make your prediction and give a reason.','Time 10 revolutions and record.',`Double L: move the radius slider to <b>${Lm(L2)}</b>. Time and record again.`,'Fill in <b>Check your prediction</b> using those two trials.',`Record at least 2 more L values (for example ${Lx.map(Lm).join(' and ')}). The graph (T\u00b2 vs L) shows why doubling L changed T the way it did.`],
+     pred:{q:'If you double L (same m and M), the period T will be\u2026',o:['the same','about 1.4 \u00d7 as long','2 \u00d7 as long','4 \u00d7 as long','shorter'],ok:1}},
+  ];
+}
+function progress(a,trials,preds,checks){
+  const rec=trials.filter(t=>t.rec&&a.match(t));
+  const vals=[...new Set(rec.map(t=>t[a.vary]))].sort((x,y)=>x-y);
+  const n=Math.min(vals.length,a.need);
+  const r1=rec.find(t=>same(t,a.t1)),r2=rec.find(t=>same(t,a.t2));
+  const pr=preds&&preds[a.id],pred=!!(pr&&pr.v!=null&&words(pr.reason)>=3);
+  const ck=checks&&checks[a.id],check=!!(r1&&r2&&ck&&ck.sup&&words(ck.ev)>=5);
+  const total=a.need+4,done=n+(pred?1:0)+(r1?1:0)+(r2?1:0)+(check?1:0);
+  return{rec,vals,n,r1,r2,pred,check,done,total,share:done/total,complete:done===total,ratio:r1&&r2?a.ratio.f(r1,r2):null};
+}
+function makeDQ(A){
+  const acts=makeActs(A);
+  return[
+    {id:'d1',act:1,kind:'ratio',a:acts[0],unit:'',tol:.015,text:`Your measured ratio: divide f with the doubled M (${2*A.MA} g) by f with your M (${A.MA} g). Use f = 10 \u00f7 t.`,hint:'Find f for each test trial (f = 10 \u00f7 t), then divide the doubled-M value by the other. A ratio of 1 means no change; 2 means it doubled.'},
+    {id:'d2',act:1,kind:'friction',unit:'%',text:'From the slope of your Fc vs Mg graph (Activity 1 trials, fit through the origin), by what percent is Fc larger than Mg? This is your tube\u2019s friction effect.',hint:'If Fc always equaled Mg, the slope would be exactly 1. A slope of 1.06 would mean Fc is 6% larger than Mg.'},
+    {id:'d3',act:2,kind:'ratio',a:acts[1],unit:'',tol:.015,text:`Your measured ratio: divide T with the doubled L (${Lm(2*A.LB)}) by T with your starting L (${Lm(A.LB)}). Use T = t \u00f7 10.`,hint:'Find T for each test trial (T = t \u00f7 10), then divide the doubled-L value by the other.'},
+    {id:'d4',act:2,kind:'slope',unit:'s\u00b2/m',tol:.03,text:'What is the slope of your T\u00b2 vs L graph (Activity 2 trials)?',hint:'In <b>Graph your trials</b>, show Activity 2 trials with T\u00b2 on the y-axis and L on the x-axis, then read <b>Best-fit slope</b>.'}
+  ];
+}
+function evalDQ(A,trials,answers){
+  return makeDQ(A).map(q=>{
+    const raw=answers[q.id]??'',x=parseFloat(String(raw).replace(',','.'));
+    let own=null,sim,ran=false;
+    if(q.kind==='ratio'){
+      const a=q.a,r1=trials.find(t=>same(t,a.t1)),r2=trials.find(t=>same(t,a.t2));
+      ran=!!(r1&&r2);if(ran)own=[a.ratio.f(r1,r2)];
+      const mk=s=>({...s,N:NREV,t:trialTime(A,s.m,s.M,s.L)});sim=a.ratio.f(mk(a.t1),mk(a.t2));
+    }else if(q.kind==='friction'){
+      const a1=trials.filter(t=>t.rec&&t.m===A.mA&&t.L===A.LA);
+      ran=new Set(a1.map(t=>t.M)).size>=2;
+      if(ran){const p=a1.map(t=>[t.M/1000*g,FcOf(t)]);own=[slope0(p),slopeFree(p)].map(s=>(s-1)*100)}
+      sim=A.k*100;
+    }else{
+      const a2=trials.filter(t=>t.rec&&t.m===A.mA&&t.M===A.MA);
+      ran=new Set(a2.map(t=>t.L)).size>=2;
+      if(ran){const p=a2.map(t=>[t.L/100,(t.t/t.N)**2]);own=[slopeFree(p),slope0(p)]}
+      sim=4*Math.PI**2*(A.mA/1000)/((A.MA/1000)*g*(1+A.k));
+    }
+    const close=(a,b)=>q.kind==='friction'?Math.abs(a-b)<=TEACHER.FRICTION_TOL:Math.abs(a-b)<=q.tol*Math.abs(b);
+    let st;
+    if(String(raw).trim()===''||!isFinite(x))st='blank';
+    else if(ran&&own.some(o=>close(x,o)))st='match';
+    else if(close(x,sim))st='not-run';
+    else st='wrong';
+    return{id:q.id,text:q.text,unit:q.unit,ans:String(raw),own,sim,ran,st,pts:st==='match'?TEACHER.POINTS.data:0};
+  });
+}
+const MCQ=[
+  {id:'q1',q:'While the stopper whirls at a steady speed, the net force on it points\u2026',o:{a:'outward, away from the tube',b:'toward the center of the circle',c:'forward, along its direction of motion',d:'straight down'}},
+  {id:'q2',q:'If the string suddenly snapped, the stopper would move\u2026',o:{a:'straight outward, away from the center',b:'toward the center',c:'off in a straight line along the direction it was moving (tangent to the circle)',d:'in a smaller and smaller spiral'}},
+  {id:'q3',q:'You make M four times heavier but keep m and L the same. To keep L steady, the frequency f must\u2026',o:{a:'double',b:'become four times larger',c:'be cut in half',d:'stay the same'}},
+  {id:'q4',q:'You make the radius L four times longer but keep m and M the same. The period T will\u2026',o:{a:'stay the same',b:'double',c:'become four times longer',d:'be cut in half'}}
+];
+const REFL=[
+  {id:'r1',act:1,q:'Was your Activity 1 prediction supported? Use your f ratio (data question 1) and your Fc vs Mg graph to explain why doubling M changes f by the factor you measured. Then explain why the slope of Fc vs Mg isn\u2019t exactly 1. Use numbers from your own trials.'},
+  {id:'r2',act:2,q:'Quote your two test trials (L and T for each) and the T ratio you found. Use Fc = 4\u03c0\u00b2mL/T\u00b2 to explain why doubling L changes T by that factor, and why the graph of T\u00b2 vs L is a straight line.'}
+];
+function scoreAll(A,s){
+  const P=TEACHER.POINTS,acts=makeActs(A).map(a=>({a,p:progress(a,s.trials,s.preds,s.checks||{})}));
+  const act=acts.reduce((x,y)=>x+P.activity*y.p.share,0);
+  const dq=evalDQ(A,s.trials,s.answers),data=dq.reduce((x,y)=>x+y.pts,0);
+  const mcOpen=!!(s.unlocked&&s.unlocked.mc);
+  const mc=MCQ.map(q=>({id:q.id,ans:s.mc[q.id]||'',ok:mcOpen&&s.mc[q.id]===TEACHER.MC_KEY[q.id]}));
+  const mcPts=mc.filter(x=>x.ok).length*P.mc;
+  return{acts,dq,mc,mcOpen,act:Math.round(act*10)/10,data,mcPts,auto:Math.round((act+data+mcPts)*10)/10,autoMax:acts.length*P.activity+dq.length*P.data+MCQ.length*P.mc,teacherMax:2*P.reflection};
+}
+function makeCode(json){return(h32(TEACHER.SALT+'|'+json).toString(36)+'-'+h32(json+'|'+TEACHER.SALT).toString(36)).toUpperCase()}
+
+/* ---------- saved state ---------- */
+const SKEY='centripetal-lab-v4',OKEY='centripetal-lab-v4-startovers';
+function freshST(){return{v:VERSION,student:null,A:null,clockIn:null,trials:[],rows:[],answers:{},refl:{r1:{text:'',started:null,edited:null,pasted:0},r2:{text:'',started:null,edited:null,pasted:0}},mc:{},preds:{},checks:{},timeline:[],tabAway:{count:0,ms:0},unlocked:{},receipts:[],setup:null,graph:{y:'Fc',x:'W',orig:false}}}
+let ST;
+function loadST(){try{const d=JSON.parse(localStorage.getItem(SKEY));if(d&&d.v===VERSION){ST=Object.assign(freshST(),d);return}}catch(e){}ST=freshST()}
+let saveT=0,WIPING=false;function saveST(){clearTimeout(saveT);if(WIPING)return;saveT=setTimeout(()=>{if(WIPING)return;try{localStorage.setItem(SKEY,JSON.stringify(ST))}catch(e){}},150)}
+function saveNow(){clearTimeout(saveT);if(WIPING)return;try{localStorage.setItem(SKEY,JSON.stringify(ST))}catch(e){}}
+function startOvers(){try{return +localStorage.getItem(OKEY)||0}catch(e){return 0}}
+function log(type,detail){if(!ST.student)return;ST.timeline.push([Date.now(),type,detail||'']);if(ST.timeline.length>3000)ST.timeline.splice(0,ST.timeline.length-3000);saveST()}
+const kk=()=>ST&&ST.A?ST.A.k:0.05;
+const wsCode=A=>h32(TEACHER.SALT+'|ws|'+A.key).toString(36).toUpperCase().padStart(7,'0').slice(-5);
+let ACTS=[];
+
+/* ---------- simulation ---------- */
+const S={m:.025,M:.15,Lt:.6,L0:.4,mode:'hold',fh:1.5,L:.6,Ld:0,w:0,ph:0,pinned:false,arrows:true,acc:0,last:null};
+let TIMING=null,lastKey='';
+const setupNow=()=>({m:+$('m').value,M:+$('M').value,L:+$('L').value});
+function readSliders(){
+  S.m=+$('m').value/1000;S.M=+$('M').value/1000;S.Lt=+$('L').value/100;
+  if(+$('L0').value>+$('L').value)$('L0').value=$('L').value;
+  S.L0=+$('L0').value/100;S.fh=+$('fh').value;S.arrows=$('arr').checked;S.clip=$('clip').checked;
+  $('LWrap').hidden=S.mode==='spin'&&!S.clip;
+  $('om').textContent=$('m').value+' g';$('oM').textContent=$('M').value+' g';
+  $('oL').textContent=fmt(S.Lt,2)+' m';$('oL0').textContent=fmt(S.L0,2)+' m';$('ofh').textContent=fmt(S.fh,1)+' m/s';
+  if(S.mode==='hold'){S.L=S.Lt;S.Ld=0;S.w=Math.sqrt(S.M*g*(1+kk())/(S.m*S.Lt))}
+  const su=setupNow(),key=su.m+'|'+su.M+'|'+su.L;
+  if(key!==lastKey){
+    lastKey=key;
+    if(TIMING){TIMING=null;msg('Timing stopped because the setup changed. Click Time 10 revolutions again.');log('timing-cancel','setup changed')}
+    S.last=ST?[...ST.trials].reverse().find(t=>t.m===su.m&&t.M===su.M&&t.L===su.L)||null:null;
+  }
+  ST.setup={m:+$('m').value,M:+$('M').value,L:+$('L').value,L0:+$('L0').value,mode:S.mode,fh:+$('fh').value,clip:S.clip};
+  trialButtons();saveST();
+}
+['m','M','L','L0','fh','arr','clip'].forEach(id=>$(id).addEventListener('input',readSliders));
+['m','M','L','L0'].forEach(id=>$(id).addEventListener('change',()=>log('set',`m=${$('m').value} g, M=${$('M').value} g, L=${$('L').value} cm, L0=${$('L0').value} cm`)));
+
+function setMode(md,quiet){
+  S.mode=md;$('mHold').setAttribute('aria-pressed',md==='hold');$('mSpin').setAttribute('aria-pressed',md==='spin');
+  $('fhWrap').hidden=md!=='spin';$('clipWrap').hidden=md!=='spin';$('restart').hidden=md!=='spin';
+  if(md==='spin'){TIMING=null;const ve=Math.sqrt(S.M*g*S.L0/S.m);$('fh').value=(ve*0.97).toFixed(1);restart()}
+  readSliders();
+  if(!quiet){log('mode',md==='hold'?'Hold radius steady':'Spin it yourself');msg(md==='spin'?'Spin it yourself: drag Hand effort to keep M steady. These spins are for practice and aren\u2019t graded.':'')}
+}
+function restart(){readSliders();S.L=S.L0;S.Ld=0;S.w=S.fh/S.L;S.acc=0}
+$('mHold').onclick=()=>setMode('hold');$('mSpin').onclick=()=>setMode('spin');$('restart').onclick=restart;
+
+/* fixed time steps (0.0005 s) so every device gives the same motion */
+function step(dt){
+  if(S.mode!=='spin')return;
+  S.acc+=dt;const c=3*(S.m+S.M),Lx=S.clip?S.Lt:LMAX;
+  while(S.acc>=H){
+    S.acc-=H;
+    const wh=S.fh/S.L;
+    S.w+=((wh-S.w)/0.8-2*S.w*S.Ld/S.L)*H;
+    const T=S.m*Math.max(S.w*S.w*S.L,g);
+    const a=(T-S.M*g-c*S.Ld)/(S.m+S.M);
+    S.Ld+=a*H;S.L+=S.Ld*H;S.pinned=false;
+    if(S.L>=Lx){S.L=Lx;if(S.Ld>0)S.Ld=0;S.pinned=T>S.M*g}
+    if(S.L<=S.L0){S.L=S.L0;if(S.Ld<0)S.Ld=0}
+  }
+}
+
+function readouts(){
+  let cells,s,math;
+  if(S.mode==='hold'){
+    const tr=S.last,W=S.M*g,dh=S.Lt-S.L0;
+    if(PAPER){
+      cells=[['t',tr?fmt(tr.t,2)+' s':'?','time for 10 revolutions',tr?1:2],['m',(tr?tr.m:Math.round(S.m*1000))+' g','stopper m'],['M',(tr?tr.M:Math.round(S.M*1000))+' g','hanging M'],
+        ['L',Lm(tr?tr.L:Math.round(S.Lt*100)),'radius L'],['T','✎','T = t ÷ 10: calculate it',2],['F','✎','Fc: calculate it',2]];
+      math=`<div class="ttl">The math, on your worksheet · <a href="#keyq" style="text-transform:none;letter-spacing:0">what the letters mean</a></div>`+(tr?`<div>T = t ÷ 10 = (${fmt(tr.t,2)} s) ÷ 10 = ?</div><div>f = 10 ÷ t = 10 ÷ (${fmt(tr.t,2)} s) = ?</div><div>Fc = 4π²mL ÷ T² = 4π²(${fmt(tr.m/1000,3)} kg)(${fmt(tr.L/100,2)} m) ÷ T² = ?</div><div>Mg = (${fmt(tr.M/1000,3)} kg)(9.8 m/s²) = ?</div>`:'<div>Time 10 revolutions, then use t to work out T, f and Fc on your worksheet.</div>');
+    }else if(tr){
+      const T=tr.t/tr.N,f=1/T,L=tr.L/100,v=PI2*L/T,Fc=FcOf(tr),diff=(Fc-W)/W*100;
+      cells=[['T',fmt(T,3)+' s','period = t ÷ 10',1],['f',fmt(f,2)+' rev/s','frequency'],['v',fmt(v,2)+' m/s','speed ≈ 2πL/T'],
+        ['F',fmt(Fc,3)+' N','Fc = 4π²mL/T²',1],['W',fmt(W,3)+' N','weight of M (Mg)'],['h',fmt(dh*100,1)+' cm','height M raised (Δh)']];
+      math=`<div class="ttl">The math, live · <a href="#keyq" style="text-transform:none;letter-spacing:0">what the letters mean</a></div><div>T = t ÷ N = ${fmt(tr.t,2)} s ÷ 10 = <b>${fmt(T,3)} s</b></div><div>Fc = 4π²mL/T² = 4π²(${fmt(tr.m/1000,3)} kg)(${fmt(L,2)} m) ÷ (${fmt(T,3)} s)² = <b>${fmt(Fc,3)} N</b></div><div>Mg = (${fmt(S.M,3)} kg)(9.8 m/s²) = <b>${fmt(W,3)} N</b></div><div>Fc is <b>${fmt(Math.abs(diff),1)}% ${diff>=0?'larger':'smaller'}</b> than Mg.</div>`;
+    }else{
+      cells=[['T','?','period: time it',2],['f','?','frequency'],['v','?','speed'],['F','?','Fc = 4π²mL/T²',2],['W',fmt(W,3)+' N','weight of M (Mg)'],['h',fmt(dh*100,1)+' cm','height M raised (Δh)']];
+      math=`<div class="ttl">The math, live · <a href="#keyq" style="text-transform:none;letter-spacing:0">what the letters mean</a></div><div>Fc = 4π²mL/T² needs the period T. Time 10 revolutions and the numbers fill in here.</div><div>Mg = (${fmt(S.M,3)} kg)(9.8 m/s²) = <b>${fmt(W,3)} N</b></div>`;
+    }
+    if(TIMING){const el=(performance.now()-TIMING.t0)/1000;s=`Timing… revolution ${Math.min(NREV,Math.floor(el/TIMING.dur*NREV))} of 10.`}
+    else if(tr)s=`Measured: 10 revolutions in ${fmt(tr.t,2)} s (trial #${tr.id}).`+(tr.rec?(PAPER?' Recorded.':' It\u2019s in your table.'):' Click Record trial to add it to your table.');
+    else s=`M = ${Math.round(S.M*1000)} g hangs still with the clip at L = ${fmt(S.Lt)} m. Click Time 10 revolutions to measure the period, as you would with a stopwatch.`;
+  }else{
+    const w=S.w,f=w/PI2,T=1/f,ten=S.m*Math.max(w*w*S.L,g),sa=Math.min(1,g/Math.max(w*w*S.L,1e-9)),v=w*S.L*Math.sqrt(1-sa*sa);
+    const al=Math.asin(sa)*180/Math.PI,dh=S.L-S.L0;
+    cells=[['f',fmt(f,2)+' rev/s','spin rate',1],['T',fmt(T,3)+' s','period'],['v',fmt(v,2)+' m/s','stopper speed'],
+      ['F',fmt(ten,2)+' N','string tension',1],['a',fmt(al,1)+'°','sag below horizontal'],['h',fmt(dh*100,1)+' cm','height M raised (Δh)']];
+    math=`<div class="ttl">The math, live · <a href="#keyq" style="text-transform:none;letter-spacing:0">what the letters mean</a></div><div>Tension = mω²L = (${fmt(S.m,3)} kg)(${fmt(w,2)} rad/s)²(${fmt(S.L,2)} m) = <b>${fmt(ten,2)} N</b></div><div>Mg = <b>${fmt(S.M*g,2)} N</b> → M ${ten>S.M*g+0.005?'rises':ten<S.M*g-0.005?'drops':'stays put'}</div>`;
+    if(S.pinned)s=S.clip?'Clip is pressed against the tube: you are spinning a little too fast. Ease off.':'M has been yanked right up to the bottom of the tube. Way too fast! Slow down to let it drop.';
+    else if(S.L<=S.L0+0.001)s='M has not lifted off yet: spin a little faster.';
+    else if(Math.abs(S.Ld)<0.004)s=`Nearly steady at L = ${fmt(S.L)} m. Hard to hold, isn't it? Small corrections keep it there.`;
+    else s=S.Ld>0?'M is rising: the tension is more than Mg.':'M is dropping: the tension is less than Mg.';
+  }
+  $('read').innerHTML=cells.map(c=>`<div class="${c[3]===1?'hi':c[3]===2?'q':''}"><b>${c[1]}</b><span>${c[2]}</span></div>`).join('');
+  $('status').textContent=s;$('math').innerHTML=math;
+}
+
+const svg=$('app'),fig=$('fig');let FW=600,FH=520;
+new ResizeObserver(()=>{FW=fig.clientWidth;FH=fig.clientHeight}).observe(fig);
+function arrow(x1,y1,x2,y2,col,lab){
+  const a=Math.atan2(y2-y1,x2-x1),k=9;
+  return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="2.5"/><path d="M${x2},${y2} L${x2-k*Math.cos(a-.4)},${y2-k*Math.sin(a-.4)} L${x2-k*Math.cos(a+.4)},${y2-k*Math.sin(a+.4)}Z" fill="${col}"/>`+(lab?`<text x="${x2+8*Math.cos(a)}" y="${y2+8*Math.sin(a)+5}" font-size="15" font-style="italic" font-weight="600" fill="${col}" text-anchor="middle">${lab}</text>`:'');
+}
+function draw(){
+  if(FW<60||FH<60)return;
+  const W=FW,H2=FH,sc=Math.min((W-30)/3.15,(H2-30)/2.15),Y=0.22;
+  const ox=W/2,oy=Math.max(15,(H2-2.15*sc)/2)+0.5*sc;
+  const P=(x,y,z)=>[ox+x*sc,oy-z*sc+y*sc*Y];
+  const w2L=S.w*S.w*S.L,sa=Math.min(1,g/Math.max(w2L,1e-9)),ca=Math.sqrt(1-sa*sa);
+  const r=S.L*ca,drop=S.L*sa;
+  const sx=r*Math.cos(S.ph),sy=r*Math.sin(S.ph);
+  const [px,py]=P(sx,sy,-drop),[cx,cy]=P(0,0,-drop);
+  const tubeB=oy+TUBE*sc,hang=STR-S.L-TUBE,Mtop=tubeB+hang*sc,Mstart=tubeB+(STR-S.L0-TUBE)*sc;
+  const Ms=14+Math.cbrt(S.M*1000)*2.2,ms=6+Math.cbrt(S.m*1000)*2.1;
+  const behind=sy<0;let o='';
+  o+=`<ellipse cx="${cx}" cy="${cy}" rx="${r*sc}" ry="${r*sc*Y}" fill="none" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="7 6"/>`;
+  if(S.mode==='spin')o+=`<text x="14" y="26" font-size="16"><tspan font-style="italic">f</tspan> = ${fmt(S.w/PI2,2)} rev/s</text>`;
+  else if(TIMING){const el=(performance.now()-TIMING.t0)/1000;o+=`<text x="14" y="28" font-size="20" font-weight="600" fill="var(--car)">⏱ ${fmt(Math.min(el,TIMING.dur),2)} s</text><text x="14" y="50" font-size="15">revolution ${Math.min(NREV,Math.floor(el/TIMING.dur*NREV))} / 10</text>`}
+  else if(S.last)o+=`<text x="14" y="26" font-size="16">10 revolutions: ${fmt(S.last.t,2)} s</text>`;
+  const stopper=`<line x1="${ox}" y1="${oy}" x2="${px}" y2="${py}" stroke="var(--pru)" stroke-width="2"/><circle cx="${px}" cy="${py}" r="${ms}" fill="var(--car)" stroke="var(--ink)" stroke-width="1"/><text x="${px+ms+6}" y="${py-ms}" font-size="17" font-style="italic">m</text>`;
+  if(behind)o+=stopper;
+  o+=`<rect x="${ox-7}" y="${oy-3}" width="14" height="${TUBE*sc+3}" rx="4" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5"/><ellipse cx="${ox}" cy="${oy-2}" rx="7" ry="3" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5"/>`;
+  if(!behind)o+=stopper;
+  if(S.arrows){
+    const ux=(ox-px),uy=(oy-py),ul=Math.hypot(ux,uy)||1,len=Math.min(70,20+S.M*1000*0.12);
+    o+=arrow(px,py,px+ux/ul*len,py+uy/ul*len,'var(--car)','T');
+    const [tx,ty]=P(sx-Math.sin(S.ph)*0.3,sy+Math.cos(S.ph)*0.3,-drop);
+    const vx=tx-px,vy=ty-py,vl=Math.hypot(vx,vy)||1,vlen=Math.min(60,10+S.w*S.L*6);
+    o+=arrow(px,py,px+vx/vl*vlen,py+vy/vl*vlen,'var(--pru)','v');
+  }
+  const by=oy-(r*Y+0.1)*sc;
+  o+=`<path d="M${ox},${by+8}V${by}H${ox+S.L*sc}V${by+8}" fill="none" stroke="var(--ink)" stroke-width="1"/><text x="${ox+S.L*sc/2}" y="${by-6}" font-size="16" text-anchor="middle"><tspan font-style="italic">L</tspan> = ${fmt(S.L)} m</text>`;
+  o+=`<line x1="${ox}" y1="${tubeB}" x2="${ox}" y2="${Mtop}" stroke="var(--pru)" stroke-width="2"/>`;
+  const clipY=tubeB+(S.Lt-S.L)*sc+4;
+  if(S.mode==='hold'||S.clip)o+=`<path d="M${ox},${clipY} l12,9 l-4,4Z" fill="var(--car)"/><text x="${ox+16}" y="${clipY+14}" font-size="13" fill="var(--mute)">clip</text>`;
+  o+=`<rect x="${ox-Ms/2}" y="${Mtop}" width="${Ms}" height="${Ms*1.1}" rx="3" fill="var(--pru)" stroke="var(--ink)"/><ellipse cx="${ox}" cy="${Mtop}" rx="${Ms/2}" ry="${Ms*0.18}" fill="var(--pru)" stroke="var(--ink)"/><text x="${ox-Ms/2-8}" y="${Mtop+Ms*0.7}" font-size="17" font-style="italic" text-anchor="end">M</text>`;
+  const rx=ox+Math.max(60,0.32*sc),dh=S.L-S.L0;
+  const yA=Mstart+Ms*0.55,yB=Mtop+Ms*0.55;
+  o+=`<line x1="${ox+Ms/2+4}" y1="${yA}" x2="${rx+8}" y2="${yA}" stroke="var(--mute)" stroke-dasharray="3 3"/><line x1="${ox+Ms/2+4}" y1="${yB}" x2="${rx+8}" y2="${yB}" stroke="var(--mute)" stroke-dasharray="3 3"/>`;
+  if(Math.abs(yA-yB)>12)o+=arrow(rx,yA,rx,yB+(yB<yA?6:-6),'var(--ink)','');
+  o+=`<text x="${rx+12}" y="${(yA+yB)/2+5}" font-size="15">Δh = ${fmt(dh*100,1)} cm</text><text x="${rx+12}" y="${yA+18}" font-size="12" fill="var(--mute)">start (L₀)</text>`;
+  svg.innerHTML=o;
+}
+let last=performance.now();
+function loop(t){
+  const dt=Math.min(0.05,(t-last)/1000);last=t;step(dt);S.ph+=S.w*dt;
+  if(TIMING&&(t-TIMING.t0)/1000>=TIMING.dur)finishTiming(false);
+  draw();if(Math.floor(t/150)!==Math.floor((t-dt*1000)/150))readouts();requestAnimationFrame(loop);
+}
+
+/* ---------- trials ---------- */
+function msg(s,ws){$('msg').textContent=s||'';$('msg').classList.toggle('wsmsg',!!ws)}
+function trialButtons(){
+  const hold=S.mode==='hold';
+  $('time').hidden=!hold;$('rec').hidden=!hold;$('skip').hidden=!TIMING;
+  $('time').disabled=!!TIMING;
+  $('rec').disabled=!(S.last&&!S.last.rec)||!!TIMING;
+  $('rec').textContent=S.last&&S.last.rec?'Recorded ✓':'Record trial';
+}
+const actName=ids=>ids.length===1?`Activity ${ids[0]}`:'Activities '+ids.join(' and ');
+$('time').onclick=()=>{
+  if(!ST.student||S.mode!=='hold')return;
+  const su=setupNow();
+  if(PAPER){const why=paperBlocked(su);if(why){msg(why,true);log('blocked',why);return}}
+  TIMING={t0:performance.now(),dur:trialTime(ST.A,su.m,su.M,su.L),...su,L0:+$('L0').value};
+  msg('Timing 10 revolutions…');log('timing-start',`m=${su.m} g, M=${su.M} g, L=${su.L} cm`);trialButtons();
+};
+$('skip').onclick=()=>{if(TIMING)finishTiming(true)};
+function finishTiming(skipped){
+  const T=TIMING;TIMING=null;
+  const tr={id:ST.trials.length+1,at:Date.now(),m:T.m,M:T.M,L:T.L,L0:T.L0,N:NREV,t:T.dur,rec:false,cleared:false,skipped:!!skipped};
+  tr.acts=ACTS.filter(a=>a.match(tr)).map(a=>a.id);
+  ST.trials.push(tr);S.last=tr;
+  log('run',`#${tr.id}: m=${tr.m} g, M=${tr.M} g, L=${tr.L} cm → 10 revs in ${fmt(tr.t,2)} s`+(skipped?' (skipped to end)':''));
+  if(PAPER)msg(`Trial #${tr.id}: 10 revolutions took ${fmt(tr.t,2)} s. Click Record trial — then the sim tells you where to write it on your worksheet.`);
+  else msg(tr.acts.length?`Trial #${tr.id}: 10 revolutions took ${fmt(tr.t,2)} s. This setup counts toward ${actName(tr.acts)}. Click Record trial to add it to your table — only recorded trials count.`
+    :`Trial #${tr.id}: 10 revolutions took ${fmt(tr.t,2)} s. This setup isn\u2019t part of any activity, so it won\u2019t count. Use a Set up button to start from your assigned values, then change only the one thing that activity varies.`);
+  trialButtons();updateAll();readouts();
+}
+$('rec').onclick=()=>{
+  const tr=S.last;if(!tr||tr.rec||TIMING)return;
+  tr.rec=true;tr.recAt=Date.now();
+  ST.rows.push({src:'sim',tid:tr.id,m:tr.m,M:tr.M,L0:tr.L0,dh:+(tr.L-tr.L0).toFixed(1),N:tr.N,t:tr.t});
+  log('record',`#${tr.id}`);
+  if(PAPER)paperRecordMsg(tr);
+  else if(tr.acts.length){
+    msg(`Recorded trial #${tr.id}. `+tr.acts.map(id=>{const a=ACTS[id-1],p=progress(a,ST.trials,ST.preds,ST.checks);return `Activity ${id}: ${[same(tr,a.t1)||same(tr,a.t2)?(p.r1&&p.r2?'both test trials recorded — check your prediction':same(tr,a.t1)?'first test trial recorded':'doubled test trial recorded'):'',Math.min(p.vals.length,a.need)+' of '+a.need+' '+a.varyName+' values for the graph'].filter(Boolean).join(', ')}`+(p.complete?' — complete ✓':'')}).join('; ')+'.');
+  }else msg(`Recorded trial #${tr.id}, but it isn\u2019t part of any activity.`);
+  renderTable();trialButtons();updateAll();
+};
+
+/* ---------- paper mode: the sim runs the trials, the worksheet holds the thinking ---------- */
+const PAPER=TEACHER.MODE==='paper';
+const WS=k=>!!(ST.ws&&ST.ws[k]);
+function paperProg(a){
+  const unl=(ST.wsUnlock&&ST.wsUnlock[a.id])||0;
+  const rec=ST.trials.filter(t=>t.rec&&a.match(t));
+  const r1=rec.find(t=>same(t,a.t1)),r2=rec.find(t=>same(t,a.t2));
+  const used=[a.t1[a.vary],a.t2[a.vary]],extra=[];
+  rec.filter(t=>(t.recAt||t.at)>=unl).sort((x,y)=>(x.recAt||x.at)-(y.recAt||y.at)).forEach(t=>{const v=t[a.vary];if(!used.includes(v)&&!extra.some(x=>x[a.vary]===v))extra.push(t)});
+  const need=a.need-2;
+  const steps=[WS('p'+a.id),!!r1,!!r2,WS('c'+a.id),extra.length>=need,WS('e'+a.id)];
+  return{r1,r2,extra,need,steps,done:steps.filter(Boolean).length,total:steps.length,complete:steps.every(Boolean)};
+}
+const actLocked=i=>i>0&&!paperProg(ACTS[i-1]).complete;
+function currentAct(){return ACTS.find(a=>!paperProg(a).complete)||null}
+const valText=(a,t)=>a.vary==='L'?Lm(t.L):`${t[a.vary]} g`;
+function rowFor(a,tr){
+  if(same(tr,a.t1))return{row:1};if(same(tr,a.t2))return{row:2};
+  const p=paperProg(a),i=p.extra.findIndex(x=>x[a.vary]===tr[a.vary]);
+  if(i<0)return null;return{row:3+i,dup:p.extra[i].id!==tr.id};
+}
+function buildPaperActs(){
+  $('actList').innerHTML=ACTS.map(a=>`<article class="act" id="act${a.id}">
+      <header><h3>Activity ${a.id} · ${a.title}</h3><div class="hdr-r"><span class="sub" id="lk${a.id}"></span><span class="badge" id="badge${a.id}"></span><button class="btn pri" data-setup="${a.id}" id="su${a.id}">Set up Activity ${a.id}</button></div></header>
+      <p style="margin:0">${a.goal}</p>
+      <ol class="wsteps" id="ws${a.id}"></ol>
+    </article>`).join('');
+}
+function updatePaper(){
+  ST.ws=ST.ws||{};ST.wsUnlock=ST.wsUnlock||{};
+  ACTS.forEach((a,i)=>{
+    const locked=actLocked(i),p=paperProg(a),dq=a.id===1?[1,2]:[3,4];
+    if(!locked&&i>0&&!ST.wsUnlock[a.id]){ST.wsUnlock[a.id]=Date.now();log('unlock',`Activity ${a.id}`)}
+    $('act'+a.id).classList.toggle('done',p.complete);$('act'+a.id).classList.toggle('lockedc',locked);
+    $('badge'+a.id).textContent=locked?'Locked':p.complete?'Complete ✓':`${p.done}/${p.total}`;
+    $('su'+a.id).disabled=locked;$('lk'+a.id).textContent=locked?`Finish Activity ${a.id-1} to unlock.`:'';
+    const W='<span class="wtag">✎ Worksheet</span>',Sm='<span class="stag">Sim</span>';
+    const calc=a.id===1?'f, T, Fc and Mg':'T and T\u00b2';
+    const items=[
+      [`${W} <b>Predict:</b> circle your prediction for Activity ${a.id} and write your reason, <i>before</i> you time any trials.`,`p${a.id}`,'I wrote my prediction'],
+      [`${Sm} Click <b>Set up Activity ${a.id}</b>, then <b>Time 10 revolutions</b> and <b>Record trial</b> (${a.show(a.t1)}). Write it in <b>row 1</b> of your Activity ${a.id} table.`],
+      [`${Sm} Double ${a.varyName}: set <b>${a.show(a.t2)}</b>, then time and record. Write it in <b>row 2</b>.`],
+      [`${W} <b>Check your prediction:</b> data question ${dq[0]}, Yes / Partly / No, and your evidence.`,`c${a.id}`,'Done'],
+      [`${Sm} Record ${p.need} more ${a.varyName} values for rows 3\u2013${p.need+2} (for example ${a.ex}). <span class="sub">${p.extra.length} of ${p.need} recorded</span>`],
+      [`${W} <b>Explain:</b> work out ${calc} in every row of your table, then data question ${dq[1]} (read the slope in <b>Graph your trials</b>) and Reflection ${a.id}.`,`e${a.id}`,'Done']
+    ];
+    const cur=locked?-1:p.steps.findIndex(x=>!x);
+    $('ws'+a.id).innerHTML=items.map(([html,key,label],k)=>{
+      const ok=p.steps[k],canBtn=key&&!ok&&!locked&&p.steps.slice(0,k).every(Boolean);
+      return `<li class="${ok?'ok':k===cur?'cur':''}">${html}${key?(ok?' <span class="sub">✓ done</span>':` <button class="btn sm" data-ws="${key}"${canBtn?'':' disabled'}>${label}</button>`):''}</li>`}).join('');
+  });
+  const ad=ACTS.filter(a=>paperProg(a).complete).length;$('barProg').textContent=`Activities ${ad}/${ACTS.length}`;
+  if(ad===ACTS.length&&!WS('allDone')){ST.ws.allDone=Date.now();log('unlock','all activities complete');msg('Both activities are complete. Finish the Check your understanding questions on your worksheet and hand it in.',true)}
+}
+function paperBlocked(su){
+  // a test trial of a locked activity, or any trial of the current activity before its prediction
+  for(let i=0;i<ACTS.length;i++){const a=ACTS[i];if(actLocked(i)&&(same(su,a.t1)||same(su,a.t2)))return `That\u2019s a test trial for Activity ${a.id}, which unlocks after Activity ${a.id-1}.`}
+  const cur=currentAct();
+  if(cur&&cur.match(su)&&!WS('p'+cur.id))return `Before timing any Activity ${cur.id} trials, write your prediction on your worksheet, then click \u201cI wrote my prediction\u201d in Activity ${cur.id}.`;
+  return '';
+}
+function paperRecordMsg(tr){
+  const a=currentAct()||ACTS[ACTS.length-1];
+  const r=a.match(tr)?rowFor(a,tr):null;
+  if(!r){msg(`Recorded trial #${tr.id}. It isn\u2019t needed for Activity ${a.id}, so you don\u2019t have to write it down.`);return}
+  if(r.dup){msg(`You already recorded ${a.varyName} = ${valText(a,tr)} (row ${r.row}). Pick a different ${a.varyName} value.`);return}
+  msg(`\u270e Write this on your worksheet \u2014 Activity ${a.id} table, row ${r.row}: ${a.varyName} = ${valText(a,tr)}, t = ${fmt(tr.t,2)} s. Then work out ${a.id===1?'f, T, Fc and Mg':'T and T\u00b2'} in that row.`,true);
+}
+
+/* ---------- activities UI ---------- */
+function buildActs(){
+  const A=ST.A;ACTS=makeActs(A);
+  if(PAPER){$('mine').innerHTML=`<span class="wsc">Worksheet code <b>${wsCode(A)}</b></span><span><b>Your values</b></span><span>stopper m = ${A.mA} g</span><span>hanging M = ${A.MA} g</span><span>radius L = ${Lm(A.LA)}</span><span>Activity 2 starting radius = ${Lm(A.LB)}</span>`;buildPaperActs();return}
+  $('mine').innerHTML=`<span class="wsc">Worksheet code <b>${wsCode(A)}</b></span><span><b>Your values</b></span><span>stopper m = ${A.mA} g</span><span>hanging M = ${A.MA} g</span><span>radius L = ${Lm(A.LA)}</span><span>Activity 2 starting radius = ${Lm(A.LB)}</span>`;
+  const DQ=makeDQ(A),dqHTML=q=>`<label class="dq"><span>${q.id.slice(1)}. ${q.text}</span>${q.hint?`<span class="sub">How to find it: ${q.hint}</span>`:''}<span class="in"><input inputmode="decimal" data-dq="${q.id}" autocomplete="off"> ${q.unit}</span></label>`;
+  $('actList').innerHTML=ACTS.map(a=>{
+    const dqs=DQ.filter(q=>q.act===a.id),rq=dqs.find(q=>q.kind==='ratio'),other=dqs.filter(q=>q!==rq),rf=REFL.find(r=>r.act===a.id);
+    return `<article class="act" id="act${a.id}">
+      <header><h3>Activity ${a.id} · ${a.title}</h3><div class="hdr-r"><span class="badge" id="badge${a.id}"></span><button class="btn pri" data-setup="${a.id}">Set up Activity ${a.id}</button></div></header>
+      <p style="margin:0">${a.goal}</p>
+      <div class="cols"><div><ol>${a.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
+</div>
+        <div style="display:grid;gap:12px;align-content:start">
+        <fieldset id="pf${a.id}"><legend>1 · Predict</legend><div style="font-size:15px">${a.pred.q}</div>${a.pred.o.map((o,i)=>`<label><input type="radio" name="p${a.id}" value="${i}"> ${o}</label>`).join('')}
+          <label style="display:grid;gap:4px;margin-top:6px">Because… (your reason)<textarea data-reason="${a.id}" rows="2" maxlength="400"></textarea></label><span class="sub" id="plock${a.id}"></span></fieldset>
+        <div><div class="sub" style="margin-bottom:4px">Checklist</div><ul class="check" id="check${a.id}"></ul></div></div></div>
+      <fieldset class="ckbox" id="ck${a.id}"><legend>2 · Check your prediction</legend>
+        <div id="ckData${a.id}" style="font-size:15px"></div>
+        ${rq?dqHTML(rq):''}
+        <div style="font-size:15px;margin-top:6px">Did your data support your prediction?</div>
+        <div class="row">${['Yes','Partly','No'].map(v=>`<label style="margin:0"><input type="radio" name="c${a.id}" value="${v}"> ${v}</label>`).join('')}</div>
+        <label style="display:grid;gap:4px;margin-top:4px">Evidence: one sentence using your numbers<textarea data-ev="${a.id}" rows="2" maxlength="500"></textarea></label>
+      </fieldset>
+      ${other.length?`<div class="dqs"><div class="sub">3 · Explain with your graph</div>${other.map(dqHTML).join('')}</div>`:''}
+      ${rf?`<div class="refl" id="${rf.id}Wrap"><b>Reflection ${rf.id.slice(1)}</b><span>${rf.q}</span><span class="lockmsg" id="${rf.id}Lock"></span><textarea data-refl="${rf.id}" rows="5"></textarea><span class="sub" id="${rf.id}Stat"></span></div>`:''}
+    </article>`}).join('');
+  ACTS.forEach(a=>{
+    const p=ST.preds[a.id];if(p){if(p.v!=null){const r=document.querySelector(`input[name=p${a.id}][value="${p.v}"]`);if(r)r.checked=true}document.querySelector(`[data-reason="${a.id}"]`).value=p.reason||''}
+    const c=ST.checks[a.id];if(c){if(c.sup){const r=document.querySelector(`input[name=c${a.id}][value="${c.sup}"]`);if(r)r.checked=true}document.querySelector(`[data-ev="${a.id}"]`).value=c.ev||''}
+  });
+  document.querySelectorAll('[data-dq]').forEach(i=>i.value=ST.answers[i.dataset.dq]??'');
+  document.querySelectorAll('[data-refl]').forEach(t=>t.value=ST.refl[t.dataset.refl].text);
+  $('mcList').innerHTML=MCQ.map((q,i)=>`<fieldset><legend>${i+1}. ${q.q}</legend>${Object.entries(q.o).map(([k,v])=>`<label><input type="radio" name="${q.id}" value="${k}"${ST.mc[q.id]===k?' checked':''}> ${v}</label>`).join('')}</fieldset>`).join('');
+}
+$('actList').addEventListener('click',e=>{
+  const w=e.target.closest('[data-ws]');
+  if(w&&!w.disabled){ST.ws=ST.ws||{};ST.ws[w.dataset.ws]=Date.now();const k=w.dataset.ws,id=k.slice(1);
+    log('worksheet',`Activity ${id}: ${k[0]==='p'?'prediction written':k[0]==='c'?'prediction checked':'explain section done'}`);
+    if(k[0]==='p')msg(`Great — now run the Activity ${id} test trials. The sim will tell you which row to write each one in.`);
+    if(k[0]==='e'&&+id<ACTS.length)msg(`Activity ${id} complete. Activity ${+id+1} is unlocked below.`,true);
+    updateAll();return}
+  const b=e.target.closest('[data-setup]');if(!b||b.disabled)return;
+  const a=ACTS[+b.dataset.setup-1],v=a.base;
+  if(S.mode!=='hold')setMode('hold',true);
+  $('m').value=v.m;$('M').value=v.M;$('L').value=v.L;$('L0').value=Math.max(10,v.L-20);
+  readSliders();log('setup',`Activity ${a.id}`);presetForAct(a.id);
+  msg(PAPER?`Set up for Activity ${a.id}: m = ${v.m} g, M = ${v.M} g, L = ${Lm(v.L)}.`+(WS('p'+a.id)?' Now time and record this trial.':' First write your prediction on your worksheet, then click “I wrote my prediction”.'):`Set up for Activity ${a.id}: m = ${v.m} g, M = ${v.M} g, L = ${Lm(v.L)}. Make your prediction, then time and record this trial.`,PAPER);
+  fig.scrollIntoView({behavior:'smooth',block:'start'});
+});
+const predBefore=a=>!ST.trials.some(t=>same(t,a.t2));
+function predObj(id){const a=ACTS[id-1];if(!ST.preds[id])ST.preds[id]={v:null,text:'',reason:'',at:null,beforeTrials:predBefore(a)};return ST.preds[id]}
+function checkObj(id){if(!ST.checks[id])ST.checks[id]={sup:'',ev:'',at:null};return ST.checks[id]}
+$('actList').addEventListener('change',e=>{
+  const t=e.target;
+  if(t.name&&/^p\d$/.test(t.name)){
+    const id=+t.name.slice(1),a=ACTS[id-1],p=predObj(id),before=predBefore(a);
+    if(p.v==null)p.beforeTrials=before;
+    p.v=+t.value;p.text=a.pred.o[+t.value];p.at=Date.now();
+    log('prediction',`Activity ${id}: ${p.text}`+(before?'':' (after running the test trial)'));updateAll();
+  }
+  if(t.name&&/^c\d$/.test(t.name)){const id=+t.name.slice(1),c=checkObj(id);c.sup=t.value;c.at=Date.now();log('prediction-check',`Activity ${id}: supported? ${t.value}`);updateAll()}
+  if(t.dataset.reason)log('prediction-reason',`Activity ${t.dataset.reason}: ${t.value}`);
+  if(t.dataset.ev)log('prediction-evidence',`Activity ${t.dataset.ev}: ${t.value}`);
+  if(t.dataset.dq){log('answer',`${t.dataset.dq} = ${t.value}`)}
+  if(t.dataset.refl){log('reflection-edit',`${t.dataset.refl}: ${t.value.length} chars`)}
+});
+$('actList').addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.reason){const p=predObj(+t.dataset.reason);p.reason=t.value;saveST();updateAll()}
+  if(t.dataset.ev){const c=checkObj(+t.dataset.ev);c.ev=t.value;c.at=Date.now();saveST();updateAll()}
+  if(t.dataset.dq){ST.answers[t.dataset.dq]=t.value;saveST();updateSummary()}
+  if(t.dataset.refl){const r=ST.refl[t.dataset.refl];if(!r.started){r.started=Date.now();log('reflection-start',t.dataset.refl)}r.text=t.value;r.edited=Date.now();saveST();reflStat(t.dataset.refl)}
+});
+document.addEventListener('paste',e=>{
+  const t=e.target,n=(e.clipboardData&&e.clipboardData.getData('text')||'').length;
+  if(!ST.student||!t||!t.dataset)return;
+  if(t.dataset.refl){ST.refl[t.dataset.refl].pasted+=n;log('paste',`${t.dataset.refl}: ${n} chars`)}
+  else if(t.dataset.dq)log('paste',`${t.dataset.dq}: ${n} chars`);
+  else if(t.dataset.reason)log('paste',`prediction reason ${t.dataset.reason}: ${n} chars`);
+  else if(t.dataset.ev)log('paste',`prediction evidence ${t.dataset.ev}: ${n} chars`);
+  else if(t.dataset.k)log('paste',`table: ${n} chars`);
+  else if(t.id==='eNote')log('paste',`early note: ${n} chars`);
+});
+function reflStat(id){const r=ST.refl[id],el=$(id+'Stat');if(el)el.textContent=r.text?`${r.text.trim().split(/\s+/).filter(Boolean).length} words`:''}
+$('mcList').addEventListener('change',e=>{const t=e.target;if(!ST.unlocked.mc)return;ST.mc[t.name]=t.value;log('mc',`${t.name} = ${t.value}`);updateSummary();saveST()});
+
+function updateAll(){
+  if(!ST.student)return;
+  if(PAPER){updatePaper();saveST();return}
+  const sc=scoreAll(ST.A,ST);
+  sc.acts.forEach(({a,p})=>{
+    $('badge'+a.id).textContent=p.complete?'Complete ✓':`${p.done}/${p.total}`;
+    $('act'+a.id).classList.toggle('done',p.complete);
+    const li=(ok,t)=>`<li class="${ok?'ok':''}">${t}</li>`;
+    $('check'+a.id).innerHTML=li(p.pred,'Prediction and reason written')+li(p.r1,a.t1Text)+li(p.r2,a.t2Text)+li(p.check,'Prediction checked against your data')
+      +li(p.n>=a.need,`${p.vals.length}/${a.need} different ${a.varyName} values recorded for the graph${p.vals.length?` (${p.vals.map(v=>a.vary==='L'?Lm(v):v+' g').join(', ')})`:''}`);
+    // prediction locks once the doubled trial has been recorded
+    const pr=ST.preds[a.id],locked=!!(p.r2&&pr&&pr.v!=null&&words(pr.reason)>=3);
+    $('pf'+a.id).querySelectorAll('input,textarea').forEach(i=>i.disabled=locked);
+    $('plock'+a.id).textContent=locked?'Locked — you\u2019ve tested this prediction. Check it below.':'';
+    const both=!!(p.r1&&p.r2),pd=pr&&pr.v!=null?`You predicted: <b>${esc(pr.text)}</b>${pr.reason?` — because ${esc(pr.reason)}`:''}`:'<span class="lockmsg">Make your prediction first.</span>';
+    $('ckData'+a.id).innerHTML=`<div>${pd}</div><div style="margin-top:4px">${both?`Your test: ${a.show(p.r1)} → 10 revolutions in <b>${fmt(p.r1.t,2)} s</b>; ${a.show(p.r2)} → 10 revolutions in <b>${fmt(p.r2.t,2)} s</b>.`:`<span class="lockmsg">Record both test trials (${a.show(a.t1)} and ${a.show(a.t2)}) to check your prediction.</span>`}</div>`;
+    $('ck'+a.id).querySelectorAll(`input[name=c${a.id}],textarea[data-ev]`).forEach(i=>i.disabled=!both);
+    $('ck'+a.id).classList.toggle('locked',!both);
+  });
+  const done=sc.acts.map(x=>x.p.complete);
+  [['r1',0,'Reflection 1'],['r2',1,'Reflection 2']].forEach(([id,i,name])=>{if(done[i]&&!ST.unlocked[id]){ST.unlocked[id]=Date.now();log('unlock',name)}});
+  if(done.every(Boolean)&&!ST.unlocked.mc){ST.unlocked.mc=Date.now();log('unlock','Multiple choice')}
+  REFL.forEach(r=>{const open=!!ST.unlocked[r.id];$(r.id+'Wrap').classList.toggle('locked',!open);document.querySelector(`[data-refl=${r.id}]`).disabled=!open;$(r.id+'Lock').textContent=open?'':`Locked — finish Activity ${r.act} to unlock.`;reflStat(r.id)});
+  const mo=!!ST.unlocked.mc;$('mcList').classList.toggle('locked',!mo);$('mcList').querySelectorAll('input').forEach(i=>i.disabled=!mo);
+  $('mcLock').textContent=mo?'Choose the best answer for each question.':'Locked — finish both activities to unlock these questions.';
+  updateSummary(sc);saveST();
+}
+function updateSummary(sc){
+  if(!ST.student)return;sc=sc||scoreAll(ST.A,ST);
+  const ad=sc.acts.filter(x=>x.p.complete).length,da=Object.values(ST.answers).filter(v=>String(v).trim()).length;
+  const rf=REFL.filter(r=>ST.refl[r.id].text.trim()).length,mc=MCQ.filter(q=>ST.mc[q.id]).length;
+  $('barProg').textContent=`Activities ${ad}/${sc.acts.length}`;
+  $('tiSummary').innerHTML=`<div>Activities complete: <b>${ad} of ${sc.acts.length}</b></div><div>Data questions answered: <b>${da} of ${sc.dq.length}</b></div><div>Reflections written: <b>${rf} of 2</b></div><div>Multiple choice answered: <b>${mo(mc)}</b></div><div class="sub">Trials run: ${ST.trials.length} · recorded: ${ST.trials.filter(t=>t.rec).length}</div>`;
+  function mo(n){return ST.unlocked.mc?n+' of '+MCQ.length:'locked'}
+}
+
+/* ---------- lab data table ---------- */
+const K=['m','M','L0','dh','N','t'];
+function derive(r){
+  const m=+r.m/1000,M=+r.M/1000,L=(+r.L0 + +r.dh)/100,T=+r.t/ +r.N;
+  if(!(m>0&&M>0&&L>0&&T>0&&isFinite(T)))return{ok:false};
+  const f=1/T,Fc=4*Math.PI**2*m*L/T**2,W=M*g;
+  return{ok:true,m,M,L,dh:+r.dh/100,T,f,v:PI2*L/T,Fc,W,diff:(Fc-W)/W*100};
+}
+function dCells(d){
+  if(!d.ok)return'<td class="d" colspan="7">enter all six values</td>';
+  return[fmt(d.L,3),fmt(d.T,3),fmt(d.f,2),fmt(d.v,2),fmt(d.Fc,3),fmt(d.W,3)].map(x=>`<td class="d">${x}</td>`).join('')+`<td class="${Math.abs(d.diff)>10?'bad':'d'}">${(d.diff>0?'+':'')+fmt(d.diff,1)}%</td>`;
+}
+function renderTable(){
+  const R=ST.rows;
+  $('tb').innerHTML=R.map((r,i)=>{const sim=r.src==='sim';return `<tr data-i="${i}"><td>${i+1}<small class="tag">${sim?'sim #'+r.tid:'real'}</small></td>${K.map(k=>sim?`<td>${esc(r[k])}</td>`:`<td><input inputmode="decimal" id="c${i}${k}" data-k="${k}" value="${esc(r[k])}" aria-label="${k} row ${i+1}"></td>`).join('')}${dCells(derive(r))}<td><button title="Remove row" data-del="${i}">×</button></td></tr>`}).join('');
+  $('exNote').textContent=R.length?'Removed sim trials still count toward your activities and are listed as cleared when you submit. Your table is saved in this browser.':'No trials yet. Time 10 revolutions in the simulation above, then click Record trial.';
+  drawGraph();
+}
+$('tb').addEventListener('input',e=>{
+  const inp=e.target;if(!inp.dataset.k)return;const tr=inp.closest('tr'),i=+tr.dataset.i;
+  ST.rows[i][inp.dataset.k]=inp.value;
+  [...tr.querySelectorAll('td')].slice(7).forEach(td=>td.remove());
+  tr.insertAdjacentHTML('beforeend',dCells(derive(ST.rows[i]))+`<td><button title="Remove row" data-del="${i}">×</button></td>`);
+  saveST();drawGraph();
+});
+$('tb').addEventListener('change',e=>{const inp=e.target;if(inp.dataset.k)log('edit',`row ${+inp.closest('tr').dataset.i+1} ${inp.dataset.k} = ${inp.value}`)});
+function clearRow(r){if(r.src==='sim'){const t=ST.trials.find(x=>x.id===r.tid);if(t)t.cleared=true}}
+$('tb').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const i=+b.dataset.del,r=ST.rows[i];clearRow(r);ST.rows.splice(i,1);log('clear',r.src==='sim'?`sim trial #${r.tid}`:`real row ${i+1}`);
+  if(S.last&&r.src==='sim'&&S.last.id===r.tid)trialButtons();renderTable();saveST()});
+$('add').onclick=()=>{const p=[...ST.rows].reverse().find(r=>r.src!=='sim')||{};ST.rows.push({src:'real',m:p.m??'',M:'',L0:p.L0??'',dh:'',N:p.N??10,t:''});log('add-row','real apparatus');saveST();renderTable();$('c'+(ST.rows.length-1)+'m').focus()};
+let clearArmed=false;
+$('clear').onclick=()=>{if(!clearArmed){clearArmed=true;$('clear').textContent='Tap again to clear';setTimeout(()=>{clearArmed=false;$('clear').textContent='Clear table'},3000);return}
+  clearArmed=false;$('clear').textContent='Clear table';ST.rows.forEach(clearRow);log('clear',`all ${ST.rows.length} rows`);ST.rows=[];saveST();renderTable()};
+$('copy').onclick=async()=>{
+  const head='row,source,m_g,M_g,L0_cm,dh_cm,N,t_s,L_m,T_s,f_Hz,v_mps,Fc_N,Mg_N,pct_diff';
+  const lines=ST.rows.map((r,i)=>{const d=derive(r);return[i+1,r.src==='sim'?'sim'+r.tid:'real',...K.map(k=>r[k]),...(d.ok?[d.L,d.T,d.f,d.v,d.Fc,d.W,d.diff].map(x=>x.toFixed(4)):['','','','','','',''])].join(',')});
+  const txt=[head,...lines].join('\n');$('csv').value=txt;log('copy-csv',`${ST.rows.length} rows`);
+  try{await navigator.clipboard.writeText(txt);$('copy').textContent='Copied ✓';$('csv').hidden=true}
+  catch(e){$('csv').hidden=false;$('csv').select();$('copy').textContent='Select text below and copy'}
+  setTimeout(()=>$('copy').textContent='Copy as CSV',2000);
+};
+
+/* ---------- graph ---------- */
+const V={
+  Fc:{l:'Fc = 4π²mL/T²',u:'N',f:d=>d.Fc},W:{l:'Mg',u:'N',f:d=>d.W},M:{l:'M',u:'kg',f:d=>d.M},iM:{l:'1/M',u:'1/kg',f:d=>1/d.M},
+  m:{l:'m',u:'kg',f:d=>d.m},im:{l:'1/m',u:'1/kg',f:d=>1/d.m},L:{l:'L',u:'m',f:d=>d.L},iL:{l:'1/L',u:'1/m',f:d=>1/d.L},dh:{l:'Δh',u:'m',f:d=>d.dh},
+  T:{l:'T',u:'s',f:d=>d.T},T2:{l:'T²',u:'s²',f:d=>d.T*d.T},f:{l:'f',u:'rev/s',f:d=>d.f},f2:{l:'f²',u:'rev²/s²',f:d=>d.f*d.f},v2:{l:'v²',u:'m²/s²',f:d=>d.v*d.v}
+};
+const PRE=[
+  {n:'Fc vs Mg',y:'Fc',x:'W',act:1,th:()=>1,why:'Activity 1. If Fc = Mg exactly, the slope is 1.'},
+  {n:'T² vs L',y:'T2',x:'L',act:2,th:a=>4*Math.PI**2*a.m/(a.M*g),why:'Activity 2. T² = 4π²mL/(Mg), so the ideal slope = 4π²m/(Mg).'},
+  
+  {n:'T² vs 1/M',y:'T2',x:'iM',th:a=>4*Math.PI**2*a.m*a.L/g,why:'T² = (4π²mL/g)·(1/M), so the ideal slope = 4π²mL/g.'}
+];
+const opts=Object.entries(V).map(([k,v])=>`<option value="${k}">${v.l} (${v.u})</option>`).join('');
+$('ys').innerHTML=opts;$('xs').innerHTML=opts;
+$('presets').innerHTML=PRE.map((p,i)=>`<button class="btn" data-p="${i}">${p.n}</button>`).join('');
+$('presets').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=PRE[+b.dataset.p];$('ys').value=p.y;$('xs').value=p.x;$('gset').value=p.act?String(p.act):'all';if(p.act===1)$('orig').checked=true;graphChanged()};
+function graphChanged(){ST.graph={y:$('ys').value,x:$('xs').value,orig:$('orig').checked,set:$('gset').value};log('graph',`${V[ST.graph.y].l} vs ${V[ST.graph.x].l}${ST.graph.orig?' (through origin)':''}, ${ST.graph.set==='all'?'all rows':'Activity '+ST.graph.set+' trials'}`);drawGraph()}
+function presetForAct(id){const p=PRE.find(q=>q.act===id);if(!p)return;$('ys').value=p.y;$('xs').value=p.x;$('gset').value=String(id);$('orig').checked=id===1;ST.graph={y:p.y,x:p.x,orig:id===1,set:String(id)};drawGraph()}
+['gset','ys','xs','orig'].forEach(id=>$(id).addEventListener('change',graphChanged));
+const gs=$('graph'),gf=$('gfig');
+function nice(lo,hi,n){const span=hi-lo||Math.abs(hi)||1,raw=span/n,p=10**Math.floor(Math.log10(raw)),st=[1,2,2.5,5,10].map(k=>k*p).find(s=>s>=raw);const a=Math.floor(lo/st)*st,b=Math.ceil(hi/st)*st,t=[];for(let v=a;v<=b+st/2;v+=st)t.push(+v.toPrecision(10));return{a,b,t,st}}
+const tf=v=>{const a=Math.abs(v);return a===0?'0':a>=1000||a<0.01?v.toExponential(1):+v.toPrecision(3)+''};
+function drawGraph(){
+  const W=gf.clientWidth,H2=gf.clientHeight;if(!W)return;
+  const yk=$('ys').value,xk=$('xs').value,orig=$('orig').checked;
+  const set=$('gset').value,act=set==='all'||!ACTS.length?null:ACTS[+set-1];
+  const useRows=ST.rows.filter(r=>{if(!act)return true;if(r.src!=='sim')return false;const t=ST.trials.find(x=>x.id===r.tid);return !!t&&act.match(t)});
+  const newest=useRows.reduce((m,r)=>r.src==='sim'&&r.tid>(m?m.tid:0)?r:m,null);
+  const ds=[],pts=[];
+  useRows.forEach(r=>{const d=derive(r);if(!d.ok)return;const q=[V[xk].f(d),V[yk].f(d)];if(isFinite(q[0])&&isFinite(q[1])){ds.push(d);q.newest=r===newest;q.lab=r.src==='sim'?'#'+r.tid:'';pts.push(q)}});
+  const ml=W<520?52:64,mr=18,mt=18,mb=52,iw=W-ml-mr,ih=H2-mt-mb;
+  let o='';
+  if(pts.length<2){gs.innerHTML=`<text x="${W/2}" y="${H2/2}" text-anchor="middle" font-size="15" fill="var(--mute)">${act?`Record at least two Activity ${act.id} trials to graph them.`:'Record at least two trials to graph.'}</text>`;$('fit').innerHTML=act?`Plotting Activity ${act.id} trials only (${pts.length} so far).`:'No fit yet.';return}
+  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+  const X=nice(Math.min(0,...xs),Math.max(...xs),W<520?4:6),Yn=nice(Math.min(0,...ys),Math.max(...ys),5);
+  const sx=v=>ml+(v-X.a)/(X.b-X.a)*iw,sy=v=>mt+ih-(v-Yn.a)/(Yn.b-Yn.a)*ih;
+  X.t.forEach((v,i)=>{o+=`<line x1="${sx(v)}" x2="${sx(v)}" y1="${mt}" y2="${mt+ih}" stroke="var(--line)"/>`;if(W>=520||i%2===0)o+=`<text x="${sx(v)}" y="${mt+ih+18}" text-anchor="middle" font-size="13">${tf(v)}</text>`});
+  Yn.t.forEach(v=>{o+=`<line x1="${ml}" x2="${ml+iw}" y1="${sy(v)}" y2="${sy(v)}" stroke="var(--line)"/><text x="${ml-6}" y="${sy(v)+4}" text-anchor="end" font-size="13">${tf(v)}</text>`});
+  o+=`<line x1="${ml}" x2="${ml+iw}" y1="${sy(Math.max(Yn.a,0))}" y2="${sy(Math.max(Yn.a,0))}" stroke="var(--ink)"/><line x1="${sx(Math.max(X.a,0))}" x2="${sx(Math.max(X.a,0))}" y1="${mt}" y2="${mt+ih}" stroke="var(--ink)"/>`;
+  o+=`<text x="${ml+iw/2}" y="${H2-10}" text-anchor="middle" font-size="14">${V[xk].l} (${V[xk].u})</text><text transform="translate(14 ${mt+ih/2}) rotate(-90)" text-anchor="middle" font-size="14">${V[yk].l} (${V[yk].u})</text>`;
+  const n=pts.length,mx=xs.reduce((a,b)=>a+b)/n,my=ys.reduce((a,b)=>a+b)/n;
+  let a,b;
+  if(orig){a=slope0(pts);b=0}else{a=slopeFree(pts);b=my-a*mx}
+  const ssr=pts.reduce((s,p)=>s+(p[1]-(a*p[0]+b))**2,0),sst=pts.reduce((s,p)=>s+(p[1]-my)**2,0),R2=sst?1-ssr/sst:NaN;
+  if(isFinite(a)){const x1=X.a,x2=X.b;o+=`<line clip-path="url(#cp)" x1="${sx(x1)}" y1="${sy(a*x1+b)}" x2="${sx(x2)}" y2="${sy(a*x2+b)}" stroke="var(--car)" stroke-width="2"/>`}
+  pts.forEach(p=>{o+=`<circle cx="${sx(p[0])}" cy="${sy(p[1])}" r="${p.newest?7:5.5}" fill="${p.newest?'var(--car)':'var(--pru)'}" stroke="var(--panel)" stroke-width="1.5"/>`;if(p.lab&&pts.length<=12)o+=`<text x="${sx(p[0])+9}" y="${sy(p[1])-8}" font-size="12" fill="var(--mute)">${p.lab}</text>`});
+  gs.innerHTML=`<clipPath id="cp"><rect x="${ml}" y="${mt}" width="${iw}" height="${ih}"/></clipPath>`+o;
+  const p=PRE.find(q=>q.y===yk&&q.x===xk);
+  let h=`<div class="sub" style="margin-bottom:4px">${act?`Activity ${act.id} trials`:'All rows in my table'}${newest?' · newest trial in red':''}</div><div>Best-fit slope</div><b>${tf(a)}</b> <span style="color:var(--mute)">${V[yk].u}/${V[xk].u}</span><div style="margin-top:6px">Intercept ${orig?'0 (forced)':tf(b)} · R² = ${fmt(R2,3)} · ${n} points</div>`;
+  if(p){const avg={m:ds.reduce((s,d)=>s+d.m,0)/ds.length,L:ds.reduce((s,d)=>s+d.L,0)/ds.length,M:ds.reduce((s,d)=>s+d.M,0)/ds.length};const th=p.th(avg);
+    h+=`<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)">${p.why}<br>Ideal, no-friction value (using average m, L, M): <strong>${tf(th)}</strong>. Your slope differs by <strong>${fmt((a-th)/th*100,1)}%</strong>.</div>`}
+  $('fit').innerHTML=h;
+}
+new ResizeObserver(drawGraph).observe(gf);
+
+/* ---------- clock-in, clock, tab tracking ---------- */
+$('gRoster').textContent=TEACHER.ROSTER_NAME;
+function gPreview(){const f=$('gFirst').value.trim().replace(/\s+/g,' '),l=$('gLast').value.trim().replace(/\s+/g,' ');
+  $('gPrev').hidden=!(f||l);$('gPrev').innerHTML=`You will be clocked in as: <b>${esc(f)} ${esc(l)}</b> \u00b7 Period ${esc($('gPer').value)}`}
+['gFirst','gLast','gPer'].forEach(id=>$(id).addEventListener('input',gPreview));
+$('gPer').innerHTML=TEACHER.PERIODS.map(p=>`<option value="${esc(p)}">Period ${esc(p)}</option>`).join('');
+$('gateForm').onsubmit=e=>{
+  e.preventDefault();
+  const f=$('gFirst').value.trim(),l=$('gLast').value.trim(),p=$('gPer').value;
+  if(!/\p{L}/u.test(f)||!/\p{L}/u.test(l)){$('gErr').textContent='Please type your first and last name.';return}
+  if(!$('gOk').checked){$('gErr').textContent='Check your name against the class roster, then tick the box.';return}
+  ST.student={first:f,last:l,period:p};ST.A=assign(f,l,p);ST.clockIn=Date.now();
+  log('clock-in',`${f} ${l}, period ${p}`);saveNow();enterLab();
+};
+function enterLab(){
+  $('gate').hidden=true;$('bar').hidden=false;
+  if(PAPER){['dataSec','mcSec','turnin','barTurnin'].forEach(id=>$(id).hidden=true);
+    $('actsLede').innerHTML='Keep your <b>paper worksheet</b> beside you. <span class="wtag">✎ Worksheet</span> steps happen on paper; <span class="stag">Sim</span> steps happen here. After each trial you record, the sim tells you exactly what to write and which row. Activity 2 unlocks when Activity 1 is finished.'}
+  $('who').innerHTML=`<b>${esc(ST.student.first)} ${esc(ST.student.last)}</b> · Period ${esc(ST.student.period)}`;
+  buildActs();readSliders();updateAll();renderTable();
+}
+function tickClock(){if(!ST.clockIn)return;const s=Math.floor((Date.now()-ST.clockIn)/1000),h=Math.floor(s/3600),m=Math.floor(s/60)%60,ss=s%60;$('clock').textContent=(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(ss).padStart(2,'0')}
+setInterval(tickClock,1000);
+let awayAt=0;
+document.addEventListener('visibilitychange',()=>{
+  if(!TEACHER.TRACK_TAB_AWAY||!ST.student)return;
+  if(document.hidden)awayAt=Date.now();
+  else if(awayAt){const ms=Date.now()-awayAt;awayAt=0;ST.tabAway.count++;ST.tabAway.ms+=ms;log('tab-away',`${Math.round(ms/1000)} s away`)}
+});
+let soArmed=false,soT=0;
+$('startOver').onclick=()=>{
+  const b=$('startOver');
+  if(!soArmed){soArmed=true;b.classList.add('armed');b.textContent='Erase ALL your work on this device? Click again within 5 seconds to start over.';
+    soT=setTimeout(()=>{soArmed=false;b.classList.remove('armed');b.textContent='Start over on this device'},5000);return}
+  clearTimeout(soT);WIPING=true;
+  try{localStorage.setItem(OKEY,String(startOvers()+1));localStorage.removeItem(SKEY)}catch(e){}
+  b.textContent='Starting over…';
+  location.reload();
+};
+
+/* ---------- receipt ---------- */
+function flagsFor(p,sc){
+  const f=[];
+  if(p.minutes<TEACHER.MIN_MINUTES)f.push(`Short time on task: ${p.minutes} min (under ${TEACHER.MIN_MINUTES})`);
+  sc.acts.forEach(({a,p:pr})=>{if(!pr.complete)f.push(`Activity ${a.id} unfinished (${pr.done}/${pr.total})`);const pd=p.preds[a.id];if(pd&&pd.v!=null&&!pd.beforeTrials)f.push(`Activity ${a.id} prediction made after running the test trial`)});
+  sc.dq.forEach(d=>{if(d.st==='blank')f.push(`Data question ${d.id.slice(1)} blank`);else if(d.st==='wrong')f.push(`Data question ${d.id.slice(1)} doesn\u2019t match the student\u2019s trials`);else if(d.st==='not-run')f.push(`Data question ${d.id.slice(1)}: correct value but no matching trial was run (possibly copied)`)});
+  REFL.forEach(r=>{const x=p.reflections[r.id];if(x.len>20&&x.pasted/x.len>TEACHER.PASTE_FLAG_SHARE)f.push(`Reflection ${r.id.slice(1)} mostly pasted (${Math.round(Math.min(1,x.pasted/x.len)*100)}%)`)});
+  if(TEACHER.TRACK_TAB_AWAY&&p.tabAway.ms/60000>TEACHER.TAB_AWAY_FLAG_MIN)f.push(`Away from the lab tab ${Math.round(p.tabAway.ms/60000)} min (${p.tabAway.count} times)`);
+  if(p.early)f.push(`Turned in early: ${p.early.reason}`);
+  return f;
+}
+function buildPayload(early){
+  const now=Date.now(),{key,...assigned}=ST.A;
+  const p={sim:SIM_ID,version:VERSION,student:ST.student,assigned,clockIn:ST.clockIn,receiptAt:now,minutes:Math.round((now-ST.clockIn)/6000)/10,
+    trials:ST.trials.map(t=>({id:t.id,at:t.at,m:t.m,M:t.M,L:t.L,L0:t.L0,N:t.N,t:t.t,rec:t.rec,cleared:t.cleared,skipped:t.skipped,acts:t.acts})),
+    preds:ST.preds,checks:ST.checks,answers:ST.answers,mc:ST.mc,unlocked:ST.unlocked,
+    reflections:Object.fromEntries(REFL.map(r=>{const x=ST.refl[r.id];return[r.id,{text:x.text,started:x.started,edited:x.edited,len:x.text.length,pasted:x.pasted}]})),
+    tabAway:ST.tabAway,early:early||null,startOvers:startOvers(),device:navigator.userAgent,receipts:ST.receipts.slice(),graph:ST.graph,timeline:ST.timeline.slice()};
+  const sc=scoreAll(ST.A,{trials:ST.trials,preds:ST.preds,checks:ST.checks,answers:ST.answers,mc:ST.mc,unlocked:ST.unlocked});
+  p.points={activities:sc.act,data:sc.data,mc:sc.mcPts,auto:sc.auto,autoMax:sc.autoMax,teacherMax:sc.teacherMax};
+  p.flags=flagsFor(p,sc);
+  return{p,sc};
+}
+const dt=ms=>ms?new Date(ms).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit'}):'–';
+function receiptHTML(p,sc,code,gsvg){
+  const A=p.assigned,st=p.student,stLbl={match:'✓ matches your trial',blank:'blank','not-run':'matches the sim, but you never ran that trial',wrong:'✗ doesn\u2019t match your trials'};
+  const tiles=[[`${p.points.auto} / ${p.points.autoMax}`,'auto-scored points'],[`— / ${p.points.teacherMax}`,'reflections (teacher)'],[p.minutes+' min','time since clock-in'],[p.trials.length,'trials run'],[p.trials.filter(t=>t.rec).length,'trials recorded'],[sc.acts.filter(x=>x.p.complete).length+' / 3','activities complete']];
+  const data=JSON.stringify({payload:p,code}).replace(/</g,'\\u003c');
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Full report · ${esc(st.first)} ${esc(st.last)}</title>
+<style>:root{--ink:#10131a;--mute:#5a6070;--line:#d9dde5;--car:#c1121f;--pru:#0b4f8a;--panel:#fff;--ok:#1d7a3c;--tint:#f1f5fa}
+body{font:15px/1.5 Georgia,serif;color:var(--ink);max-width:960px;margin:0 auto;padding:24px 16px}h1{margin:0;font-size:28px}h2{font-size:20px;margin:28px 0 8px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:14px}.tiles div{border:1px solid var(--line);border-radius:6px;padding:8px 10px}.tiles b{display:block;font-size:22px}.tiles span{font-size:13px;color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}th{background:var(--tint)}
+.flag{color:var(--car)}.ok{color:var(--ok)}.banner{background:#fff1f1;border:1px solid var(--car);border-radius:6px;padding:10px 12px;margin-top:14px}.code{font-family:ui-monospace,monospace;background:var(--tint);padding:2px 6px;border-radius:4px}
+blockquote{margin:6px 0;padding:8px 12px;background:var(--tint);border-radius:6px;white-space:pre-wrap}svg text{font-family:Georgia,serif;paint-order:stroke;stroke:#fff;stroke-width:4px;fill:var(--ink)}.sub{color:var(--mute);font-size:13px}</style></head><body>
+<h1>Centripetal Force Lab — full report</h1>
+<div><b>${esc(st.first)} ${esc(st.last)}</b> · Period ${esc(st.period)} · clocked in ${dt(p.clockIn)} · submitted ${dt(p.receiptAt)}</div>
+<div class="sub">Verification code <span class="code">${code}</span> · teacher view, rebuilt from the data stored in the student\u2019s PDF.</div>
+${p.early?`<div class="banner"><b>Turned in early</b> — reason: ${esc(p.early.reason)}${p.early.note?` · note: “${esc(p.early.note)}”`:''}</div>`:''}
+<div class="tiles">${tiles.map(t=>`<div><b>${t[0]}</b><span>${t[1]}</span></div>`).join('')}</div>
+<h2>Things to look at</h2>${p.flags.length?`<ul>${p.flags.map(f=>`<li class="flag">${esc(f)}</li>`).join('')}</ul>`:'<p class="ok">No flags.</p>'}
+<h2>Points</h2><table><tr><th>Part</th><th>Points</th></tr><tr><td>Activities (${TEACHER.POINTS.activity} each, partial credit by checklist)</td><td>${p.points.activities} / ${sc.acts.length*TEACHER.POINTS.activity}</td></tr><tr><td>Data questions (${TEACHER.POINTS.data} each, must match your own trial)</td><td>${p.points.data} / ${sc.dq.length*TEACHER.POINTS.data}</td></tr><tr><td>Multiple choice (${TEACHER.POINTS.mc} each)</td><td>${p.points.mc} / ${MCQ.length*TEACHER.POINTS.mc}${sc.mcOpen?'':' (locked)'}</td></tr><tr><td>Reflections (teacher graded)</td><td>___ / ${p.points.teacherMax}</td></tr></table>
+<h2>Assigned values</h2><p>Stopper m = ${A.mA} g · hanging M = ${A.MA} g · radius L = ${(A.LA/100).toFixed(2)} m · Activity 2 starting radius = ${(A.LB/100).toFixed(2)} m · tube friction effect = ${(A.k*100).toFixed(1)}%</p>
+<h2>Predictions and activities</h2><table><tr><th>Activity</th><th>Checklist</th><th>Prediction and reason</th><th>Test result</th><th>Student\u2019s check</th><th>Values recorded</th></tr>${sc.acts.map(({a,p:pr})=>{const pd=p.preds[a.id],ck=(p.checks||{})[a.id];return `<tr><td>${a.id}. ${esc(a.title)}</td><td class="${pr.complete?'ok':'flag'}">${pr.done}/${pr.total}${pr.complete?' ✓':''}</td><td>${pd&&pd.v!=null?`<b>${esc(pd.text)}</b>${pd.v===a.pred.ok?' <span class="ok">(matches theory)</span>':''}<br>because ${esc(pd.reason)||'—'}<br><span class="sub">${pd.beforeTrials?'made before the test trial':'made after running the test trial'}</span>`:'—'}</td><td>${pr.ratio!=null?`${a.ratio.name} = <b>${fmt(pr.ratio,3)}</b>`:'test trials not both recorded'}</td><td>${ck&&ck.sup?`<b>${esc(ck.sup)}</b> — ${esc(ck.ev)}`:'—'}</td><td>${a.varyName}: ${pr.vals.join(', ')||'none'} ${a.unit}</td></tr>`}).join('')}</table>
+<h2>Data questions</h2><table><tr><th>#</th><th>Question</th><th>Answer</th><th>Your trial gives</th><th>Check</th></tr>${sc.dq.map(d=>`<tr><td>${d.id.slice(1)}</td><td>${esc(d.text)}</td><td>${esc(d.ans)||'—'} ${d.unit}</td><td>${d.own==null?'no trial':d.own.map(x=>fmt(x,d.unit==='%'?1:3)).join(' or ')+' '+d.unit}</td><td class="${d.st==='match'?'ok':'flag'}">${stLbl[d.st]}</td></tr>`).join('')}</table>
+<h2>Reflections</h2>${REFL.map(r=>{const x=p.reflections[r.id];return `<p><b>Reflection ${r.id.slice(1)}.</b> ${esc(r.q)}</p>${p.unlocked[r.id]?`<blockquote>${esc(x.text)||'<i>blank</i>'}</blockquote><div class="sub">${x.len} characters · started ${dt(x.started)} · last edited ${dt(x.edited)} · pasted ${x.pasted} characters</div>`:'<p class="flag">Locked (activity not finished)</p>'}`}).join('')}
+<h2>Multiple choice</h2>${sc.mcOpen?`<table><tr><th>Question</th><th>Answer</th><th></th></tr>${MCQ.map((q,i)=>{const a=p.mc[q.id];return `<tr><td>${i+1}. ${esc(q.q)}</td><td>${a?esc(a+') '+q.o[a]):'—'}</td><td class="${sc.mc[i].ok?'ok':'flag'}">${sc.mc[i].ok?'✓':'✗'}</td></tr>`}).join('')}</table>`:'<p class="flag">Locked (not all activities finished)</p>'}
+${gsvg||''}
+<h2>Every trial</h2><table><tr><th>#</th><th>Time</th><th>m (g)</th><th>M (g)</th><th>L (cm)</th><th>t, 10 revs (s)</th><th>Counts toward</th><th>Status</th></tr>${p.trials.map(t=>`<tr><td>${t.id}</td><td>${dt(t.at)}</td><td>${t.m}</td><td>${t.M}</td><td>${t.L}</td><td>${fmt(t.t,2)}</td><td>${t.acts.length?'Activity '+t.acts.join(', '):'—'}</td><td>${t.rec?(t.cleared?'recorded, cleared':'recorded'):'not recorded'}${t.skipped?' · skipped to end':''}</td></tr>`).join('')}</table>
+<h2>Timeline</h2><p class="sub">Tab away: ${p.tabAway.count} times, ${Math.round(p.tabAway.ms/1000)} s · start-overs on this device: ${p.startOvers} · device: ${esc(p.device)}</p><table><tr><th>Time</th><th>Event</th><th>Detail</th></tr>${p.timeline.map(e=>`<tr><td>${dt(e[0])}</td><td>${esc(e[1])}</td><td>${esc(e[2])}</td></tr>`).join('')}</table>
+<script type="application/json" id="labdata">${data}<\/script></body></html>`;
+}
+/* ---------- summary PDF (built by hand, no library) ---------- */
+const HW=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+const WIN={0x2018:0x91,0x2019:0x92,0x201c:0x93,0x201d:0x94,0x2022:0x95,0x2013:0x96,0x2014:0x97,0x2026:0x85};
+const ASC={'\u00b2':'^2','\u00b3':'^3','\u03c0':'pi','\u0394':'D','\u221a':'sqrt','\u2192':'->','\u2713':'OK','\u2248':'~','\u2265':'>=','\u2264':'<=','\u202f':' ','\u2009':' ','\u2002':' '};
+function pdfChars(s){const out=[];for(const ch of String(s??'')){const c=ch.codePointAt(0);if((c>=32&&c<127)||(c>=160&&c<256&&c!==178&&c!==179))out.push(c);else if(WIN[c])out.push(WIN[c]);else if(ASC[ch])for(const x of ASC[ch])out.push(x.charCodeAt(0));else if(c===10||c===9||c===13)out.push(32);else out.push(63)}return out}
+const cw=c=>c>=32&&c<127?HW[c-32]:556;
+const pdfStr=codes=>'('+codes.map(c=>c===40||c===41||c===92?'\\'+String.fromCharCode(c):c<127?String.fromCharCode(c):'\\'+c.toString(8).padStart(3,'0')).join('')+')';
+const GREY='0.35 0.38 0.44',RED='0.76 0.07 0.12',BLUE='0.04 0.31 0.54';
+function PDFDoc(){
+  const W=612,H=792,ML=54,MR=54,MT=58,MB=58,pages=[];let cur,y;
+  const newPage=()=>{cur=[];pages.push(cur);y=H-MT};newPage();
+  const width=(codes,size,bold)=>codes.reduce((s,c)=>s+cw(c),0)*size/1000*(bold?1.07:1);
+  const need=h=>{if(y-h<MB)newPage()};
+  const put=(codes,x,size,bold,col)=>cur.push(`BT /${bold?'F2':'F1'} ${size} Tf ${col||'0 0 0'} rg ${x.toFixed(1)} ${y.toFixed(1)} Td ${pdfStr(codes)} Tj ET`);
+  function text(s,o={}){
+    const size=o.size||10,bold=!!o.bold,x=ML+(o.indent||0),maxW=W-MR-x,lh=size*1.38;
+    const codes=pdfChars(s),words=[];let w=[];
+    for(const c of codes){if(c===32){words.push(w);w=[]}else w.push(c)}words.push(w);while(words.length&&!words[0].length)words.shift();
+    const pieces=[];words.forEach(wd=>{while(width(wd,size,bold)>maxW){let k=wd.length;while(k>1&&width(wd.slice(0,k),size,bold)>maxW)k--;pieces.push(wd.slice(0,k));wd=wd.slice(k)}pieces.push(wd)});
+    let ln=[];const flush=()=>{need(lh);y-=lh;put(ln,x,size,bold,o.color);ln=[]};
+    let started=false;pieces.forEach(wd=>{const t=started?ln.concat([32],wd):wd;if(ln.length&&width(t,size,bold)>maxW){flush();ln=wd}else ln=t;started=true});
+    if(ln.length||!pieces.length)flush();
+    y-=o.after||0;
+  }
+  function rule(){need(14);y-=6;cur.push(`0.82 0.84 0.88 RG 0.7 w ${ML} ${y.toFixed(1)} m ${W-MR} ${y.toFixed(1)} l S`);y-=6}
+  function build(foot,title,comments){
+    const n=pages.length,offs=[];let pdf='%PDF-1.4\n';
+    comments.forEach(l=>pdf+='%'+l+'\n');
+    const obj=(k,body)=>{offs[k]=pdf.length;pdf+=`${k} 0 obj\n${body}\nendobj\n`};
+    obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+    obj(2,`<< /Type /Pages /Kids [${pages.map((_,i)=>`${6+2*i} 0 R`).join(' ')}] /Count ${n} >>`);
+    obj(3,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+    obj(4,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+    obj(5,`<< /Title ${pdfStr(pdfChars(title))} /Producer (Centripetal Force Lab) >>`);
+    pages.forEach((c,i)=>{
+      const s=c.concat(`BT /F1 8 Tf ${GREY} rg ${ML} 32 Td ${pdfStr(pdfChars(foot(i+1,n)))} Tj ET`).join('\n');
+      obj(6+2*i,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${7+2*i} 0 R >>`);
+      obj(7+2*i,`<< /Length ${s.length} >>\nstream\n${s}\nendstream`);
+    });
+    const total=5+2*n,xref=pdf.length;
+    pdf+=`xref\n0 ${total+1}\n0000000000 65535 f \n`;
+    for(let k=1;k<=total;k++)pdf+=String(offs[k]).padStart(10,'0')+' 00000 n \n';
+    return pdf+`trailer\n<< /Size ${total+1} /Root 1 0 R /Info 5 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  }
+  return{text,rule,build,gap:h=>{y-=h}};
+}
+const b64e=s=>{const b=new TextEncoder().encode(s);let bin='';for(let i=0;i<b.length;i+=0x8000)bin+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(bin)};
+const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0)));
+function summaryPDF(p,sc,code){
+  const D=PDFDoc(),st=p.student,P=TEACHER.POINTS,H2=t=>D.text(t,{size:12.5,bold:true,color:BLUE,after:3});
+  D.text('Centripetal Force Lab \u2014 Lab Summary',{size:18,bold:true,after:4});
+  D.text(`${st.first} ${st.last}  \u2022  Period ${st.period}`,{size:13,bold:true,after:2});
+  D.text(`Clocked in ${dt(p.clockIn)}  \u2022  Submitted ${dt(p.receiptAt)}  \u2022  ${p.minutes} min on the lab clock  \u2022  Worksheet code ${wsCode(ST.A)}  \u2022  Verification code ${code}`,{size:9,color:GREY,after:4});
+  if(p.early)D.text(`SUBMITTED EARLY (partial credit) \u2014 reason: ${p.early.reason}${p.early.note?'. Note: '+p.early.note:''}`,{size:10.5,bold:true,color:RED,after:2});
+  D.rule();
+  H2('Score');
+  D.text(`Auto-scored ${p.points.auto} / ${p.points.autoMax}   |   Reflections ____ / ${p.points.teacherMax}   |   Total ____ / ${p.points.autoMax+p.points.teacherMax}`,{size:11.5,bold:true,after:4});
+  D.text(`Activities  ${p.points.activities} / ${sc.acts.length*P.activity}:  `+sc.acts.map(({a,p:pr})=>`Activity ${a.id} ${pr.complete?'complete':pr.done+' of '+pr.total+' checklist items'}`).join(';  '),{indent:10});
+  const lbl={match:'ok',wrong:'wrong',blank:'blank','not-run':'no matching trial'};
+  D.text(`Data questions  ${p.points.data} / ${sc.dq.length*P.data}:  `+sc.dq.map(d=>`Q${d.id.slice(1)} ${lbl[d.st]}`).join(',  '),{indent:10});
+  D.text(`Multiple choice  ${p.points.mc} / ${MCQ.length*P.mc}:  `+(sc.mcOpen?sc.mc.map((m,i)=>`Q${i+1} ${m.ok?'correct':m.ans?'wrong':'blank'}`).join(',  '):'locked (activities not finished)'),{indent:10,after:2});
+  D.rule();
+  H2('Predictions');
+  sc.acts.forEach(({a,p:pr})=>{
+    const pd=p.preds[a.id],ck=(p.checks||{})[a.id];
+    D.text(`Activity ${a.id} \u2014 ${a.title}`,{bold:true,size:10});
+    D.text(pd&&pd.v!=null?`Predicted \u201c${pd.text}\u201d${pd.beforeTrials?'':' (made after running the test trial)'} because ${pd.reason||'\u2014'}`:'No prediction made.',{indent:10});
+    D.text(`Measured ${a.ratio.name}: ${pr.ratio!=null?fmt(pr.ratio,3):'test trials not recorded'}.  Student\u2019s check: ${ck&&ck.sup?ck.sup+' \u2014 '+(ck.ev||''):'\u2014'}`,{indent:10,after:4});
+  });
+  D.rule();
+  H2('Things to look at');
+  if(p.flags.length)p.flags.forEach(f=>D.text('\u2022 '+f,{indent:10,color:RED}));else D.text('No flags.',{indent:10});
+  D.gap(2);D.rule();
+  H2('Reflections');
+  REFL.forEach(r=>{
+    const x=p.reflections[r.id];
+    D.text(`Reflection ${r.id.slice(1)}. ${r.q}`,{size:9,color:GREY,after:2});
+    if(!p.unlocked[r.id])D.text('Locked \u2014 activity not finished.',{indent:10,color:RED});
+    else if(!x.text.trim())D.text('(blank)',{indent:10,color:RED});
+    else{x.text.split(/\n+/).filter(s=>s.trim()).forEach(par=>D.text(par,{indent:10,size:10.5,after:2}));
+      D.text(`${words(x.text)} words${x.pasted?` \u2022 ${x.pasted} characters pasted`:''}`,{indent:10,size:8.5,color:GREY})}
+    D.gap(6);
+  });
+  D.rule();
+  const run=p.trials.length,rec=p.trials.filter(t=>t.rec).length,cl=p.trials.filter(t=>t.cleared).length;
+  D.text(`Trials: ${run} run, ${rec} recorded${cl?`, ${cl} cleared`:''}.  Left the lab tab ${p.tabAway.count} times (${Math.round(p.tabAway.ms/60000)} min).`,{size:9,color:GREY});
+  D.text('The full trial log is stored inside this PDF for the teacher checker. Editing or re-saving this file breaks the verification.',{size:8.5,color:GREY});
+  const data=b64e(JSON.stringify({payload:p,code})),lines=['LABDATA-BEGIN'];
+  for(let i=0;i<data.length;i+=76)lines.push('LD '+data.slice(i,i+76));
+  lines.push('LABDATA-END');
+  return D.build((i,n)=>`${st.first} ${st.last} \u2022 Period ${st.period} \u2022 Centripetal Force Lab \u2022 code ${code} \u2022 page ${i} of ${n}`,`Centripetal Force Lab \u2014 ${st.first} ${st.last}`,lines);
+}
+function downloadReceipt(early){
+  log('submit',early?`early: ${early.reason}`:'complete');
+  ST.receipts.push(Date.now());
+  const {p,sc}=buildPayload(early),code=makeCode(JSON.stringify(p));
+  const pdf=summaryPDF(p,sc,code);
+  const clean=s=>String(s).replace(/[^\p{L}\p{N} _-]/gu,'').trim();
+  const name=`Centripetal Lab - ${clean(ST.student.last)} ${clean(ST.student.first)} - P${clean(ST.student.period)}${early?' - early':''}.pdf`;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([pdf],{type:'application/pdf'}));a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
+  saveNow();$('eErr').textContent='';
+  msgTurnin(`Downloaded \u201c${name}\u201d. Upload that PDF to the Google Classroom assignment.`);
+}
+function msgTurnin(s){let el=$('tiMsg');if(!el){el=document.createElement('p');el.id='tiMsg';el.className='msg';$('tiSummary').after(el)}el.textContent=s}
+function openEarly(forced){
+  const sc=scoreAll(ST.A,ST);
+  $('earlyIntro').innerHTML=forced?'<b>Not everything is finished yet.</b> Submitting now counts as an early submission for partial credit. Pick a reason below — or click Cancel and keep working.':'<b>Submit early (partial credit).</b> You\u2019ll get credit for what you\u2019ve finished. Locked questions stay locked and earn no credit.';
+  $('earlyDone').textContent='Finished so far: '+sc.acts.map(({a,p})=>`Activity ${a.id} ${p.complete?'✓':p.done+'/'+p.total}`).join(' · ')+` · data questions answered ${Object.values(ST.answers).filter(v=>String(v).trim()).length}/${sc.dq.length}`;
+  $('earlyForm').hidden=false;$('earlyForm').scrollIntoView({behavior:'smooth',block:'center'});log('early-open',forced?'from clock out':'');
+}
+$('clockout').onclick=()=>{if(!ST.student)return;const sc=scoreAll(ST.A,ST);if(sc.acts.every(x=>x.p.complete))downloadReceipt(null);else openEarly(true)};
+$('earlyBtn').onclick=()=>{if(ST.student)openEarly(false)};
+$('eCancel').onclick=()=>{$('earlyForm').hidden=true;log('early-cancel','')};
+$('eGo').onclick=()=>{const r=document.querySelector('input[name=er]:checked');if(!r){$('eErr').textContent='Pick a reason first.';return}downloadReceipt({reason:r.value,note:$('eNote').value.trim()});$('earlyForm').hidden=true};
+
+/* ---------- teacher checker ---------- */
+let TROWS=[];
+function checkReceipt(txt,fname){
+  let d;
+  try{
+    const ld=txt.match(/^%LD [A-Za-z0-9+\/=]+/gm);
+    if(ld)d=JSON.parse(b64d(ld.map(l=>l.slice(4)).join('')));
+    else{const m=txt.match(/<script type="application\/json" id="labdata">([\s\S]*?)<\/script>/);if(m)d=JSON.parse(m[1])}
+  }catch(e){return{fname,err:'Lab data inside the file is damaged'}}
+  if(!d)return{fname,err:/^%PDF/.test(txt)?'No lab data inside this PDF — it may have been re-saved, printed to PDF, or edited. Ask for the original download.':'Not a submission from this lab'};
+  const p=d.payload;if(!p||p.sim!==SIM_ID)return{fname,err:'Receipt is from a different sim'};
+  const codeOk=makeCode(JSON.stringify(p))===d.code;
+  const A=assign(p.student.first,p.student.last,p.student.period),bad=[];
+  ['mA','MA','LA','LB','mC','k'].forEach(k=>{if(A[k]!==p.assigned[k])bad.push('assigned '+k)});
+  p.trials.forEach(t=>{if(Math.abs(trialTime(A,t.m,t.M,t.L)-t.t)>0.005)bad.push('trial #'+t.id)});
+  const sc=scoreAll(A,{trials:p.trials,preds:p.preds,checks:p.checks||{},answers:p.answers,mc:p.mc,unlocked:p.unlocked});
+  if(Math.abs(sc.auto-p.points.auto)>0.05)bad.push('points');
+  const r=k=>p.reflections[k];
+  return{fname,p,sc,code:d.code,codeOk,bad,flags:flagsFor(p,sc),
+    r1len:r('r1').len,r2len:r('r2').len,
+    pastePct:Math.round(Math.min(1,(r('r1').pasted+r('r2').pasted)/Math.max(1,r('r1').len+r('r2').len))*100)};
+}
+$('tFiles').onchange=async e=>{
+  const files=[...e.target.files];TROWS=[];
+  for(const f of files){try{TROWS.push(checkReceipt(new TextDecoder('latin1').decode(await f.arrayBuffer()),f.name))}catch(err){TROWS.push({fname:f.name,err:'Could not read file'})}}
+  TROWS.sort((a,b)=>a.err||b.err?0:(a.p.student.period+a.p.student.last).localeCompare(b.p.student.period+b.p.student.last));
+  $('tBody').innerHTML=TROWS.map((r,i)=>r.err?`<tr><td colspan="13" class="badc">${esc(r.fname)}: ${esc(r.err)}</td></tr>`:
+    `<tr><td>${esc(r.p.student.last)}, ${esc(r.p.student.first)}</td><td>${esc(r.p.student.period)}</td><td>${dt(r.p.clockIn)}</td><td>${r.p.minutes}</td><td>${r.p.trials.length}</td><td>${r.sc.acts.filter(x=>x.p.complete).length}/${r.sc.acts.length}</td><td>${r.sc.dq.filter(x=>x.st==='match').length}/${r.sc.dq.length}</td><td>${r.sc.mcOpen?r.sc.mc.filter(x=>x.ok).length+'/'+r.sc.mc.length:'locked'}</td><td>${r.sc.auto}${r.p.early?' (early)':''}</td><td class="${r.codeOk?'okc':'badc'}">${r.codeOk?'OK':'EDITED'}</td><td class="${r.bad.length?'badc':'okc'}">${r.bad.length?esc(r.bad.slice(0,4).join(', ')):'OK'}</td><td style="white-space:normal;min-width:240px">${r.flags.map(esc).join('<br>')||'—'}</td><td><button class="btn sm" data-rep="${i}">Open</button></td></tr>`).join('')||'<tr><td colspan="13">No files loaded.</td></tr>';
+  $('tCsv').disabled=!TROWS.some(r=>!r.err);
+};
+$('tBody').addEventListener('click',e=>{const b=e.target.closest('[data-rep]');if(!b)return;const r=TROWS[+b.dataset.rep];
+  const url=URL.createObjectURL(new Blob([receiptHTML(r.p,r.sc,r.code,'')],{type:'text/html'}));window.open(url,'_blank');setTimeout(()=>URL.revokeObjectURL(url),60000)});
+$('tCsv').onclick=()=>{
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const head=['Last','First','Period','Clock in','Minutes','Trials run','Trials recorded','Activities done','Activity pts','Data matching','Data pts','MC correct','MC pts','Auto pts (of 70)','Turned in early','Early reason','Early note','Code check','Physics check','Reflection 1 chars','Reflection 2 chars','Reflection % pasted','Tab away (min)','Flags','Reflection points (of 30)','File'];
+  const lines=TROWS.filter(r=>!r.err).map(r=>[r.p.student.last,r.p.student.first,r.p.student.period,new Date(r.p.clockIn).toLocaleString(),r.p.minutes,r.p.trials.length,r.p.trials.filter(t=>t.rec).length,r.sc.acts.filter(x=>x.p.complete).length,r.sc.act,r.sc.dq.filter(x=>x.st==='match').length,r.sc.data,r.sc.mc.filter(x=>x.ok).length,r.sc.mcPts,r.sc.auto,r.p.early?'yes':'no',r.p.early?r.p.early.reason:'',r.p.early?r.p.early.note:'',r.codeOk?'OK':'EDITED',r.bad.length?r.bad.join('; '):'OK',r.r1len,r.r2len,r.pastePct,Math.round(r.p.tabAway.ms/6000)/10,r.flags.join('; '),'',r.fname].map(q).join(','));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([[head.map(q).join(','),...lines].join('\n')],{type:'text/csv'}));a.download='Centripetal Lab summary.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+};
+
+
+/* ---------- class answer key (teacher view) ---------- */
+function keyFor(name,period){
+  const A=assign(name,'',period),mk=(m,M,L)=>({m,M,L,N:NREV,t:trialTime(A,m,M,L)});
+  const a1=mk(A.mA,A.MA,A.LA),a1d=mk(A.mA,2*A.MA,A.LA),a2=mk(A.mA,A.MA,A.LB),a2d=mk(A.mA,A.MA,2*A.LB);
+  return{A,code:wsCode(A),a1,a1d,a2,a2d,fRatio:a1.t/a1d.t,TRatio:a2d.t/a2.t,fric:A.k*100,
+    Fc1:FcOf(a1),Mg1:A.MA/1000*g,slope:4*Math.PI**2*(A.mA/1000)/((A.MA/1000)*g*(1+A.k))};
+}
+$('kGo').onclick=()=>{
+  const rows=$('kRoster').value.split(/\n/).map(l=>l.trim()).filter(Boolean).map(l=>{
+    const m=l.match(/^(.*?)[,\t]\s*(?:period\s*|p\.?\s*)?([^,\t]+)$/i);return m?{name:m[1].trim(),per:m[2].trim()}:{name:l,per:null}});
+  const bad=rows.filter(r=>!r.per||!/\p{L}/u.test(r.name));
+  const ok=rows.filter(r=>r.per&&/\p{L}/u.test(r.name)).sort((a,b)=>(a.per+a.name).localeCompare(b.per+b.name));
+  const f2=x=>fmt(x,2),f3=x=>fmt(x,3);
+  $('kOut').innerHTML=(bad.length?`<p class="hint" style="color:var(--car)">Skipped (needs “Name, Period”): ${bad.map(r=>esc(r.name)).join('; ')}</p>`:'')+(ok.length?`
+  <div class="scroll"><table><thead><tr><th>Student</th><th>Per.</th><th>Code</th><th>m<small>g</small></th><th>M<small>g</small></th><th>L<small>m</small></th>
+  <th>A1: t at M<small>s, 10 revs</small></th><th>A1: t at 2M<small>s</small></th><th>f ratio<small>DQ 1</small></th><th>Fc at M<small>N</small></th><th>Mg<small>N</small></th><th>Friction<small>DQ 2, %</small></th>
+  <th>A2 start L<small>m</small></th><th>A2: t at L<small>s</small></th><th>A2: t at 2L<small>s</small></th><th>T ratio<small>DQ 3</small></th><th>T² vs L slope<small>DQ 4, s²/m</small></th></tr></thead><tbody>
+  ${ok.map(r=>{const K=keyFor(r.name,r.per),A=K.A;return `<tr><td>${esc(r.name)}</td><td>${esc(r.per)}</td><td><b>${K.code}</b></td><td>${A.mA}</td><td>${A.MA}</td><td>${(A.LA/100).toFixed(2)}</td>
+    <td>${f2(K.a1.t)}</td><td>${f2(K.a1d.t)}</td><td>${f3(K.fRatio)}</td><td>${f3(K.Fc1)}</td><td>${f3(K.Mg1)}</td><td>${fmt(K.fric,1)}</td>
+    <td>${(A.LB/100).toFixed(2)}</td><td>${f2(K.a2.t)}</td><td>${f2(K.a2d.t)}</td><td>${f3(K.TRatio)}</td><td>${f3(K.slope)}</td></tr>`}).join('')}
+  </tbody></table></div>
+  <p class="hint">The times are exactly what the sim gives each student for those test trials (including its built-in stopwatch error). Students' own friction % and slope come from best-fit lines through all their trials, so expect them within about ±1.5 percentage points (friction) and ±3% (slope) of these values. Theory: f ratio ≈ 1.414 and T ratio ≈ 1.414. Multiple-choice key: ${MCQ.map((q,i)=>`${i+1} ${TEACHER.MC_KEY[q.id]}`).join(', ')}.</p>`:'');
+  $('kPrint').disabled=!ok.length;
+};
+$('kPrint').onclick=()=>{document.body.classList.add('printkey');window.print();setTimeout(()=>document.body.classList.remove('printkey'),500)};
+
+/* ---------- start ---------- */
+function route(){
+  const teacher=location.hash==='#teacher';
+  $('teacherView').hidden=!teacher;$('lab').hidden=teacher;
+  $('gate').hidden=teacher||!!ST.student;$('bar').hidden=teacher||!ST.student;
+  if(!teacher){drawGraph()}
+}
+window.addEventListener('hashchange',route);
+window.addEventListener('pagehide',saveNow);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()});
+loadST();
+if(ST.setup){const s=ST.setup;$('m').value=s.m;$('M').value=s.M;$('L').value=s.L;$('L0').value=s.L0;$('fh').value=s.fh;$('clip').checked=!!s.clip}
+$('ys').value=ST.graph.y;$('xs').value=ST.graph.x;$('orig').checked=!!ST.graph.orig;$('gset').value=ST.graph.set||'all';
+setMode(ST.setup&&ST.setup.mode==='spin'?'spin':'hold',true);
+if(ST.student){enterLab();log('restore','page reopened');tickClock()}
+else{renderTable()}
+route();readouts();requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
