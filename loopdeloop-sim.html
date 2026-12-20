@@ -1,0 +1,1354 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loop-de-Loop Energy Lab</title>
+<meta name="claude:search" content="An interactive roller-coaster loop energy lab: students trade potential energy for kinetic energy, test how mass affects speed, and find the lowest start height that completes the loop, with paper-worksheet guided inquiry, per-student values, worksheet codes and a teacher answer key.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8ebf1);--mute:light-dark(#5a6070,#9aa2b2);--line:light-dark(#d9dde5,#2a303b);--car:light-dark(#c1121f,#ff5a63);--pru:light-dark(#0b4f8a,#6fb3ff);--ok:light-dark(#1d7a3c,#62d38c);--tint:light-dark(#f1f5fa,#151a22);--panel:light-dark(#ffffff,#141920);--warn:light-dark(#fff6e0,#2a2312)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(22px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px;font-weight:700}
+h2{font-size:clamp(24px,2.8vw,32px);line-height:1.1;letter-spacing:-.015em;margin:0 0 6px}
+h3{font-size:20px;line-height:1.2;margin:0}
+.lede{color:var(--mute);max-width:72ch;margin:0}
+.dq-head{font-size:clamp(18px,2vw,21px);margin:10px 0 0;max-width:68ch}
+.top{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);grid-template-rows:auto 1fr;grid-template-areas:"fig side" "graph side";gap:20px 28px;margin-top:20px;align-items:start}
+.top>.fig{grid-area:fig}.top>.side-col{grid-area:side}.top>.gpanel{grid-area:graph}
+.gpanel{border:1px solid var(--line);border-radius:6px;background:var(--tint);padding:14px;display:grid;gap:10px}
+.ghead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.gctl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px;align-items:end}
+.gctl label{font-size:14px;color:var(--mute);display:grid;gap:4px}
+.gctl label.chk{display:flex;color:var(--ink);grid-column:1/-1}
+.fig{position:relative;min-height:320px;aspect-ratio:1.35;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font-family:Literata,Georgia,serif;paint-order:stroke;stroke:var(--panel);stroke-width:4px;fill:var(--ink)}
+.read{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.read div{background:var(--panel);padding:10px 12px}
+.read b{display:block;font-size:clamp(20px,2.2vw,26px);font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.read span{font-size:13px;color:var(--mute)}
+.read .hi b{color:var(--car)}
+.read .q b{color:var(--mute)}
+.status{margin:12px 0 0;padding:10px 12px;border-left:3px solid var(--pru);background:var(--tint);font-size:15px}
+.math{margin-top:10px;padding:10px 12px;border:1px dashed var(--line);border-radius:6px;font-size:14px;font-variant-numeric:tabular-nums}
+.math .ttl{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-bottom:2px}
+.ctl{margin-top:16px;display:grid;gap:14px}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--pru);border-radius:6px;overflow:hidden}
+.seg button{font:inherit;font-size:15px;padding:10px;border:0;background:var(--panel);color:var(--pru);cursor:pointer;min-height:44px}
+.seg button[aria-pressed=true]{background:var(--pru);color:var(--bg)}
+label.s{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:15px}
+label.s output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--pru);height:28px}
+#fhWrap input{accent-color:var(--car)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{font:inherit;font-size:15px;padding:9px 14px;min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.btn:hover{border-color:var(--pru)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.pri{background:var(--pru);border-color:var(--pru);color:var(--bg)}
+.btn.car{background:var(--car);border-color:var(--car);color:#fff}
+.btn.sm{font-size:14px;padding:5px 10px;min-height:34px}
+.msg{margin:0;padding:10px 12px;border-radius:6px;background:var(--warn);font-size:15px}
+.msg:empty{display:none}
+.chk{display:flex;gap:8px;align-items:center;font-size:15px}
+.lab{background:var(--tint);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.scroll{overflow-x:auto;margin-top:16px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-weight:600;font-size:13px;vertical-align:bottom;background:var(--tint)}
+th small{display:block;font-weight:400;color:var(--mute)}
+th.in{color:var(--pru)}
+td small.tag{display:block;font-size:11px;color:var(--pru)}
+td input{width:5.4em;font:inherit;font-size:16px;padding:5px 6px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);text-align:right}
+td.d{color:var(--mute)}
+td.bad{color:var(--car)}
+td button{font:inherit;border:0;background:none;color:var(--mute);cursor:pointer;font-size:18px;min-width:32px;min-height:32px}
+.hint{font-size:14px;color:var(--mute);margin:10px 0 0}
+.gr{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;margin-top:22px;align-items:start}
+.gfig{position:relative;min-height:320px;aspect-ratio:1.5;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+.gfig>svg{position:absolute;inset:0;width:100%;height:100%}
+select{font:inherit;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);width:100%}
+.side{display:grid;gap:12px}
+.side label{font-size:14px;color:var(--mute);display:grid;gap:4px}
+.side label.chk{display:flex;font-size:15px;color:var(--ink)}
+.fit{border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:12px 14px;font-size:15px}
+.fit b{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.presets .btn{font-size:14px;padding:6px 10px;min-height:38px}
+textarea{width:100%;font:15px/1.5 Literata,Georgia,serif;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+#csv{height:120px;font:13px/1.4 ui-monospace,monospace;margin-top:8px}
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.notes h3{font-size:18px;margin:0 0 4px}
+.notes p{margin:0;font-size:15px;color:var(--mute)}
+/* clock-in gate */
+.gate{position:fixed;inset:0;z-index:50;background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px;overflow:auto}
+.gatebox{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:24px;max-width:440px;width:100%;display:grid;gap:12px;box-shadow:0 10px 40px rgba(0,0,0,.15)}
+.gatebox label{display:grid;gap:4px;font-size:15px}
+.rosterbox{border-left:4px solid var(--car);background:var(--warn);padding:10px 12px;border-radius:0 6px 6px 0;font-size:15px}
+.gprev{font-size:15px;padding:8px 10px;border:1px dashed var(--line);border-radius:6px}
+.gprev b{font-size:17px}
+.gatebox input[type=checkbox]{width:20px;height:20px;padding:0;flex:none;accent-color:var(--pru)}
+.gatebox input,.gatebox select{font:inherit;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+/* top bar */
+.bar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;justify-content:space-between;background:var(--panel);border-bottom:1px solid var(--line);font-size:14px;padding:6px max(5vw,16px)}
+.bar b{font-variant-numeric:tabular-nums}
+/* activities */
+.primer{margin-top:16px;padding:12px 14px;border-left:3px solid var(--car);background:var(--panel);border-radius:0 6px 6px 0;font-size:15px;max-width:90ch}
+.keyq{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 16px}
+.keyq summary{cursor:pointer;font-size:16px}
+.kqgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.kq{border-top:1px solid var(--line);padding-top:6px;font-size:14px}
+.kq b{font-size:17px;color:var(--car);margin-right:4px}.kq em{font-style:normal;color:var(--mute);font-size:13px;margin-left:4px}
+.kq p{margin:2px 0 0;color:var(--ink)}
+.mine .wsc{border-color:var(--car);color:var(--car)}.mine .wsc b{font-size:17px;letter-spacing:.08em;margin-left:4px}
+.mine{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px}
+.mine span{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-size:15px;font-variant-numeric:tabular-nums}
+.acts{display:grid;gap:18px;margin-top:20px}
+.act{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px clamp(14px,2vw,22px);display:grid;gap:12px}
+.act.done{border-color:var(--ok)}
+.act header{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.hdr-r{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-left:auto}
+.badge{font-size:14px;font-weight:600;padding:2px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.act.done .badge{color:var(--ok);border-color:var(--ok)}
+.act ol{margin:0;padding-left:22px;font-size:15px}
+.act ol li{margin:2px 0}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+fieldset{border:1px solid var(--line);border-radius:6px;padding:10px 12px;margin:0}
+legend{font-size:14px;font-weight:600;padding:0 4px}
+fieldset label{display:flex;gap:8px;align-items:flex-start;font-size:15px;margin:4px 0}
+fieldset label input{margin-top:5px}
+ul.check{list-style:none;margin:0;padding:0;font-size:15px;display:grid;gap:4px}
+ul.check li::before{content:"○";display:inline-block;width:1.4em;color:var(--mute)}
+ul.check li.ok{color:var(--ok)}
+ul.check li.ok::before{content:"✓";color:var(--ok);font-weight:700}
+.dqs{display:grid;gap:10px}
+.dq{display:grid;gap:4px;font-size:15px}
+.dq .in{display:flex;gap:6px;align-items:center}
+.dq input{font:inherit;font-size:16px;width:8em;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);text-align:right}
+.refl{display:grid;gap:6px;font-size:15px}
+.wsteps{margin:0;padding-left:24px;display:grid;gap:8px;font-size:15px}
+.wsteps li{padding:6px 8px;border-radius:6px}
+.wsteps li.cur{background:var(--warn);outline:1px solid var(--car)}
+.wsteps li.ok{color:var(--mute)}
+.wsteps li .btn{margin-left:6px}
+.wtag,.stag{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:99px;margin-right:4px;vertical-align:1px}
+.wtag{background:var(--car);color:#fff}.stag{background:var(--pru);color:var(--bg)}
+.act.lockedc{opacity:.5}
+.msg.wsmsg{background:var(--panel);border:2px solid var(--car);font-weight:600}
+.ckbox{border:1px solid var(--pru);background:var(--tint);display:grid;gap:6px}
+.ckbox legend,.act fieldset legend{color:var(--pru)}
+.act fieldset textarea{font-size:15px;min-height:52px}
+.refl textarea{min-height:130px}
+.locked{opacity:.55}
+.lockmsg{font-size:14px;color:var(--car)}
+.sub{font-size:13px;color:var(--mute)}
+.mcq{display:grid;gap:14px;margin-top:16px;max-width:820px}
+.tisum{margin:14px 0;display:grid;gap:4px;font-size:15px}
+.early{margin-top:14px;padding:14px;border:1px solid var(--car);border-radius:8px;background:var(--panel);display:grid;gap:10px;max-width:640px}
+footer{font-size:13px;color:var(--mute)}
+footer button{font:inherit;font-size:13px;background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;padding:0}
+footer button.armed{color:#fff;background:var(--car);text-decoration:none;padding:6px 10px;border-radius:6px;font-weight:600}
+/* teacher */
+#teacherView table{font-size:13px}
+#teacherView td,#teacherView th{text-align:left}
+td.okc{color:var(--ok)}td.badc{color:var(--car)}
+@media(max-width:860px){.top{grid-template-areas:"fig" "side" "graph";grid-template-rows:auto}.gctl{grid-template-columns:minmax(0,1fr)}.top,.gr,.cols{grid-template-columns:minmax(0,1fr)}.notes{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.fig{aspect-ratio:.95}.read b{font-size:19px}.read div{padding:8px}}
+@media print{.bar,.gate,button{display:none!important}body.printkey #teacherView>.wrap>*:not(#kOut){display:none!important}body.printkey #kOut .scroll{overflow:visible;border:0}body.printkey #kOut table{font-size:10px}}
+#kOut table td,#kOut table th{text-align:right}#kOut table td:first-child,#kOut table th:first-child{text-align:left}
+</style>
+</head>
+<body>
+
+<!-- Clock-in screen -->
+<div class="gate" id="gate" hidden>
+  <form class="gatebox" id="gateForm" autocomplete="off">
+    <h2>Clock in to start</h2>
+    <div class="rosterbox"><b>Type your name exactly as it appears on <span id="gRoster">the class roster</span>.</b> Same spelling, same first name (no nicknames), same hyphens. Your name and period set your own lab values, and your teacher's answer key uses the roster spelling. If they don't match, your work can't be checked.</div>
+    <label>First name (as on the roster)<input id="gFirst" maxlength="40" required autocapitalize="words" spellcheck="false"></label>
+    <label>Last name (as on the roster)<input id="gLast" maxlength="40" required autocapitalize="words" spellcheck="false"></label>
+    <label>Class period<select id="gPer"></select></label>
+    <div class="gprev" id="gPrev" hidden></div>
+    <label class="chk" style="display:flex;align-items:flex-start;gap:8px"><input type="checkbox" id="gOk" style="margin-top:5px"> <span>I checked: my name and period match the class roster exactly. I understand I can't change them after I start.</span></label>
+    <button class="btn pri" type="submit" style="justify-content:center">Clock in and start the lab</button>
+    <p class="hint" id="gErr" style="color:var(--car);margin:0"></p>
+  </form>
+</div>
+
+<div class="bar" id="bar" hidden>
+  <span id="who"></span>
+  <span>Lab clock <b id="clock">0:00</b></span>
+  <span id="barProg"></span>
+  <a class="btn sm" href="#turnin" id="barTurnin">Turn in</a>
+</div>
+
+<!-- Teacher checker (open with #teacher at the end of the address) -->
+<section class="band" id="teacherView" hidden><div class="wrap">
+  <h1>Teacher checker</h1>
+  <p class="lede">Download the class's submitted PDFs from Google Classroom, then select them all here. Each PDF carries the student's full lab data: its verification code is checked and every trial is re-run with the student's assigned values.</p>
+  <div class="row" style="margin-top:16px">
+    <label class="btn pri" style="cursor:pointer">Select PDFs<input type="file" id="tFiles" accept=".pdf,application/pdf,.html,text/html" multiple hidden></label>
+    <button class="btn" id="tCsv" disabled>Download CSV summary</button>
+    <a class="btn" href="#">Back to the lab</a>
+  </div>
+  <div class="scroll"><table id="tTable"><thead><tr><th>Name</th><th>Per.</th><th>Clock in</th><th>Min</th><th>Runs</th><th>Act. done</th><th>Data match</th><th>MC</th><th>Auto pts</th><th>Code</th><th>Physics</th><th>Flags</th><th>Full report</th></tr></thead><tbody id="tBody"><tr><td colspan="13" class="d">No files loaded.</td></tr></tbody></table></div>
+  <p class="hint">Auto points are out of 70 and are recalculated from the trials and answers. Reflections (30 points) are teacher graded; the CSV has a blank column for them. "Early" marks an early submission.</p>
+
+  <h2 style="margin-top:36px">Class answer key</h2>
+  <p class="lede">For paper worksheets. Paste your roster, one student per line as <b>Full Name, Period</b> (for example <i>Maria Lopez, 3</i>), and get each student's assigned values, worksheet code and expected results. Names must be spelled exactly as students type them at clock-in (capital letters and extra spaces don't matter).</p>
+  <textarea id="kRoster" rows="6" placeholder="Maria Lopez, 3&#10;Jordan Lee, 3&#10;Sam Patel, 5" style="margin-top:12px;max-width:640px"></textarea>
+  <div class="row" style="margin-top:10px"><button class="btn pri" id="kGo">Make answer key</button><button class="btn" id="kPrint" disabled>Print answer key</button></div>
+  <div id="kOut"></div>
+</div></section>
+
+<div id="lab">
+<header class="band" style="padding-bottom:0"><div class="wrap">
+<h1>Loop-de-Loop: Energy on a Coaster</h1>
+<p class="dq-head"><b>Driving question:</b> how does a coaster car trade height for speed — does its weight matter — and how high must it start to make it around the loop?</p>
+<p class="lede" style="margin-top:6px">Release a car from a ramp into a loop. A speed gate at the bottom measures how fast it goes; the energy bars show its potential energy turning into kinetic energy.</p>
+</div></header>
+
+<main>
+<section class="band lab" id="acts"><div class="wrap">
+  <h2>Guided activities</h2>
+  <p class="lede" id="actsLede">Each activity follows the same path: <b>1 · Predict</b> what doubling one quantity will do and why, then test it. <b>2 · Check</b> your prediction against your own numbers. <b>3 · Explain</b> the result with a graph. Reflections unlock as you finish activities; the multiple choice unlocks after all three.</p>
+  <div class="mine" id="mine"></div>
+  <div class="primer"><b>Before you start.</b> At the top of the ramp the car has gravitational potential energy, PE = mgh. As it rolls down, that energy turns into kinetic energy, KE = ½mv². With no friction, none is lost: at the bottom, ½mv² = mgh. To stay on the track at the top of the loop, the car must still be moving fast enough there.</div>
+  <div class="acts" id="actList"></div>
+</div></section>
+
+<section class="band" id="simSec"><div class="wrap top">
+  <div class="fig" id="fig"><svg id="app" aria-label="Animated coaster car on a ramp and loop"></svg></div>
+  <div class="gpanel" id="gpanel">
+    <div class="ghead"><h3>Graph your trials</h3><span class="sub">Updates each time you record a ride</span></div>
+    <div class="presets" id="presets"></div>
+    <div class="gfig" id="gfig"><svg id="graph" aria-label="Graph of your recorded trials"></svg></div>
+    <div class="gctl">
+      <label>Trials to plot<select id="gset"><option value="all">All rows in my table</option><option value="1">Activity 1 trials</option><option value="2">Activity 2 trials</option><option value="3">Activity 3 (lowest heights)</option></select></label>
+      <label>Vertical axis (y)<select id="ys"></select></label>
+      <label>Horizontal axis (x)<select id="xs"></select></label>
+      <label class="chk"><input type="checkbox" id="orig"> Force fit through origin</label>
+    </div>
+    <div class="fit" id="fit"></div>
+  </div>
+  <div class="side-col">
+    <div class="read" id="read"></div>
+    <p class="status" id="status"></p>
+    <div class="math" id="math"></div>
+    <div class="ctl">
+      <label class="s">Start height h <output id="oh"></output><input type="range" id="h" min="0.20" max="4" step="0.05" value="1.00"></label>
+      <label class="s">Car mass m <output id="om"></output><input type="range" id="m" min="0.5" max="5" step="0.1" value="1.0"></label>
+      <label class="s">Loop radius r <output id="or"></output><input type="range" id="r" min="0.20" max="1" step="0.02" value="0.30"></label>
+      <div class="row" id="trialRow">
+        <button class="btn car" id="run">Run ride</button>
+        <button class="btn" id="skip" hidden>Skip to end</button>
+        <button class="btn pri" id="rec" disabled>Record trial</button>
+      </div>
+      <p class="msg" id="msg" aria-live="polite"></p>
+      <label class="chk"><input type="checkbox" id="arr" checked> Show velocity arrow</label>
+    </div>
+  </div>
+</div></section>
+
+<section class="band lab" id="keySec"><div class="wrap">
+  <details class="keyq" id="keyq" open><summary><b>Key quantities</b> — what the letters mean (click to hide)</summary><p class="sub" style="margin:6px 0 10px">New to the math? Start here. The <b>math</b> box next to the simulation plugs your own numbers into these equations after each ride.</p><div class="kqgrid"><div class="kq"><div><b>h</b> <span>start height</span> <em>m</em></div><p>How high the car starts above the bottom of the track.</p></div><div class="kq"><div><b>m</b> <span>mass</span> <em>kg</em></div><p>The mass of the car and rider.</p></div><div class="kq"><div><b>g</b> <span>gravity</span> <em>9.8 m/s²</em></div><p>How hard gravity pulls on each kilogram.</p></div><div class="kq"><div><b>PE</b> <span>gravitational potential energy</span> <em>J</em></div><p>Energy stored by height: PE = mgh. Largest at the start.</p></div><div class="kq"><div><b>v</b> <span>speed</span> <em>m/s</em></div><p>How fast the car moves. The speed gate measures it at the bottom of the track.</p></div><div class="kq"><div><b>KE</b> <span>kinetic energy</span> <em>J</em></div><p>Energy of motion: KE = ½mv². Largest at the bottom.</p></div><div class="kq"><div><b>PE → KE</b> <span>energy trade-off</span> <em>—</em></div><p>With no friction, the energy lost as PE is gained as KE: mgh = ½mv² at the bottom.</p></div><div class="kq"><div><b>v²</b> <span>speed squared</span> <em>m²/s²</em></div><p>v × v. Graphing v² against h gives a straight line.</p></div><div class="kq"><div><b>r</b> <span>loop radius</span> <em>m</em></div><p>The size of the loop. The top of the loop is 2r above the bottom.</p></div><div class="kq"><div><b>lowest h</b> <span>minimum start height</span> <em>m</em></div><p>The lowest start height (to 0.05 m) that still gets the car all the way around the loop.</p></div><div class="kq"><div><b>h ÷ r</b> <span>height in loop radii</span> <em>none</em></div><p>How many loop radii high the start is.</p></div><div class="kq"><div><b>ratio</b> <span>comparing two values</span> <em>none</em></div><p>One value divided by another. 2 = twice as big; 1.4 = 40% bigger; 1 = no change.</p></div><div class="kq"><div><b>slope</b> <span>steepness of the best-fit line</span> <em>y ÷ x units</em></div><p>How much y goes up when x goes up by 1. The page calculates it under the graph.</p></div></div></details>
+</div></section>
+
+<section class="band" id="dataSec"><div class="wrap">
+  <h2>Lab data</h2>
+  <p class="lede">Recorded rides appear here automatically and can't be edited. Lowest heights you find in Activity 3 are added as their own rows. Grey columns are calculated for you.</p>
+  <div class="scroll"><table id="tbl"><thead><tr>
+    <th>#</th><th class="in">m<small>kg</small></th><th class="in">h<small>m</small></th><th class="in">r<small>m</small></th><th class="in">v at bottom<small>m/s</small></th><th>Loop</th>
+    <th>PE = mgh<small>J</small></th><th>KE = ½mv²<small>J</small></th><th>v²<small>m²/s²</small></th><th>h ÷ r</th><th></th>
+  </tr></thead><tbody id="tb"></tbody></table></div>
+  <div class="row" style="margin-top:12px">
+    <button class="btn" id="copy">Copy as CSV</button>
+    <button class="btn" id="clear">Clear table</button>
+  </div>
+  <p class="hint" id="exNote"></p>
+  <textarea id="csv" hidden readonly aria-label="CSV data"></textarea>
+
+</div></section>
+
+
+<section class="band lab" id="mcSec"><div class="wrap">
+  <h2>Check your understanding</h2>
+  <p class="lede" id="mcLock"></p>
+  <div class="mcq" id="mcList"></div>
+  <p class="hint">Your answers aren't checked here. They're scored when you submit.</p>
+</div></section>
+
+<section class="band" id="turnin"><div class="wrap">
+  <h2>Turn in</h2>
+  <p class="lede">Click <b>Submit</b> to download a short PDF summary of your lab, then upload that PDF to the Google Classroom assignment. If you keep working afterward, submit again — your newest PDF counts.</p>
+  <div class="tisum" id="tiSummary"></div>
+  <div class="row">
+    <button class="btn pri" id="clockout">Submit lab (download PDF)</button>
+    <button class="btn" id="earlyBtn">Submit early…</button>
+  </div>
+  <div class="early" id="earlyForm" hidden>
+    <div id="earlyIntro"><b>Submit early (partial credit).</b> You'll get credit for what you've finished. Locked questions stay locked and earn no credit.</div>
+    <div id="earlyDone" class="sub"></div>
+    <fieldset><legend>Reason</legend>
+      <label><input type="radio" name="er" value="Out of time"> Out of time</label>
+      <label><input type="radio" name="er" value="Device problem"> Device problem</label>
+      <label><input type="radio" name="er" value="Stuck"> Stuck</label>
+      <label><input type="radio" name="er" value="Other"> Other</label>
+    </fieldset>
+    <label style="display:grid;gap:4px;font-size:15px">Note for Dr. F (optional)<textarea id="eNote" rows="3" maxlength="600"></textarea></label>
+    <div class="row"><button class="btn car" id="eGo">Submit early (download PDF)</button><button class="btn" id="eCancel">Cancel</button></div>
+    <p class="hint" id="eErr" style="color:var(--car);margin:0"></p>
+  </div>
+</div></section>
+
+<section class="band lab"><div class="wrap notes">
+  <div><h3>Why the speed grows like a square root</h3><p>All the PE at the start becomes KE at the bottom: mgh = ½mv², so v = √(2gh). Doubling the height doubles the energy, but speed only grows by √2 ≈ 1.4, because KE depends on v².</p></div>
+  <div><h3>Why mass cancels</h3><p>A heavier car has more PE to start with, but it also needs more energy to reach the same speed. The m on both sides of mgh = ½mv² cancels, so every car reaches the same speed. Its energy in joules still grows with mass.</p></div>
+  <div><h3>Why 2.5 loop radii</h3><p>At the top of the loop the car must move fast enough that gravity alone supplies the pull toward the center: v² = gr. Adding the height of the loop top (2r) gives a minimum start height of 2r + r/2 = 2.5r. This model has no friction; a real coaster needs to start higher.</p></div>
+</div></section>
+</main>
+<footer class="band" style="padding-top:12px"><div class="wrap row" style="justify-content:space-between">
+  <span>Loop-de-Loop Energy Lab · work is saved in this browser on this device.</span>
+  <button id="startOver">Start over on this device</button>
+</div></footer>
+</div>
+
+<script>
+{
+/* ================= TEACHER SETTINGS =================
+   Change these values to suit your class. Everything else can stay as is. */
+const TEACHER={
+  MODE:'paper',            // 'paper': sim runs the trials, the worksheet holds predictions, answers and reflections
+                           // 'online': everything is answered in the sim and submitted as a PDF
+  PERIODS:['1','2','3','4','5','6','7','8','9'],
+  ROSTER_NAME:'the class roster', // shown on the clock-in screen, e.g. 'the Google Classroom roster'
+  MIN_MINUTES:10,          // flag receipts with less time on task than this
+  TRACK_TAB_AWAY:true,     // log when students leave the lab tab
+  TAB_AWAY_FLAG_MIN:5,     // flag if total time away is more than this (minutes)
+  PASTE_FLAG_SHARE:0.5,    // flag a reflection if more than this share was pasted
+  POINTS:{activity:10,data:5,mc:2,reflection:10}, // 3 activities, 6 data Qs, 5 MC, 3 reflections = 100
+  MC_KEY:{q1:'b',q2:'b',q3:'b',q4:'c',q5:'a'},
+  GATE_ERR:0.02,           // largest speed-gate error per ride, m/s
+  SALT:'loop-nutley-change-me' // secret word: sets every student's values AND the verification codes.
+                           // Change it before an assignment starts (e.g. each year), never during one.
+};
+/* ==================================================== */
+
+const SIM_ID='loop-energy-lab',VERSION=1;
+const g=9.8,R0=0.30,HSTEP=0.05;
+const $=id=>document.getElementById(id);
+const fmt=(x,d=2)=>isFinite(x)?x.toFixed(d):'–';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rd=x=>Math.round(x*100)/100;
+
+/* ---------- per-student values ---------- */
+function h32(s){let h=2166136261>>>0;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}h^=h>>>15;h=Math.imul(h,2246822507);h^=h>>>13;h=Math.imul(h,3266489909);h^=h>>>16;return h>>>0}
+const hf=s=>h32(s)/4294967296;
+const normName=s=>String(s).trim().toLowerCase().replace(/\s+/g,' ');
+function assign(first,last,period){
+  const key=TEACHER.SALT+'|'+[normName(first),normName(last)].filter(Boolean).join(' ')+'|'+String(period).trim();
+  const r=i=>hf(key+'#'+i);
+  const h1=rd(0.80+0.05*Math.floor(r(1)*15));          // Activity 1 start height, 0.80–1.50 m (doubled ≤ 3.00 m)
+  const m1=rd(0.5+0.1*Math.floor(r(2)*16));            // Activity 1 mass, 0.5–2.0 kg
+  let h2=rd(0.80+0.05*Math.floor(r(3)*17));            // Activity 2 start height, 0.80–1.60 m
+  while(h2===h1||h2===rd(2*h1))h2=rd(h2+0.05>1.60?h2-0.05:h2+0.05);
+  const m2=rd(0.5+0.1*Math.floor(r(4)*11));            // Activity 2 mass, 0.5–1.5 kg (doubled ≤ 3.0 kg)
+  let r3=rd(0.20+0.02*Math.floor(r(5)*11));            // Activity 3 loop radius, 0.20–0.40 m (doubled ≤ 0.80 m)
+  if(r3===R0)r3=0.32;
+  return{key,h1,m1,h2,m2,r3};
+}
+const vTrue=h=>Math.sqrt(2*g*h);
+function measureV(A,m,h,r){const e=(hf(A.key+'|v|'+rd(m)+'|'+rd(h)+'|'+rd(r))-0.5)*2*TEACHER.GATE_ERR;return +(vTrue(h)+e).toFixed(2)}
+const loopOK=(h,r)=>h>=2.5*r-1e-9;
+const outcomeOf=(h,r)=>loopOK(h,r)?'complete':h<=r+1e-9?'stall':'falls';
+const remeasure=(A,t)=>measureV(A,t.m,t.h,t.r);
+const trialVal=t=>t.v;
+const slope0=p=>p.reduce((s,q)=>s+q[0]*q[1],0)/p.reduce((s,q)=>s+q[0]*q[0],0);
+function slopeFree(p){const n=p.length,mx=p.reduce((s,q)=>s+q[0],0)/n,my=p.reduce((s,q)=>s+q[1],0)/n;const sxx=p.reduce((s,q)=>s+(q[0]-mx)**2,0);return sxx?p.reduce((s,q)=>s+(q[0]-mx)*(q[1]-my),0)/sxx:NaN}
+
+/* lowest completing height at radius r, found by the student's own runs:
+   a completed ride at h and a failed ride at h - 0.05 m */
+function minFound(trials,r){
+  const at=trials.filter(t=>t.r===r);if(!at.length)return null;
+  const okH=at.filter(t=>t.ok).map(t=>t.h);if(!okH.length)return null;
+  const hm=Math.min(...okH),below=at.find(t=>!t.ok&&t.h===rd(hm-HSTEP));
+  if(!below)return null;
+  const top=at.find(t=>t.ok&&t.h===hm);
+  return{kind:'min',r,h:hm,at:Math.max(top.at,below.at)};
+}
+
+/* ---------- activities, data questions, MC ---------- */
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const sameV=(t,s)=>t.m===s.m&&t.h===s.h&&t.r===s.r;
+const words=s=>String(s||'').trim().split(/\s+/).filter(Boolean).length;
+const outText={complete:'completed the loop',falls:'fell off the loop',stall:'stalled and rolled back'};
+const resText=t=>t.kind==='min'?`lowest height ${fmt(t.h,2)} m`:`v = ${fmt(+t.v,2)} m/s at the bottom; ${outText[t.out]}`;
+function makeActs(A){
+  const pick=(b,c,lo,hi,step)=>[...new Set(c.map(v=>rd(clamp(Math.round(v/step)*step,lo,hi))))].filter(v=>v!==b&&v!==rd(2*b)).slice(0,2);
+  const exH=pick(A.h1,[A.h1*1.5,A.h1+0.3,A.h1-0.3,2*A.h1+0.3],0.4,4,0.05);
+  const exM=pick(A.m2,[A.m2*1.5,A.m2+1,2*A.m2+1,A.m2+2],0.5,5,0.1);
+  const exR=[0.50,0.60,0.24,0.36,0.70].filter(v=>v!==A.r3&&v!==rd(2*A.r3)&&v!==R0).slice(0,1);
+  return[
+    {id:1,kind:'v',title:'Trading height for speed: what happens when you double the start height?',vary:'h',varyName:'h',unit:'m',need:4,ex:exH.join(' and ')+' m',
+     calc:'PE = mgh, KE = \u00bdmv\u00b2 and v\u00b2',fmtVal:v=>fmt(v,2)+' m',
+     base:{m:A.m1,h:A.h1,r:R0},match:t=>t.kind!=='min'&&t.m===A.m1&&t.r===R0,t1:{m:A.m1,h:A.h1,r:R0},t2:{m:A.m1,h:rd(2*A.h1),r:R0},show:t=>`h = ${fmt(t.h,2)} m`,
+     t1Text:`Test ride at your h = ${fmt(A.h1,2)} m recorded`,t2Text:`Test ride at doubled h = ${fmt(2*A.h1,2)} m recorded`,
+     ratio:{f:(t1,t2)=>t2.v/t1.v,name:'speed ratio'},
+     goal:'Keep the mass and loop the same. Test what doubling the start height does to the speed at the bottom, and follow the energy as the car trades height for speed.',
+     s1:`Click <b>Set up Activity 1</b> (m = ${fmt(A.m1,1)} kg, h = ${fmt(A.h1,2)} m), then <b>Run ride</b> and <b>Record trial</b>. Write it in <b>row 1</b> of your Activity 1 table.`,
+     s2:`Double the height: set <b>h = ${fmt(2*A.h1,2)} m</b>, then run and record. Write it in <b>row 2</b>.`,
+     s3:`Record 2 more start heights for rows 3\u20134 (for example ${exH.join(' and ')} m).`,
+     steps:[`Click <b>Set up Activity 1</b> (m = ${fmt(A.m1,1)} kg, h = ${fmt(A.h1,2)} m).`,'Make your prediction and give a reason.','Click <b>Run ride</b>, watch the PE and KE bars, then click <b>Record trial</b>.',`Double the height: set <b>h = ${fmt(2*A.h1,2)} m</b>. Run and record again.`,'Fill in <b>Check your prediction</b> using those two rides.',`Record at least 2 more heights (for example ${exH.join(' and ')} m). The graph (v\u00b2 vs h) explains the result.`],
+     pred:{q:'If you double the start height h (same car), the speed at the bottom will be\u2026',o:['the same','about 1.4 \u00d7 as fast','2 \u00d7 as fast','4 \u00d7 as fast','slower'],ok:1}},
+    {id:2,kind:'v',title:'The role of weight: what happens when you double the mass?',vary:'m',varyName:'m',unit:'kg',need:4,ex:exM.join(' and ')+' kg',
+     calc:'PE = mgh and KE = \u00bdmv\u00b2',fmtVal:v=>fmt(v,1)+' kg',
+     base:{m:A.m2,h:A.h2,r:R0},match:t=>t.kind!=='min'&&t.h===A.h2&&t.r===R0,t1:{m:A.m2,h:A.h2,r:R0},t2:{m:rd(2*A.m2),h:A.h2,r:R0},show:t=>`m = ${fmt(t.m,1)} kg`,
+     t1Text:`Test ride at your m = ${fmt(A.m2,1)} kg recorded`,t2Text:`Test ride at doubled m = ${fmt(2*A.m2,1)} kg recorded`,
+     ratio:{f:(t1,t2)=>t2.v/t1.v,name:'speed ratio'},
+     goal:'Keep the start height and loop the same. Test what doubling the mass of the car does to its speed at the bottom, and to its energy.',
+     s1:`Click <b>Set up Activity 2</b> (m = ${fmt(A.m2,1)} kg, h = ${fmt(A.h2,2)} m), then <b>Run ride</b> and <b>Record trial</b>. Write it in <b>row 1</b> of your Activity 2 table.`,
+     s2:`Double the mass: set <b>m = ${fmt(2*A.m2,1)} kg</b>, then run and record. Write it in <b>row 2</b>.`,
+     s3:`Record 2 more masses for rows 3\u20134 (for example ${exM.join(' and ')} kg).`,
+     steps:[`Click <b>Set up Activity 2</b> (m = ${fmt(A.m2,1)} kg, h = ${fmt(A.h2,2)} m).`,'Make your prediction and give a reason.','Click <b>Run ride</b>, then <b>Record trial</b>.',`Double the mass: set <b>m = ${fmt(2*A.m2,1)} kg</b>. Run and record again.`,'Fill in <b>Check your prediction</b> using those two rides.',`Record at least 2 more masses (for example ${exM.join(' and ')} kg). Compare the graphs v vs m and KE vs m.`],
+     pred:{q:'If you double the mass m (same start height), the speed at the bottom will be\u2026',o:['the same','about 1.4 \u00d7 as fast','2 \u00d7 as fast','half as fast','4 \u00d7 as fast'],ok:0}},
+    {id:3,kind:'loop',title:'Start height vs loop size: what happens when you double the loop?',vary:'r',varyName:'r',unit:'m',need:3,ex:exR.map(v=>fmt(v,2)+' m').join(''),
+     calc:'h \u00f7 r',fmtVal:v=>fmt(v,2)+' m',
+     base:{m:1.0,h:rd(Math.ceil(2*A.r3/HSTEP)*HSTEP),r:A.r3},match:t=>t.kind!=='min',t1:{r:A.r3},t2:{r:rd(2*A.r3)},show:t=>`r = ${fmt(t.r,2)} m`,
+     t1Text:`Lowest height found for your loop, r = ${fmt(A.r3,2)} m`,t2Text:`Lowest height found for the doubled loop, r = ${fmt(2*A.r3,2)} m`,
+     ratio:{f:(t1,t2)=>t2.h/t1.h,name:'height ratio'},
+     goal:'Find the lowest start height that still gets the car all the way around the loop. Then double the loop size and find it again.',
+     s1:`Click <b>Set up Activity 3</b> (r = ${fmt(A.r3,2)} m). Run rides at different heights, 0.05 m apart, until you find the <b>lowest height that completes the loop</b>. The sim saves every ride and tells you when you\u2019ve found it. Write it in <b>row 1</b>.`,
+     s2:`Double the loop: set <b>r = ${fmt(2*A.r3,2)} m</b> and find its lowest height the same way. Write it in <b>row 2</b>.`,
+     s3:`Find the lowest height for 1 more loop size for row 3 (for example r = ${exR.map(v=>fmt(v,2)).join('')} m).`,
+     steps:[`Click <b>Set up Activity 3</b> (r = ${fmt(A.r3,2)} m).`,'Make your prediction and give a reason.','Run rides at heights 0.05 m apart until you find the lowest one that completes the loop. Every ride is saved automatically.',`Double the loop: set <b>r = ${fmt(2*A.r3,2)} m</b> and find its lowest height.`,'Fill in <b>Check your prediction</b>.',`Find the lowest height for 1 more loop size (for example r = ${exR.map(v=>fmt(v,2)).join('')} m). The graph (lowest h vs r) explains the result.`],
+     pred:{q:'If you double the loop radius r, the lowest start height that still completes the loop will be\u2026',o:['the same','about 1.4 \u00d7 as high','2 \u00d7 as high','4 \u00d7 as high','lower'],ok:2}}
+  ];
+}
+function testsOf(a,trials,recOnly){
+  if(a.kind==='loop'){
+    const radii=[...new Set(trials.filter(t=>t.kind!=='min').map(t=>t.r))];
+    const found=radii.map(r=>minFound(trials,r)).filter(Boolean);
+    return{r1:minFound(trials,a.t1.r),r2:minFound(trials,a.t2.r),found};
+  }
+  const pool=trials.filter(t=>(!recOnly||t.rec)&&a.match(t));
+  return{r1:pool.find(t=>sameV(t,a.t1)),r2:pool.find(t=>sameV(t,a.t2)),pool};
+}
+function progress(a,trials,preds,checks){
+  const T=testsOf(a,trials,true);
+  const vals=a.kind==='loop'?T.found.map(f=>f.r).sort((x,y)=>x-y):[...new Set(T.pool.map(t=>t[a.vary]))].sort((x,y)=>x-y);
+  const n=Math.min(vals.length,a.need),r1=T.r1,r2=T.r2;
+  const pr=preds&&preds[a.id],pred=!!(pr&&pr.v!=null&&words(pr.reason)>=3);
+  const ck=checks&&checks[a.id],check=!!(r1&&r2&&ck&&ck.sup&&words(ck.ev)>=5);
+  const total=a.need+4,done=n+(pred?1:0)+(r1?1:0)+(r2?1:0)+(check?1:0);
+  return{vals,n,r1,r2,pred,check,done,total,share:done/total,complete:done===total,ratio:r1&&r2?a.ratio.f(r1,r2):null};
+}
+function makeDQ(A){
+  const acts=makeActs(A);
+  return[
+    {id:'d1',act:1,kind:'ratio',a:acts[0],unit:'',tol:.015,text:`Your measured ratio: divide the speed at the bottom for h = ${fmt(2*A.h1,2)} m by the speed for h = ${fmt(A.h1,2)} m.`,hint:'Divide v in row 2 by v in row 1. A ratio of 1 means no change; 2 means it doubled.'},
+    {id:'d2',act:1,kind:'slopeV2h',unit:'m/s\u00b2',tol:.03,text:'What is the slope of your v\u00b2 vs h graph (Activity 1 trials)? Then g = slope \u00f7 2.',hint:'In <b>Graph your trials</b>, choose <b>v\u00b2 vs h</b> with Activity 1 trials, then read <b>Best-fit slope</b>.'},
+    {id:'d3',act:2,kind:'ratio',a:acts[1],unit:'',tol:.015,text:`Your measured ratio: divide the speed for m = ${fmt(2*A.m2,1)} kg by the speed for m = ${fmt(A.m2,1)} kg.`,hint:'Divide v in row 2 by v in row 1.'},
+    {id:'d4',act:2,kind:'keRatio',a:acts[1],unit:'',tol:.03,text:`Now divide the kinetic energy at the bottom for m = ${fmt(2*A.m2,1)} kg by the KE for m = ${fmt(A.m2,1)} kg. Use KE = \u00bdmv\u00b2.`,hint:'Work out KE = \u00bdmv\u00b2 for rows 1 and 2, then divide row 2 by row 1.'},
+    {id:'d5',act:3,kind:'ratio',a:acts[2],unit:'',tol:.02,text:`Your measured ratio: divide the lowest height for r = ${fmt(2*A.r3,2)} m by the lowest height for r = ${fmt(A.r3,2)} m.`,hint:'Divide the lowest h in row 2 by the lowest h in row 1.'},
+    {id:'d6',act:3,kind:'slopeHr',unit:'',tol:.03,text:'What is the slope of your lowest-h vs r graph (Activity 3)? It tells you how many loop radii high the start must be.',hint:'In <b>Graph your trials</b>, choose <b>lowest h vs r</b> with Activity 3, then read <b>Best-fit slope</b>.'}
+  ];
+}
+function evalDQ(A,trials,answers){
+  return makeDQ(A).map(q=>{
+    const raw=answers[q.id]??'',x=parseFloat(String(raw).replace(',','.'));
+    let own=null,sim,ran=false;
+    if(q.kind==='ratio'||q.kind==='keRatio'){
+      const a=q.a,T=testsOf(a,trials,false),f=q.kind==='keRatio'?(t1,t2)=>(t2.m*t2.v**2)/(t1.m*t1.v**2):a.ratio.f;
+      ran=!!(T.r1&&T.r2);if(ran)own=[f(T.r1,T.r2)];
+      const mk=s=>a.kind==='loop'?{kind:'min',r:s.r,h:rd(2.5*s.r)}:{...s,v:measureV(A,s.m,s.h,s.r)};sim=f(mk(a.t1),mk(a.t2));
+    }else if(q.kind==='slopeV2h'){
+      const r=trials.filter(t=>t.rec&&t.kind!=='min'&&t.m===A.m1&&t.r===R0);ran=new Set(r.map(t=>t.h)).size>=2;
+      if(ran){const p=r.map(t=>[t.h,t.v*t.v]);own=[slope0(p),slopeFree(p)]}
+      sim=2*g;
+    }else{
+      const radii=[...new Set(trials.map(t=>t.r))],f=radii.map(r=>minFound(trials,r)).filter(Boolean);ran=f.length>=2;
+      if(ran){const p=f.map(t=>[t.r,t.h]);own=[slope0(p),slopeFree(p)]}
+      sim=2.5;
+    }
+    const close=(a,b)=>Math.abs(a-b)<=q.tol*Math.abs(b);
+    let st;
+    if(String(raw).trim()===''||!isFinite(x))st='blank';
+    else if(ran&&own.some(o=>close(x,o)))st='match';
+    else if(close(x,sim))st='not-run';
+    else st='wrong';
+    return{id:q.id,text:q.text,unit:q.unit,ans:String(raw),own,sim,ran,st,pts:st==='match'?TEACHER.POINTS.data:0};
+  });
+}
+const MCQ=[
+  {id:'q1',q:'Before the car is released at the top of the ramp, its energy is\u2026',o:{a:'all kinetic energy',b:'all gravitational potential energy',c:'half kinetic and half potential',d:'zero'}},
+  {id:'q2',q:'With no friction, when the car is halfway down (at height h/2), its energy is\u2026',o:{a:'all potential energy',b:'half potential energy and half kinetic energy',c:'all kinetic energy',d:'less than it started with'}},
+  {id:'q3',q:'A car twice as heavy is released from the same height. At the bottom it moves\u2026',o:{a:'twice as fast',b:'at the same speed',c:'half as fast',d:'about 1.4 \u00d7 as fast'}},
+  {id:'q4',q:'A frictionless loop has radius 0.40 m. The lowest start height that completes the loop is about\u2026',o:{a:'0.40 m',b:'0.80 m',c:'1.00 m',d:'2.00 m'}},
+  {id:'q5',q:'Why can\u2019t the car start at exactly the height of the loop\u2019s top (h = 2r)?',o:{a:'It would reach the top with no speed, so it falls off',b:'Its mass is too small',c:'Gravity is weaker at the top',d:'It would go too fast and fly off'}}
+];
+const REFL=[
+  {id:'r1',act:1,q:'Was your Activity 1 prediction supported? Use your speed ratio and your v\u00b2 vs h graph to explain why doubling the height changes the speed by the factor you measured. Use the idea that the car trades PE (mgh) for KE (\u00bdmv\u00b2).'},
+  {id:'r2',act:2,q:'When you doubled the mass, what happened to the speed, and what happened to the kinetic energy? Use mgh = \u00bdmv\u00b2 to explain why the mass cancels out for speed but not for energy.'},
+  {id:'r3',act:3,q:'Why does a bigger loop need a higher start, in proportion? Use your height ratio and your lowest-h vs r slope, and explain what the car needs at the top of the loop to stay on the track.'}
+];
+function scoreAll(A,s){
+  const P=TEACHER.POINTS,acts=makeActs(A).map(a=>({a,p:progress(a,s.trials,s.preds,s.checks||{})}));
+  const act=acts.reduce((x,y)=>x+P.activity*y.p.share,0);
+  const dq=evalDQ(A,s.trials,s.answers),data=dq.reduce((x,y)=>x+y.pts,0);
+  const mcOpen=!!(s.unlocked&&s.unlocked.mc);
+  const mc=MCQ.map(q=>({id:q.id,ans:s.mc[q.id]||'',ok:mcOpen&&s.mc[q.id]===TEACHER.MC_KEY[q.id]}));
+  const mcPts=mc.filter(x=>x.ok).length*P.mc;
+  return{acts,dq,mc,mcOpen,act:Math.round(act*10)/10,data,mcPts,auto:Math.round((act+data+mcPts)*10)/10,autoMax:acts.length*P.activity+dq.length*P.data+MCQ.length*P.mc,teacherMax:REFL.length*P.reflection};
+}
+function makeCode(json){return(h32(TEACHER.SALT+'|'+json).toString(36)+'-'+h32(json+'|'+TEACHER.SALT).toString(36)).toUpperCase()}
+
+/* ---------- saved state ---------- */
+const SKEY='loop-lab-v1',OKEY='loop-lab-v1-startovers';
+const R_=()=>({text:'',started:null,edited:null,pasted:0});
+function freshST(){return{v:VERSION,student:null,A:null,clockIn:null,trials:[],rows:[],answers:{},refl:{r1:R_(),r2:R_(),r3:R_()},mc:{},preds:{},checks:{},timeline:[],tabAway:{count:0,ms:0},unlocked:{},receipts:[],setup:null,graph:{y:'v2',x:'h',orig:true,set:'all'}}}
+let ST;
+function loadST(){try{const d=JSON.parse(localStorage.getItem(SKEY));if(d&&d.v===VERSION){ST=Object.assign(freshST(),d);return}}catch(e){}ST=freshST()}
+let saveT=0,WIPING=false;function saveST(){clearTimeout(saveT);if(WIPING)return;saveT=setTimeout(()=>{if(WIPING)return;try{localStorage.setItem(SKEY,JSON.stringify(ST))}catch(e){}},150)}
+function saveNow(){clearTimeout(saveT);if(WIPING)return;try{localStorage.setItem(SKEY,JSON.stringify(ST))}catch(e){}}
+function startOvers(){try{return +localStorage.getItem(OKEY)||0}catch(e){return 0}}
+function log(type,detail){if(!ST.student)return;ST.timeline.push([Date.now(),type,detail||'']);if(ST.timeline.length>3000)ST.timeline.splice(0,ST.timeline.length-3000);saveST()}
+const wsCode=A=>h32(TEACHER.SALT+'|ws|'+A.key).toString(36).toUpperCase().padStart(7,'0').slice(-5);
+let ACTS=[];
+
+
+
+/* ---------- simulation ---------- */
+/* Track and motion model from the original Loop-de-Loop lab (circular loop, frictionless sliding car). */
+const BETA={block:0},tau=2*Math.PI,lerp=(a,b,u)=>a+(b-a)*u;
+function makeTrack(p){
+  const r=p.r,h=p.h*r,a=Math.PI/4,step=r/160,X=[];let s=0,x=0,y=h;
+  const add=(x,y,th,rho,section,s)=>X.push({x,y:Math.abs(y)<1e-12?0:y,th,rho,section,s});
+  const segment=(length,n,f)=>{const start=s;for(let k=1;k<=n;k++){const q=f(k/n);add(q.x,q.y,q.th,q.rho,q.section,start+q.ds)}s=start+length;x=X.at(-1).x;y=X.at(-1).y};
+  add(0,h,-a,Infinity,'ramp',0);
+  let len=(h-r*(1-Math.cos(a)))/Math.sin(a),x0=x,y0=y;
+  segment(len,Math.max(2,Math.ceil(len/step)),u=>({x:x0+len*u*Math.cos(a),y:y0-len*u*Math.sin(a),th:-a,rho:Infinity,section:'ramp',ds:len*u}));
+  x0=x;y0=y;len=r*a;
+  segment(len,Math.ceil(len/step),u=>{const th=-a+a*u;return{x:x0+r*(Math.sin(th)+Math.sin(a)),y:y0+r*(Math.cos(a)-Math.cos(th)),th,rho:r,section:'transition',ds:len*u}});
+  x0=x;y0=y;len=.6*r;
+  segment(len,Math.ceil(len/step),u=>({x:x0+len*u,y:0,th:0,rho:Infinity,section:'entry',ds:len*u}));
+  const loopStart=X.length-1;x0=x;X[loopStart].rho=r;X[loopStart].section='loop';
+  const n=1008;len=tau*r;
+  segment(len,n,u=>{const th=tau*u;return{x:x0+r*Math.sin(th),y:r*(1-Math.cos(th)),th,rho:r,section:'loop',ds:r*th}});
+  const loopEnd=X.length-1,top=loopStart+n/2;x0=x;len=3*r;
+  segment(len,Math.ceil(len/step),u=>({x:x0+len*u,y:0,th:tau,rho:Infinity,section:'exit',ds:len*u}));
+  return{nodes:X,L:s,loopStart,loopEnd,top,xmax:Math.max(...X.map(q=>q.x)),ymax:Math.max(...X.map(q=>q.y)),xmin:Math.min(...X.map(q=>q.x))};
+}
+function blendPoint(a,b,u){const rho=a.section===b.section?(Number.isFinite(a.rho)&&Number.isFinite(b.rho)?lerp(a.rho,b.rho,u):Infinity):b.rho;return{x:lerp(a.x,b.x,u),y:lerp(a.y,b.y,u),th:lerp(a.th,b.th,u),rho,section:b.section,s:lerp(a.s,b.s,u)}}
+function simulate(p,track){
+  const E0=g*p.h*p.r,nodes=track.nodes,rows=[],nRaw=(v,q)=>v*v/q.rho+g*Math.cos(q.th);
+  const record=(q,time,phase='track',ov)=>{const e=Math.max(0,E0-g*q.y),v=ov?ov.v:Math.sqrt(2*e);return{...q,t:time,phase,v,N:phase==='air'?0:Math.max(0,nRaw(v,q)/g),pe:g*q.y,ke:ov?.5*ov.v*ov.v:e}};
+  let prev=record(nodes[0],0),outcome='complete';rows.push(prev);
+  for(let i=1;i<nodes.length;i++){
+    const a=nodes[i-1],b=nodes[i];
+    const ev=u=>{const q=blendPoint(a,b,u),e=E0-g*q.y;return{q,e,v:Math.sqrt(Math.max(0,2*e)),n:nRaw(Math.sqrt(Math.max(0,2*e)),q)}};
+    let z=ev(1);const fail=z=>z.q.section==='loop'&&z.n<-1e-8?'air':z.e<0?'stall':null;let why=fail(z);
+    if(why){let lo=0,hi=1;for(let j=0;j<32;j++){const mid=(lo+hi)/2;if(fail(ev(mid)))hi=mid;else lo=mid}z=ev(lo);why=fail(ev(hi))}
+    const dt=2*(z.q.s-a.s)/Math.max(1e-9,prev.v+z.v),row=record(z.q,prev.t+dt);rows.push(row);prev=row;
+    if(why){outcome=why;break}
+  }
+  if(outcome==='air'){
+    const q=prev,vx=q.v*Math.cos(q.th),vy=q.v*Math.sin(q.th),dur=(vy+Math.sqrt(Math.max(0,vy*vy+2*g*q.y)))/g,n=Math.max(1,Math.ceil(dur/.012));
+    for(let i=1;i<=n;i++){const dt=dur*i/n,vY=vy-g*dt;rows.push(record({x:q.x+vx*dt,y:Math.max(0,q.y+vy*dt-.5*g*dt*dt),th:Math.atan2(vY,vx),rho:Infinity,s:q.s,section:'air'},q.t+dt,'air',{v:Math.hypot(vx,vY)}))}
+  }
+  if(outcome==='stall'){ // roll back down to the bottom for a natural-looking ending
+    const back=rows.slice().reverse(),tEnd=prev.t;back.slice(1).forEach(q=>{if(q.section==='loop'||q.section==='entry')rows.push({...q,t:tEnd+(tEnd-q.t),phase:'back'})});
+  }
+  return{rows,end:rows.at(-1),outcome,E0};
+}
+function atTime(m,time){
+  const a=m.rows;if(time<=0)return a[0];if(time>=m.end.t)return m.end;
+  let lo=0,hi=a.length-1;while(hi-lo>1){const k=(lo+hi)>>1;if(a[k].t<=time)lo=k;else hi=k}
+  const u=(time-a[lo].t)/(a[hi].t-a[lo].t||1),b=a[lo],c=a[hi],q={...b,t:time};
+  for(const k of ['x','y','th','v','pe','ke'])q[k]=lerp(b[k],c[k],u);return q;
+}
+
+const S={m:1,h:1,r:R0,arrows:true,last:null,track:null,model:null,poly:'',view:null,pos:null,passedB:false};
+let RIDE=null,lastKey='';
+const setupNow=()=>({m:rd(+$('m').value),h:rd(+$('h').value),r:rd(+$('r').value)});
+const findLast=()=>{const su=setupNow();return ST?[...ST.trials].reverse().find(t=>t.kind!=='min'&&sameV(t,su))||null:null};
+function buildRide(h,r){const p={h:h/r,r,shape:'circle',obj:'block',mass:S.m,mu:0,g};const T=makeTrack(p);return{T,M:simulate(p,T)}}
+function readSliders(){
+  const su=setupNow();S.m=su.m;S.h=su.h;S.r=su.r;S.arrows=$('arr').checked;
+  $('om').textContent=fmt(su.m,1)+' kg';$('oh').textContent=fmt(su.h,2)+' m';$('or').textContent=fmt(su.r,2)+' m';
+  const key=su.m+'|'+su.h+'|'+su.r;
+  if(key!==lastKey){
+    lastKey=key;
+    if(RIDE){RIDE=null;msg('Ride stopped because the setup changed. Run it again.');log('ride-cancel','setup changed')}
+    const b=buildRide(su.h,su.r);S.track=b.T;S.model=b.M;S.poly='';S.pos=S.model.rows[0];S.passedB=false;S.last=findLast();
+  }
+  ST.setup=su;trialButtons();saveST();
+}
+['m','h','r','arr'].forEach(id=>$(id).addEventListener('input',readSliders));
+['m','h','r'].forEach(id=>$(id).addEventListener('change',()=>log('set',`m=${$('m').value} kg, h=${$('h').value} m, r=${$('r').value} m`)));
+
+function inLoopMode(){return PAPER&&ACTS.length&&currentAct()&&currentAct().id===3}
+function readouts(){
+  let cells,s,math;
+  const tr=S.last,su=setupNow(),ttl=t=>`<div class="ttl">${t} · <a href="#keyq" style="text-transform:none;letter-spacing:0">what the letters mean</a></div>`;
+  if(inLoopMode()){
+    cells=[['o',tr?(tr.ok?'Completed ✓':tr.out==='stall'?'Stalled':'Fell off'):'?','loop result',tr?1:2],['r',fmt(su.r,2)+' m','loop radius r'],['h',fmt(su.h,2)+' m','start height h'],
+      ['2r',fmt(2*su.r,2)+' m','height of the loop top (2r)'],['hr','✎','h ÷ r: calculate it',2],['m',fmt(su.m,1)+' kg','mass m']];
+    math=ttl('The math, on your worksheet')+'<div>When you find the lowest height that completes the loop: h ÷ r = ?</div>';
+  }else if(PAPER){
+    cells=[['v',tr?fmt(tr.v,2)+' m/s':'?','speed at the bottom (gate B)',tr?1:2],['m',fmt(su.m,1)+' kg','mass m'],['h',fmt(su.h,2)+' m','start height h'],
+      ['r',fmt(su.r,2)+' m','loop radius r'],['PE','✎','PE = mgh at the start: calculate it',2],['KE','✎','KE = ½mv² at the bottom: calculate it',2]];
+    math=ttl('The math, on your worksheet')+(tr?`<div>PE = mgh = (${fmt(tr.m,1)} kg)(9.8 m/s²)(${fmt(tr.h,2)} m) = ?</div><div>KE = ½mv² = ½(${fmt(tr.m,1)} kg)(${fmt(tr.v,2)} m/s)² = ?</div><div>v² = (${fmt(tr.v,2)} m/s)² = ?</div>`:'<div>Run the ride, then work out PE, KE and v² on your worksheet.</div>');
+  }else if(tr){
+    const PE=tr.m*g*tr.h,KE=.5*tr.m*tr.v*tr.v;
+    cells=[['v',fmt(tr.v,2)+' m/s','speed at the bottom',1],['m',fmt(tr.m,1)+' kg','mass m'],['h',fmt(tr.h,2)+' m','start height h'],['r',fmt(tr.r,2)+' m','loop radius r'],['PE',fmt(PE,2)+' J','PE = mgh at the start',1],['KE',fmt(KE,2)+' J','KE = ½mv² at the bottom',1]];
+    math=ttl('The math, live')+`<div>PE = mgh = (${fmt(tr.m,1)} kg)(9.8 m/s²)(${fmt(tr.h,2)} m) = <b>${fmt(PE,2)} J</b></div><div>KE = ½mv² = ½(${fmt(tr.m,1)} kg)(${fmt(tr.v,2)} m/s)² = <b>${fmt(KE,2)} J</b></div><div>v² = <b>${fmt(tr.v*tr.v,2)} m²/s²</b> · h ÷ r = <b>${fmt(tr.h/tr.r,2)}</b></div>`;
+  }else{
+    cells=[['v','?','speed at the bottom',2],['m',fmt(su.m,1)+' kg','mass m'],['h',fmt(su.h,2)+' m','start height h'],['r',fmt(su.r,2)+' m','loop radius r'],['PE',fmt(su.m*g*su.h,2)+' J','PE = mgh at the start'],['KE','?','KE at the bottom',2]];
+    math=ttl('The math, live')+'<div>Run the ride and the numbers fill in here.</div>';
+  }
+  if(RIDE)s=S.passedB?'Ride running… the car has passed the speed gate.':'Ride running…';
+  else if(tr)s=`Measured: ${resText(tr)} (ride #${tr.id}).`+(tr.rec?(PAPER?' Recorded.':' It\u2019s in your table.'):(inLoopMode()?'':' Click Record trial to keep it.'));
+  else s=`The car waits at the top of the ramp, ${fmt(su.h,2)} m up. Click Run ride to let it go.`;
+  $('read').innerHTML=cells.map(c=>`<div class="${c[3]===1?'hi':c[3]===2?'q':''}"><b>${c[1]}</b><span>${c[2]}</span></div>`).join('');
+  $('status').textContent=s;$('math').innerHTML=math;
+}
+
+const svg=$('app'),fig=$('fig');let FW=700,FH=460;
+new ResizeObserver(()=>{FW=fig.clientWidth;FH=fig.clientHeight;S.poly=''}).observe(fig);
+function arrow(x1,y1,x2,y2,col,lab){
+  const a=Math.atan2(y2-y1,x2-x1),k=8;
+  return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="2.4"/><path d="M${x2},${y2} L${x2-k*Math.cos(a-.4)},${y2-k*Math.sin(a-.4)} L${x2-k*Math.cos(a+.4)},${y2-k*Math.sin(a+.4)}Z" fill="${col}"/>`+(lab?`<text x="${x2+6}" y="${y2+(y2>y1?14:-4)}" font-size="13" font-weight="600" fill="${col}">${lab}</text>`:'');
+}
+function draw(){
+  if(FW<60||FH<60||!S.track)return;
+  const W=FW,Hh=FH,T=S.track,barW=W<480?54:80,ground=Hh-34,left=W<480?34:52,right=W-barW-18;
+  let xmin=T.xmin,xmax=T.xmax,ymax=Math.max(T.ymax,0.5);
+  for(const q of S.model.rows){xmin=Math.min(xmin,q.x);xmax=Math.max(xmax,q.x)}
+  const sc=Math.min((right-left)/(xmax-xmin||1),(ground-40)/ymax),ox=left-xmin*sc+((right-left)-(xmax-xmin)*sc)/2;
+  const X=x=>ox+x*sc,Y=y=>ground-y*sc;
+  const pts=T.nodes.map(q=>({x:X(q.x),y:Y(q.y)}));
+  const pointString=pts.map(q=>`${q.x.toFixed(1)},${q.y.toFixed(1)}`).join(' ');
+  if(!S.poly)S.poly=pointString;
+  const A0=T.nodes[0],Bn=T.nodes[T.loopStart],Cn=T.nodes[T.top];
+  const cx=X(Bn.x),cy=Y(S.r),loopTop=Y(Cn.y);
+  // Scenic background and steel trestle structure sit behind the working track.
+  let o=`<defs>
+    <linearGradient id="coastSky" x2="0" y2="1"><stop stop-color="#bce9f1"/><stop offset="1" stop-color="#f0f7f3"/></linearGradient>
+    <linearGradient id="coastSteel" x2="0" y2="1"><stop stop-color="#aebdc4"/><stop offset=".48" stop-color="#607783"/><stop offset="1" stop-color="#344b58"/></linearGradient>
+    <linearGradient id="coastCar" x2="0" y2="1"><stop stop-color="#ff7a72"/><stop offset="1" stop-color="#b7192b"/></linearGradient>
+    <filter id="coastShadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2"/></filter>
+  </defs>
+  <rect width="${W}" height="${Hh}" fill="url(#coastSky)"/>
+  <path d="M0 ${ground-68} Q${W*.18} ${ground-91} ${W*.34} ${ground-65} T${W*.7} ${ground-72} T${W} ${ground-62} L${W} ${ground} L0 ${ground}Z" fill="#b9d9aa"/>
+  <path d="M0 ${ground-25} Q${W*.25} ${ground-38} ${W*.52} ${ground-24} T${W} ${ground-30} L${W} ${Hh} L0 ${Hh}Z" fill="#91bd83"/>
+  <g fill="#fff" opacity=".78"><path d="M${W*.12} 37c-8-12 5-22 17-15 8-15 31-9 31 5 17-3 20 17 3 19h-43c-11 0-15-4-8-9Z"/><path d="M${W*.66} 29c-5-8 4-15 12-10 6-10 21-6 21 4 12-2 14 12 2 14h-29c-8 0-11-3-6-8Z"/></g>
+  <path d="M0 ${ground}H${W}" stroke="#668d64" stroke-width="3"/>
+  <path d="M0 ${ground+8}H${W}" stroke="#6d9a6b" stroke-width="2" opacity=".65"/>`;
+  // Support towers along the approach ramp, with cross-bracing.
+  const supports=[];
+  const rampEnd=cx-S.r*sc*.78;
+  for(let i=4;i<T.nodes.length;i+=Math.max(8,Math.floor(T.nodes.length/28))){
+    const q=T.nodes[i],px=X(q.x),py=Y(q.y);
+    if(px>rampEnd||py>ground-18||py<18)continue;
+    supports.push({x:px,y:py});
+  }
+  supports.forEach((q,i)=>{
+    const foot=ground-2,half=5+(i%2)*1.5;
+    o+=`<g stroke="#6e8992" stroke-width="2" fill="none" opacity=".78">
+      <path d="M${q.x-half} ${foot}L${q.x-half} ${q.y+5} M${q.x+half} ${foot}L${q.x+half} ${q.y+5}"/>
+      <path d="M${q.x-half} ${foot-2}L${q.x+half} ${q.y+5} M${q.x+half} ${foot-2}L${q.x-half} ${q.y+5}"/>
+      <path d="M${q.x-half-5} ${foot}H${q.x+half+5}" stroke-width="3"/>
+      <path d="M${q.x-half} ${q.y+12}H${q.x+half}" stroke="#a5b7bd" stroke-width="2"/>
+    </g>`;
+  });
+  // Loop's open lattice support frame.
+  const frameLeft=cx-S.r*sc*.82,frameRight=cx+S.r*sc*.82,frameTop=loopTop+10;
+  o+=`<g fill="none" stroke="#78929a" stroke-width="2" opacity=".72">
+    <path d="M${frameLeft} ${ground-2}V${frameTop+28}L${cx} ${ground-2}L${frameRight} ${frameTop+28}V${ground-2}"/>
+    <path d="M${frameLeft} ${ground-2}L${cx} ${frameTop+28}L${frameRight} ${ground-2}"/>
+    <path d="M${frameLeft} ${frameTop+28}L${frameRight} ${ground-2}M${frameRight} ${frameTop+28}L${frameLeft} ${ground-2}"/>
+    <path d="M${frameLeft-8} ${ground-2}H${frameRight+8}" stroke-width="4"/>
+  </g>`;
+  // Track bed, twin steel rails, and regularly spaced cross ties.
+  o+=`<polyline points="${pointString}" fill="none" stroke="#344d59" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" opacity=".2" transform="translate(0 2)"/>`;
+  const ties=[];
+  for(let i=3;i<pts.length-3;i+=Math.max(3,Math.floor(pts.length/95))){
+    const a=pts[i-1],b=pts[i+1],q=pts[i],dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;
+    ties.push(`<line x1="${(q.x-nx*7).toFixed(1)}" y1="${(q.y-ny*7).toFixed(1)}" x2="${(q.x+nx*7).toFixed(1)}" y2="${(q.y+ny*7).toFixed(1)}"/>`);
+  }
+  o+=`<g stroke="#536b76" stroke-width="2.1" opacity=".95">${ties.join('')}</g>
+  <polyline points="${pointString}" fill="none" stroke="#344d59" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+  <polyline points="${pointString}" fill="none" stroke="url(#coastSteel)" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <polyline points="${pointString}" fill="none" stroke="#dce7e9" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" opacity=".95"/>`;
+  // Start-height marker and radius guides retain their original measurements.
+  const hx=Math.max(10,X(A0.x)-18);
+  o+=`<line x1="${hx}" x2="${hx}" y1="${Y(A0.y)}" y2="${ground}" stroke="var(--pru)" stroke-dasharray="4 3"/><line x1="${hx-5}" x2="${hx+5}" y1="${Y(A0.y)}" y2="${Y(A0.y)}" stroke="var(--pru)" stroke-width="2"/><text x="${hx-4}" y="${(Y(A0.y)+ground)/2}" font-size="13" text-anchor="end" fill="var(--pru)">h</text>`;
+  o+=`<line x1="${cx}" y1="${cy}" x2="${X(Bn.x)}" y2="${Y(0)}" stroke="var(--mute)" stroke-dasharray="3 3"/><circle cx="${cx}" cy="${cy}" r="2.5" fill="var(--mute)"/><text x="${cx+5}" y="${(cy+Y(0))/2+4}" font-size="12" fill="var(--mute)">r</text>`;
+  o+=`<line x1="${X(Cn.x)-30}" x2="${X(Cn.x)+30}" y1="${Y(Cn.y)}" y2="${Y(Cn.y)}" stroke="var(--mute)" stroke-dasharray="2 3"/><text x="${X(Cn.x)+34}" y="${Y(Cn.y)+4}" font-size="12" fill="var(--mute)">top (2r)</text>`;
+  // Speed gate at B.
+  o+=`<g><rect x="${X(Bn.x)-5}" y="${Y(0)-25}" width="10" height="25" rx="2" fill="#d94a50" stroke="#8d2830" stroke-width="1.5"/><path d="M${X(Bn.x)-9} ${Y(0)-25}H${X(Bn.x)+9}" stroke="#8d2830" stroke-width="3"/><text x="${X(Bn.x)}" y="${Y(0)+16}" font-size="12" text-anchor="middle" fill="var(--car)">speed gate</text></g>`;
+  // Car body, seat, chassis, and four visible wheels follow the original model position.
+  const q=S.pos||S.model.rows[0],sz=12+Math.cbrt(S.m)*5,px=X(q.x),py=Y(q.y),ang=-q.th*180/Math.PI;
+  o+=`<g transform="translate(${px},${py}) rotate(${ang})">
+    <ellipse cx="0" cy="${sz*.45}" rx="${sz*1.18}" ry="${sz*.42}" fill="#263b45" opacity=".22" filter="url(#coastShadow)"/>
+    <rect x="${-sz*1.25}" y="${-sz*.76}" width="${sz*2.5}" height="${sz*.82}" rx="${sz*.28}" fill="url(#coastCar)" stroke="#75202a" stroke-width="1.5"/>
+    <path d="M${-sz*.8} ${-sz*.72}Q${-sz*.55} ${-sz*1.55} ${sz*.25} ${-sz*1.38}Q${sz*.8} ${-sz*1.28} ${sz*.9} ${-sz*.72}Z" fill="#f6f8f8" stroke="#6f8790" stroke-width="1.4"/>
+    <path d="M${-sz*.45} ${-sz*1.1}L${sz*.25} ${-sz*1.1}" stroke="#9eb4bc" stroke-width="1.2"/>
+    <path d="M${-sz*.95} ${-sz*.04}H${sz*.95}" stroke="#ffd7d3" stroke-width="1.5" opacity=".7"/>
+    <g fill="#263a44" stroke="#d8e2e5" stroke-width="1.2"><circle cx="${-sz*.78}" cy="${sz*.12}" r="${sz*.25}"/><circle cx="${sz*.78}" cy="${sz*.12}" r="${sz*.25}"/></g>
+    <g fill="#dce6e9"><circle cx="${-sz*.78}" cy="${sz*.12}" r="${sz*.08}"/><circle cx="${sz*.78}" cy="${sz*.12}" r="${sz*.08}"/></g>
+  </g>`;
+  if(S.arrows&&RIDE&&q.v>.1&&q.phase!=='back'){const n=Math.min(60,8+q.v*7);o+=arrow(px,py-sz*.6,px+n*Math.cos(q.th),py-sz*.6-n*Math.sin(q.th),'var(--pru)','v')}
+  if(q.phase==='air')o+=`<text x="${px+14}" y="${py-14}" font-size="13" font-weight="600" fill="var(--car)">off the track!</text>`;
+  // Energy bars remain unchanged in meaning and update behavior.
+  const E0=g*S.h,pe=Math.max(0,q.pe/E0),ke=Math.max(0,q.ke/E0),bx=W-barW-6,bh=Math.min(160,Hh*0.42),by=18;
+  o+=`<rect x="${bx}" y="${by-4}" width="${barW}" height="${bh+38}" rx="6" fill="var(--panel)" stroke="var(--line)"/><text x="${bx+barW/2}" y="${by+9}" font-size="11" text-anchor="middle" fill="var(--mute)">energy</text>`;
+  const bw=(barW-18)/2;[[pe,'PE','var(--car)'],[ke,'KE','var(--pru)']].forEach(([f,l,c],i)=>{const x=bx+6+i*(bw+6),top=by+14;
+    o+=`<rect x="${x}" y="${top}" width="${bw}" height="${bh-14}" fill="var(--tint)"/><rect x="${x}" y="${top+(bh-14)*(1-Math.min(1,f))}" width="${bw}" height="${(bh-14)*Math.min(1,f)}" fill="${c}"/><text x="${x+bw/2}" y="${top+bh}" font-size="12" text-anchor="middle" font-weight="600">${l}</text>`;
+    if(!PAPER)o+=`<text x="${x+bw/2}" y="${top+bh+13}" font-size="10" text-anchor="middle" fill="var(--mute)">${Math.round(f*100)}%</text>`});
+  if(RIDE)o+=`<text x="12" y="22" font-size="15" fill="var(--car)" font-weight="600">ride running…</text>`;
+  else if(S.last)o+=`<text x="12" y="22" font-size="15">${PAPER&&!inLoopMode()?'v at gate: '+fmt(S.last.v,2)+' m/s':S.last.ok?'✓ loop completed':S.last.out==='stall'?'✗ stalled':'✗ fell off'}</text>`;
+  svg.innerHTML=o;
+}
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(0.05,(now-last)/1000);last=now;
+  if(RIDE){RIDE.t+=dt;S.pos=atTime(RIDE.M,RIDE.t);if(!S.passedB&&S.pos.x>=S.track.nodes[S.track.loopStart].x)S.passedB=true;if(RIDE.t>=RIDE.M.end.t)finishRide(false)}
+  draw();if(Math.floor(now/150)!==Math.floor((now-dt*1000)/150))readouts();requestAnimationFrame(loop);
+}
+
+/* ---------- trials ---------- */
+function msg(s,ws){$('msg').textContent=s||'';$('msg').classList.toggle('wsmsg',!!ws)}
+function trialButtons(){
+  $('skip').hidden=!RIDE;$('run').disabled=!!RIDE;
+  const auto=inLoopMode();$('rec').hidden=auto;
+  $('rec').disabled=!(S.last&&!S.last.rec)||!!RIDE;
+  $('rec').textContent=S.last&&S.last.rec?'Recorded ✓':'Record trial';
+}
+const actName=ids=>ids.length===1?`Activity ${ids[0]}`:'Activities '+ids.join(' and ');
+$('run').onclick=()=>{
+  if(!ST.student||RIDE)return;
+  const su=setupNow();
+  if(PAPER){const why=paperBlocked(su);if(why){msg(why,true);log('blocked',why);return}}
+  const ok=loopOK(su.h,su.r),b=buildRide(ok?su.h*1.002:su.h,su.r);   // a hair above the exact minimum so the animation agrees
+  RIDE={...su,M:b.M,t:0};S.model=b.M;S.pos=b.M.rows[0];S.passedB=false;S.last=null;
+  msg('Ride running…');log('ride-start',`m=${su.m} kg, h=${su.h} m, r=${su.r} m`);trialButtons();readouts();
+};
+$('skip').onclick=()=>{if(RIDE)finishRide(true)};
+function finishRide(skipped){
+  const R=RIDE;RIDE=null;S.pos=R.M.end;S.passedB=true;
+  const tr={id:ST.trials.length+1,at:Date.now(),kind:'ride',m:R.m,h:R.h,r:R.r,v:measureV(ST.A,R.m,R.h,R.r),ok:loopOK(R.h,R.r),out:outcomeOf(R.h,R.r),rec:false,cleared:false,skipped:!!skipped};
+  tr.acts=ACTS.filter(a=>a.match(tr)).map(a=>a.id);
+  ST.trials.push(tr);S.last=tr;
+  log('run',`#${tr.id}: m=${tr.m} kg, h=${tr.h} m, r=${tr.r} m → ${resText(tr)}`+(skipped?' (skipped to end)':''));
+  if(inLoopMode()){tr.rec=true;tr.recAt=tr.at;ST.rows.push({src:'sim',tid:tr.id,kind:'ride',m:tr.m,h:tr.h,r:tr.r,v:tr.v,ok:tr.ok,out:tr.out});syncMinRows();paperRecordMsg(tr);renderTable()}
+  else if(PAPER)msg(`Ride #${tr.id}: speed at the bottom ${fmt(tr.v,2)} m/s; the car ${outText[tr.out]}. Click Record trial — then the sim tells you where to write it on your worksheet.`);
+  else{syncMinRows();msg(`Ride #${tr.id}: ${resText(tr)}. `+(tr.acts.includes(3)?loopHint(tr)+' ':'')+'Click Record trial to add it to your table.')}
+  trialButtons();updateAll();readouts();
+}
+function loopHint(tr){
+  const f=minFound(ST.trials,tr.r);
+  if(f)return `Lowest height for r = ${fmt(tr.r,2)} m found: ${fmt(f.h,2)} m.`;
+  return tr.ok?`Completed at h = ${fmt(tr.h,2)} m. Try 0.05 m lower to see if it still makes it.`:`Didn\u2019t make it at h = ${fmt(tr.h,2)} m. Try 0.05 m higher.`;
+}
+function syncMinRows(){
+  const radii=[...new Set(ST.trials.map(t=>t.r))];
+  radii.forEach(r=>{const f=minFound(ST.trials,r);if(f&&!ST.rows.some(x=>x.kind==='min'&&x.r===r)){ST.rows.push({src:'min',kind:'min',r,h:f.h});log('found',`lowest height for r=${r} m: ${f.h} m`)}});
+}
+$('rec').onclick=()=>{
+  const tr=S.last;if(!tr||tr.rec||RIDE)return;
+  tr.rec=true;tr.recAt=Date.now();
+  ST.rows.push({src:'sim',tid:tr.id,kind:'ride',m:tr.m,h:tr.h,r:tr.r,v:tr.v,ok:tr.ok,out:tr.out});
+  log('record',`#${tr.id}`);
+  if(PAPER)paperRecordMsg(tr);
+  else if(tr.acts.length){const a=ACTS.find(q=>q.match(tr)&&q.kind==='v')||ACTS.find(q=>q.match(tr)),p=progress(a,ST.trials,ST.preds,ST.checks);
+    msg(`Recorded ride #${tr.id}. Activity ${a.id}: ${Math.min(p.vals.length,a.need)} of ${a.need} values for the graph`+(p.complete?' — complete ✓':'')+'.')}
+  else msg(`Recorded ride #${tr.id}, but it isn\u2019t part of any activity.`);
+  renderTable();trialButtons();updateAll();
+};
+
+/* ---------- paper mode: the sim runs the trials, the worksheet holds the thinking ---------- */
+const PAPER=TEACHER.MODE==='paper';
+const WS=k=>!!(ST.ws&&ST.ws[k]);
+function paperProg(a){
+  const unl=(ST.wsUnlock&&ST.wsUnlock[a.id])||0,T=testsOf(a,ST.trials,true),need=a.need-2;
+  let extra=[];
+  if(a.kind==='loop')extra=T.found.filter(f=>f.r!==a.t1.r&&f.r!==a.t2.r&&f.at>=unl).sort((x,y)=>x.at-y.at);
+  else{const used=[a.t1[a.vary],a.t2[a.vary]];T.pool.filter(t=>(t.recAt||t.at)>=unl).sort((x,y)=>(x.recAt||x.at)-(y.recAt||y.at)).forEach(t=>{if(!used.includes(t[a.vary])&&!extra.some(x=>x[a.vary]===t[a.vary]))extra.push(t)})}
+  const steps=[WS('p'+a.id),!!T.r1,!!T.r2,WS('c'+a.id),extra.length>=need,WS('e'+a.id)];
+  return{r1:T.r1,r2:T.r2,extra,need,steps,done:steps.filter(Boolean).length,total:steps.length,complete:steps.every(Boolean)};
+}
+const actLocked=i=>i>0&&!paperProg(ACTS[i-1]).complete;
+function currentAct(){return ACTS.find(a=>!paperProg(a).complete)||null}
+function rowFor(a,tr){
+  const p=paperProg(a);
+  if(a.kind==='loop'){
+    if(tr.r===a.t1.r)return p.r1?{row:1,found:p.r1}:null;if(tr.r===a.t2.r)return p.r2?{row:2,found:p.r2}:null;
+    const i=p.extra.findIndex(x=>x.r===tr.r);return i<0?null:{row:3+i,found:p.extra[i]};
+  }
+  if(sameV(tr,a.t1))return{row:1};if(sameV(tr,a.t2))return{row:2};
+  const i=p.extra.findIndex(x=>x[a.vary]===tr[a.vary]);
+  if(i<0)return null;return{row:3+i,dup:p.extra[i].id!==tr.id};
+}
+function buildPaperActs(){
+  $('actList').innerHTML=ACTS.map(a=>`<article class="act" id="act${a.id}">
+      <header><h3>Activity ${a.id} · ${a.title}</h3><div class="hdr-r"><span class="sub" id="lk${a.id}"></span><span class="badge" id="badge${a.id}"></span><button class="btn pri" data-setup="${a.id}" id="su${a.id}">Set up Activity ${a.id}</button></div></header>
+      <p style="margin:0">${a.goal}</p>
+      <ol class="wsteps" id="ws${a.id}"></ol>
+    </article>`).join('');
+}
+function updatePaper(){
+  ST.ws=ST.ws||{};ST.wsUnlock=ST.wsUnlock||{};
+  ACTS.forEach((a,i)=>{
+    const locked=actLocked(i),p=paperProg(a),dq=[2*a.id-1,2*a.id];
+    if(!locked&&i>0&&!ST.wsUnlock[a.id]){ST.wsUnlock[a.id]=Date.now();log('unlock',`Activity ${a.id}`)}
+    $('act'+a.id).classList.toggle('done',p.complete);$('act'+a.id).classList.toggle('lockedc',locked);
+    $('badge'+a.id).textContent=locked?'Locked':p.complete?'Complete ✓':`${p.done}/${p.total}`;
+    $('su'+a.id).disabled=locked;$('lk'+a.id).textContent=locked?`Finish Activity ${a.id-1} to unlock.`:'';
+    const W='<span class="wtag">✎ Worksheet</span>',Sm='<span class="stag">Sim</span>';
+    const items=[
+      [`${W} <b>Predict:</b> circle your prediction for Activity ${a.id} and write your reason, <i>before</i> you run any rides.`,`p${a.id}`,'I wrote my prediction'],
+      [`${Sm} ${a.s1}`],
+      [`${Sm} ${a.s2}`],
+      [`${W} <b>Check your prediction:</b> data question ${dq[0]}, Yes / Partly / No, and your evidence.`,`c${a.id}`,'Done'],
+      [`${Sm} ${a.s3} <span class="sub">${p.extra.length} of ${p.need} done</span>`],
+      [`${W} <b>Explain:</b> work out ${a.calc} in every row of your table, then data question ${dq[1]} (use <b>Graph your trials</b>) and Reflection ${a.id}.`,`e${a.id}`,'Done']
+    ];
+    const cur=locked?-1:p.steps.findIndex(x=>!x);
+    $('ws'+a.id).innerHTML=items.map(([html,key,label],k)=>{
+      const ok=p.steps[k],canBtn=key&&!ok&&!locked&&p.steps.slice(0,k).every(Boolean);
+      return `<li class="${ok?'ok':k===cur?'cur':''}">${html}${key?(ok?' <span class="sub">✓ done</span>':` <button class="btn sm" data-ws="${key}"${canBtn?'':' disabled'}>${label}</button>`):''}</li>`}).join('');
+  });
+  const ad=ACTS.filter(a=>paperProg(a).complete).length;$('barProg').textContent=`Activities ${ad}/${ACTS.length}`;
+  if(ad===ACTS.length&&!WS('allDone')){ST.ws.allDone=Date.now();log('unlock','all activities complete');msg('All three activities are complete. Finish the Check your understanding questions on your worksheet and hand it in.',true)}
+  trialButtons();
+}
+function paperBlocked(su){
+  for(let i=0;i<ACTS.length;i++){const a=ACTS[i];if(!actLocked(i))continue;
+    const hit=a.kind==='loop'?(su.r===a.t1.r||su.r===a.t2.r):(sameV(su,a.t1)||sameV(su,a.t2));
+    if(hit)return `That\u2019s a test ride for Activity ${a.id}, which unlocks after Activity ${a.id-1}.`}
+  const cur=currentAct();
+  if(cur&&cur.match({...su,kind:'ride'})&&!WS('p'+cur.id))return `Before running any Activity ${cur.id} rides, write your prediction on your worksheet, then click \u201cI wrote my prediction\u201d in Activity ${cur.id}.`;
+  return '';
+}
+function paperRecordMsg(tr){
+  const a=currentAct()||ACTS[ACTS.length-1];
+  if(a.kind==='loop'){
+    const r=rowFor(a,tr);
+    if(r&&r.found&&r.found.h===tr.h||r&&r.found&&rd(r.found.h-HSTEP)===tr.h&&!tr.ok){
+      msg(`\u270e Found it! Write this on your worksheet \u2014 Activity 3 table, row ${r.row}: r = ${fmt(tr.r,2)} m, lowest height h = ${fmt(r.found.h,2)} m. Then work out h \u00f7 r.`,true);return}
+    if(r){msg(`You already found the lowest height for r = ${fmt(tr.r,2)} m (row ${r.row}: ${fmt(r.found.h,2)} m). Try a different loop size.`);return}
+    msg((tr.ok?`\u2713 The car completed the loop from h = ${fmt(tr.h,2)} m. Try 0.05 m lower to see if it still makes it.`:`\u2717 The car ${outText[tr.out]} from h = ${fmt(tr.h,2)} m. Try 0.05 m higher.`)+' (Every ride is saved; you don\u2019t need to write these down.)');return;
+  }
+  const r=a.match(tr)?rowFor(a,tr):null;
+  if(!r){msg(`Recorded ride #${tr.id}. It isn\u2019t needed for Activity ${a.id}, so you don\u2019t have to write it down.`);return}
+  if(r.dup){msg(`You already recorded ${a.varyName} = ${a.fmtVal(tr[a.vary])} (row ${r.row}). Pick a different value.`);return}
+  msg(`\u270e Write this on your worksheet \u2014 Activity ${a.id} table, row ${r.row}: m = ${fmt(tr.m,1)} kg, h = ${fmt(tr.h,2)} m, v = ${fmt(tr.v,2)} m/s. Then work out ${a.calc} in that row.`,true);
+}
+
+/* ---------- activities UI ---------- */
+function buildActs(){
+  const A=ST.A;ACTS=makeActs(A);
+  if(PAPER){$('mine').innerHTML=`<span class="wsc">Worksheet code <b>${wsCode(A)}</b></span><span><b>Your values</b></span><span>Activity 1: m = ${fmt(A.m1,1)} kg, h = ${fmt(A.h1,2)} m</span><span>Activity 2: m = ${fmt(A.m2,1)} kg, h = ${fmt(A.h2,2)} m</span><span>Activity 3: r = ${fmt(A.r3,2)} m</span><span>loop for Activities 1–2: r = ${fmt(R0,2)} m</span>`;buildPaperActs();return}
+  $('mine').innerHTML=`<span class="wsc">Worksheet code <b>${wsCode(A)}</b></span><span><b>Your values</b></span><span>Activity 1: m = ${fmt(A.m1,1)} kg, h = ${fmt(A.h1,2)} m</span><span>Activity 2: m = ${fmt(A.m2,1)} kg, h = ${fmt(A.h2,2)} m</span><span>Activity 3: r = ${fmt(A.r3,2)} m</span><span>loop for Activities 1–2: r = ${fmt(R0,2)} m</span>`;
+  const DQ=makeDQ(A),dqHTML=q=>`<label class="dq"><span>${q.id.slice(1)}. ${q.text}</span>${q.hint?`<span class="sub">How to find it: ${q.hint}</span>`:''}<span class="in"><input inputmode="decimal" data-dq="${q.id}" autocomplete="off"> ${q.unit}</span></label>`;
+  $('actList').innerHTML=ACTS.map(a=>{
+    const dqs=DQ.filter(q=>q.act===a.id),rq=dqs.find(q=>q.kind==='ratio'),other=dqs.filter(q=>q!==rq),rf=REFL.find(r=>r.act===a.id);
+    return `<article class="act" id="act${a.id}">
+      <header><h3>Activity ${a.id} · ${a.title}</h3><div class="hdr-r"><span class="badge" id="badge${a.id}"></span><button class="btn pri" data-setup="${a.id}">Set up Activity ${a.id}</button></div></header>
+      <p style="margin:0">${a.goal}</p>
+      <div class="cols"><div><ol>${a.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
+</div>
+        <div style="display:grid;gap:12px;align-content:start">
+        <fieldset id="pf${a.id}"><legend>1 · Predict</legend><div style="font-size:15px">${a.pred.q}</div>${a.pred.o.map((o,i)=>`<label><input type="radio" name="p${a.id}" value="${i}"> ${o}</label>`).join('')}
+          <label style="display:grid;gap:4px;margin-top:6px">Because… (your reason)<textarea data-reason="${a.id}" rows="2" maxlength="400"></textarea></label><span class="sub" id="plock${a.id}"></span></fieldset>
+        <div><div class="sub" style="margin-bottom:4px">Checklist</div><ul class="check" id="check${a.id}"></ul></div></div></div>
+      <fieldset class="ckbox" id="ck${a.id}"><legend>2 · Check your prediction</legend>
+        <div id="ckData${a.id}" style="font-size:15px"></div>
+        ${rq?dqHTML(rq):''}
+        <div style="font-size:15px;margin-top:6px">Did your data support your prediction?</div>
+        <div class="row">${['Yes','Partly','No'].map(v=>`<label style="margin:0"><input type="radio" name="c${a.id}" value="${v}"> ${v}</label>`).join('')}</div>
+        <label style="display:grid;gap:4px;margin-top:4px">Evidence: one sentence using your numbers<textarea data-ev="${a.id}" rows="2" maxlength="500"></textarea></label>
+      </fieldset>
+      ${other.length?`<div class="dqs"><div class="sub">3 · Explain with your graph</div>${other.map(dqHTML).join('')}</div>`:''}
+      ${rf?`<div class="refl" id="${rf.id}Wrap"><b>Reflection ${rf.id.slice(1)}</b><span>${rf.q}</span><span class="lockmsg" id="${rf.id}Lock"></span><textarea data-refl="${rf.id}" rows="5"></textarea><span class="sub" id="${rf.id}Stat"></span></div>`:''}
+    </article>`}).join('');
+  ACTS.forEach(a=>{
+    const p=ST.preds[a.id];if(p){if(p.v!=null){const r=document.querySelector(`input[name=p${a.id}][value="${p.v}"]`);if(r)r.checked=true}document.querySelector(`[data-reason="${a.id}"]`).value=p.reason||''}
+    const c=ST.checks[a.id];if(c){if(c.sup){const r=document.querySelector(`input[name=c${a.id}][value="${c.sup}"]`);if(r)r.checked=true}document.querySelector(`[data-ev="${a.id}"]`).value=c.ev||''}
+  });
+  document.querySelectorAll('[data-dq]').forEach(i=>i.value=ST.answers[i.dataset.dq]??'');
+  document.querySelectorAll('[data-refl]').forEach(t=>t.value=ST.refl[t.dataset.refl].text);
+  $('mcList').innerHTML=MCQ.map((q,i)=>`<fieldset><legend>${i+1}. ${q.q}</legend>${Object.entries(q.o).map(([k,v])=>`<label><input type="radio" name="${q.id}" value="${k}"${ST.mc[q.id]===k?' checked':''}> ${v}</label>`).join('')}</fieldset>`).join('');
+}
+$('actList').addEventListener('click',e=>{
+  const w=e.target.closest('[data-ws]');
+  if(w&&!w.disabled){ST.ws=ST.ws||{};ST.ws[w.dataset.ws]=Date.now();const k=w.dataset.ws,id=k.slice(1);
+    log('worksheet',`Activity ${id}: ${k[0]==='p'?'prediction written':k[0]==='c'?'prediction checked':'explain section done'}`);
+    if(k[0]==='p')msg(`Great — now run the Activity ${id} test trials. The sim will tell you which row to write each one in.`);
+    if(k[0]==='e'&&+id<ACTS.length)msg(`Activity ${id} complete. Activity ${+id+1} is unlocked below.`,true);
+    updateAll();return}
+  const b=e.target.closest('[data-setup]');if(!b||b.disabled)return;
+  const a=ACTS[+b.dataset.setup-1],v=a.base;
+  $('m').value=v.m;$('h').value=v.h;$('r').value=v.r;lastKey='';
+  readSliders();log('setup',`Activity ${a.id}`);presetForAct(a.id);
+  const what=a.kind==='loop'?`r = ${fmt(v.r,2)} m, starting at h = ${fmt(v.h,2)} m`:`m = ${fmt(v.m,1)} kg, h = ${fmt(v.h,2)} m, r = ${fmt(v.r,2)} m`;
+  msg(PAPER?`Set up for Activity ${a.id}: ${what}.`+(WS('p'+a.id)?' Now click Run ride.':' First write your prediction on your worksheet, then click \u201cI wrote my prediction\u201d.'):`Set up for Activity ${a.id}: ${what}. Make your prediction, then click Run ride.`,PAPER);
+  fig.scrollIntoView({behavior:'smooth',block:'start'});
+});
+const predBefore=a=>!testsOf(a,ST.trials,false).r2;
+function predObj(id){const a=ACTS[id-1];if(!ST.preds[id])ST.preds[id]={v:null,text:'',reason:'',at:null,beforeTrials:predBefore(a)};return ST.preds[id]}
+function checkObj(id){if(!ST.checks[id])ST.checks[id]={sup:'',ev:'',at:null};return ST.checks[id]}
+$('actList').addEventListener('change',e=>{
+  const t=e.target;
+  if(t.name&&/^p\d$/.test(t.name)){
+    const id=+t.name.slice(1),a=ACTS[id-1],p=predObj(id),before=predBefore(a);
+    if(p.v==null)p.beforeTrials=before;
+    p.v=+t.value;p.text=a.pred.o[+t.value];p.at=Date.now();
+    log('prediction',`Activity ${id}: ${p.text}`+(before?'':' (after running the test trial)'));updateAll();
+  }
+  if(t.name&&/^c\d$/.test(t.name)){const id=+t.name.slice(1),c=checkObj(id);c.sup=t.value;c.at=Date.now();log('prediction-check',`Activity ${id}: supported? ${t.value}`);updateAll()}
+  if(t.dataset.reason)log('prediction-reason',`Activity ${t.dataset.reason}: ${t.value}`);
+  if(t.dataset.ev)log('prediction-evidence',`Activity ${t.dataset.ev}: ${t.value}`);
+  if(t.dataset.dq){log('answer',`${t.dataset.dq} = ${t.value}`)}
+  if(t.dataset.refl){log('reflection-edit',`${t.dataset.refl}: ${t.value.length} chars`)}
+});
+$('actList').addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.reason){const p=predObj(+t.dataset.reason);p.reason=t.value;saveST();updateAll()}
+  if(t.dataset.ev){const c=checkObj(+t.dataset.ev);c.ev=t.value;c.at=Date.now();saveST();updateAll()}
+  if(t.dataset.dq){ST.answers[t.dataset.dq]=t.value;saveST();updateSummary()}
+  if(t.dataset.refl){const r=ST.refl[t.dataset.refl];if(!r.started){r.started=Date.now();log('reflection-start',t.dataset.refl)}r.text=t.value;r.edited=Date.now();saveST();reflStat(t.dataset.refl)}
+});
+document.addEventListener('paste',e=>{
+  const t=e.target,n=(e.clipboardData&&e.clipboardData.getData('text')||'').length;
+  if(!ST.student||!t||!t.dataset)return;
+  if(t.dataset.refl){ST.refl[t.dataset.refl].pasted+=n;log('paste',`${t.dataset.refl}: ${n} chars`)}
+  else if(t.dataset.dq)log('paste',`${t.dataset.dq}: ${n} chars`);
+  else if(t.dataset.reason)log('paste',`prediction reason ${t.dataset.reason}: ${n} chars`);
+  else if(t.dataset.ev)log('paste',`prediction evidence ${t.dataset.ev}: ${n} chars`);
+  else if(t.dataset.k)log('paste',`table: ${n} chars`);
+  else if(t.id==='eNote')log('paste',`early note: ${n} chars`);
+});
+function reflStat(id){const r=ST.refl[id],el=$(id+'Stat');if(el)el.textContent=r.text?`${r.text.trim().split(/\s+/).filter(Boolean).length} words`:''}
+$('mcList').addEventListener('change',e=>{const t=e.target;if(!ST.unlocked.mc)return;ST.mc[t.name]=t.value;log('mc',`${t.name} = ${t.value}`);updateSummary();saveST()});
+
+function updateAll(){
+  if(!ST.student)return;
+  if(PAPER){updatePaper();saveST();return}
+  const sc=scoreAll(ST.A,ST);
+  sc.acts.forEach(({a,p})=>{
+    $('badge'+a.id).textContent=p.complete?'Complete ✓':`${p.done}/${p.total}`;
+    $('act'+a.id).classList.toggle('done',p.complete);
+    const li=(ok,t)=>`<li class="${ok?'ok':''}">${t}</li>`;
+    $('check'+a.id).innerHTML=li(p.pred,'Prediction and reason written')+li(p.r1,a.t1Text)+li(p.r2,a.t2Text)+li(p.check,'Prediction checked against your data')
+      +li(p.n>=a.need,`${p.vals.length}/${a.need} different values for the graph${p.vals.length?` (${p.vals.map(v=>a.fmtVal(v)).join(', ')})`:''}`);
+    // prediction locks once the doubled trial has been recorded
+    const pr=ST.preds[a.id],locked=!!(p.r2&&pr&&pr.v!=null&&words(pr.reason)>=3);
+    $('pf'+a.id).querySelectorAll('input,textarea').forEach(i=>i.disabled=locked);
+    $('plock'+a.id).textContent=locked?'Locked — you\u2019ve tested this prediction. Check it below.':'';
+    const both=!!(p.r1&&p.r2),pd=pr&&pr.v!=null?`You predicted: <b>${esc(pr.text)}</b>${pr.reason?` — because ${esc(pr.reason)}`:''}`:'<span class="lockmsg">Make your prediction first.</span>';
+    $('ckData'+a.id).innerHTML=`<div>${pd}</div><div style="margin-top:4px">${both?`Your test: ${a.show(p.r1)} → <b>${resText(p.r1)}</b>; ${a.show(p.r2)} → <b>${resText(p.r2)}</b>.`:`<span class="lockmsg">Record both test trials (${a.show(a.t1)} and ${a.show(a.t2)}) to check your prediction.</span>`}</div>`;
+    $('ck'+a.id).querySelectorAll(`input[name=c${a.id}],textarea[data-ev]`).forEach(i=>i.disabled=!both);
+    $('ck'+a.id).classList.toggle('locked',!both);
+  });
+  const done=sc.acts.map(x=>x.p.complete);
+  [['r1',0,'Reflection 1'],['r2',1,'Reflection 2'],['r3',2,'Reflection 3']].forEach(([id,i,name])=>{if(done[i]&&!ST.unlocked[id]){ST.unlocked[id]=Date.now();log('unlock',name)}});
+  if(done.every(Boolean)&&!ST.unlocked.mc){ST.unlocked.mc=Date.now();log('unlock','Multiple choice')}
+  REFL.forEach(r=>{const open=!!ST.unlocked[r.id];$(r.id+'Wrap').classList.toggle('locked',!open);document.querySelector(`[data-refl=${r.id}]`).disabled=!open;$(r.id+'Lock').textContent=open?'':`Locked — finish Activity ${r.act} to unlock.`;reflStat(r.id)});
+  const mo=!!ST.unlocked.mc;$('mcList').classList.toggle('locked',!mo);$('mcList').querySelectorAll('input').forEach(i=>i.disabled=!mo);
+  $('mcLock').textContent=mo?'Choose the best answer for each question.':'Locked — finish all three activities to unlock these questions.';
+  updateSummary(sc);saveST();
+}
+function updateSummary(sc){
+  if(!ST.student)return;sc=sc||scoreAll(ST.A,ST);
+  const ad=sc.acts.filter(x=>x.p.complete).length,da=Object.values(ST.answers).filter(v=>String(v).trim()).length;
+  const rf=REFL.filter(r=>ST.refl[r.id].text.trim()).length,mc=MCQ.filter(q=>ST.mc[q.id]).length;
+  $('barProg').textContent=`Activities ${ad}/${sc.acts.length}`;
+  $('tiSummary').innerHTML=`<div>Activities complete: <b>${ad} of ${sc.acts.length}</b></div><div>Data questions answered: <b>${da} of ${sc.dq.length}</b></div><div>Reflections written: <b>${rf} of ${REFL.length}</b></div><div>Multiple choice answered: <b>${mo(mc)}</b></div><div class="sub">Trials run: ${ST.trials.length} · recorded: ${ST.trials.filter(t=>t.rec).length}</div>`;
+  function mo(n){return ST.unlocked.mc?n+' of '+MCQ.length:'locked'}
+}
+
+/* ---------- lab data table ---------- */
+function derive(r){
+  if(r.kind==='min')return{ok:true,r:r.r,hmin:r.h,hr:r.h/r.r,m:NaN,h:NaN,v:NaN,v2:NaN,PE:NaN,KE:NaN};
+  const m=+r.m,h=+r.h,v=+r.v;if(!(m>0))return{ok:false};
+  return{ok:true,m,h,r:+r.r,v,v2:v*v,PE:m*g*h,KE:.5*m*v*v,hmin:NaN,hr:h/r.r};
+}
+function renderTable(){
+  const R=ST.rows,c=(v,d)=>isFinite(v)?fmt(v,d):'';
+  $('tb').innerHTML=R.map((r,i)=>{const d=derive(r);
+    if(r.kind==='min')return `<tr data-i="${i}"><td>${i+1}<small class="tag">lowest h</small></td><td></td><td><b>${fmt(r.h,2)}</b></td><td>${fmt(r.r,2)}</td><td></td><td>lowest height</td><td class="d"></td><td class="d"></td><td class="d"></td><td class="d">${c(d.hr,2)}</td><td></td></tr>`;
+    return `<tr data-i="${i}"><td>${i+1}<small class="tag">ride #${r.tid}</small></td><td>${fmt(+r.m,1)}</td><td>${fmt(+r.h,2)}</td><td>${fmt(+r.r,2)}</td><td>${fmt(+r.v,2)}</td><td>${r.ok?'✓':'✗'}</td><td class="d">${c(d.PE,2)}</td><td class="d">${c(d.KE,2)}</td><td class="d">${c(d.v2,2)}</td><td class="d">${c(d.hr,2)}</td><td><button title="Remove row" data-del="${i}">×</button></td></tr>`}).join('');
+  $('exNote').textContent=R.length?'Removed rides still count toward your activities and are listed as cleared when you submit. Your table is saved in this browser.':'No rides yet. Run a ride in the simulation above, then click Record trial.';
+  drawGraph();
+}
+function clearRow(r){const t=ST.trials.find(x=>x.id===r.tid);if(t)t.cleared=true}
+$('tb').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const i=+b.dataset.del,r=ST.rows[i];clearRow(r);ST.rows.splice(i,1);log('clear',`ride #${r.tid}`);renderTable();saveST()});
+let clearArmed=false;
+$('clear').onclick=()=>{if(!clearArmed){clearArmed=true;$('clear').textContent='Tap again to clear';setTimeout(()=>{clearArmed=false;$('clear').textContent='Clear table'},3000);return}
+  clearArmed=false;$('clear').textContent='Clear table';ST.rows.forEach(clearRow);log('clear',`all ${ST.rows.length} rows`);ST.rows=ST.rows.filter(r=>r.kind==='min');saveST();renderTable()};
+$('copy').onclick=async()=>{
+  const head='row,ride,m_kg,h_m,r_m,v_mps,loop,PE_J,KE_J,v2,h_over_r';
+  const lines=ST.rows.map((r,i)=>{const d=derive(r),c=v=>isFinite(v)?v.toFixed(4):'';return r.kind==='min'?[i+1,'lowest h','',r.h,r.r,'','lowest','','','',c(d.hr)].join(','):[i+1,'ride'+r.tid,r.m,r.h,r.r,r.v,r.ok?'complete':r.out,c(d.PE),c(d.KE),c(d.v2),c(d.hr)].join(',')});
+  const txt=[head,...lines].join('\n');$('csv').value=txt;log('copy-csv',`${ST.rows.length} rows`);
+  try{await navigator.clipboard.writeText(txt);$('copy').textContent='Copied ✓';$('csv').hidden=true}
+  catch(e){$('csv').hidden=false;$('csv').select();$('copy').textContent='Select text below and copy'}
+  setTimeout(()=>$('copy').textContent='Copy as CSV',2000);
+};
+
+/* ---------- graph ---------- */
+const V={
+  v2:{l:'v²',u:'m²/s²',f:d=>d.v2},h:{l:'h',u:'m',f:d=>d.h},v:{l:'v at bottom',u:'m/s',f:d=>d.v},m:{l:'m',u:'kg',f:d=>d.m},
+  KE:{l:'KE at bottom',u:'J',f:d=>d.KE},PE:{l:'PE at start',u:'J',f:d=>d.PE},hmin:{l:'lowest h',u:'m',f:d=>d.hmin},r:{l:'r',u:'m',f:d=>d.r}
+};
+const PRE=[
+  {n:'v² vs h',y:'v2',x:'h',act:1,why:'Activity 1. mgh = ½mv² means v² = 2gh, so the slope is 2g; g = slope ÷ 2.'},
+  {n:'KE vs PE',y:'KE',x:'PE',act:1,why:'KE at the bottom vs PE at the start. A slope of 1 means no energy was lost.'},
+  {n:'KE vs m',y:'KE',x:'m',act:2,why:'Activity 2. At the same height, KE at the bottom grows in step with mass.'},
+  {n:'v vs m',y:'v',x:'m',act:2,why:'Speed at the bottom vs mass. A flat line means mass doesn’t change the speed.'},
+  {n:'lowest h vs r',y:'hmin',x:'r',act:3,why:'Activity 3. The lowest height grows in step with the loop radius; the slope is how many radii high the start must be.'}
+];
+const opts=Object.entries(V).map(([k,v])=>`<option value="${k}">${v.l} (${v.u})</option>`).join('');
+$('ys').innerHTML=opts;$('xs').innerHTML=opts;
+$('presets').innerHTML=PRE.map((p,i)=>`<button class="btn" data-p="${i}">${p.n}</button>`).join('');
+$('presets').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=PRE[+b.dataset.p];$('ys').value=p.y;$('xs').value=p.x;$('gset').value=p.act?String(p.act):'all';if(p.act)$('orig').checked=true;graphChanged()};
+function graphChanged(){ST.graph={y:$('ys').value,x:$('xs').value,orig:$('orig').checked,set:$('gset').value};log('graph',`${V[ST.graph.y].l} vs ${V[ST.graph.x].l}${ST.graph.orig?' (through origin)':''}, ${ST.graph.set==='all'?'all rows':'Activity '+ST.graph.set+' trials'}`);drawGraph()}
+function presetForAct(id){const p=PRE.find(q=>q.act===id);if(!p)return;$('ys').value=p.y;$('xs').value=p.x;$('gset').value=String(id);$('orig').checked=true;ST.graph={y:p.y,x:p.x,orig:true,set:String(id)};drawGraph()}
+['gset','ys','xs','orig'].forEach(id=>$(id).addEventListener('change',graphChanged));
+const gs=$('graph'),gf=$('gfig');
+function nice(lo,hi,n){const span=hi-lo||Math.abs(hi)||1,raw=span/n,p=10**Math.floor(Math.log10(raw)),st=[1,2,2.5,5,10].map(k=>k*p).find(s=>s>=raw);const a=Math.floor(lo/st)*st,b=Math.ceil(hi/st)*st,t=[];for(let v=a;v<=b+st/2;v+=st)t.push(+v.toPrecision(10));return{a,b,t,st}}
+const tf=v=>{const a=Math.abs(v);return a===0?'0':a>=1000||a<0.01?v.toExponential(1):+v.toPrecision(3)+''};
+function drawGraph(){
+  const W=gf.clientWidth,H2=gf.clientHeight;if(!W)return;
+  const yk=$('ys').value,xk=$('xs').value,orig=$('orig').checked;
+  const set=$('gset').value,act=set==='all'||!ACTS.length?null:ACTS[+set-1];
+  const useRows=ST.rows.filter(r=>{if(!act)return true;if(r.kind==='min')return act.id===3;if(act.id===3||r.src!=='sim')return false;const t=ST.trials.find(x=>x.id===r.tid);return !!t&&act.match(t)});
+  const newest=useRows.reduce((m,r)=>r.src==='sim'&&r.tid>(m?m.tid:0)?r:m,null);
+  const ds=[],pts=[];
+  useRows.forEach(r=>{const d=derive(r);if(!d.ok)return;const q=[V[xk].f(d),V[yk].f(d)];if(isFinite(q[0])&&isFinite(q[1])){ds.push(d);q.newest=r===newest;q.lab=r.src==='sim'?'#'+r.tid:'';pts.push(q)}});
+  const ml=W<520?52:64,mr=18,mt=18,mb=52,iw=W-ml-mr,ih=H2-mt-mb;
+  let o='';
+  if(pts.length<2){gs.innerHTML=`<text x="${W/2}" y="${H2/2}" text-anchor="middle" font-size="15" fill="var(--mute)">${act?`Record at least two Activity ${act.id} trials to graph them.`:'Record at least two trials to graph.'}</text>`;$('fit').innerHTML=act?`Plotting Activity ${act.id} trials only (${pts.length} so far).`:'No fit yet.';return}
+  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+  const X=nice(Math.min(0,...xs),Math.max(...xs),W<520?4:6),Yn=nice(Math.min(0,...ys),Math.max(...ys),5);
+  const sx=v=>ml+(v-X.a)/(X.b-X.a)*iw,sy=v=>mt+ih-(v-Yn.a)/(Yn.b-Yn.a)*ih;
+  X.t.forEach((v,i)=>{o+=`<line x1="${sx(v)}" x2="${sx(v)}" y1="${mt}" y2="${mt+ih}" stroke="var(--line)"/>`;if(W>=520||i%2===0)o+=`<text x="${sx(v)}" y="${mt+ih+18}" text-anchor="middle" font-size="13">${tf(v)}</text>`});
+  Yn.t.forEach(v=>{o+=`<line x1="${ml}" x2="${ml+iw}" y1="${sy(v)}" y2="${sy(v)}" stroke="var(--line)"/><text x="${ml-6}" y="${sy(v)+4}" text-anchor="end" font-size="13">${tf(v)}</text>`});
+  o+=`<line x1="${ml}" x2="${ml+iw}" y1="${sy(Math.max(Yn.a,0))}" y2="${sy(Math.max(Yn.a,0))}" stroke="var(--ink)"/><line x1="${sx(Math.max(X.a,0))}" x2="${sx(Math.max(X.a,0))}" y1="${mt}" y2="${mt+ih}" stroke="var(--ink)"/>`;
+  o+=`<text x="${ml+iw/2}" y="${H2-10}" text-anchor="middle" font-size="14">${V[xk].l} (${V[xk].u})</text><text transform="translate(14 ${mt+ih/2}) rotate(-90)" text-anchor="middle" font-size="14">${V[yk].l} (${V[yk].u})</text>`;
+  const n=pts.length,mx=xs.reduce((a,b)=>a+b)/n,my=ys.reduce((a,b)=>a+b)/n;
+  let a,b;
+  if(orig){a=slope0(pts);b=0}else{a=slopeFree(pts);b=my-a*mx}
+  const ssr=pts.reduce((s,p)=>s+(p[1]-(a*p[0]+b))**2,0),sst=pts.reduce((s,p)=>s+(p[1]-my)**2,0),R2=sst?1-ssr/sst:NaN;
+  if(isFinite(a)){const x1=X.a,x2=X.b;o+=`<line clip-path="url(#cp)" x1="${sx(x1)}" y1="${sy(a*x1+b)}" x2="${sx(x2)}" y2="${sy(a*x2+b)}" stroke="var(--car)" stroke-width="2"/>`}
+  pts.forEach(p=>{o+=`<circle cx="${sx(p[0])}" cy="${sy(p[1])}" r="${p.newest?7:5.5}" fill="${p.newest?'var(--car)':'var(--pru)'}" stroke="var(--panel)" stroke-width="1.5"/>`;if(p.lab&&pts.length<=12)o+=`<text x="${sx(p[0])+9}" y="${sy(p[1])-8}" font-size="12" fill="var(--mute)">${p.lab}</text>`});
+  gs.innerHTML=`<clipPath id="cp"><rect x="${ml}" y="${mt}" width="${iw}" height="${ih}"/></clipPath>`+o;
+  const p=PRE.find(q=>q.y===yk&&q.x===xk);
+  let h=`<div class="sub" style="margin-bottom:4px">${act?`Activity ${act.id} trials`:'All rows in my table'}${newest?' · newest trial in red':''}</div><div>Best-fit slope</div><b>${tf(a)}</b> <span style="color:var(--mute)">${V[yk].u}/${V[xk].u}</span><div style="margin-top:6px">Intercept ${orig?'0 (forced)':tf(b)} · R² = ${fmt(R2,3)} · ${n} points</div>`;
+  if(p)h+=`<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)">${p.why}</div>`;
+  $('fit').innerHTML=h;
+}
+new ResizeObserver(drawGraph).observe(gf);
+
+/* ---------- clock-in, clock, tab tracking ---------- */
+$('gRoster').textContent=TEACHER.ROSTER_NAME;
+function gPreview(){const f=$('gFirst').value.trim().replace(/\s+/g,' '),l=$('gLast').value.trim().replace(/\s+/g,' ');
+  $('gPrev').hidden=!(f||l);$('gPrev').innerHTML=`You will be clocked in as: <b>${esc(f)} ${esc(l)}</b> \u00b7 Period ${esc($('gPer').value)}`}
+['gFirst','gLast','gPer'].forEach(id=>$(id).addEventListener('input',gPreview));
+$('gPer').innerHTML=TEACHER.PERIODS.map(p=>`<option value="${esc(p)}">Period ${esc(p)}</option>`).join('');
+$('gateForm').onsubmit=e=>{
+  e.preventDefault();
+  const f=$('gFirst').value.trim(),l=$('gLast').value.trim(),p=$('gPer').value;
+  if(!/\p{L}/u.test(f)||!/\p{L}/u.test(l)){$('gErr').textContent='Please type your first and last name.';return}
+  if(!$('gOk').checked){$('gErr').textContent='Check your name against the class roster, then tick the box.';return}
+  ST.student={first:f,last:l,period:p};ST.A=assign(f,l,p);ST.clockIn=Date.now();
+  log('clock-in',`${f} ${l}, period ${p}`);saveNow();enterLab();
+};
+function enterLab(){
+  $('gate').hidden=true;$('bar').hidden=false;
+  if(PAPER){['dataSec','mcSec','turnin','barTurnin'].forEach(id=>$(id).hidden=true);
+    $('actsLede').innerHTML='Keep your <b>paper worksheet</b> beside you. <span class="wtag">✎ Worksheet</span> steps happen on paper; <span class="stag">Sim</span> steps happen here. After each trial you record, the sim tells you exactly what to write and which row. Each activity unlocks when the one before it is finished.'}
+  $('who').innerHTML=`<b>${esc(ST.student.first)} ${esc(ST.student.last)}</b> · Period ${esc(ST.student.period)}`;
+  buildActs();readSliders();updateAll();renderTable();
+}
+function tickClock(){if(!ST.clockIn)return;const s=Math.floor((Date.now()-ST.clockIn)/1000),h=Math.floor(s/3600),m=Math.floor(s/60)%60,ss=s%60;$('clock').textContent=(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(ss).padStart(2,'0')}
+setInterval(tickClock,1000);
+let awayAt=0;
+document.addEventListener('visibilitychange',()=>{
+  if(!TEACHER.TRACK_TAB_AWAY||!ST.student)return;
+  if(document.hidden)awayAt=Date.now();
+  else if(awayAt){const ms=Date.now()-awayAt;awayAt=0;ST.tabAway.count++;ST.tabAway.ms+=ms;log('tab-away',`${Math.round(ms/1000)} s away`)}
+});
+let soArmed=false,soT=0;
+$('startOver').onclick=()=>{
+  const b=$('startOver');
+  if(!soArmed){soArmed=true;b.classList.add('armed');b.textContent='Erase ALL your work on this device? Click again within 5 seconds to start over.';
+    soT=setTimeout(()=>{soArmed=false;b.classList.remove('armed');b.textContent='Start over on this device'},5000);return}
+  clearTimeout(soT);WIPING=true;
+  try{localStorage.setItem(OKEY,String(startOvers()+1));localStorage.removeItem(SKEY)}catch(e){}
+  b.textContent='Starting over…';
+  location.reload();
+};
+
+/* ---------- receipt ---------- */
+function flagsFor(p,sc){
+  const f=[];
+  if(p.minutes<TEACHER.MIN_MINUTES)f.push(`Short time on task: ${p.minutes} min (under ${TEACHER.MIN_MINUTES})`);
+  sc.acts.forEach(({a,p:pr})=>{if(!pr.complete)f.push(`Activity ${a.id} unfinished (${pr.done}/${pr.total})`);const pd=p.preds[a.id];if(pd&&pd.v!=null&&!pd.beforeTrials)f.push(`Activity ${a.id} prediction made after running the test trial`)});
+  sc.dq.forEach(d=>{if(d.st==='blank')f.push(`Data question ${d.id.slice(1)} blank`);else if(d.st==='wrong')f.push(`Data question ${d.id.slice(1)} doesn\u2019t match the student\u2019s trials`);else if(d.st==='not-run')f.push(`Data question ${d.id.slice(1)}: correct value but no matching trial was run (possibly copied)`)});
+  REFL.forEach(r=>{const x=p.reflections[r.id];if(x.len>20&&x.pasted/x.len>TEACHER.PASTE_FLAG_SHARE)f.push(`Reflection ${r.id.slice(1)} mostly pasted (${Math.round(Math.min(1,x.pasted/x.len)*100)}%)`)});
+  if(TEACHER.TRACK_TAB_AWAY&&p.tabAway.ms/60000>TEACHER.TAB_AWAY_FLAG_MIN)f.push(`Away from the lab tab ${Math.round(p.tabAway.ms/60000)} min (${p.tabAway.count} times)`);
+  if(p.early)f.push(`Turned in early: ${p.early.reason}`);
+  return f;
+}
+function buildPayload(early){
+  const now=Date.now(),{key,...assigned}=ST.A;
+  const p={sim:SIM_ID,version:VERSION,student:ST.student,assigned,clockIn:ST.clockIn,receiptAt:now,minutes:Math.round((now-ST.clockIn)/6000)/10,
+    trials:ST.trials.map(t=>({id:t.id,at:t.at,kind:t.kind,m:t.m,h:t.h,r:t.r,v:t.v,ok:t.ok,out:t.out,rec:t.rec,cleared:t.cleared,skipped:t.skipped,acts:t.acts})),
+    preds:ST.preds,checks:ST.checks,answers:ST.answers,mc:ST.mc,unlocked:ST.unlocked,
+    reflections:Object.fromEntries(REFL.map(r=>{const x=ST.refl[r.id];return[r.id,{text:x.text,started:x.started,edited:x.edited,len:x.text.length,pasted:x.pasted}]})),
+    tabAway:ST.tabAway,early:early||null,startOvers:startOvers(),device:navigator.userAgent,receipts:ST.receipts.slice(),graph:ST.graph,timeline:ST.timeline.slice()};
+  const sc=scoreAll(ST.A,{trials:ST.trials,preds:ST.preds,checks:ST.checks,answers:ST.answers,mc:ST.mc,unlocked:ST.unlocked});
+  p.points={activities:sc.act,data:sc.data,mc:sc.mcPts,auto:sc.auto,autoMax:sc.autoMax,teacherMax:sc.teacherMax};
+  p.flags=flagsFor(p,sc);
+  return{p,sc};
+}
+const dt=ms=>ms?new Date(ms).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit'}):'–';
+function receiptHTML(p,sc,code,gsvg){
+  const A=p.assigned,st=p.student,stLbl={match:'✓ matches your trial',blank:'blank','not-run':'matches the sim, but you never ran that trial',wrong:'✗ doesn\u2019t match your trials'};
+  const tiles=[[`${p.points.auto} / ${p.points.autoMax}`,'auto-scored points'],[`— / ${p.points.teacherMax}`,'reflections (teacher)'],[p.minutes+' min','time since clock-in'],[p.trials.length,'trials run'],[p.trials.filter(t=>t.rec).length,'trials recorded'],[sc.acts.filter(x=>x.p.complete).length+' / 3','activities complete']];
+  const data=JSON.stringify({payload:p,code}).replace(/</g,'\\u003c');
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Full report · ${esc(st.first)} ${esc(st.last)}</title>
+<style>:root{--ink:#10131a;--mute:#5a6070;--line:#d9dde5;--car:#c1121f;--pru:#0b4f8a;--panel:#fff;--ok:#1d7a3c;--tint:#f1f5fa}
+body{font:15px/1.5 Georgia,serif;color:var(--ink);max-width:960px;margin:0 auto;padding:24px 16px}h1{margin:0;font-size:28px}h2{font-size:20px;margin:28px 0 8px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:14px}.tiles div{border:1px solid var(--line);border-radius:6px;padding:8px 10px}.tiles b{display:block;font-size:22px}.tiles span{font-size:13px;color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}th{background:var(--tint)}
+.flag{color:var(--car)}.ok{color:var(--ok)}.banner{background:#fff1f1;border:1px solid var(--car);border-radius:6px;padding:10px 12px;margin-top:14px}.code{font-family:ui-monospace,monospace;background:var(--tint);padding:2px 6px;border-radius:4px}
+blockquote{margin:6px 0;padding:8px 12px;background:var(--tint);border-radius:6px;white-space:pre-wrap}svg text{font-family:Georgia,serif;paint-order:stroke;stroke:#fff;stroke-width:4px;fill:var(--ink)}.sub{color:var(--mute);font-size:13px}</style></head><body>
+<h1>Loop-de-Loop Energy Lab — full report</h1>
+<div><b>${esc(st.first)} ${esc(st.last)}</b> · Period ${esc(st.period)} · clocked in ${dt(p.clockIn)} · submitted ${dt(p.receiptAt)}</div>
+<div class="sub">Verification code <span class="code">${code}</span> · teacher view, rebuilt from the data stored in the student\u2019s PDF.</div>
+${p.early?`<div class="banner"><b>Turned in early</b> — reason: ${esc(p.early.reason)}${p.early.note?` · note: “${esc(p.early.note)}”`:''}</div>`:''}
+<div class="tiles">${tiles.map(t=>`<div><b>${t[0]}</b><span>${t[1]}</span></div>`).join('')}</div>
+<h2>Things to look at</h2>${p.flags.length?`<ul>${p.flags.map(f=>`<li class="flag">${esc(f)}</li>`).join('')}</ul>`:'<p class="ok">No flags.</p>'}
+<h2>Points</h2><table><tr><th>Part</th><th>Points</th></tr><tr><td>Activities (${TEACHER.POINTS.activity} each, partial credit by checklist)</td><td>${p.points.activities} / ${sc.acts.length*TEACHER.POINTS.activity}</td></tr><tr><td>Data questions (${TEACHER.POINTS.data} each, must match your own trial)</td><td>${p.points.data} / ${sc.dq.length*TEACHER.POINTS.data}</td></tr><tr><td>Multiple choice (${TEACHER.POINTS.mc} each)</td><td>${p.points.mc} / ${MCQ.length*TEACHER.POINTS.mc}${sc.mcOpen?'':' (locked)'}</td></tr><tr><td>Reflections (teacher graded)</td><td>___ / ${p.points.teacherMax}</td></tr></table>
+<h2>Assigned values</h2><p>Activity 1: m = ${A.m1} kg, h = ${A.h1} m · Activity 2: m = ${A.m2} kg, h = ${A.h2} m · Activity 3: r = ${A.r3} m</p>
+<h2>Predictions and activities</h2><table><tr><th>Activity</th><th>Checklist</th><th>Prediction and reason</th><th>Test result</th><th>Student\u2019s check</th><th>Values recorded</th></tr>${sc.acts.map(({a,p:pr})=>{const pd=p.preds[a.id],ck=(p.checks||{})[a.id];return `<tr><td>${a.id}. ${esc(a.title)}</td><td class="${pr.complete?'ok':'flag'}">${pr.done}/${pr.total}${pr.complete?' ✓':''}</td><td>${pd&&pd.v!=null?`<b>${esc(pd.text)}</b>${pd.v===a.pred.ok?' <span class="ok">(matches theory)</span>':''}<br>because ${esc(pd.reason)||'—'}<br><span class="sub">${pd.beforeTrials?'made before the test trial':'made after running the test trial'}</span>`:'—'}</td><td>${pr.ratio!=null?`${a.ratio.name} = <b>${fmt(pr.ratio,3)}</b>`:'test trials not both recorded'}</td><td>${ck&&ck.sup?`<b>${esc(ck.sup)}</b> — ${esc(ck.ev)}`:'—'}</td><td>${a.varyName}: ${pr.vals.join(', ')||'none'} ${a.unit}</td></tr>`}).join('')}</table>
+<h2>Data questions</h2><table><tr><th>#</th><th>Question</th><th>Answer</th><th>Your trial gives</th><th>Check</th></tr>${sc.dq.map(d=>`<tr><td>${d.id.slice(1)}</td><td>${esc(d.text)}</td><td>${esc(d.ans)||'—'} ${d.unit}</td><td>${d.own==null?'no trial':d.own.map(x=>fmt(x,d.unit==='%'?1:3)).join(' or ')+' '+d.unit}</td><td class="${d.st==='match'?'ok':'flag'}">${stLbl[d.st]}</td></tr>`).join('')}</table>
+<h2>Reflections</h2>${REFL.map(r=>{const x=p.reflections[r.id];return `<p><b>Reflection ${r.id.slice(1)}.</b> ${esc(r.q)}</p>${p.unlocked[r.id]?`<blockquote>${esc(x.text)||'<i>blank</i>'}</blockquote><div class="sub">${x.len} characters · started ${dt(x.started)} · last edited ${dt(x.edited)} · pasted ${x.pasted} characters</div>`:'<p class="flag">Locked (activity not finished)</p>'}`}).join('')}
+<h2>Multiple choice</h2>${sc.mcOpen?`<table><tr><th>Question</th><th>Answer</th><th></th></tr>${MCQ.map((q,i)=>{const a=p.mc[q.id];return `<tr><td>${i+1}. ${esc(q.q)}</td><td>${a?esc(a+') '+q.o[a]):'—'}</td><td class="${sc.mc[i].ok?'ok':'flag'}">${sc.mc[i].ok?'✓':'✗'}</td></tr>`}).join('')}</table>`:'<p class="flag">Locked (not all activities finished)</p>'}
+${gsvg||''}
+<h2>Every ride</h2><table><tr><th>#</th><th>Time</th><th>m (kg)</th><th>h (m)</th><th>r (m)</th><th>Result</th><th>Counts toward</th><th>Status</th></tr>${p.trials.map(t=>`<tr><td>${t.id}</td><td>${dt(t.at)}</td><td>${t.m}</td><td>${t.h}</td><td>${t.r}</td><td>${esc(resText(t))}</td><td>${t.acts.length?'Activity '+t.acts.join(', '):'—'}</td><td>${t.rec?(t.cleared?'recorded, cleared':'recorded'):'not recorded'}${t.skipped?' · skipped to end':''}</td></tr>`).join('')}</table>
+<h2>Timeline</h2><p class="sub">Tab away: ${p.tabAway.count} times, ${Math.round(p.tabAway.ms/1000)} s · start-overs on this device: ${p.startOvers} · device: ${esc(p.device)}</p><table><tr><th>Time</th><th>Event</th><th>Detail</th></tr>${p.timeline.map(e=>`<tr><td>${dt(e[0])}</td><td>${esc(e[1])}</td><td>${esc(e[2])}</td></tr>`).join('')}</table>
+<script type="application/json" id="labdata">${data}<\/script></body></html>`;
+}
+/* ---------- summary PDF (built by hand, no library) ---------- */
+const HW=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+const WIN={0x2018:0x91,0x2019:0x92,0x201c:0x93,0x201d:0x94,0x2022:0x95,0x2013:0x96,0x2014:0x97,0x2026:0x85};
+const ASC={'\u00b2':'^2','\u00b3':'^3','\u03c0':'pi','\u0394':'D','\u221a':'sqrt','\u2192':'->','\u2713':'OK','\u2248':'~','\u2265':'>=','\u2264':'<=','\u202f':' ','\u2009':' ','\u2002':' '};
+function pdfChars(s){const out=[];for(const ch of String(s??'')){const c=ch.codePointAt(0);if((c>=32&&c<127)||(c>=160&&c<256&&c!==178&&c!==179))out.push(c);else if(WIN[c])out.push(WIN[c]);else if(ASC[ch])for(const x of ASC[ch])out.push(x.charCodeAt(0));else if(c===10||c===9||c===13)out.push(32);else out.push(63)}return out}
+const cw=c=>c>=32&&c<127?HW[c-32]:556;
+const pdfStr=codes=>'('+codes.map(c=>c===40||c===41||c===92?'\\'+String.fromCharCode(c):c<127?String.fromCharCode(c):'\\'+c.toString(8).padStart(3,'0')).join('')+')';
+const GREY='0.35 0.38 0.44',RED='0.76 0.07 0.12',BLUE='0.04 0.31 0.54';
+function PDFDoc(){
+  const W=612,H=792,ML=54,MR=54,MT=58,MB=58,pages=[];let cur,y;
+  const newPage=()=>{cur=[];pages.push(cur);y=H-MT};newPage();
+  const width=(codes,size,bold)=>codes.reduce((s,c)=>s+cw(c),0)*size/1000*(bold?1.07:1);
+  const need=h=>{if(y-h<MB)newPage()};
+  const put=(codes,x,size,bold,col)=>cur.push(`BT /${bold?'F2':'F1'} ${size} Tf ${col||'0 0 0'} rg ${x.toFixed(1)} ${y.toFixed(1)} Td ${pdfStr(codes)} Tj ET`);
+  function text(s,o={}){
+    const size=o.size||10,bold=!!o.bold,x=ML+(o.indent||0),maxW=W-MR-x,lh=size*1.38;
+    const codes=pdfChars(s),words=[];let w=[];
+    for(const c of codes){if(c===32){words.push(w);w=[]}else w.push(c)}words.push(w);while(words.length&&!words[0].length)words.shift();
+    const pieces=[];words.forEach(wd=>{while(width(wd,size,bold)>maxW){let k=wd.length;while(k>1&&width(wd.slice(0,k),size,bold)>maxW)k--;pieces.push(wd.slice(0,k));wd=wd.slice(k)}pieces.push(wd)});
+    let ln=[];const flush=()=>{need(lh);y-=lh;put(ln,x,size,bold,o.color);ln=[]};
+    let started=false;pieces.forEach(wd=>{const t=started?ln.concat([32],wd):wd;if(ln.length&&width(t,size,bold)>maxW){flush();ln=wd}else ln=t;started=true});
+    if(ln.length||!pieces.length)flush();
+    y-=o.after||0;
+  }
+  function rule(){need(14);y-=6;cur.push(`0.82 0.84 0.88 RG 0.7 w ${ML} ${y.toFixed(1)} m ${W-MR} ${y.toFixed(1)} l S`);y-=6}
+  function build(foot,title,comments){
+    const n=pages.length,offs=[];let pdf='%PDF-1.4\n';
+    comments.forEach(l=>pdf+='%'+l+'\n');
+    const obj=(k,body)=>{offs[k]=pdf.length;pdf+=`${k} 0 obj\n${body}\nendobj\n`};
+    obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+    obj(2,`<< /Type /Pages /Kids [${pages.map((_,i)=>`${6+2*i} 0 R`).join(' ')}] /Count ${n} >>`);
+    obj(3,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+    obj(4,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+    obj(5,`<< /Title ${pdfStr(pdfChars(title))} /Producer (Loop Energy Lab) >>`);
+    pages.forEach((c,i)=>{
+      const s=c.concat(`BT /F1 8 Tf ${GREY} rg ${ML} 32 Td ${pdfStr(pdfChars(foot(i+1,n)))} Tj ET`).join('\n');
+      obj(6+2*i,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${7+2*i} 0 R >>`);
+      obj(7+2*i,`<< /Length ${s.length} >>\nstream\n${s}\nendstream`);
+    });
+    const total=5+2*n,xref=pdf.length;
+    pdf+=`xref\n0 ${total+1}\n0000000000 65535 f \n`;
+    for(let k=1;k<=total;k++)pdf+=String(offs[k]).padStart(10,'0')+' 00000 n \n';
+    return pdf+`trailer\n<< /Size ${total+1} /Root 1 0 R /Info 5 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  }
+  return{text,rule,build,gap:h=>{y-=h}};
+}
+const b64e=s=>{const b=new TextEncoder().encode(s);let bin='';for(let i=0;i<b.length;i+=0x8000)bin+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(bin)};
+const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0)));
+function summaryPDF(p,sc,code){
+  const D=PDFDoc(),st=p.student,P=TEACHER.POINTS,H2=t=>D.text(t,{size:12.5,bold:true,color:BLUE,after:3});
+  D.text('Loop-de-Loop Energy Lab \u2014 Lab Summary',{size:18,bold:true,after:4});
+  D.text(`${st.first} ${st.last}  \u2022  Period ${st.period}`,{size:13,bold:true,after:2});
+  D.text(`Clocked in ${dt(p.clockIn)}  \u2022  Submitted ${dt(p.receiptAt)}  \u2022  ${p.minutes} min on the lab clock  \u2022  Worksheet code ${wsCode(ST.A)}  \u2022  Verification code ${code}`,{size:9,color:GREY,after:4});
+  if(p.early)D.text(`SUBMITTED EARLY (partial credit) \u2014 reason: ${p.early.reason}${p.early.note?'. Note: '+p.early.note:''}`,{size:10.5,bold:true,color:RED,after:2});
+  D.rule();
+  H2('Score');
+  D.text(`Auto-scored ${p.points.auto} / ${p.points.autoMax}   |   Reflections ____ / ${p.points.teacherMax}   |   Total ____ / ${p.points.autoMax+p.points.teacherMax}`,{size:11.5,bold:true,after:4});
+  D.text(`Activities  ${p.points.activities} / ${sc.acts.length*P.activity}:  `+sc.acts.map(({a,p:pr})=>`Activity ${a.id} ${pr.complete?'complete':pr.done+' of '+pr.total+' checklist items'}`).join(';  '),{indent:10});
+  const lbl={match:'ok',wrong:'wrong',blank:'blank','not-run':'no matching trial'};
+  D.text(`Data questions  ${p.points.data} / ${sc.dq.length*P.data}:  `+sc.dq.map(d=>`Q${d.id.slice(1)} ${lbl[d.st]}`).join(',  '),{indent:10});
+  D.text(`Multiple choice  ${p.points.mc} / ${MCQ.length*P.mc}:  `+(sc.mcOpen?sc.mc.map((m,i)=>`Q${i+1} ${m.ok?'correct':m.ans?'wrong':'blank'}`).join(',  '):'locked (activities not finished)'),{indent:10,after:2});
+  D.rule();
+  H2('Predictions');
+  sc.acts.forEach(({a,p:pr})=>{
+    const pd=p.preds[a.id],ck=(p.checks||{})[a.id];
+    D.text(`Activity ${a.id} \u2014 ${a.title}`,{bold:true,size:10});
+    D.text(pd&&pd.v!=null?`Predicted \u201c${pd.text}\u201d${pd.beforeTrials?'':' (made after running the test trial)'} because ${pd.reason||'\u2014'}`:'No prediction made.',{indent:10});
+    D.text(`Measured ${a.ratio.name}: ${pr.ratio!=null?fmt(pr.ratio,3):'test trials not recorded'}.  Student\u2019s check: ${ck&&ck.sup?ck.sup+' \u2014 '+(ck.ev||''):'\u2014'}`,{indent:10,after:4});
+  });
+  D.rule();
+  H2('Things to look at');
+  if(p.flags.length)p.flags.forEach(f=>D.text('\u2022 '+f,{indent:10,color:RED}));else D.text('No flags.',{indent:10});
+  D.gap(2);D.rule();
+  H2('Reflections');
+  REFL.forEach(r=>{
+    const x=p.reflections[r.id];
+    D.text(`Reflection ${r.id.slice(1)}. ${r.q}`,{size:9,color:GREY,after:2});
+    if(!p.unlocked[r.id])D.text('Locked \u2014 activity not finished.',{indent:10,color:RED});
+    else if(!x.text.trim())D.text('(blank)',{indent:10,color:RED});
+    else{x.text.split(/\n+/).filter(s=>s.trim()).forEach(par=>D.text(par,{indent:10,size:10.5,after:2}));
+      D.text(`${words(x.text)} words${x.pasted?` \u2022 ${x.pasted} characters pasted`:''}`,{indent:10,size:8.5,color:GREY})}
+    D.gap(6);
+  });
+  D.rule();
+  const run=p.trials.length,rec=p.trials.filter(t=>t.rec).length,cl=p.trials.filter(t=>t.cleared).length;
+  D.text(`Trials: ${run} run, ${rec} recorded${cl?`, ${cl} cleared`:''}.  Left the lab tab ${p.tabAway.count} times (${Math.round(p.tabAway.ms/60000)} min).`,{size:9,color:GREY});
+  D.text('The full trial log is stored inside this PDF for the teacher checker. Editing or re-saving this file breaks the verification.',{size:8.5,color:GREY});
+  const data=b64e(JSON.stringify({payload:p,code})),lines=['LABDATA-BEGIN'];
+  for(let i=0;i<data.length;i+=76)lines.push('LD '+data.slice(i,i+76));
+  lines.push('LABDATA-END');
+  return D.build((i,n)=>`${st.first} ${st.last} \u2022 Period ${st.period} \u2022 Loop-de-Loop Energy Lab \u2022 code ${code} \u2022 page ${i} of ${n}`,`Loop-de-Loop Energy Lab \u2014 ${st.first} ${st.last}`,lines);
+}
+function downloadReceipt(early){
+  log('submit',early?`early: ${early.reason}`:'complete');
+  ST.receipts.push(Date.now());
+  const {p,sc}=buildPayload(early),code=makeCode(JSON.stringify(p));
+  const pdf=summaryPDF(p,sc,code);
+  const clean=s=>String(s).replace(/[^\p{L}\p{N} _-]/gu,'').trim();
+  const name=`Loop Energy Lab - ${clean(ST.student.last)} ${clean(ST.student.first)} - P${clean(ST.student.period)}${early?' - early':''}.pdf`;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([pdf],{type:'application/pdf'}));a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
+  saveNow();$('eErr').textContent='';
+  msgTurnin(`Downloaded \u201c${name}\u201d. Upload that PDF to the Google Classroom assignment.`);
+}
+function msgTurnin(s){let el=$('tiMsg');if(!el){el=document.createElement('p');el.id='tiMsg';el.className='msg';$('tiSummary').after(el)}el.textContent=s}
+function openEarly(forced){
+  const sc=scoreAll(ST.A,ST);
+  $('earlyIntro').innerHTML=forced?'<b>Not everything is finished yet.</b> Submitting now counts as an early submission for partial credit. Pick a reason below — or click Cancel and keep working.':'<b>Submit early (partial credit).</b> You\u2019ll get credit for what you\u2019ve finished. Locked questions stay locked and earn no credit.';
+  $('earlyDone').textContent='Finished so far: '+sc.acts.map(({a,p})=>`Activity ${a.id} ${p.complete?'✓':p.done+'/'+p.total}`).join(' · ')+` · data questions answered ${Object.values(ST.answers).filter(v=>String(v).trim()).length}/${sc.dq.length}`;
+  $('earlyForm').hidden=false;$('earlyForm').scrollIntoView({behavior:'smooth',block:'center'});log('early-open',forced?'from clock out':'');
+}
+$('clockout').onclick=()=>{if(!ST.student)return;const sc=scoreAll(ST.A,ST);if(sc.acts.every(x=>x.p.complete))downloadReceipt(null);else openEarly(true)};
+$('earlyBtn').onclick=()=>{if(ST.student)openEarly(false)};
+$('eCancel').onclick=()=>{$('earlyForm').hidden=true;log('early-cancel','')};
+$('eGo').onclick=()=>{const r=document.querySelector('input[name=er]:checked');if(!r){$('eErr').textContent='Pick a reason first.';return}downloadReceipt({reason:r.value,note:$('eNote').value.trim()});$('earlyForm').hidden=true};
+
+/* ---------- teacher checker ---------- */
+let TROWS=[];
+function checkReceipt(txt,fname){
+  let d;
+  try{
+    const ld=txt.match(/^%LD [A-Za-z0-9+\/=]+/gm);
+    if(ld)d=JSON.parse(b64d(ld.map(l=>l.slice(4)).join('')));
+    else{const m=txt.match(/<script type="application\/json" id="labdata">([\s\S]*?)<\/script>/);if(m)d=JSON.parse(m[1])}
+  }catch(e){return{fname,err:'Lab data inside the file is damaged'}}
+  if(!d)return{fname,err:/^%PDF/.test(txt)?'No lab data inside this PDF — it may have been re-saved, printed to PDF, or edited. Ask for the original download.':'Not a submission from this lab'};
+  const p=d.payload;if(!p||p.sim!==SIM_ID)return{fname,err:'Receipt is from a different sim'};
+  const codeOk=makeCode(JSON.stringify(p))===d.code;
+  const A=assign(p.student.first,p.student.last,p.student.period),bad=[];
+  ['h1','m1','h2','m2','r3'].forEach(k=>{if(A[k]!==p.assigned[k])bad.push('assigned '+k)});
+  p.trials.forEach(t=>{if(Math.abs(remeasure(A,t)-trialVal(t))>0.005||t.ok!==loopOK(t.h,t.r))bad.push('ride #'+t.id)});
+  const sc=scoreAll(A,{trials:p.trials,preds:p.preds,checks:p.checks||{},answers:p.answers,mc:p.mc,unlocked:p.unlocked});
+  if(Math.abs(sc.auto-p.points.auto)>0.05)bad.push('points');
+  const r=k=>p.reflections[k];
+  return{fname,p,sc,code:d.code,codeOk,bad,flags:flagsFor(p,sc),
+    r1len:r('r1').len,r2len:r('r2').len,
+    pastePct:Math.round(Math.min(1,(r('r1').pasted+r('r2').pasted)/Math.max(1,r('r1').len+r('r2').len))*100)};
+}
+$('tFiles').onchange=async e=>{
+  const files=[...e.target.files];TROWS=[];
+  for(const f of files){try{TROWS.push(checkReceipt(new TextDecoder('latin1').decode(await f.arrayBuffer()),f.name))}catch(err){TROWS.push({fname:f.name,err:'Could not read file'})}}
+  TROWS.sort((a,b)=>a.err||b.err?0:(a.p.student.period+a.p.student.last).localeCompare(b.p.student.period+b.p.student.last));
+  $('tBody').innerHTML=TROWS.map((r,i)=>r.err?`<tr><td colspan="13" class="badc">${esc(r.fname)}: ${esc(r.err)}</td></tr>`:
+    `<tr><td>${esc(r.p.student.last)}, ${esc(r.p.student.first)}</td><td>${esc(r.p.student.period)}</td><td>${dt(r.p.clockIn)}</td><td>${r.p.minutes}</td><td>${r.p.trials.length}</td><td>${r.sc.acts.filter(x=>x.p.complete).length}/${r.sc.acts.length}</td><td>${r.sc.dq.filter(x=>x.st==='match').length}/${r.sc.dq.length}</td><td>${r.sc.mcOpen?r.sc.mc.filter(x=>x.ok).length+'/'+r.sc.mc.length:'locked'}</td><td>${r.sc.auto}${r.p.early?' (early)':''}</td><td class="${r.codeOk?'okc':'badc'}">${r.codeOk?'OK':'EDITED'}</td><td class="${r.bad.length?'badc':'okc'}">${r.bad.length?esc(r.bad.slice(0,4).join(', ')):'OK'}</td><td style="white-space:normal;min-width:240px">${r.flags.map(esc).join('<br>')||'—'}</td><td><button class="btn sm" data-rep="${i}">Open</button></td></tr>`).join('')||'<tr><td colspan="13">No files loaded.</td></tr>';
+  $('tCsv').disabled=!TROWS.some(r=>!r.err);
+};
+$('tBody').addEventListener('click',e=>{const b=e.target.closest('[data-rep]');if(!b)return;const r=TROWS[+b.dataset.rep];
+  const url=URL.createObjectURL(new Blob([receiptHTML(r.p,r.sc,r.code,'')],{type:'text/html'}));window.open(url,'_blank');setTimeout(()=>URL.revokeObjectURL(url),60000)});
+$('tCsv').onclick=()=>{
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const head=['Last','First','Period','Clock in','Minutes','Trials run','Trials recorded','Activities done','Activity pts','Data matching','Data pts','MC correct','MC pts','Auto pts (of 70)','Turned in early','Early reason','Early note','Code check','Physics check','Reflection 1 chars','Reflection 2 chars','Reflection % pasted','Tab away (min)','Flags','Reflection points (of 30)','File'];
+  const lines=TROWS.filter(r=>!r.err).map(r=>[r.p.student.last,r.p.student.first,r.p.student.period,new Date(r.p.clockIn).toLocaleString(),r.p.minutes,r.p.trials.length,r.p.trials.filter(t=>t.rec).length,r.sc.acts.filter(x=>x.p.complete).length,r.sc.act,r.sc.dq.filter(x=>x.st==='match').length,r.sc.data,r.sc.mc.filter(x=>x.ok).length,r.sc.mcPts,r.sc.auto,r.p.early?'yes':'no',r.p.early?r.p.early.reason:'',r.p.early?r.p.early.note:'',r.codeOk?'OK':'EDITED',r.bad.length?r.bad.join('; '):'OK',r.r1len,r.r2len,r.pastePct,Math.round(r.p.tabAway.ms/6000)/10,r.flags.join('; '),'',r.fname].map(q).join(','));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([[head.map(q).join(','),...lines].join('\n')],{type:'text/csv'}));a.download='Loop Energy Lab summary.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+};
+
+
+/* ---------- class answer key (teacher view) ---------- */
+function keyFor(name,period){
+  const A=assign(name,'',period),v=(m,h)=>measureV(A,m,h,R0);
+  const a1=v(A.m1,A.h1),a2=v(A.m1,rd(2*A.h1)),b1=v(A.m2,A.h2),b2=v(rd(2*A.m2),A.h2);
+  return{A,code:wsCode(A),a1,a2,b1,b2,vRatio1:a2/a1,vRatio2:b2/b1,keRatio:(2*A.m2*b2*b2)/(A.m2*b1*b1),hm1:rd(2.5*A.r3),hm2:rd(5*A.r3)};
+}
+$('kGo').onclick=()=>{
+  const rows=$('kRoster').value.split(/\n/).map(l=>l.trim()).filter(Boolean).map(l=>{
+    const m=l.match(/^(.*?)[,\t]\s*(?:period\s*|p\.?\s*)?([^,\t]+)$/i);return m?{name:m[1].trim(),per:m[2].trim()}:{name:l,per:null}});
+  const bad=rows.filter(r=>!r.per||!/\p{L}/u.test(r.name));
+  const ok=rows.filter(r=>r.per&&/\p{L}/u.test(r.name)).sort((a,b)=>(a.per+a.name).localeCompare(b.per+b.name));
+  const f1=x=>fmt(x,1),f2=x=>fmt(x,2),f3=x=>fmt(x,3);
+  $('kOut').innerHTML=(bad.length?`<p class="hint" style="color:var(--car)">Skipped (needs \u201cName, Period\u201d): ${bad.map(r=>esc(r.name)).join('; ')}</p>`:'')+(ok.length?`
+  <div class="scroll"><table><thead><tr><th>Student</th><th>Per.</th><th>Code</th>
+  <th>A1 m<small>kg</small></th><th>A1 h<small>m</small></th><th>A1: v at h<small>m/s</small></th><th>A1: v at 2h<small>m/s</small></th><th>speed ratio<small>DQ 1</small></th>
+  <th>A2 h<small>m</small></th><th>A2 m<small>kg</small></th><th>A2: v at m<small>m/s</small></th><th>A2: v at 2m<small>m/s</small></th><th>speed ratio<small>DQ 3</small></th><th>KE ratio<small>DQ 4</small></th>
+  <th>A3 r<small>m</small></th><th>lowest h<small>m</small></th><th>lowest h at 2r<small>m</small></th><th>height ratio<small>DQ 5</small></th></tr></thead><tbody>
+  ${ok.map(r=>{const K=keyFor(r.name,r.per),A=K.A;return `<tr><td>${esc(r.name)}</td><td>${esc(r.per)}</td><td><b>${K.code}</b></td>
+    <td>${f1(A.m1)}</td><td>${f2(A.h1)}</td><td>${f2(K.a1)}</td><td>${f2(K.a2)}</td><td>${f3(K.vRatio1)}</td>
+    <td>${f2(A.h2)}</td><td>${f1(A.m2)}</td><td>${f2(K.b1)}</td><td>${f2(K.b2)}</td><td>${f3(K.vRatio2)}</td><td>${f3(K.keRatio)}</td>
+    <td>${f2(A.r3)}</td><td>${f2(K.hm1)}</td><td>${f2(K.hm2)}</td><td>2.000</td></tr>`}).join('')}
+  </tbody></table></div>
+  <p class="hint">Speeds are exactly what the sim\u2019s speed gate gives each student for those test rides (including its built-in error). The lowest completing height is 2.5r for every loop (to the nearest 0.05 m). Graph answers: DQ 2 slope of v\u00b2 vs h \u2248 19.6 m/s\u00b2 (so g \u2248 9.8), DQ 6 slope of lowest h vs r = 2.5; expect students within about \u00b13%. Multiple-choice key: ${MCQ.map((q,i)=>`${i+1} ${TEACHER.MC_KEY[q.id]}`).join(', ')}.</p>`:'');
+  $('kPrint').disabled=!ok.length;
+};
+$('kPrint').onclick=()=>{document.body.classList.add('printkey');window.print();setTimeout(()=>document.body.classList.remove('printkey'),500)};
+
+/* ---------- start ---------- */
+function route(){
+  const teacher=location.hash==='#teacher';
+  $('teacherView').hidden=!teacher;$('lab').hidden=teacher;
+  $('gate').hidden=teacher||!!ST.student;$('bar').hidden=teacher||!ST.student;
+  if(!teacher){drawGraph()}
+}
+window.addEventListener('hashchange',route);
+window.addEventListener('pagehide',saveNow);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()});
+loadST();
+if(ST.setup){const s=ST.setup;$('m').value=s.m;$('h').value=s.h;$('r').value=s.r}
+$('ys').value=ST.graph.y;$('xs').value=ST.graph.x;$('orig').checked=!!ST.graph.orig;$('gset').value=ST.graph.set||'all';
+readSliders();
+if(ST.student){enterLab();log('restore','page reopened');tickClock()}
+else{renderTable()}
+route();readouts();requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
