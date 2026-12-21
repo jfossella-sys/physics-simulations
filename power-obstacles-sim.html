@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Power Quest</title><meta name="description" content="A four-station physics obstacle course. Same work, different time.">
+<style>
+:root{color-scheme:dark;--bg:#0b1221;--panel:#131f31;--line:#2c3b50;--muted:#a0b2c9;--ink:#f4f7fb;--accent:#a9f85d;--blue:#58c9ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 45% 0,#1c3047 0,#0b1221 59%);font:16px system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);min-height:100dvh}button{font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:focus-visible{outline:3px solid #fff;outline-offset:4px}button:disabled{cursor:default;opacity:.5}main{max-width:1130px;margin:auto;padding:22px 22px 36px}.header{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:18px}.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;background:var(--accent);color:#151f24;border-radius:13px;display:grid;place-items:center;font-size:28px;font-weight:900}h1{font-size:28px;letter-spacing:-1.2px;margin:0;line-height:1.05}small,.sub{font-size:13px;color:var(--muted)}.header .sub{margin-top:5px}.pill{border:1px solid var(--line);padding:9px 13px;border-radius:999px;color:#c4d3e5;font-size:14px;white-space:nowrap}.pill b{color:var(--accent)}.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 12px}.step{border:1px solid var(--line);border-radius:12px;background:#131f31;padding:10px 12px;display:flex;align-items:center;gap:10px;min-width:0}.step.active{border-color:var(--accent);background:#233b2c}.step.done{border-color:#426953}.step .n{font-weight:850;color:var(--muted);font-size:13px}.step.active .n,.step.done .n{color:var(--accent)}.step b{display:block;font-size:15px}.step small{display:block;margin-top:2px}.layout{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:12px}.game,.stats{background:var(--panel);border:1px solid var(--line);border-radius:17px;overflow:hidden}.game-head{padding:15px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px}.kicker{font-size:12px;color:var(--accent);font-weight:800;letter-spacing:1.1px;text-transform:uppercase}h2{margin:3px 0 0;font-size:26px;letter-spacing:-.7px}.target{font-size:21px;font-weight:850;color:var(--accent);white-space:nowrap}.scene{position:relative;background:#253e50;overflow:hidden}canvas{display:block;width:100%;height:auto;aspect-ratio:900/460}.overlay{position:absolute;inset:0;display:grid;place-items:center;background:#06101aaa;backdrop-filter:blur(3px);padding:14px}#transition{backdrop-filter:none;background:#06101a55}.overlay[hidden]{display:none}.overlay-inner{text-align:center;width:min(100%,480px);padding:18px}.overlay h2{font-size:clamp(25px,4.4vw,44px);line-height:1.04;margin:0 0 12px}.overlay p{margin:0 auto 18px;max-width:360px;color:#d9e4ec;line-height:1.45}.primary{border:0;border-radius:11px;padding:14px 22px;background:var(--accent);color:#122213;font-weight:900;font-size:17px;box-shadow:0 4px 0 #6cae3b}.primary:active{transform:translateY(2px);box-shadow:0 2px 0 #6cae3b}.game-foot{padding:14px 18px 19px}.progress-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:9px}.progress-head span{color:var(--muted);font-size:14px}.progress{height:11px;background:#08121e;border-radius:8px;overflow:hidden}.fill{height:100%;width:0%;background:linear-gradient(90deg,#60cb75,#a9f85d);transition:width .14s;border-radius:8px}.effort{width:100%;margin-top:13px;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:58px;font-size:20px;user-select:none;-webkit-user-select:none}.key{font-size:13px;border:1px solid #3c6938;padding:5px 10px;border-radius:6px}.tip{text-align:center;color:var(--muted);font-size:13px;margin:9px 0 0}.stats{padding:16px;display:flex;flex-direction:column;gap:13px}.stats h3{font-size:15px;margin:0}.metric{padding:12px 13px;background:#0d1828;border:1px solid #2b3d52;border-radius:11px}.metric label{display:block;color:var(--muted);font-size:13px}.metric strong{display:block;font-size:32px;line-height:1.15;letter-spacing:-1px;font-variant-numeric:tabular-nums;margin-top:4px}.metric strong span{font-size:17px;letter-spacing:0;color:var(--muted);font-weight:500}.metric.power strong{color:var(--accent)}.equation{border-top:1px solid var(--line);padding-top:13px;text-align:center}.equation b{font-size:22px;color:var(--blue)}.equation p{font-size:13px;color:var(--muted);line-height:1.4;margin:7px 0 0}.physics{border:1px solid var(--line);border-radius:11px;padding:12px;line-height:1.4}.physics b{display:block;font-size:15px;margin-bottom:4px}.physics span{font-size:14px;color:#c2d3e2}.secondary{border:1px solid #425972;background:#192941;color:var(--ink);padding:10px 12px;border-radius:9px;font-weight:650}.results{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:18px}.result-head{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}.result-head h2{font-size:21px}table{width:100%;border-collapse:collapse;margin-top:12px;font-variant-numeric:tabular-nums;font-size:14px}th,td{text-align:right;padding:10px 5px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-weight:600}td:last-child{color:var(--accent);font-weight:750}.result-note{font-size:14px;color:var(--muted);margin:10px 0 0;line-height:1.5}.result-actions{display:flex;gap:8px}#finishPower{font-size:clamp(27px,5vw,48px);font-weight:900;color:var(--accent);margin:6px 0 9px}#toast{font-weight:800;color:var(--accent);font-size:clamp(20px,5vw,37px)}.footer{margin:15px 2px 0;font-size:13px;color:var(--muted);line-height:1.5}
+@media(max-width:760px){main{padding:12px 10px 24px}.header{margin-bottom:12px}.header .sub{display:none}.pill{font-size:12px;padding:7px 9px}h1{font-size:23px}.logo{width:36px;height:36px;font-size:23px}.layout{grid-template-columns:1fr}.steps{gap:5px}.step{padding:8px 6px;gap:4px;flex-direction:column;align-items:flex-start}.step b{font-size:14px}.step small{font-size:11px}.step .n{font-size:11px}.game-head{padding:11px 12px}h2{font-size:20px}.target{font-size:18px}.game-foot{padding:11px 12px 14px}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:10px;gap:7px}.stats h3{grid-column:1/-1}.metric{padding:9px 7px}.metric strong{font-size:24px}.metric strong span{font-size:13px}.metric label{font-size:11px}.equation,.physics{grid-column:1/-1}.equation{padding-top:8px}.stats #reset{grid-column:1/-1}.overlay-inner{padding:0}.overlay p{font-size:14px;margin-bottom:10px}.overlay .primary{font-size:15px;padding:10px 18px}.effort{font-size:18px}.result-head h2{font-size:18px}table{font-size:12px}}
+
+main{max-width:1420px}.header-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}.round-picker{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:10px;padding:6px 9px;color:var(--muted);font-size:14px}.round-picker select{font:inherit;font-weight:800;color:var(--ink);background:#20334a;border:1px solid #52647a;border-radius:6px;padding:5px 7px}.layout{grid-template-columns:minmax(0,1fr) minmax(320px,410px);align-items:start}.stats{gap:9px;padding:12px}.stats-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.clock{color:var(--muted);font-size:12px;font-weight:600}.clock strong{font-size:20px;color:var(--ink);font-variant-numeric:tabular-nums}.graph-card{background:#0d1828;border:1px solid #2b3d52;border-radius:11px;padding:9px 10px 5px}.graph-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.graph-head label{color:var(--muted);font-weight:700;font-size:13px}.graph-head strong{font-size:24px;letter-spacing:-.5px;font-variant-numeric:tabular-nums;white-space:nowrap}.graph-head strong span{font-size:13px;letter-spacing:0;font-weight:500;color:var(--muted)}.graph-card canvas{width:100%;height:auto;aspect-ratio:440/140}.graph-card.work strong{color:#58c9ff}.graph-card.avg strong{color:#a9f85d}.graph-card.peak strong{color:#ffcd73}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);line-height:1.4;margin:1px 0 5px}.legend span:before{content:"";display:inline-block;width:16px;border-top:3px solid #ffcd73;margin-right:5px;vertical-align:middle}.legend span+span:before{border-top:2px dashed #e7e7ef}.peak-note{font-size:12px;color:var(--muted);margin:3px 0 5px}.physics{margin-top:13px}.game-foot .physics{padding:10px 12px}.game-foot .physics span{font-size:14px}.game-actions{display:flex;justify-content:flex-end;margin-top:9px}.finish-note{font-size:12px;color:#cde1ef}.overlay #finishPower{margin:4px 0}.footer{max-width:1040px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.stats{display:grid;grid-template-columns:1fr;gap:8px}.stats-head,.graph-card,.equation{grid-column:1/-1}.header{align-items:flex-start}.header-tools{gap:5px}.round-picker{font-size:12px;padding:4px 6px}.round-picker select{padding:3px 5px}.pill{padding:5px 8px}.graph-card canvas{max-height:150px}.game-foot .physics{margin-top:10px}.game-actions{margin-top:8px}.overlay h2{margin-bottom:5px}.overlay p{margin-bottom:8px}.overlay .finish-note{font-size:11px}.overlay #finishPower{font-size:30px}}
+@media(min-width:761px) and (max-width:1000px){.layout{grid-template-columns:minmax(0,1fr) 310px}.graph-head strong{font-size:21px}.header-tools{flex-wrap:nowrap}}
+#finish .meaning{font-size:clamp(12px,2vw,18px);font-weight:700;letter-spacing:0;white-space:nowrap}#finishWork,#finishPower{line-height:1.1;overflow-wrap:normal}#finishWorkValue,#finishPowerValue{white-space:nowrap}@media(max-width:760px){#finishWork,#finishPower{font-size:clamp(21px,5.4vw,30px)}#finish .meaning{font-size:12px}}.lab-select{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px;padding:12px 15px;border:1px solid var(--line);border-radius:13px;background:#132236}.lab-select label{font-size:14px;font-weight:700;color:var(--muted)}.lab-select select{font:inherit;max-width:100%;min-width:0;flex:1;padding:9px 12px;background:#20354b;color:#fff;border:1px solid #516a84;border-radius:8px;font-weight:750}.lab-note{color:var(--muted);font-size:13px;max-width:270px}.guide{background:linear-gradient(120deg,#192c37,#142234);border:1px solid #405953;border-radius:15px;padding:14px 17px;margin-bottom:12px}.guide[hidden]{display:none}.guide-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.guide-head h2{font-size:21px;margin:0}.guide-head .sub{color:#c6d7df}.guide-question{font-size:14px;color:#c5d7de;margin:6px 0 12px}.plan{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.plan-item{display:flex;align-items:center;gap:7px;padding:6px 9px;background:#0e1a29;border:1px solid #344b60;border-radius:8px;font-size:13px;flex:1;min-width:100px}.plan-item b{color:#9db7cf}.plan-item.current{border-color:var(--accent);background:#2a422e}.plan-item.current b,.plan-item.done b{color:var(--accent)}.plan-item.done{border-color:#4e7158}.guide-body{display:grid;grid-template-columns:1.4fr 1fr;gap:12px}.guide-body h3{font-size:17px;margin:2px 0 5px}.guide-body p{font-size:14px;line-height:1.45;margin:4px 0;color:#ccdae6}.guide-body .target-note{color:#f7ce79;font-weight:700}.prediction{background:#101c2a;border:1px solid #344b60;border-radius:9px;padding:9px 12px}.prediction[hidden]{display:none}.prediction label{font-size:12px;color:#cfdeeb;display:block;margin-bottom:3px}.predict-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.prediction input{width:100%;background:#1e3247;border:1px solid #4e627a;color:#fff;font:inherit;padding:7px;border-radius:6px}.guide-summary{padding:10px 12px;background:#233a2e;border-radius:9px;color:var(--accent);margin:10px 0 0;font-size:14px;line-height:1.4}.guide-summary[hidden]{display:none}
+@media(max-width:760px){.lab-select{flex-wrap:wrap;gap:6px;padding:9px 10px}.lab-select select{font-size:14px}.lab-note{display:none}.guide{padding:12px}.guide-head h2{font-size:18px}.guide-body{grid-template-columns:1fr}.plan-item{font-size:12px;padding:5px 7px;min-width:auto}.guide-head .sub{font-size:12px}.guide-question{margin-bottom:8px}.plan{margin-bottom:8px}}
+
+[hidden]{display:none!important}
+.gate{position:fixed;inset:0;z-index:50;background:#06101acc;backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px;overflow:auto}
+.gatebox{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px;max-width:460px;width:100%;display:grid;gap:12px;box-shadow:0 10px 40px #0008}
+.gatebox h2{margin:0}.gatebox label{display:grid;gap:4px;font-size:15px;font-weight:650}
+.gatebox input:not([type=checkbox]),.gatebox select{font:inherit;font-size:16px;padding:10px;border:1px solid #52647a;border-radius:9px;background:var(--bg);color:var(--ink);width:100%}
+.rosterbox{border-left:4px solid #ff7a7a;background:#3a2227;padding:10px 12px;border-radius:0 8px 8px 0;font-size:14px;color:#f3dfe1;line-height:1.45}
+.gprev{font-size:15px;padding:8px 10px;border:1px dashed var(--line);border-radius:8px}
+.gerr{color:#ff8a8a;margin:0;font-size:14px}
+.labbar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:space-between;background:#07101c;border-bottom:1px solid var(--line);font-size:14px;padding:8px 22px;color:var(--muted)}
+.labbar b{color:var(--ink);font-variant-numeric:tabular-nums}
+.mine{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.mine:empty{display:none}
+.mine span{background:#0d1828;border:1px solid #2b3d52;border-radius:8px;padding:6px 10px;font-size:13px;font-variant-numeric:tabular-nums;color:#dfe9f2}
+.mine .wsc{border:2px solid #ffcd73;color:#ffcd73;font-weight:750}.mine .wsc b{font-size:17px;letter-spacing:.1em;margin-left:5px}
+td.chk,b.chk{font-family:ui-monospace,monospace;letter-spacing:.08em;color:#ffcd73!important}
+#teacherView{max-width:1420px;margin:auto;padding:22px}
+#teacherView h2{margin:30px 0 6px}#teacherView h3{margin:20px 0 4px;font-size:16px}
+#teacherView p{color:var(--muted);line-height:1.5;max-width:880px}
+#teacherView textarea{width:100%;max-width:640px;font:14px/1.5 ui-monospace,monospace;background:var(--bg);color:var(--ink);border:1px solid #52647a;border-radius:9px;padding:9px;margin-top:10px}
+.trow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.vform{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;max-width:960px;margin-top:10px}
+.vform label{display:grid;gap:4px;font-size:13px;color:var(--muted);font-weight:650}
+.vform input,.vform select{font:inherit;padding:8px;border:1px solid #52647a;border-radius:8px;background:var(--bg);color:var(--ink)}
+.vout{margin-top:12px;padding:12px 14px;border:1px solid #426953;background:#17291f;border-radius:10px;max-width:960px;line-height:1.6}
+.vout:empty{display:none}.vout b.chk{font-size:22px}
+#kOut table{white-space:nowrap}#kOut td,#kOut th{text-align:left}#kOut td:last-child{color:var(--ink);font-weight:400}
+.footer button{padding:5px 10px;font-size:12px;margin-left:8px}.footer button.armed{background:#8a2532;border-color:#ff7a87}
+@media print{.labbar,.gate,button,textarea,.vform,.vout,.noprint,.verify-print-hide{display:none!important}body{background:#fff;color:#000}#teacherView,#teacherView p,#teacherView h1,#teacherView h3{color:#000}#kOut table{font-size:10px}#kOut td,#kOut th{color:#000!important;border-color:#999}}
+@media(max-width:760px){.labbar{padding:7px 10px;font-size:12px}.mine span{font-size:12px;padding:5px 8px}#teacherView{padding:12px}}
+@keyframes armPulse{50%{box-shadow:0 4px 0 #6cae3b,0 0 0 6px #a9f85d55}}.effort.armed{animation:armPulse 1s ease-in-out infinite}@media(prefers-reduced-motion:reduce){.effort.armed{animation:none}}
+</style></head>
+<body>
+<div class="gate" id="gate" hidden>
+ <form class="gatebox" id="gateForm" autocomplete="off">
+  <div class="kicker">Power Quest</div>
+  <h2>Clock in to start</h2>
+  <div class="rosterbox"><b>Type your name exactly as it appears on <span id="gRoster">the class roster</span>.</b> Same spelling, same first name (no nicknames), same hyphens. Your name and period set your own course's masses and forces, and your teacher's answer key uses the roster spelling. If they don't match, your work can't be checked.</div>
+  <label>First name (as on the roster)<input id="gFirst" maxlength="40" required autocapitalize="words" spellcheck="false"></label>
+  <label>Last name (as on the roster)<input id="gLast" maxlength="40" required autocapitalize="words" spellcheck="false"></label>
+  <label>Class period<select id="gPer"></select></label>
+  <div class="gprev" id="gPrev" hidden></div>
+  <label style="display:flex;align-items:flex-start;gap:9px;font-weight:500"><input type="checkbox" id="gOk" style="margin-top:3px;flex:none"> <span>I checked: my name and period match the class roster exactly. I understand I can't change them after I start.</span></label>
+  <button class="primary" type="submit">Clock in and start</button>
+  <p class="gerr" id="gErr"></p>
+ </form>
+</div>
+<div class="labbar" id="labbar" hidden><span id="who"></span><span>Lab clock <b id="clock">0:00</b></span><span id="barProg"></span></div>
+<section id="teacherView" hidden>
+ <div class="kicker">Teacher view</div><h1>Power Quest: class answer key</h1>
+ <p>Paste your roster, one student per line as <b>Full Name, Period</b> (for example <i>Maria Lopez, 3</i>). You get each student's worksheet code and the masses, forces and work values on their course. Names must be spelled exactly as students type them at clock-in (capital letters and extra spaces don't matter).</p>
+ <textarea id="kRoster" rows="7" placeholder="Maria Lopez, 3&#10;Jordan Lee, 3&#10;Sam Patel, 5"></textarea>
+ <div class="trow"><button class="primary" id="kGo">Make answer key</button><button class="secondary" id="kPrint" disabled>Print answer key</button><a href="#" class="noprint" style="color:var(--blue)">Back to the lab</a></div>
+ <div id="kOut"></div>
+ <div class="verify-print-hide">
+ <h2>Verify a student's trial</h2>
+ <p>Times come from each student's own tapping, so they can't be in the key. Instead, every finished trial shows a 5-character <b>check code</b> built from the student's name, period, activity, rounds, total time and peak power. Type in what the student wrote on their handout. If the code you get matches theirs, that time and peak power came from this sim under that student's name.</p>
+ <div class="vform"><label>Student name<input id="vName" placeholder="Maria Lopez" spellcheck="false"></label><label>Period<select id="vPer"></select></label><label>Activity<select id="vLab"><option value="i1">Inquiry 1</option><option value="i2">Inquiry 2</option><option value="free">Free play</option></select></label><label>Rounds<input id="vRounds" type="number" min="1" max="5" value="1"></label><label>Total time (s)<input id="vTime" type="number" step="any" inputmode="decimal" placeholder="e.g. 12.48"></label><label>Peak 2-s power (W)<input id="vPeak" type="number" step="any" inputmode="decimal" placeholder="blank if —"></label></div>
+ <div class="trow"><button class="primary" id="vGo">Get check code</button></div>
+ <div class="vout" id="vOut"></div>
+ </div>
+</section>
+<main id="labMain">
+<header class="header"><div class="brand"><div class="logo" aria-hidden="true">ϟ</div><div><h1>Power Quest</h1><div class="sub">Football training camp · Physics obstacle course</div></div></div><div class="header-tools"><label class="round-picker">Rounds <select id="rounds" aria-label="Number of rounds"><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label><div class="pill">Target: <b id="targetWork">941 J</b></div></div></header>
+<div class="lab-select"><label for="labMode">Activity</label><select id="labMode" aria-label="Choose activity"><option value="free">Free play</option><option value="i1">Inquiry 1 — Same Work, Different Time</option><option value="i2">Inquiry 2 — Explosive vs. Consistent Athlete</option></select><span class="lab-note">Choose a guided inquiry to follow a sequence of trials. Inquiry 2 unlocks after Inquiry 1.</span></div>
+<div class="mine" id="mine"></div>
+<section id="guide" class="guide" hidden aria-label="Guided inquiry"><div class="guide-head"><h2 id="guideTitle"></h2><span class="sub" id="guideRounds"></span></div><p class="guide-question" id="guideQuestion"></p><div id="trialPlan" class="plan"></div><div class="guide-body"><div><div class="kicker" id="trialLabel"></div><h3 id="trialStrategy"></h3><p id="trialInstruction"></p><p class="target-note" id="guideTarget" hidden></p></div><div class="prediction" id="predictionFields"><b>Make a testable prediction (optional)</b><p id="guidePrompt"></p><div class="predict-grid"><div><label for="predictionTime">Predicted time (s)</label><input id="predictionTime" type="number" inputmode="decimal" min="0" step="any" placeholder="seconds"></div><div><label id="predictionPowerLabel" for="predictionPower">Predicted power (W)</label><input id="predictionPower" type="number" inputmode="decimal" min="0" step="any" placeholder="watts"></div></div></div></div><p id="guideSummary" class="guide-summary" hidden></p></section>
+<nav class="steps" aria-label="Obstacle progress" id="steps"></nav>
+<div class="layout">
+<section class="game"><div class="game-head"><div><div class="kicker" id="stationNum">Station 1 of 4</div><h2 id="stationName">The Lift</h2></div><div class="target" id="stationWork">245 J</div></div>
+<div class="scene"><canvas id="scene" width="900" height="460" aria-label="Animated football player in helmet and pads completing a training obstacle on the field"></canvas>
+<div class="overlay" id="intro"><div class="overlay-inner"><div class="kicker">Ready, set, power!</div><h2>Same work.<br>Race the clock.</h2><p><span id="introText">Complete four obstacles by repeatedly pressing Space or tapping the effort button. Each round is 941 J of virtual work.</span></p><button class="primary" id="start">Start race</button></div></div>
+<div class="overlay" id="transition" hidden><div class="overlay-inner"><div id="toast">Obstacle complete!</div><p id="transitionText"></p></div></div>
+<div class="overlay" id="finish" hidden><div class="overlay-inner"><div class="kicker">Course complete</div><h2 id="finishWork"><span id="finishWorkValue">941 joules</span> <span class="meaning">(work energy)</span></h2><div id="finishPower"><span id="finishPowerValue">0 watts</span> <span class="meaning">(power)</span></div><p id="finishText"></p><button class="primary" id="again">Race again</button><div id="finishNote" class="finish-note">Race stopped. Choose Race again to start a new trial.</div></div></div></div>
+<div class="game-foot"><div class="progress-head"><b id="taskProgress">0 / 5 objects lifted</b><span id="pressProgress">0 / 20 presses</span></div><div class="progress" role="progressbar" aria-label="Station completion" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0"><div class="fill" id="progressFill"></div></div>
+<button class="primary effort" id="effort" disabled><span id="effortLabel">ϟ &nbsp; TAP TO APPLY EFFORT</span><span class="key">SPACE</span></button><p class="tip" id="effortTip">Tap or press repeatedly • holding the key does not count</p><div class="physics"><b id="formula">W = mgh × 5</b><span id="description">Lift five 5 kg objects through a vertical distance of 1 m. Each object gains 49 J.</span></div><div class="game-actions"><button id="reset" class="secondary">Reset race</button></div></div></section>
+<aside class="stats"><div class="stats-head"><h3>Live race graphs</h3><div class="clock">ACTIVE TIME <strong id="time">0.00 <span>s</span></strong></div></div>
+<div class="graph-card work"><div class="graph-head"><label>TOTAL WORK DONE</label><strong id="work">0 <span>J</span></strong></div><canvas id="workGraph" width="440" height="140" aria-label="Cumulative work versus active time"></canvas></div>
+<div class="graph-card avg"><div class="graph-head"><label>OVERALL AVERAGE POWER</label><strong id="power">— <span>W</span></strong></div><canvas id="avgGraph" width="440" height="140" aria-label="Overall average power versus active time"></canvas></div>
+<div class="graph-card peak"><div class="graph-head"><label>PEAK 2-SECOND POWER</label><strong id="peak">— <span>W</span></strong></div><canvas id="peakGraph" width="440" height="140" aria-label="Peak and rolling two-second average power versus active time"></canvas><div class="legend"><span>Peak so far</span><span>Current 2 s average</span></div><p class="peak-note" id="peakNote">Available after 2 seconds of active time.</p></div>
+<div class="equation"><b>P = W / t</b><p>Average = total work ÷ total active time.<br>Peak = greatest work done in any rolling 2 s ÷ 2 s.</p></div></aside></div>
+<section class="results" id="results" hidden><div class="result-head"><div><h2>Time trial history</h2><span class="sub">Compare trials with equal round counts to isolate time.</span></div><div class="result-actions"><button id="csv" class="secondary">Download CSV</button><button id="clear" class="secondary">Clear free play</button></div></div><div style="overflow-x:auto"><table><thead><tr><th>Trial</th><th>Activity / strategy</th><th>Rounds</th><th>Lift (s)</th><th>Pull (s)</th><th>Hoist (s)</th><th>Push (s)</th><th>Total (s)</th><th>Work (J)</th><th>Avg. power (W)</th><th>Peak 2s (W)</th><th>Check code</th></tr></thead><tbody id="rows"></tbody></table></div><p class="result-note" id="insight"></p></section>
+<p class="footer">Model: each effort press earns a fixed fraction of the current station's mechanical work. The timer starts at your first effort press (Start only gets you ready), and the timer and rolling 2-second window use active course time, excluding automatic transitions. Station times in the CSV are summed across rounds. Your clock-in and trials are saved in this browser on this device; download the CSV as a backup. This is a virtual work-rate model, not a measurement of a student's actual physical power. Assume g = 9.8 m/s² and constant resistance. Each student's station masses and forces are set by their name and period.<button type="button" id="startOver" class="secondary">Start over on this device</button></p>
+</main>
+<script>
+'use strict';
+/* ================= TEACHER SETTINGS =================
+   Change these values to suit your class. Everything else can stay as is. */
+const TEACHER={
+  PERIODS:['1','2','3','4','5','6','7','8','9'],
+  ROSTER_NAME:'the class roster',       // shown on the clock-in screen, e.g. 'the Google Classroom roster'
+  SALT:'powerquest-nutley-change-me'    // secret word: sets every student's course, worksheet code and check codes.
+                                         // Change it before an assignment starts (e.g. each year), never during one.
+};
+/* ==================================================== */
+const $=id=>document.getElementById(id),G=9.8;
+function h32(s){let h=2166136261>>>0;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}h^=h>>>15;h=Math.imul(h,2246822507);h^=h>>>13;h=Math.imul(h,3266489909);h^=h>>>16;return h>>>0}
+const hf=s=>h32(s)/4294967296,normName=s=>String(s).trim().toLowerCase().replace(/\s+/g,' ');
+const code5=s=>h32(s).toString(36).toUpperCase().padStart(7,'0').slice(-5);
+function assign(first,last,period){
+  const key=TEACHER.SALT+'|'+[normName(first),normName(last)].filter(Boolean).join(' ')+'|'+String(period).trim();
+  const r=i=>hf(key+'#'+i);
+  return{key,
+    mLift:3+Math.floor(r(1)*6),        // Lift: mass of each of the five objects, 3–8 kg (raised 1 m)
+    fPull:30+5*Math.floor(r(2)*7),     // Pull: resistance, 30–60 N (over 5 m)
+    mHoist:6+Math.floor(r(3)*9),       // Hoist: mass, 6–14 kg (raised 2 m)
+    fPush:20+5*Math.floor(r(4)*5)};    // Push: resistance, 20–40 N (over 10 m)
+}
+const wsCode=A=>code5(TEACHER.SALT+'|ws|'+A.key);
+const checkCode=(A,lab,rounds,time,peak)=>code5(TEACHER.SALT+'|chk|'+A.key+'|'+lab+'|'+rounds+'|'+Number(time).toFixed(2)+'|'+(peak==null||peak===''?'-':Number(peak).toFixed(1)));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r1=x=>Math.round(x*10)/10,jf=x=>r1(x).toLocaleString('en-US')+' J';
+const DEFAULT_A={mLift:5,fPull:40,mHoist:10,fPush:30};
+function stations(A){const w=[5*A.mLift*G*1,A.fPull*5,A.mHoist*G*2,A.fPush*10].map(r1);return [
+{name:'The Lift',short:'Lift',work:w[0],formula:'W = 5mgh = '+jf(w[0]),desc:'Lift five '+A.mLift+' kg objects through a vertical distance of 1 m. Each object gains '+jf(A.mLift*G)+'.',unit:'objects',label:A.mLift+' kg'},
+{name:'The Pull',short:'Pull',work:w[1],formula:'W = Fd = '+jf(w[1]),desc:'Pull the sled 5 m against a constant resistance of '+A.fPull+' N.',unit:'m',label:A.fPull+' N'},
+{name:'The Hoist',short:'Hoist',work:w[2],formula:'W = mgh = '+jf(w[2]),desc:'Raise a '+A.mHoist+' kg mass 2 m with an ideal fixed pulley.',unit:'m',label:A.mHoist+' kg'},
+{name:'The Push',short:'Push',work:w[3],formula:'W = Fd = '+jf(w[3]),desc:'Push the sled 10 m against a constant resistance of '+A.fPush+' N.',unit:'m',label:A.fPush+' N'}]}
+const roundWork=St=>r1(St.reduce((a,s)=>a+s.work,0));
+let S=stations(DEFAULT_A),RW=roundWork(S);
+function useStations(A){S=stations(A);RW=roundWork(S)}
+const cvs=$('scene'),c=cvs.getContext('2d');
+let station=0,round=1,roundCount=1,presses=0,mode='ready',started=0,elapsed=0,split=[0,0,0,0],visual=0,rafLast=performance.now(),lastEffort=0,transitionTimer=0,history=[],events=[],samples=[],peak=null,lastSample=-1,windowStarted=false,waiting=false;
+const cap=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
+const target=()=>r1(RW*roundCount);
+const total=()=>RW*(round-1)+S.slice(0,station).reduce((a,s)=>a+s.work,0)+S[station].work*presses/20;
+function seconds(now=performance.now()){return elapsed+(mode==='running'&&!waiting?Math.max(0,(now-started)/1000):0)}
+function workAt(t){let lo=0,hi=events.length;while(lo<hi){let mid=(lo+hi)>>1;if(events[mid].t<=t+1e-9)lo=mid+1;else hi=mid}return lo?events[lo-1].w:0}
+function rolling(t){return t>=2?Math.max(0,(workAt(t)-workAt(t-2))/2):null}
+function record(t,force=false){
+ // Record at the first complete two-second window, even if it falls between timer updates.
+ if(t>=2&&!windowStarted){windowStarted=true;peak=rolling(2);if(t>2){samples.push({t:2,w:workAt(2),avg:workAt(2)/2,rolling:peak,peak});lastSample=2}}
+ const r=rolling(t);if(r!==null)peak=peak===null?r:Math.max(peak,r);
+ if(force||t-lastSample>=.1){const w=workAt(t);samples.push({t,w,avg:t>0?w/t:null,rolling:r,peak});lastSample=t}
+ return r;
+}
+function steps(){ $('steps').innerHTML=S.map((s,i)=>'<div class="step '+(i<station||mode==='finished'?'done':i===station?'active':'')+'"><span class="n">'+(i<station||mode==='finished'?'✓':String(i+1).padStart(2,'0'))+'</span><div><b>'+s.short+'</b><small>'+s.work+' J</small></div></div>').join('')}
+function updateStation(){let s=S[station];$('stationNum').textContent='Round '+round+' / '+roundCount+' · Station '+(station+1)+' / 4';$('stationName').textContent=s.name;$('stationWork').textContent=s.work+' J';$('formula').textContent=s.formula;$('description').textContent=s.desc;steps();updateProgress()}
+function updateProgress(){let p=presses/20; $('taskProgress').textContent=station===0?Math.floor(presses/4)+' / 5 objects lifted':(p*[0,5,2,10][station]).toFixed(station===2?2:1)+' / '+[0,5,2,10][station]+' m';$('pressProgress').textContent=presses+' / 20 presses';$('progressFill').style.width=(p*100)+'%';document.querySelector('.progress').setAttribute('aria-valuenow',presses)}
+const INQUIRIES={
+ i1:{title:'Inquiry 1 · Same Work, Different Time',rounds:1,question:'How does completion time affect average power when work is identical?',trials:[
+ ['Very slow','Press at a deliberately slow, regular pace. Observe the work and average power graphs.'],
+ ['Slow','Increase your pace slightly compared with Trial 1. Keep the effort regular.'],
+ ['Moderate','Use a comfortable, steady pace. Predict how much your average power will change.'],
+ ['Fast','Use a noticeably faster, regular pace than Trial 3.'],
+ ['As fast as possible','Complete the course as quickly as you comfortably can. Compare the five average powers.']
+ ]},
+ i2:{title:'Inquiry 2 · The Explosive vs. Consistent Athlete',rounds:2,question:'Can equal work and similar completion times produce different peak powers?',trials:[
+ ['Steady effort','Maintain a comfortable, even pace for both rounds. This establishes the target active time.'],
+ ['Bursts and rests','Alternate short bursts of quick presses with short rests. Try to match Trial 1’s active time.'],
+ ['Slow then fast','Begin slowly in round 1 and accelerate in round 2. Aim for the same total active time.'],
+ ['Fast then slow','Begin quickly in round 1 and slow down in round 2. Aim for the same total active time.']
+ ]}
+};
+let labMode='free',guideRun=null;
+function labRows(id=labMode){return history.filter(r=>r.lab===id)}
+function guideInfo(){
+ const g=INQUIRIES[labMode];if(!g)return null;
+ const done=labRows();const n=done.length;
+ return {g,n,done,complete:n>=g.trials.length};
+}
+function guideUI(){
+ const info=guideInfo(),busy=mode==='running'||mode==='switching';$('labMode').disabled=busy;$('rounds').disabled=busy||labMode!=='free';$('clear').disabled=busy||!history.some(r=>r.lab==='free');lockUI();
+ $('guide').hidden=!info;
+ $('predictionTime').disabled=busy||mode==='finished';$('predictionPower').disabled=busy||mode==='finished';
+ if(!info){$('start').disabled=false;$('start').textContent='Start race';$('again').textContent='Race again';$('finishNote').textContent='Race stopped. Choose Race again to start a new trial.';return}
+ const {g,n,done,complete}=info;
+ $('guideTitle').textContent=g.title;$('guideQuestion').textContent=g.question;
+ $('guideRounds').textContent=g.rounds+' '+(g.rounds===1?'round':'rounds')+' · '+r1(RW*g.rounds).toLocaleString('en-US')+' J per trial';
+ $('trialPlan').innerHTML=g.trials.map((tr,i)=>'<div class="plan-item '+(i<n?'done':i===n?'current':'')+'"><b>'+(i<n?'✓':i+1)+'</b><span>'+tr[0]+'</span></div>').join('');
+ let current=mode==='finished'&&guideRun?guideRun.trial-1:n;
+ $('trialLabel').textContent=(mode==='finished'?'Completed trial ':complete?'Inquiry complete · ': 'Trial ')+Math.min(current+1,g.trials.length)+' / '+g.trials.length;
+ $('trialStrategy').textContent=complete&&mode!=='finished'?'All trials completed':g.trials[Math.min(current,g.trials.length-1)][0];
+ $('trialInstruction').textContent=complete&&mode!=='finished'?'Download your CSV and complete the analysis on your student handout.'+(labMode==='i1'?' Inquiry 2 is now unlocked: choose it in the Activity menu.':''):g.trials[Math.min(current,g.trials.length-1)][1];
+ $('guideTarget').hidden=labMode!=='i2'||!done.length;
+ if(labMode==='i2'&&done.length){let t=done[0].time;$('guideTarget').textContent='Target active time (Trial 1): '+t.toFixed(2)+' s · Aim within 10% ('+(t*.9).toFixed(2)+'–'+(t*1.1).toFixed(2)+' s).'}
+ $('predictionFields').hidden=complete||mode==='finished';
+ $('predictionPowerLabel').textContent=labMode==='i1'?'Predicted average power (W)':'Predicted peak 2-s power (W)';
+ $('guidePrompt').textContent=labMode==='i1'?'Predict how changing time affects average power. Record your reason on the handout.': 'Predict peak power for this pattern of effort. Explain your reasoning on the handout.';
+ $('start').disabled=complete;$('start').textContent=complete?'Inquiry complete':'Start trial '+(n+1);
+ $('again').textContent=complete?'Review my results':'Prepare next trial';
+ $('finishNote').textContent=complete?'Inquiry finished! Download your CSV below.':'Race stopped. Prepare the next trial when ready.';
+ if(mode==='finished'&&guideRun&&done.length>=guideRun.trial){let latest=done.at(-1);$('guideSummary').hidden=false;$('guideSummary').textContent='Trial '+guideRun.trial+' saved · '+latest.time.toFixed(2)+' s · '+latest.power.toFixed(1)+' W average'+(latest.peak===null?'':' · '+latest.peak.toFixed(1)+' W peak')+(labMode==='i2'&&done.length>1?' · '+(Math.abs(latest.time-done[0].time)/done[0].time*100).toFixed(1)+'% from baseline time':'')+(latest.chk?' · check code '+latest.chk:'')+'. Record the values and the check code on your handout.'}
+ else $('guideSummary').hidden=true;
+}
+function guideStart(){let info=guideInfo();if(info?.complete)return false;if(labMode==='i2'&&i2Locked())return false;if(info){let val=id=>{let v=$(id).value.trim();return v!==''&&Number.isFinite(Number(v))&&Number(v)>=0?Number(v):null};guideRun={lab:labMode,trial:info.n+1,strategy:info.g.trials[info.n][0],predTime:val('predictionTime'),predPower:val('predictionPower'),predKind:labMode==='i1'?'Average':'Peak 2 s'}}else guideRun=null;return true}
+
+function setMode(m){mode=m;$('intro').hidden=m!=='ready';$('transition').hidden=m!=='switching';$('finish').hidden=m!=='finished';$('effort').disabled=m!=='running';armUI();guideUI()}
+function armUI(){const w=waiting&&mode==='running';$('effort').classList.toggle('armed',w);$('effortLabel').innerHTML=w?'ϟ &nbsp; READY: FIRST TAP STARTS THE CLOCK':'ϟ &nbsp; TAP TO APPLY EFFORT';$('effortTip').textContent=w?'The timer is waiting for your first tap or Space press. Get set, then go.':'Tap or press repeatedly • holding the key does not count'}
+function config(){if(INQUIRIES[labMode])$('rounds').value=String(INQUIRIES[labMode].rounds);roundCount=Number($('rounds').value)||1;$('targetWork').textContent=target().toLocaleString('en-US')+' J';$('introText').textContent='Complete '+roundCount+' '+(roundCount===1?'round':'rounds')+' of four obstacles. Press Space or tap the effort button. Total work: '+target().toLocaleString('en-US')+' J.'}
+function reset(run=false){if(run&&!guideStart())return;clearTimeout(transitionTimer);config();station=presses=elapsed=visual=lastEffort=0;waiting=!!run;round=1;split=[0,0,0,0];events=[];samples=[];peak=null;lastSample=-1;windowStarted=false;setMode(run?'running':'ready');started=performance.now();updateStation();record(0,true);updateMetrics(started);if(run)$('effort').focus({preventScroll:true})}
+function effort(){if(mode!=='running')return;const now=performance.now();if(waiting){waiting=false;started=now;armUI()}const t=seconds(now);presses++;lastEffort=now;events.push({t,w:total()});record(t,true);updateProgress();
+ if(presses===20){let duration=Math.max(0,(now-started)/1000);elapsed+=duration;split[station]+=duration;
+ if(station===3&&round===roundCount){setMode('finished');const p=target()/Math.max(elapsed,.001);const chk=ST.A?checkCode(ST.A,labMode,roundCount,elapsed,peak):'';history.push({rounds:roundCount,split:[...split],time:elapsed,work:target(),power:p,peak,lab:labMode,chk,...(guideRun||{})});saveST();guideUI();$('finishWorkValue').textContent=target().toLocaleString('en-US')+' joules';$('finishPowerValue').textContent=p.toFixed(1)+' watts';$('finishText').textContent='Finished '+roundCount+' '+(roundCount===1?'round':'rounds')+' in '+elapsed.toFixed(2)+' seconds of active time.'+(chk?' Check code: '+chk+' (write it on your handout).':'');renderResults();steps();updateMetrics(now);return}
+ const nextStation=(station+1)%4,nextRound=round+(station===3?1:0);setMode('switching');$('toast').textContent=station===3?'Round '+round+' complete!':'Obstacle complete!';$('transitionText').textContent=S[station].work+' J completed • Next: '+S[nextStation].name+' · Round '+nextRound;
+ transitionTimer=setTimeout(()=>{station=nextStation;round=nextRound;presses=visual=0;lastEffort=0;updateStation();setMode('running');started=performance.now();$('effort').focus({preventScroll:true})},1050)
+ }
+ updateMetrics(now);
+}
+function updateMetrics(now){let t=seconds(now),w=total();const r=mode==='running'?record(t):rolling(t);$('time').innerHTML=t.toFixed(2)+' <span>s</span>';$('work').innerHTML=(Math.round(w*10)/10).toLocaleString('en-US')+' <span>J</span>';$('power').innerHTML=(t>0&&w>0?(w/t).toFixed(1):'—')+' <span>W</span>';$('peak').innerHTML=(peak!==null?peak.toFixed(1):'—')+' <span>W</span>';$('peakNote').textContent=r===null?'Available after 2 seconds of active time.':'Latest 2-second average: '+r.toFixed(1)+' W';drawGraphs(t)}
+function renderResults(){ $('results').hidden=!history.length;$('rows').innerHTML=history.map((r,i)=>'<tr><td>'+ (i+1)+'</td><td>'+(r.lab==='i1'?'Inquiry 1 · '+r.trial+' '+r.strategy:r.lab==='i2'?'Inquiry 2 · '+r.trial+' '+r.strategy:'Free play')+'</td><td>'+r.rounds+'</td>'+r.split.map(v=>'<td>'+v.toFixed(2)+'</td>').join('')+'<td>'+r.time.toFixed(2)+'</td><td>'+r.work+'</td><td>'+r.power.toFixed(1)+'</td><td>'+(r.peak===null?'—':r.peak.toFixed(1))+'</td><td class="chk">'+esc(r.chk||'—')+'</td></tr>').join('');if(history.length){let last=history.at(-1),first=history.slice(0,-1).find(r=>r.rounds===last.rounds&&r.lab===last.lab);$('insight').textContent=first?'Same '+last.work+' J: latest trial took '+(last.time/first.time).toFixed(2)+'× the earlier time and produced '+(last.power/first.power).toFixed(2)+'× the average power.':'Run another trial with the same number of rounds at a different pace.'}}
+$('start').onclick=()=>reset(true);$('again').onclick=()=>{if(labMode==='free'){reset(true);return}if(guideInfo()?.complete){$('results').scrollIntoView({behavior:'smooth',block:'start'});return}$('predictionTime').value='';$('predictionPower').value='';guideRun=null;reset(false);$('guide').scrollIntoView({behavior:'smooth',block:'start'})};$('reset').onclick=()=>{if(mode==='finished'){guideRun=null;$('predictionTime').value='';$('predictionPower').value=''}reset()};$('effort').onclick=effort;$('clear').onclick=()=>{if(mode==='running'||mode==='switching')return;if(!confirm('Clear your free-play trials? Guided inquiry trials are kept so your teacher can check them.'))return;history=history.filter(r=>r.lab!=='free');saveST();guideRun=null;$('predictionTime').value='';$('predictionPower').value='';renderResults();reset()};
+$('labMode').onchange=()=>{if(mode==='running'||mode==='switching')return;labMode=$('labMode').value;saveST();guideRun=null;$('predictionTime').value='';$('predictionPower').value='';reset()};
+$('rounds').onchange=()=>{if(mode==='ready')reset();else if(mode==='finished')$('targetWork').textContent=r1(RW*Number($('rounds').value)).toLocaleString('en-US')+' J'};
+// A finished race is a terminal state: surplus Space presses never start another race.
+document.addEventListener('keydown',e=>{if(e.code==='Space'||e.key===' '){if(['rounds','labMode','predictionTime','predictionPower'].includes(e.target.id)&&mode!=='running')return;if(mode==='finished'||mode==='switching'){e.preventDefault();return}if(mode==='ready')return;e.preventDefault();if(!e.repeat&&mode==='running')effort()}});
+$('csv').onclick=()=>{const who=ST.student?{name:ST.student.first+' '+ST.student.last,per:ST.student.period,code:wsCode(ST.A)}:{name:'',per:'',code:''},csvq=v=>/[",\n]/.test(String(v))?'"'+String(v).replace(/"/g,'""')+'"':v;let csv='Student,Period,Worksheet code,Trial,Activity,Inquiry trial,Strategy,Predicted time (s),Prediction power type,Predicted power (W),Rounds,Lift time (s),Pull time (s),Hoist time (s),Push time (s),Total time (s),Work (J),Average power (W),Peak 2-second power (W),Check code\n'+history.map((r,i)=>[who.name,who.per,who.code,i+1,r.lab==='i1'?'Inquiry 1':r.lab==='i2'?'Inquiry 2':'Free play',r.trial??'',r.strategy??'',r.predTime??'',r.predKind??'',r.predPower??'',r.rounds,...r.split.map(v=>v.toFixed(3)),r.time.toFixed(3),r.work,r.power.toFixed(3),r.peak===null?'':r.peak.toFixed(3),r.chk||''].map(csvq).join(',')).join('\n');let a=document.createElement('a'),url=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.href=url;a.download='power_quest_'+(who.name||'trials').replace(/[^\p{L}\p{N}]+/gu,'_')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+function niceMax(v){if(v<=0)return 100;const pow=10**Math.floor(Math.log10(v));return [1,2,2.5,5,10].map(n=>n*pow).find(n=>n>=v)||10*pow}
+function chart(id,t,keys,colors,unit,maxValue=null){
+ const cv=$(id),g=cv.getContext('2d'),W=cv.width,H=cv.height,L=48,R=12,T=12,B=30,gw=W-L-R,gh=H-T-B;
+ const xmax=niceMax(Math.max(10,t)),points=samples.length>2400?samples.filter((_,i)=>i%Math.ceil(samples.length/2400)===0||i===samples.length-1):samples;
+ let max=0;for(const pt of samples)for(const k of keys)if(pt[k]!=null)max=Math.max(max,pt[k]);
+ const ymax=maxValue??niceMax(Math.max(25,max*1.06)),xx=x=>L+gw*x/xmax,yy=y=>T+gh*(1-y/ymax);
+ g.clearRect(0,0,W,H);g.font='12px system-ui,sans-serif';g.fillStyle='#a0b2c9';g.textAlign='right';g.textBaseline='middle';
+ for(let i=0;i<=4;i++){let v=ymax*i/4,y=yy(v);g.strokeStyle='#293c50';g.lineWidth=1;g.beginPath();g.moveTo(L,y);g.lineTo(W-R,y);g.stroke();g.fillText(v>=1000?(v/1000).toFixed(v%1000===0?0:1)+'k':String(Math.round(v*10)/10),L-6,y)}
+ g.textAlign='center';g.textBaseline='top';for(let i=0;i<=4;i++){let v=xmax*i/4;g.fillText(String(Math.round(v*10)/10),xx(v),H-B+5)}
+ g.fillText('Active time (s)',L+gw/2,H-14);g.textAlign='left';g.textBaseline='top';g.fillText(unit,3,0);
+ keys.forEach((key,idx)=>{g.strokeStyle=colors[idx];g.lineWidth=idx?1.8:2.7;g.setLineDash(idx?[5,4]:[]);g.beginPath();let prev=null;
+ for(const pt of points){let v=pt[key];if(v==null){prev=null;continue}const x=xx(pt.t),y=yy(v);if(!prev)g.moveTo(x,y);else{if(key==='w'||key==='peak')g.lineTo(x,yy(prev[key]));g.lineTo(x,y)}prev=pt}
+ if(prev&&t>=prev.t){let v=key==='w'?total():key==='avg'?(t>0?total()/t:0):key==='peak'?peak:rolling(t);if(v!==null){if(key==='w'||key==='peak')g.lineTo(xx(t),yy(prev[key]));g.lineTo(xx(t),yy(v))}}
+ g.stroke();g.setLineDash([])})
+}
+function drawGraphs(t){chart('workGraph',t,['w'],['#58c9ff'],'J',target());chart('avgGraph',t,['avg'],['#a9f85d'],'W');chart('peakGraph',t,['peak','rolling'],['#ffcd73','#e7e7ef'],'W')}
+function line(x1,y1,x2,y2,color,width=4){c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke()}
+function rect(x,y,w,h,color,r=0){c.fillStyle=color;c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h);c.fill()}
+function circle(x,y,r,color){c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()}
+function ellipse(x,y,rx,ry,color){c.fillStyle=color;c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fill()}
+function txt(t,x,y,size=18,color='#e6f2f8',align='left',weight=750){c.fillStyle=color;c.font=weight+' '+size+'px system-ui, sans-serif';c.textAlign=align;c.fillText(t,x,y)}
+function arrow(x1,y1,x2,y2,col,label){line(x1,y1,x2,y2,col,5);let a=Math.atan2(y2-y1,x2-x1);c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-14*Math.cos(a-.55),y2-14*Math.sin(a-.55));c.lineTo(x2-14*Math.cos(a+.55),y2-14*Math.sin(a+.55));c.closePath();c.fillStyle=col;c.fill();if(label)txt(label,(x1+x2)/2,(y1+y2)/2-13,17,col,'center')}
+function poly(points,color){c.fillStyle=color;c.beginPath();c.moveTo(points[0][0],points[0][1]);for(let i=1;i<points.length;i++)c.lineTo(points[i][0],points[i][1]);c.closePath();c.fill()}
+function shade(x1,y1,x2,y2,stops){let g=c.createLinearGradient(x1,y1,x2,y2);stops.forEach(([t,color])=>g.addColorStop(t,color));return g}
+let fieldArt=null;
+function field(){
+ if(fieldArt){c.drawImage(fieldArt,0,0);return}
+ c.fillStyle=shade(0,0,0,230,[[0,'#287abb'],[.6,'#7eb9dd'],[1,'#c0e1ef']]);c.fillRect(0,0,900,460);
+ // Far-off clouds and daylight above the stadium.
+ c.save();c.globalAlpha=.35;
+ for(const [x,y,s] of [[90,44,1],[300,65,.65],[672,25,.95],[790,83,.7]]){
+   ellipse(x,y,66*s,13*s,'#fff');ellipse(x-22*s,y-8*s,25*s,15*s,'#fff');ellipse(x+11*s,y-12*s,35*s,18*s,'#fff');
+ }c.restore();
+ // Stands, aisles, facing panels and a dark rail.
+ poly([[0,91],[112,92],[240,110],[660,110],[787,87],[900,92],[900,236],[0,236]],'#213b57');
+ poly([[0,107],[900,107],[900,222],[0,222]],shade(0,107,0,222,[[0,'#56728b'],[1,'#253d55']]));
+ for(let r=0;r<9;r++){
+   let yy=117+r*11;line(0,yy,900,yy,r%2?'#6f8798':'#435e73',2);
+   for(let j=0;j<75;j++){let xx=j*12+((r%2)*6),v=(j*19+r*37)%17;if(v<4)continue;let col=['#d8e4e5','#415d78','#edf0e3','#d6a343','#86aec9','#ad7563','#253d55'][v%7];circle(xx,yy+4,2.4,col);rect(xx-2,yy+6,4,3,col,1)}
+ }
+ for(let x of [146,354,546,754]){
+   poly([[x-7,107],[x+7,107],[x+16,220],[x-16,220]],'#a8b6bc');
+   for(let y=118;y<220;y+=12)line(x-10,y,x+10,y,'#6e8797',1)
+ }
+ rect(0,204,900,8,'#18314b');rect(0,216,900,24,'#31556a');
+ line(0,216,900,216,'#bccbd2',3);
+ for(let x=0;x<900;x+=150){rect(x+8,221,134,14,x%300===0?'#20456d':'#385e75',2)}
+ // Stadium light racks.
+ for(let x of [67,828]){
+   line(x,18,x,157,'#4e6878',5);line(x-12,64,x+12,64,'#4e6878',3);
+   rect(x-27,12,54,27,'#294659',4);
+   for(let i=0;i<5;i++)for(let j=0;j<2;j++){rect(x-23+i*9,15+j*10,8,8,'#f7f8e9',2)}
+ }
+ // A distant regulation-style goalpost; background only.
+ c.save();c.globalAlpha=.92;line(117,242,117,167,'#f4cf52',6);
+ line(79,167,155,167,'#f4cf52',6);line(79,167,79,103,'#f4cf52',5);line(155,167,155,103,'#f4cf52',5);rect(110,218,14,28,'#e6c451',3);c.restore();
+ // Perspective turf, alternating mower stripes, sideline and field markings.
+ c.fillStyle=shade(0,239,0,460,[[0,'#397c46'],[.5,'#276b3f'],[1,'#194d31']]);c.fillRect(0,240,900,220);
+ const horizon=240,near=460,project=(x,t)=>450+(x-450)*(.42+.58*t);
+ for(let i=-8;i<10;i++){
+   let x0=i*147,x1=x0+147;if(i%2===0)poly([[project(x0,0),horizon],[project(x1,0),horizon],[x1,near],[x0,near]],'#7bc56a18');
+   line(project(x0,0),horizon,x0,near,'#e4f5df42',2);
+ }
+ // Yard line hashes and delicate turf texture.
+ for(let y of [276,323,440]){
+   let t=(y-horizon)/(near-horizon);
+   for(let i=-2;i<10;i++){let x=project(i*110,t);line(x-8-5*t,y,x+8+5*t,y,'#e4f1d675',2)}
+ }
+ for(let i=0;i<2100;i++){let xx=(i*173.27)%900,yy=241+(i*59.37)%219,alpha=(i%5===0?'#c4edb329':'#002e1b18');line(xx,yy,xx+1.8,yy-1.2,alpha,1)}
+ line(0,242,900,242,'#f2f4e5',3);line(0,452,900,452,'#e9f6de70',3);
+ // Cache the background so the moving player remains smooth on mobile.
+ fieldArt=document.createElement('canvas');fieldArt.width=900;fieldArt.height=460;fieldArt.getContext('2d').drawImage(cvs,0,0)
+}
+function athlete(x,y,pose,handX,handY,step=0){
+ const face=handX<x?-1:1;
+ const crouch=pose==='lift'?cap((handY-(y-162))/142,0,1):pose==='hoist'?cap((handY-(y-180))/180,0,.7):.18;
+ const hipY=y-105+34*crouch, shoulderX=x+(pose==='push'?33:pose==='pull'?-29:face*(8+12*crouch)), shoulderY=hipY-71+12*crouch;
+ const stride=(pose==='push'||pose==='pull')?Math.sin(step*Math.PI*2)*26:0;
+ ellipse(x,y+4,61,11,'#071c1a66');ellipse(x,y+3,40,5,'#071c1a55');
+ // Rear and front legs: padded football pants, striped knee pads, socks and cleats.
+ for(let i=0;i<2;i++){
+   let front=i===1,fx=x+(i?26:-26)+(i?stride:-stride),fy=y-5;
+   let kx=lerp(x,fx,.52)+face*(i?13:-6)+face*12*crouch,ky=lerp(hipY,fy,.52);
+   if(pose==='push'||pose==='pull'){ky-=Math.max(0,(i?stride:-stride))*0.16}
+   let ankleX=lerp(kx,fx,.84),ankleY=fy-10;
+   line(x+(i?7:-7),hipY+2,kx,ky,'#152335',26);
+   line(x+(i?7:-7),hipY+1,kx,ky,front?'#d9dde4':'#979eaa',21);
+   line(x+(i?8:-6),hipY+4,kx,ky,front?'#e8b847':'#a98237',5);
+   line(kx,ky,ankleX,ankleY,'#162536',22);
+   line(kx,ky,ankleX,ankleY,front?'#e2e6ee':'#969faa',17);
+   line(kx,ky,lerp(kx,ankleX,.4),lerp(ky,ankleY,.4),front?'#bbc7d3':'#75899e',13);
+   line(lerp(kx,ankleX,.55),lerp(ky,ankleY,.55),fx,fy-4,front?'#244a78':'#16325a',13);
+   line(fx-face*10,fy,fx+face*19,fy,'#0c1c2e',13);
+   line(fx-face*10,fy-3,fx+face*16,fy-3,front?'#315c8e':'#244369',7);
+   line(fx+face*1,fy-6,fx+face*11,fy-6,'#e8b847',2);
+   for(let j=0;j<3;j++)rect(fx-face*5+j*7,fy+5,3,3,'#101c27',1)
+ }
+ // The far arm is partly occluded by the pads and body.
+ const elbowX=lerp(shoulderX,handX,.46),elbowY=lerp(shoulderY,handY,.52)+(pose==='hoist'&&handY<shoulderY?-8:18);
+ line(shoulderX-face*11,shoulderY+8,elbowX-face*9,elbowY+8,'#14283a',21);
+ line(shoulderX-face*11,shoulderY+8,elbowX-face*9,elbowY+8,'#563b2a',16);
+ line(elbowX-face*9,elbowY+8,handX-face*5,handY+6,'#614532',13);circle(handX-face*5,handY+6,8,'#e5e8ec');
+ // A wide, tapered jersey over broad shoulder pads.
+ let tx=shoulderX-x,ty=shoulderY-hipY,len=Math.hypot(tx,ty),nx=-ty/len,ny=tx/len;
+ const at=(cx,cy,d)=>[cx+nx*d,cy+ny*d];
+ poly([at(shoulderX,shoulderY-5,-31),at(shoulderX,shoulderY-5,31),at(shoulderX,shoulderY+22,24),at(x,hipY+7,19),at(x,hipY+7,-19),at(shoulderX,shoulderY+22,-24)],'#0f2237');
+ poly([at(shoulderX,shoulderY-4,-27),at(shoulderX,shoulderY-4,27),at(shoulderX,shoulderY+22,21),at(x,hipY+3,17),at(x,hipY+3,-17),at(shoulderX,shoulderY+22,-21)],shade(shoulderX-32,shoulderY,shoulderX+32,hipY,[[0,'#3769af'],[.5,'#204f91'],[1,'#152d58']]));
+ // Broad padded caps, jersey sleeve bands and stitched waist.
+ for(let side of [-1,1]){
+   let [sx,sy]=at(shoulderX,shoulderY,side*24);
+   ellipse(sx,sy+3,18,18,'#102b50');ellipse(sx,sy,16,15,side===face?'#3c72b6':'#27558b');
+   line(sx-9,sy+9,sx+9,sy+9,'#f2c147',4);line(sx-9,sy+14,sx+9,sy+14,'#e5e9eb',2)
+ }
+ line(x-16,hipY+1,x+16,hipY+1,'#e1b84f',4);
+ // Jersey number follows the lean of the torso.
+ c.save();c.translate(lerp(shoulderX,x,.44),lerp(shoulderY,hipY,.44)+8);c.rotate(Math.atan2(-tx,-ty));txt('24',0,0,28,'#fff2d0','center',900);c.restore();
+ // Neck and detailed, directional football helmet.
+ const hx=shoulderX+face*5,hy=shoulderY-33;
+ line(shoulderX,shoulderY-3,hx,hy+15,'#492f21',17);
+ c.save();c.translate(hx,hy);c.scale(face,1);
+ // Profile based on the supplied football helmet sketch: rounded dome, deep rear shell,
+ // cutaway brow and cheek opening, and cage that projects beyond the chin.
+ // Visible face behind the shell, nestled in the open face aperture.
+ c.beginPath();c.moveTo(8,-15);c.bezierCurveTo(21,-17,26,-9,26,-3);c.lineTo(30,3);c.lineTo(26,6);c.lineTo(27,10);c.bezierCurveTo(30,18,19,23,8,19);c.lineTo(1,8);c.closePath();
+ c.fillStyle='#6e513e';c.fill();c.strokeStyle='#152335';c.lineWidth=2;c.stroke();
+ line(19,-6,25,-5,'#251f1c',2);circle(23,-3,1.6,'#111a23');line(25,10,28,10,'#37271f',1.5);
+ // Sculpted gold shell, with an angled opening instead of a solid circular helmet.
+ c.beginPath();c.moveTo(-24,17);c.bezierCurveTo(-34,0,-29,-19,-15,-27);c.bezierCurveTo(0,-36,20,-26,27,-12);c.quadraticCurveTo(30,-8,25,-6);
+ c.bezierCurveTo(21,-6,15,-3,11,1);c.bezierCurveTo(8,5,5,10,3,16);c.quadraticCurveTo(10,20,17,20);c.bezierCurveTo(13,29,3,31,-7,28);c.bezierCurveTo(-14,26,-17,19,-24,20);c.closePath();
+ c.fillStyle=shade(-23,-26,19,28,[[0,'#fff2a8'],[.25,'#f2d05f'],[.68,'#e4b638'],[1,'#ac7821']]);c.fill();c.lineWidth=2.6;c.strokeStyle='#13263a';c.lineJoin='round';c.stroke();
+ // Shell highlights, recessed ear hole and rear bumper.
+ c.beginPath();c.moveTo(-22,-12);c.bezierCurveTo(-17,-23,-6,-28,5,-26);c.strokeStyle='#fff3b3';c.lineWidth=2.8;c.stroke();
+ c.beginPath();c.moveTo(-24,17);c.lineTo(-19,15);c.quadraticCurveTo(-14,17,-13,22);c.lineTo(-21,23);c.closePath();c.fillStyle='#c18f2a';c.fill();c.strokeStyle='#182c3e';c.lineWidth=1.8;c.stroke();
+ circle(-1,11,5.1,'#203346');circle(-1,11,3.1,'#b78a2d');circle(-1,11,1.3,'#1a2a3a');
+ // Face mask: swept brow attachment, diagonal cheek brace, double horizontal bars
+ // and rounded extended chin cage, outlined in dark metal with a silver highlight.
+ function cagePath(draw){for(const [color,width] of [['#102335',5.6],['#d0d9de',2.6]]){c.beginPath();draw();c.strokeStyle=color;c.lineWidth=width;c.lineJoin='round';c.lineCap='round';c.stroke()}}
+ cagePath(()=>{c.moveTo(26,-8);c.quadraticCurveTo(17,-6,12,-2);c.lineTo(3,15);c.quadraticCurveTo(10,19,16,19);c.lineTo(37,17)});
+ cagePath(()=>{c.moveTo(15,-4);c.lineTo(21,11);c.lineTo(37,10);c.quadraticCurveTo(42,9,42,14);c.quadraticCurveTo(43,24,40,30);c.quadraticCurveTo(39,32,35,31);c.quadraticCurveTo(25,31,23,24);c.lineTo(21,18)});
+ cagePath(()=>{c.moveTo(8,8);c.quadraticCurveTo(13,10,16,15);c.quadraticCurveTo(18,17,23,17);c.lineTo(39,16)});
+ c.restore();
+ // Foreground arm: muscular upper arm, forearm, wrist tape and gloved hand.
+ const sx=shoulderX+face*18,sy=shoulderY+11,ex=elbowX+face*3,ey=elbowY;
+ line(sx,sy,ex,ey,'#132b44',22);line(sx,sy,ex,ey,'#6a4d39',17);line(lerp(sx,ex,.13),lerp(sy,ey,.13),lerp(sx,ex,.55),lerp(sy,ey,.55),'#785d47',9);
+ line(ex,ey,handX,handY,'#5b402d',15);line(ex,ey,handX,handY,'#715742',11);line(lerp(ex,handX,.78),lerp(ey,handY,.78),handX,handY,'#f3f5f1',12);
+ circle(handX,handY,9,'#e9edf3');circle(handX+face*3,handY-2,6,'#bdcbd9');line(handX-face*3,handY+3,handX+face*4,handY+3,'#254d77',2)
+}
+function block(x,y,w=38,h=38,label=S[0].label){rect(x,y,w,h,'#e8ab38',7);rect(x+4,y+4,w-8,7,'#ffcf63',3);rect(x+4,y+h-9,w-8,5,'#b77a22',2);if(label)txt(label,x+w/2,y+h/2+5,13,'#352a19','center',850)}
+function sled(x,y){ellipse(x+59,y+8,76,8,'#0005');line(x,y,x+130,y,'#213a4d',10);line(x+3,y-6,x+135,y-6,'#db5061',13);line(x+12,y-14,x+12,y-93,'#c4d6df',9);line(x+122,y-14,x+122,y-93,'#c4d6df',9);line(x+12,y-93,x+122,y-93,'#e3edf3',7);for(let i=0;i<3;i++){ellipse(x+70,y-16-i*14,40,11,'#111c2a');ellipse(x+70,y-20-i*14,40,10,'#26394a');ellipse(x+70,y-21-i*14,12,4,'#b0c1c6')}}
+function scale(x1,x2,y,n,p){rect(x1-22,y-12,x2-x1+44,47,'#0b292bc9',8);line(x1,y,x2,y,'#b9d7ce',3);for(let i=0;i<=n;i++){let x=lerp(x1,x2,i/n);line(x,y-7,x,y+7,'#d4e8df',2);txt(i+' m',x,y+26,13,'#f5fff5','center')}line(x1,y,lerp(x1,x2,p),y,'#a9f85d',5)}
+function draw(now){let dt=Math.min(40,now-rafLast);rafLast=now;visual+= (presses-visual)*(1-Math.exp(-dt/75));if(Math.abs(visual-presses)<.003)visual=presses;let p=cap(visual/20,0,1),floor=374;field();let glow=cap(1-(now-lastEffort)/180,0,1);
+if(station===0){let done=Math.min(5,Math.floor(visual/4)),f=done===5?0:(visual/4-done);
+ellipse(638,375,184,7,'#0c282e55');rect(467,255,340,14,'#e6ad37',4);rect(482,269,14,105,'#31485c');rect(780,269,14,105,'#31485c');rect(471,269,335,9,'#142b3f');rect(551,282,172,29,'#123044d9',5);txt('1 m PLATFORM',637,301,19,'#e1edf1','center');line(833,255,833,374,'#e7f7fc',2);line(824,255,842,255,'#e7f7fc',2);line(824,374,842,374,'#e7f7fc',2);txt('1 m',837,320,17);
+for(let i=0;i<5;i++){if(i<done)block(485+i*61,217);else if(i>done)block(85+(i-done-1)*47,336,38,38)}
+let bx=done===5?412:lerp(352,485+done*61,f),by=done===5?330:lerp(330,217,Math.sin(f*Math.PI/2));if(done<5){athlete(bx-78,floor,'lift',bx-7,by+18);block(bx,by);arrow(415,329,415,235,'#a9f85d','mgh');}else athlete(275,floor,'lift',338,310);
+rect(554,165,162,37,'#102a40e6',8);txt(done+' / 5 lifted',635,191,24,'#a9f85d','center');
+}else if(station===1){let x=lerp(90,460,p),ax=x+242,handle=x+125;
+sled(x,floor);line(handle,286,ax-35,296,'#ecd1a2',5);athlete(ax,floor,'pull',ax-35,296,p*6);arrow(x+70,233,x+165,233,'#a9f85d','Pull');arrow(x+45,320,x-15,320,'#ff9186',S[1].label);scale(90,460,408,5,p);
+}else if(station===2){rect(235,83,17,291,'#93aebb',5);rect(200,82,370,16,'#93aebb',5);rect(221,368,51,7,'#d6e1e4',4);circle(400,126,28,'#1a2b3b');circle(400,126,22,'#7d9cac');circle(400,126,9,'#253d4b');let by=lerp(320,142,p);line(372,126,372,by,'#f3d7a6',5);c.strokeStyle='#f3d7a6';c.lineWidth=5;c.beginPath();c.arc(400,126,28,Math.PI,2*Math.PI);c.stroke();let hy=lerp(157,335,p);line(428,126,428,hy,'#f3d7a6',5);block(335,by,74,50,S[2].label);athlete(510,floor,'hoist',428,hy);arrow(304,318,304,142,'#a9f85d','Raise');line(266,142,266,320,'#e1edf2',2);line(257,142,275,142,'#e1edf2',2);line(257,320,275,320,'#e1edf2',2);txt('2 m',253,237,17,'#fff','right');rect(568,151,176,38,'#102a40e6',8);txt((p*2).toFixed(2)+' m raised',656,177,20,'#a9f85d','center');
+}else{let x=lerp(230,675,p),ax=x-100;sled(x,floor);athlete(ax,floor,'push',x+12,281,p*9);arrow(x+42,235,x+137,235,'#a9f85d','Push');arrow(x+50,320,x-12,320,'#ff9186',S[3].label);scale(230,675,408,10,p);}
+if(glow>0&&mode==='running'){c.globalAlpha=glow;for(let i=0;i<5;i++){let x=38+i*10,y=342-i*4;line(x,y,x-9,y-13,'#a9f85d',3)}c.globalAlpha=1}
+requestAnimationFrame(draw)}
+/* ---------- verification: saved state, clock-in, lab clock, unlocks ---------- */
+const SKEY='power-quest-lab-v1';let ST={},saveT=0,WIPING=false;
+function freshST(){return{v:1,student:null,A:null,clockIn:null,history:[],labMode:'free'}}
+function loadST(){try{const d=JSON.parse(localStorage.getItem(SKEY));if(d&&d.v===1){ST=Object.assign(freshST(),d);return}}catch(e){}ST=freshST()}
+function writeST(){if(WIPING||!ST.student)return;ST.history=history;ST.labMode=labMode;try{localStorage.setItem(SKEY,JSON.stringify(ST))}catch(e){}}
+function saveST(){clearTimeout(saveT);if(WIPING||!ST.student)return;saveT=setTimeout(writeST,150)}
+const i2Locked=()=>labRows('i1').length<INQUIRIES.i1.trials.length;
+function lockUI(){const o=$('labMode').querySelector('option[value="i2"]'),L=i2Locked();o.disabled=L;$('labMode').title=L?'Inquiry 2 unlocks after you finish all five Inquiry 1 trials.':'';o.textContent='Inquiry 2 — Explosive vs. Consistent Athlete'+(L?' (unlocks after Inquiry 1)':'');
+ if(!ST.student)return;const n1=Math.min(labRows('i1').length,INQUIRIES.i1.trials.length),n2=Math.min(labRows('i2').length,INQUIRIES.i2.trials.length);
+ $('barProg').innerHTML='Inquiry 1 <b>'+n1+'/'+INQUIRIES.i1.trials.length+'</b> · Inquiry 2 <b>'+(L?'locked':n2+'/'+INQUIRIES.i2.trials.length)+'</b>'}
+$('gRoster').textContent=TEACHER.ROSTER_NAME;
+{const perOpts=TEACHER.PERIODS.map(p=>'<option value="'+esc(p)+'">Period '+esc(p)+'</option>').join('');$('gPer').innerHTML=perOpts;$('vPer').innerHTML=perOpts}
+function gPreview(){const f=$('gFirst').value.trim().replace(/\s+/g,' '),l=$('gLast').value.trim().replace(/\s+/g,' ');$('gPrev').hidden=!(f||l);$('gPrev').innerHTML='You will be clocked in as: <b>'+esc(f)+' '+esc(l)+'</b> · Period '+esc($('gPer').value)}
+['gFirst','gLast','gPer'].forEach(id=>{$(id).addEventListener('input',gPreview);$(id).addEventListener('change',gPreview)});
+$('gateForm').onsubmit=e=>{e.preventDefault();
+  const f=$('gFirst').value.trim(),l=$('gLast').value.trim(),p=$('gPer').value;
+  if(!/\p{L}/u.test(f)||!/\p{L}/u.test(l)){$('gErr').textContent='Please type your first and last name.';return}
+  if(!$('gOk').checked){$('gErr').textContent='Check your name against the class roster, then tick the box.';return}
+  ST.student={first:f,last:l,period:p};ST.A=assign(f,l,p);ST.clockIn=Date.now();ST.history=[];ST.labMode='free';history=[];writeST();enterLab()};
+function enterLab(){
+  const A=ST.A;useStations(A);$('gate').hidden=true;$('labbar').hidden=false;
+  $('who').innerHTML='<b>'+esc(ST.student.first)+' '+esc(ST.student.last)+'</b> · Period '+esc(ST.student.period);
+  $('mine').innerHTML='<span class="wsc">Worksheet code <b>'+wsCode(A)+'</b></span><span><b>Your course</b></span><span>Lift: five '+A.mLift+' kg objects, 1 m</span><span>Pull: '+A.fPull+' N, 5 m</span><span>Hoist: '+A.mHoist+' kg, 2 m</span><span>Push: '+A.fPush+' N, 10 m</span>';
+  history=Array.isArray(ST.history)?ST.history:[];labMode=['free','i1','i2'].includes(ST.labMode)?ST.labMode:'free';if(labMode==='i2'&&i2Locked())labMode='i1';$('labMode').value=labMode;
+  guideRun=null;renderResults();reset();tickClock()}
+function tickClock(){if(!ST.clockIn)return;const s=Math.floor((Date.now()-ST.clockIn)/1000),h=Math.floor(s/3600),m=Math.floor(s/60)%60,ss=s%60;$('clock').textContent=(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(ss).padStart(2,'0')}
+setInterval(tickClock,1000);
+let soArmed=false,soT=0;
+$('startOver').onclick=()=>{const b=$('startOver');
+  if(mode==='running'||mode==='switching')return;
+  if(!soArmed){soArmed=true;b.classList.add('armed');b.textContent='Erase ALL your work on this device? Click again within 5 seconds.';soT=setTimeout(()=>{soArmed=false;b.classList.remove('armed');b.textContent='Start over on this device'},5000);return}
+  clearTimeout(soT);WIPING=true;try{localStorage.removeItem(SKEY)}catch(e){}location.reload()};
+window.addEventListener('pagehide',writeST);
+
+/* ---------- class answer key and check-code verifier (open with #teacher at the end of the address) ---------- */
+$('kGo').onclick=()=>{
+  const rows=$('kRoster').value.split(/\n/).map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(.*?)[,\t]\s*(?:period\s*|p\.?\s*)?([^,\t]+)$/i);return m?{name:m[1].trim(),per:m[2].trim()}:{name:l,per:null}});
+  const bad=rows.filter(r=>!r.per||!/\p{L}/u.test(r.name)),ok=rows.filter(r=>r.per&&/\p{L}/u.test(r.name)).sort((a,b)=>(a.per+a.name).localeCompare(b.per+b.name));
+  const K=ok.map(r=>{const A=assign(r.name,'',r.per),St=stations(A);return{r,A,St,rw:roundWork(St),code:wsCode(A)}});
+  let h=bad.length?'<p class="gerr">Skipped (needs “Name, Period”): '+bad.map(r=>esc(r.name)).join('; ')+'</p>':'';
+  if(K.length){
+    h+='<h3>Each student\'s course (g = 9.8 m/s²). Each cell: setting → work done</h3><div style="overflow-x:auto"><table><thead><tr><th>Student</th><th>Per.</th><th>Code</th><th>Lift (5 objects × 1 m)</th><th>Pull (5 m)</th><th>Hoist (2 m)</th><th>Push (10 m)</th><th>Work per round</th><th>Inquiry 1 trial (1 round)</th><th>Inquiry 2 trial (2 rounds)</th></tr></thead><tbody>';
+    h+=K.map(k=>'<tr><td>'+esc(k.r.name)+'</td><td>'+esc(k.r.per)+'</td><td><b>'+k.code+'</b></td><td>'+k.A.mLift+' kg each → '+jf(k.St[0].work)+'</td><td>'+k.A.fPull+' N → '+jf(k.St[1].work)+'</td><td>'+k.A.mHoist+' kg → '+jf(k.St[2].work)+'</td><td>'+k.A.fPush+' N → '+jf(k.St[3].work)+'</td><td><b>'+jf(k.rw)+'</b></td><td>'+jf(k.rw)+'</td><td>'+jf(2*k.rw)+'</td></tr>').join('')+'</tbody></table></div>';
+    h+='<p>These are exactly the work values the sim gives each student. Times depend on tapping, so each student\'s average power = their trial work ÷ their total active time; verify reported times with the check-code tool below. Expected pattern: in Inquiry 1 the work is identical every trial and average power rises as time falls; in Inquiry 2 trials with similar times have similar average power but different peak 2-s power.</p>';
+  }
+  $('kOut').innerHTML=h;$('kPrint').disabled=!K.length};
+$('kPrint').onclick=()=>window.print();
+function vSync(){const l=$('vLab').value;if(l!=='free')$('vRounds').value=l==='i1'?1:2;$('vRounds').disabled=l!=='free'}
+$('vLab').onchange=vSync;
+$('vGo').onclick=()=>{
+  const name=$('vName').value.trim(),per=$('vPer').value,lab=$('vLab').value,rounds=Math.max(1,Math.min(5,Math.round(+$('vRounds').value||1))),tv=$('vTime').value.trim(),pv=$('vPeak').value.trim();
+  if(!/\p{L}/u.test(name)||tv===''||!(+tv>0)){$('vOut').innerHTML='<span class="gerr">Enter the student\'s full name and a total time greater than 0.</span>';return}
+  if(pv!==''&&!Number.isFinite(+pv)){$('vOut').innerHTML='<span class="gerr">Peak power must be a number, or leave it blank.</span>';return}
+  const A=assign(name,'',per),W=r1(roundWork(stations(A))*rounds),t=+tv,code=checkCode(A,lab,rounds,t,pv===''?null:+pv);
+  $('vOut').innerHTML='Expected check code: <b class="chk">'+code+'</b> &nbsp;·&nbsp; worksheet code <b>'+wsCode(A)+'</b><br>Work for this trial: '+W.toLocaleString('en-US')+' J · average power ≈ <b>'+(W/t).toFixed(1)+' W</b> ('+W.toLocaleString('en-US')+' J ÷ '+t.toFixed(2)+' s).<br><small>No match? Check the name spelling, period and activity, and type the time and peak exactly as the sim showed them (2 and 1 decimal places).</small>'};
+function route(){const t=location.hash==='#teacher';$('teacherView').hidden=!t;$('labMain').hidden=t;$('gate').hidden=t||!!ST.student;$('labbar').hidden=t||!ST.student}
+window.addEventListener('hashchange',route);
+loadST();reset();route();if(ST.student)enterLab();vSync();
+requestAnimationFrame(draw);setInterval(()=>{if(mode==='running')updateMetrics(performance.now())},100);
+</script></body></html>
