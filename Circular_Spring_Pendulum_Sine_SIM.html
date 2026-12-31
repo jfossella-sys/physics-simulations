@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One motion, three machines</title>
+<meta name="claude:search" content="Interactive physics simulation linking uniform circular motion, a mass on a spring and a pendulum to the sine wave. All three move in step on one shared line that draws a graph. Checkboxes add velocity and acceleration arrows with color-matched equations and live numbers. Also called a simple harmonic motion or SHM simulator.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17101f);--ink:light-dark(#21152f,#f3edf9);--soft:light-dark(#5d5169,#bdb0cb);--line:light-dark(#d9d0e2,#43354f);
+--rate:light-dark(#ddd2ff,#4b3691);--size:light-dark(#c4e6ff,#144e78);--pos:light-dark(#ffe58a,#695200);--pull:light-dark(#ffd0e4,#7b2850);
+--vel:light-dark(#007561,#4fe0c0);--acc:light-dark(#b93a13,#ff9270);--btn:light-dark(#4a2a80,#d8c6ff);--onbtn:light-dark(#fff,#21152f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible Next",Verdana,sans-serif;overflow-x:clip}
+main{max-width:1180px;margin:auto;padding:24px 16px 56px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0 0 6px;font-weight:800}
+h2{font-size:22px;line-height:1.2;margin:0 0 4px}
+p{margin:0 0 12px;max-width:66ch}
+.lead{color:var(--soft);margin-bottom:18px}
+.cols{display:grid;gap:24px}
+@media(min-width:700px){.cols{grid-template-columns:minmax(280px,5fr) minmax(0,6fr);align-items:start}.left{position:sticky;top:8px}}
+.stage{background:#2a1846;border-radius:14px;padding:8px}
+.stage svg{display:block;width:100%;max-height:calc(100vh - 230px);min-height:400px;touch-action:pan-y}
+#hit{cursor:grab;touch-action:none}
+svg text{fill:#efe6fb;font-size:19px;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:10px}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 18px;border-radius:9px;border:2px solid var(--btn);background:none;color:var(--ink);cursor:pointer}
+#play{background:var(--btn);color:var(--onbtn);min-width:92px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label{display:inline-flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--btn)}
+input[type=range]{width:100%;height:32px;accent-color:var(--btn);margin:0}
+.checks{padding-bottom:12px;margin:0 0 16px;border-bottom:2px solid var(--line)}
+.checks label{font-size:18px;font-weight:600}
+.sl{display:grid;grid-template-columns:1fr auto;margin-top:8px}.sl label{min-height:28px}.sl input{grid-column:1/-1}.sl b{align-self:center}
+section{margin:0 0 30px}
+#pv h2{color:var(--vel)}#pa h2{color:var(--acc)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin:8px 0 12px}
+th{font-size:14px;font-weight:600;color:var(--soft);text-align:center;padding:4px;line-height:1.2;vertical-align:bottom}
+td{padding:7px 3px;text-align:center;border-top:1px solid var(--line);white-space:nowrap;font-size:17px}
+th:first-child,td:first-child{text-align:left;font-weight:600;font-size:15px}
+td small{display:block;font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums;line-height:1.35}
+td.res{font-weight:800;font-variant-numeric:tabular-nums}
+i{font-style:normal;padding:2px 7px;border-radius:6px;display:inline-block;line-height:1.35}
+.r{background:var(--rate)}.s{background:var(--size)}.x{background:var(--pos)}.f{background:var(--pull)}
+.key{display:flex;flex-wrap:wrap;gap:5px 16px;margin:4px 0 10px;padding:0;list-style:none;font-size:15px}.key b{font-weight:800}.key i{font-weight:800}
+.now{border:2px solid var(--line);border-radius:10px;padding:10px 14px;min-height:76px;max-width:none}
+.note{font-size:15px;color:var(--soft)}
+[hidden]{display:none!important}
+@media(max-width:420px){td{font-size:14px;padding:7px 1px}td:first-child{font-size:13px}td small{font-size:13px}i{padding:2px 3px}}
+</style>
+</head>
+<body>
+<main>
+<h1>One motion, three machines</h1>
+<p class="lead">The peg, the block, and the pendulum bob always share the same sideways position. Drag the peg around its circle, or press Play.</p>
+<div class="cols">
+<div class="left">
+<div class="stage">
+<svg id="svg" viewBox="0 0 440 630" role="img" aria-label="A peg on a circle, a block on a spring and a pendulum bob lined up on one vertical line, which draws a sine-shaped graph below them">
+<defs>
+<marker id="mv" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4fe0c0"/></marker>
+<marker id="ma" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff9270"/></marker>
+</defs>
+<text x="8" y="40">Circle</text><text x="8" y="206">Spring</text><text x="8" y="340">Pendulum</text><text x="8" y="520">Graph</text><text x="8" y="542" style="font-size:16px;font-weight:400">earlier ↓</text>
+<g fill="none" stroke="#8d78ad" stroke-width="1.5">
+<line x1="240" y1="8" x2="240" y2="622" stroke-dasharray="2 6"/>
+<circle id="ring" cx="240" cy="95"/>
+<path d="M118 184V216H380"/><path d="M205 240H275" stroke-width="4"/><path d="M130 490H350"/>
+</g>
+<g fill="none" stroke="#efe6fb" stroke-width="2"><line id="rad" x1="240" y1="95"/><path id="coil"/><line id="rod" x1="240" y1="240"/></g>
+<line id="drop" y2="490" stroke="#ffd24a" stroke-width="2" stroke-dasharray="6 5"/>
+<g fill="none" stroke-width="3"><path id="tv" stroke="#4fe0c0"/><path id="ta" stroke="#ff9270"/><path id="tx" stroke="#ffd24a"/></g>
+<g fill="#ffd24a"><circle id="peg" r="10"/><rect id="blk" y="188" width="28" height="28" rx="4"/><circle id="bob" r="14"/><circle id="pen" cy="490" r="6"/></g>
+<g id="gv" stroke="#4fe0c0" stroke-width="4"><line/><line/><line/></g>
+<g id="ga" stroke="#ff9270" stroke-width="4"><line/><line/><line/></g>
+<circle id="hit" cx="240" cy="95" r="94" fill="transparent"/>
+</svg>
+</div>
+<div class="row"><button id="play">Pause</button><button id="step">Step 45°</button><label><input type="checkbox" id="slow">Slow motion</label></div>
+<div class="sl"><label for="amp">Size of the motion</label><b id="ao"></b><input type="range" id="amp" min="0.05" max="0.2" step="0.01" value="0.15"></div>
+<div class="sl"><label for="om">Cycle rate, ω</label><b id="wo"></b><input type="range" id="om" min="1.5" max="3" step="0.1" value="2"></div>
+</div>
+<div>
+<div class="row checks" style="margin-top:0"><label><input type="checkbox" id="cv">Velocity</label><label><input type="checkbox" id="ca">Acceleration</label></div>
+<section id="px"><h2>Position: where is it?</h2>
+<p>Each color marks the same job in all three equations.</p><ul class="key" id="keyx" aria-label="What the symbols mean"></ul><div id="tabx"></div></section>
+<section id="pv" hidden><h2>Velocity: how fast, and which way?</h2>
+<p>Maximum speed is <i class="r">rate</i> × <i class="s">size</i>. The sine says how much of that speed you have right now.</p>
+<ul class="key" id="keyv" aria-label="What the symbols mean"></ul><div id="tabv"></div><p class="now" id="nv"></p>
+<p class="note">The peg’s full speed is ωr and never changes. The spring and pendulum have only the sideways part of it, v<sub>x</sub>.</p></section>
+<section id="pa" hidden><h2>Acceleration: what is pulling it back?</h2>
+<p>Start with the force. In each machine it points back to the center, and it grows with distance.</p><ul class="key" id="keyf" aria-label="What the symbols mean"></ul><div id="tabf"></div>
+<p>Then divide by the mass, because a = F/m. What is left in front of x is the <i class="r">rate squared</i>, ω².</p><div id="taba"></div>
+<p class="now" id="na"></p>
+<p class="note">In the pendulum, m is in the force and in F/m, so it cancels. That is why a heavier bob swings with the same period.</p></section>
+<section id="pj" hidden><h2>Same job, different letters</h2>
+<p>Move a slider and watch which values change together.</p><ul class="key" id="keyj" aria-label="What the symbols mean"></ul><div id="tabj"></div></section>
+<p class="note">Every mass is 0.50 kg. When you change ω, the sim picks a new spring (k) and a new string (L) to keep all three in step. Real ones match only when you tune them this way. The string is not drawn to scale, and ≈ means the pendulum rule works for small swings. Its arrows show only the sideways part. Right is positive. On the graph, the velocity (green) and acceleration (orange) curves are scaled to fit, so compare their timing, not their heights.</p>
+</div>
+</div>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),M=.5,G=9.8,X=240,CY=95,PY=240,PX=400,VS=150,AS=55,TAU=2*Math.PI;
+let th=.8,last=0,lastT=0,run=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+const set=(e,o)=>{for(const k in o)e.setAttribute(k,o[k])};
+const f=(n,d=2)=>{const s=Math.abs(n).toFixed(d);return(n<0&&+s?'−':'')+s};
+const c=(k,sym,id)=>`<td><i class="${k}">${sym}</i>${id?`<small data-n="${id}"></small>`:''}</td>`;
+const tab=(head,rows)=>`<div class="scroll"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.join('')}</tr>`).join('')}</tbody></table></div>`;
+const t=(s,k='')=>`<td class="${k}">${s}</td>`,res=id=>`<td class="res" data-n="${id}"></td>`;
+const N=['Circle','Spring','Pendulum'],R=['ω','√(k/m)','√(g/L)'],R2=['ω²','k/m','g/L'],S=['r','A','A'],K=['mω²','k','mg/L'],E=['=','=','≈'];
+const rn=['r0','r1','r2'],qn=['q0','q1','q2'],kn=['k0','k1','k2'];
+$('tabx').innerHTML=tab(['','','size','place in cycle','now'],N.map((n,i)=>[t(n),t('x '+E[i]),c('s',S[i],'A'),c('x',`cos(<span class="r" style="border-radius:4px;padding:0 3px">${R[i]}</span> t)`,'cos'),res('x')]));
+$('tabv').innerHTML=tab(['','','rate','size','place in cycle','now'],N.map((n,i)=>[t(n),t((i?'v ':'v<sub>x</sub> ')+E[i]+' −'),c('r',R[i],rn[i]),c('s',S[i],'A'),c('x','sin(ωt)','sin'),res('v')]));
+$('tabf').innerHTML=tab(['','','pull per meter','position','force now'],N.map((n,i)=>[t(n),t((i?'F ':'F<sub>x</sub> ')+E[i]+' −'),c('f',K[i],kn[i]),c('x','x','x'),res('F')]));
+$('taba').innerHTML=tab(['','','rate squared','position','now'],N.map((n,i)=>[t(n),t((i?'a ':'a<sub>x</sub> ')+E[i]+' −'),c('r',R2[i],qn[i]),c('x','x','x'),res('a')]));
+$('tabj').innerHTML=tab(['Job',...N],[
+[t('Size'),...S.map(s=>c('s',s,'A'))],
+[t('Position'),...N.map(()=>c('x','x','x'))],
+[t('Cycle rate'),...R.map((s,i)=>c('r',s,rn[i]))],
+[t('Pull per meter'),...K.map((s,i)=>c('f',s,kn[i]))],
+[t('Inertia'),...N.map(()=>t('m<small>0.50 kg</small>'))],
+[t('Time per cycle'),...['2π/ω','2π√(m/k)','2π√(L/g)'].map(s=>t(s+'<small data-n="T"></small>'))]]);
+const W={x:['x','position (distance from center)','x'],vx:['v<sub>x</sub>','sideways part of velocity'],v:['v','velocity'],F:['F','force'],Fx:['F<sub>x</sub>','sideways part of force'],a:['a','acceleration'],ax:['a<sub>x</sub>','sideways part of acceleration'],r:['r','radius of the circle','s'],A:['A','amplitude (farthest distance from center)','s'],w:['ω','omega, the cycle rate','r'],t:['t','time'],k:['k','spring constant (stiffness)'],m:['m','mass'],g:['g','gravity, 9.8 m/s²'],L:['L','string length']};
+const key=(id,l)=>{$(id).innerHTML=l.split(' ').map(n=>{const [s,d,c]=W[n];return `<li>${c?`<i class="${c}">${s}</i>`:`<b>${s}</b>`} = ${d}</li>`}).join('')};
+key('keyx','x r A w t k m g L');key('keyv','v vx r A w t k m g L');key('keyf','F Fx a ax x w k m g L');key('keyj','x r A w k m g L');
+const cells=[...document.querySelectorAll('[data-n]')];
+function arrow(l,x,y,dx,dy,m){set(l,{x1:x,y1:y,x2:x+dx,y2:y+dy,'marker-end':`url(#${m})`,visibility:Math.hypot(dx,dy)>5?'inherit':'hidden'})}
+function numbers(){
+ const A=+$('amp').value,w=+$('om').value,co=Math.cos(th),si=Math.sin(th),k=M*w*w,L=G/(w*w),x=A*co,v=-w*A*si,a=-w*w*x,rs=f(w)+' /s',q=f(w*w)+' /s²',ks=f(k)+' N/m';
+ const o={A:f(A)+' m',cos:f(co),sin:f(si),x:f(x)+' m',v:f(v)+' m/s',a:f(a)+' m/s²',F:f(M*a)+' N',r0:rs,r1:rs,r2:rs,q0:q,q1:q,q2:q,k0:ks,k1:ks,k2:ks,T:f(TAU/w)+' s'};
+ for(const e of cells)e.textContent=o[e.dataset.n];
+ $('ao').textContent=f(A)+' m';$('wo').textContent=`${f(w,1)} rad/s  (k = ${f(k)} N/m, L = ${f(L)} m)`;
+ const edge=Math.abs(co)>.96,mid=Math.abs(si)>.96,out=x*v>0;
+ $('nv').textContent=edge?'At the edge: the sine is near 0, so the block and bob nearly stop. The peg is still at full speed, but none of that speed is sideways.':mid?'At the center: the sine is near 1 or −1, so this is top speed. All of the peg’s velocity points sideways.':out?'Moving outward and slowing down: the pull points against the motion.':'Moving inward and speeding up: the pull points along the motion.';
+ $('na').textContent=edge?'At the edge: x is largest, so the pull and acceleration are largest, even though the block and bob have nearly stopped.':mid?'At the center: x is near 0, so there is almost no sideways pull. It coasts through at top speed. The peg’s inward acceleration points up or down the page here.':`x is ${x>0?'to the right (+), so the acceleration points left (−)':'to the left (−), so the acceleration points right (+)'}. The minus sign means “back toward the center.”`;
+}
+function draw(){
+ const A=+$('amp').value,w=+$('om').value,V=$('cv').checked,K=$('ca').checked,co=Math.cos(th),si=Math.sin(th),P=A*PX,x=X+P*co,y=CY-P*si,L=170+55*(G/(w*w)-1.09)/3.27,by=PY+Math.sqrt(L*L-(P*co)**2),v=w*A*VS,a=w*w*A*AS;
+ $('ring').setAttribute('r',P);set($('rad'),{x2:x,y2:y});set($('peg'),{cx:x,cy:y});set($('drop'),{x1:x,x2:x,y1:y});
+ $('blk').setAttribute('x',x-14);$('pen').setAttribute('cx',x);set($('rod'),{x2:x,y2:by});set($('bob'),{cx:x,cy:by});
+ let d='M118 202h5';const s=(x-14-128)/12;for(let i=0;i<12;i++)d+=`L${123+s*(i+.5)} ${i%2?210:194}`;
+ $('coil').setAttribute('d',d+`L${x-19} 202h5`);$('coil').setAttribute('stroke-width',1.2+w*.6);
+ const path=g=>{let p='';for(let i=0;i<=130;i+=2)p+=(i?'L':'M')+(X+g(th-w*i/28)).toFixed(1)+' '+(490+i);return p};
+ $('tx').setAttribute('d',path(u=>P*Math.cos(u)));
+ $('tv').setAttribute('d',V?path(u=>-v*Math.sin(u)):'');$('ta').setAttribute('d',K?path(u=>-a*Math.cos(u)):'');
+ $('gv').setAttribute('visibility',V?'visible':'hidden');$('ga').setAttribute('visibility',K?'visible':'hidden');
+ const p=$('gv').children,q=$('ga').children;
+ arrow(p[0],x,y,-v*si,-v*co,'mv');arrow(p[1],x,195,-v*si,0,'mv');arrow(p[2],x,by-6,-v*si,0,'mv');
+ arrow(q[0],x,y,-a*co,a*si,'ma');arrow(q[1],x,209,-a*co,0,'ma');arrow(q[2],x,by+6,-a*co,0,'ma');
+}
+function all(){$('pv').hidden=!$('cv').checked;$('pa').hidden=!$('ca').checked;$('pj').hidden=!($('cv').checked||$('ca').checked);draw();numbers()}
+function loop(now){
+ if(!run)return;
+ if(last)th=(th+$('om').value*Math.min(.05,(now-last)/1000)*($('slow').checked?.25:1))%TAU;
+ last=now;draw();if(now-lastT>150){numbers();lastT=now}
+ requestAnimationFrame(loop);
+}
+function go(r){const was=run;run=r;$('play').textContent=r?'Pause':'Play';if(r&&!was){last=0;requestAnimationFrame(loop)}all()}
+$('play').onclick=()=>go(!run);
+$('step').onclick=()=>{th=(Math.floor(th/(TAU/8)+1e-6)+1)*TAU/8%TAU;go(false)};
+let drag=false;const hit=$('hit');
+const aim=e=>{const m=$('svg').getScreenCTM().inverse(),p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);th=(Math.atan2(CY-p.y,p.x-X)+TAU)%TAU;go(false)};
+hit.onpointerdown=e=>{drag=true;hit.setPointerCapture(e.pointerId);aim(e)};
+hit.onpointermove=e=>{if(drag)aim(e)};
+hit.onpointerup=hit.onpointercancel=()=>{drag=false};
+for(const i of['amp','om','cv','ca'])$(i).addEventListener('input',all);
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({th,run,amp:$('amp').value,om:$('om').value,cv:$('cv').checked,ca:$('ca').checked,slow:$('slow').checked}));
+const start=s=>{if(s&&s.amp){th=s.th;$('amp').value=s.amp;$('om').value=s.om;for(const i of['cv','ca','slow'])$(i).checked=s[i];if(s.run!==run)go(s.run)}all()};
+all();$('play').textContent=run?'Pause':'Play';if(run)requestAnimationFrame(loop);
+if(hot?.ready)hot.ready(start);
+}
+</script>
+</body>
+</html>
