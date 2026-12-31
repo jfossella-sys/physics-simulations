@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ocean Guardian | Three Motions, Three Missions</title>
+<style>
+:root{--navy:#11334b;--ink:#142f42;--muted:#557181;--line:#d4e2e7;--paper:#f2f7f8;--blue:#1767c4;--green:#087f67;--orange:#b96319;--violet:#7953a7}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.4}button,input,select{font:inherit}button{cursor:pointer;border:1px solid #c4d7df;border-radius:8px;background:#fff;color:var(--ink);padding:9px 13px;font-weight:650;min-height:42px;touch-action:manipulation}button:hover{background:#e9f3f7}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #38a7cd;outline-offset:2px}button.primary{background:#145b81;color:#fff;border-color:#145b81}button.active{background:#d9edf5;border-color:#609cb4}button:disabled{opacity:.45;cursor:default}header{background:var(--navy);color:white;padding:22px 24px 21px;border-bottom:4px solid #5ab7ce}header>div{max-width:1440px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:15px}h1{font-size:clamp(26px,4vw,40px);margin:0;line-height:1.13;letter-spacing:-.04em}header p{margin:6px 0 0;color:#bcdce6;font-size:14px}header .status{font-size:13px;color:#d0eaf2;border:1px solid #4d798b;border-radius:8px;padding:8px 12px;white-space:nowrap}main{max-width:1440px;margin:0 auto;padding:20px 24px 35px}.top{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(280px,1fr);gap:16px;align-items:start}.card{background:white;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 3px 12px #17344808}.cardhead{padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line)}h2{font-size:18px;line-height:1.2;margin:0;letter-spacing:-.02em}h3{font-size:15px;margin:0}.time{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px;font-weight:650}.scene{display:block;width:100%;aspect-ratio:800/560;background:#cbe8ee}.toolbar{padding:12px 14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}.toolbar .speed{display:flex;gap:3px;margin-left:auto}.speed button{padding:6px 10px;min-height:39px}.overlays{border-top:1px solid var(--line);padding:11px 15px;display:flex;flex-wrap:wrap;gap:13px;align-items:center;font-size:13px}.overlays label{display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:650}input[type=checkbox]{width:19px;height:19px;accent-color:var(--navy);margin:0}.blue{color:var(--blue)}.green{color:var(--green)}.orange{color:var(--orange)}.violet{color:var(--violet)}.control{padding:15px 16px}.control h3{margin-bottom:8px}.preset{display:grid;grid-template-columns:1fr 1fr;gap:7px}.preset button{font-size:13px;padding:8px}.control section+section{border-top:1px solid var(--line);margin-top:14px;padding-top:13px}.range{margin:11px 0 8px}.range label{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13px;font-weight:630}.range output{font-variant-numeric:tabular-nums;color:var(--navy);font-weight:750;white-space:nowrap}.range input{display:block;width:100%;margin:8px 0 3px;accent-color:#187fa1;height:21px;cursor:pointer}.hint{font-size:12px;color:var(--muted);margin:8px 0 0}.missiongrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}.mission{padding:14px 16px;border-top:4px solid var(--accent)}.mission h3{color:var(--accent);font-size:14px;margin-bottom:2px}.mission .mainmetric{font-size:clamp(25px,3.2vw,37px);font-weight:760;letter-spacing:-.04em;color:var(--accent);line-height:1.2;font-variant-numeric:tabular-nums}.metric-label{font-size:12px;color:var(--muted);margin-bottom:12px}.mini{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;border-top:1px solid var(--line);padding-top:9px}.mini b{display:block;font-size:15px;font-variant-numeric:tabular-nums}.mini span{color:var(--muted);font-size:11px}.meter{height:7px;background:#e7eef0;border-radius:9px;overflow:hidden;margin:9px 0 3px}.meter>div{height:100%;background:var(--orange);width:0;transition:width .15s linear}.graphs{margin-top:16px}.graphhead{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}.graphhead .seg{display:flex;gap:4px}.seg button{font-size:13px;min-height:36px;padding:7px 10px}.graphgrid{padding:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.plot{border:1px solid var(--line);border-radius:8px;padding:10px 10px 0;min-width:0}.plot h3{font-size:13px}.plot canvas{display:block;width:100%;aspect-ratio:450/140}.graphfoot{padding:0 16px 13px;font-size:12px;color:var(--muted)}.wide{grid-column:1/-1}.wide canvas{aspect-ratio:900/230}.records{margin-top:16px}.recordbody{padding:12px 16px;overflow:auto}.recordbuttons{display:flex;gap:8px;flex-wrap:wrap}.recordbody table{border-collapse:collapse;width:100%;font-size:12px;margin-top:12px;white-space:nowrap}.recordbody th,.recordbody td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--line)}.recordbody th{background:#edf5f7;font-weight:650}.recordbody th:first-child,.recordbody td:first-child{text-align:left}details{margin-top:16px;padding:15px 18px}summary{cursor:pointer;font-weight:700}details p,details li{font-size:13px;color:var(--muted)}details li{margin-bottom:7px}.equation{font-weight:650;color:var(--ink)}.badge{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:4px 7px;background:#e9f2f5;color:#31566b}
+@media(max-width:900px){.top{grid-template-columns:1fr}.control{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px}.control section+section{margin:0;padding:0;border:0}.control section:first-child{grid-column:1/-1}.control .preset{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:600px){header{padding:16px 12px}header .status{display:none}main{padding:10px 9px 24px}.top{gap:10px}.missiongrid{grid-template-columns:1fr;gap:9px;margin-top:10px}.mission .mainmetric{font-size:30px}.control{display:block}.control section+section{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}.control .preset{grid-template-columns:1fr 1fr}.graphgrid{grid-template-columns:1fr;padding:8px}.wide canvas{aspect-ratio:450/200}.toolbar{padding:8px;gap:5px}.toolbar button{padding:8px;font-size:13px}.toolbar .speed{margin-left:0}.overlays{gap:8px 13px;padding:10px;font-size:12px}.cardhead{padding:11px 12px}.scene{aspect-ratio:800/560}.graphs,.records{margin-top:10px}h2{font-size:16px}}
+</style>
+</head>
+<body>
+<header><div><div><h1>Ocean Guardian</h1><p>Three motions. Three missions. One wave-powered buoy.</p></div><div class="status">PHYSICS LAB &nbsp;•&nbsp; Idealized regular waves</div></div></header>
+<main>
+<div class="top">
+<section class="card">
+<div class="cardhead"><h2>Wave-powered research buoy</h2><span class="time" id="clock">0.0 s · Cycle 1</span></div>
+<canvas id="scene" class="scene" role="img" aria-label="Animated ocean buoy with circular orbit, spring piston sampling pump, pendulum magnet generator and emergency beacon"></canvas>
+<div class="toolbar"><button id="play" class="primary" aria-pressed="true">❚❚ Pause</button><button id="step">+ ¼ s</button><button id="reset">↺ Restart</button><div class="speed" aria-label="Playback speed"><button data-speed=".25">¼×</button><button data-speed=".5" class="active">½×</button><button data-speed="1">1×</button></div></div>
+<div class="overlays"><strong>Show motion:</strong><label class="blue"><input id="orb" type="checkbox" checked> Circular orbit</label><label class="green"><input id="spr" type="checkbox" checked> Spring / piston</label><label class="orange"><input id="pen" type="checkbox" checked> Pendulum arc</label><label><input id="labels" type="checkbox" checked> Labels</label></div>
+</section>
+<aside class="card"><div class="cardhead"><h2>Set the conditions</h2></div><div class="control">
+<section><h3>Ocean presets</h3><div class="preset"><button data-preset="fast" class="active">Fast waves</button><button data-preset="calm">Calm seas</button><button data-preset="rough">Rough seas</button><button data-preset="resonance">Resonance</button><button data-preset="worksheet" style="grid-column:1/-1">Worksheet (4.0 s)</button></div><p class="hint">Changing a parameter begins a fresh observation. Worksheet values match the supplied radius, period, spring and piston data where applicable.</p></section>
+<section><h3 class="blue">Wave conditions</h3><div id="wavecontrols"></div></section>
+<section><h3 class="green">Sampling pump</h3><div id="pumpcontrols"></div><p class="hint">The piston stroke is ⅛ of the full heave; one delivery stroke per wave.</p></section>
+<section><h3 class="orange">Beacon generator</h3><div id="gencontrols"></div><p class="hint" id="tuning"></p><button id="tune" style="width:100%;margin-top:8px">Tune length to wave period</button></section>
+</div></aside>
+</div>
+<div class="missiongrid">
+<section class="card mission" style="--accent:var(--blue)"><h3>1 · Wave surveillance</h3><div class="mainmetric" id="height">—</div><div class="metric-label">Estimated wave height · H = 2r</div><div class="mini"><div><b id="orbSpeed">—</b><span>Orbital speed</span></div><div><b id="accel">—</b><span>Centripetal acceleration</span></div><div><b id="radius">—</b><span>Orbital radius</span></div><div><b id="waveperiod">—</b><span>Wave period</span></div></div></section>
+<section class="card mission" style="--accent:var(--green)"><h3>2 · Pollution sampling</h3><div class="mainmetric" id="rate">—</div><div class="metric-label">Ideal water sampling rate</div><div class="mini"><div><b id="volume">—</b><span>Volume per stroke</span></div><div><b id="force">—</b><span>Current spring force</span></div><div><b id="stroke">—</b><span>Full piston stroke</span></div><div><b id="samples">—</b><span>Water delivered (total)</span></div></div><div class="hint" id="pumpState">—</div></section>
+<section class="card mission" style="--accent:var(--orange)"><h3>3 · Emergency beacon</h3><div class="mainmetric" id="avgpower">—</div><div class="metric-label">Cycle-average electrical power (model)</div><div class="mini"><div><b id="natural">—</b><span>Natural pendulum period</span></div><div><b id="voltage">—</b><span>Instantaneous voltage</span></div><div><b id="angle">—</b><span>Pendulum angle</span></div><div><b id="energy">—</b><span>Electrical energy generated</span></div></div><div class="meter"><div id="chargebar"></div></div><div class="hint" id="battery">—</div></section>
+</div>
+<section class="card graphs"><div class="cardhead graphhead"><h2>Observe the mathematical pattern</h2><div class="seg"><button id="separate" class="active">Individual graphs</button><button id="compare">Overlay motions</button></div></div>
+<div id="individual" class="graphgrid"><div class="plot"><h3 class="blue">Circular motion · horizontal position (m)</h3><canvas id="g1"></canvas></div><div class="plot"><h3 class="green">Spring piston · displacement (m, down positive)</h3><canvas id="g2"></canvas></div><div class="plot"><h3 class="orange">Pendulum · angular displacement (°)</h3><canvas id="g3"></canvas></div><div class="plot"><h3 class="violet">Generator · induced voltage (V)</h3><canvas id="g4"></canvas></div></div>
+<div id="combined" class="graphgrid" hidden><div class="plot wide"><h3><span class="blue">Circular x</span> &nbsp; / &nbsp; <span class="green">Spring displacement</span> &nbsp; / &nbsp; <span class="orange">Pendulum angle</span></h3><canvas id="g5"></canvas></div></div><div class="graphfoot">The marker follows the animation through two wave cycles. The overlay compares normalized amplitudes so that period and phase are easier to see; the voltage need not be sinusoidal.</div></section>
+<section class="card records"><div class="cardhead"><h2>Trial data</h2><span class="time" id="recordcount">0 recorded trials</span></div><div class="recordbody"><div class="recordbuttons"><button id="record" class="primary">Record trial</button><button id="csv" disabled>Download CSV</button><button id="clear" disabled>Clear trials</button></div><div id="recordtable" class="hint">Record the current settings and calculated mission outputs to compare trials.</div></div></section>
+<details class="card"><summary>Physics model and assumptions</summary><ul>
+<li><span class="equation">Circular:</span> x = A sin(ωt), y = A cos(ωt), ω = 2π/T. The base of the buoy follows an ideal circular orbit: H = 2A, v = ωA, a = ω²A. A directional buoy would require more complete motion and orientation measurements.</li>
+<li><span class="equation">Spring:</span> piston stroke d = 2A × ⅛; compression ranges from 0 to d. F = kx, V = piston area × d, rate = V × 60/T. The submerged heave plate is idealized as vertically fixed and horizontally guided; check valves allow intake and delivery. Pump flow assumes full strokes without losses or pumping load feedback. The pH chamber is illustrative, not a pollution concentration simulator.</li>
+<li><span class="equation">Pendulum:</span> T₀ = 2π√(L/g). A damped small-angle pendulum is driven by horizontal buoy acceleration at the wave frequency, in steady state. A conceptual travel limiter caps the swing at 35°. This is not a transient or nonlinear resonance simulation.</li>
+<li><span class="equation">Generator:</span> a moving magnet changes the coil flux linkage, approximated by Λ = Λ₀ exp(−s²/(2σ²)), where s is horizontal magnet position relative to the coil. Voltage = −dΛ/dt, load power = V²/R. The illustrative circuit uses R = 5 Ω, σ = 0.13 m and adjustable peak flux linkage Λ₀. A 75% charging efficiency and 8 J storage capacity feed a model 0.10 W flashing light. Power is not a prediction for a real beacon.</li>
+<li>All three mechanisms share a common driving period in this idealized model. The ocean scene, hardware geometry and piston stroke are schematic, not drawn to a uniform physical scale. The supplied worksheet calculations remain independent worked examples.</li>
+</ul></details>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), TAU=2*Math.PI, g=9.81;
+const settings={A:.6,T:2,k:120,area:40,L:.99,flux:.35};
+const presets={fast:{A:.6,T:2,k:120,area:40,L:.99,flux:.35},worksheet:{A:.6,T:4,k:120,area:40,L:.99,flux:.35},calm:{A:.15,T:3,k:120,area:40,L:.99,flux:.35},rough:{A:.75,T:1.6,k:160,area:50,L:1.8,flux:.35},resonance:{A:.15,T:2,k:120,area:40,L:.99,flux:.35}};
+const specs=[['A','Wave amplitude / orbital radius',.1,.75,.05,'m',2,'wavecontrols'],['T','Wave period',1,4,.1,'s',1,'wavecontrols'],['k','Spring stiffness',40,280,10,'N/m',0,'pumpcontrols'],['area','Piston area',10,80,5,'cm²',0,'pumpcontrols'],['L','Pendulum length',.3,2.5,.01,'m',2,'gencontrols'],['flux','Magnet / coil flux linkage',.1,.65,.05,'Wb-turn',2,'gencontrols']];
+let t=0,last=0,running=true,speed=.5,generated=0,battery=0,delivered=0,light=false,rows=[],model={},display='separate',lastUI=-1,lastPaint=0;
+const fmt=(v,n=2)=>Number(v).toFixed(n);const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));const set=(id,s)=>$(id).textContent=s;
+for(const [key,label,min,max,step,unit,digits,host] of specs){const el=document.createElement('div');el.className='range';el.innerHTML='<label for="in_'+key+'">'+label+'<output id="out_'+key+'"></output></label><input type="range" id="in_'+key+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+settings[key]+'">';$(host).appendChild(el);$('in_'+key).addEventListener('input',e=>{settings[key]=+e.target.value;document.querySelectorAll('[data-preset]').forEach(b=>b.classList.remove('active'));rebuild();restart();});}
+function rebuild(){
+  for(const [key,, , , ,unit,digits] of specs){$('in_'+key).value=settings[key];set('out_'+key,fmt(settings[key],digits)+' '+unit);}
+  const {A,T,k,area,L,flux}=settings,w=TAU/T,wn=Math.sqrt(g/L),zeta=.22;
+  const raw=A*w*w/L/Math.hypot(wn*wn-w*w,2*zeta*wn*w),phase=Math.atan2(2*zeta*wn*w,wn*wn-w*w),thetaMax=Math.min(raw,35*Math.PI/180),stroke=A/4,vol=area/10000*stroke*1000;
+  model={w,wn,raw,phase,thetaMax,stroke,vol,rate:vol*60/T,period:TAU/wn,avg:0,maxV:0};
+  for(let i=0;i<600;i++){const s=state(T*i/600);model.avg+=s.power/600;model.maxV=Math.max(model.maxV,Math.abs(s.voltage));}
+  const ratio=T/model.period;set('tuning',Math.abs(ratio-1)<.12?'Near resonance: wave and natural periods are close.' : 'Natural period '+fmt(model.period)+' s; wave period '+fmt(T,1)+' s.');if(raw>thetaMax)set('tuning',$('tuning').textContent+' Swing limited to 35°.');
+  const desired=g*Math.pow(T/TAU,2);$('tune').disabled=desired<.3||desired>2.5;$('tune').title=$('tune').disabled?'Required length '+fmt(desired)+' m is outside the control range.':'';
+}
+function state(time){
+  const {A,L,k,flux}=settings,{w,phase,thetaMax,stroke}=model,p=w*time;
+  const x=A*Math.sin(p),y=A*Math.cos(p),compression=stroke*(1-Math.cos(p))/2,piston=compression-stroke/2,theta=thetaMax*Math.sin(p-phase),thetaDot=thetaMax*w*Math.cos(p-phase);
+  const s=L*Math.sin(theta),sd=L*Math.cos(theta)*thetaDot,width=.13,link=flux*Math.exp(-s*s/(2*width*width)),voltage=link*s*sd/(width*width),power=voltage*voltage/5;
+  return {p,x,y,compression,piston,theta,thetaDot,voltage,power,force:k*compression,delivery:Math.sin(p)>0};
+}
+function advance(dt){
+  if(dt<=0)return;const old=t;t+=dt;const a=state((old+t)/2),input=a.power*dt;generated+=input;
+  // The downstroke delivers water; the rising stroke draws water.
+  const delta=state(t).compression-state(old).compression;
+  if(delta>0)delivered+=delta*settings.area/10000*1000;
+  battery=Math.min(8,battery+input*.75);const phase=t%2;light=phase<.55&&(light?battery>0:battery>=.055);
+  if(light)battery=Math.max(0,battery-.10*dt);
+}
+function restart(){t=0;generated=0;battery=0;delivered=0;light=false;lastUI=-1;render();}
+function updateUI(s){
+  set('clock',fmt(t,1)+' s · Cycle '+(Math.floor(t/settings.T)+1));set('height',fmt(2*settings.A)+' m');set('radius',fmt(settings.A)+' m');set('waveperiod',fmt(settings.T,1)+' s');set('orbSpeed',fmt(model.w*settings.A)+' m/s');set('accel',fmt(model.w**2*settings.A)+' m/s²');set('rate',fmt(model.rate,2)+' L/min');set('volume',fmt(model.vol,2)+' L');set('force',fmt(s.force,1)+' N');set('stroke',fmt(model.stroke,3)+' m');set('samples',fmt(delivered,2)+' L');set('pumpState',Math.abs(Math.sin(s.p))<.035?'Changing direction':s.delivery?'Delivery stroke → water to sensors':'Intake stroke → seawater drawn in');set('avgpower',fmt(model.avg,3)+' W');set('natural',fmt(model.period)+' s');set('voltage',fmt(s.voltage,2)+' V');set('angle',fmt(s.theta*180/Math.PI,1)+'°');set('energy',fmt(generated,2)+' J');$('chargebar').style.width=100*battery/8+'%';set('battery','Stored '+fmt(battery,2)+' / 8 J · '+(light?'Beacon flashing':battery>=.055?'Ready for next flash':'Charging'));
+}
+const C={blue:'#1867c6',green:'#087f67',orange:'#d87b22',violet:'#7953a7',ink:'#183849',steel:'#536a75'};
+function canvasContext(el,W,H){
+  const r=el.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1),ww=Math.max(1,Math.round(r.width*d)),hh=Math.max(1,Math.round(r.height*d));if(el.width!==ww||el.height!==hh){el.width=ww;el.height=hh;}const ctx=el.getContext('2d');ctx.setTransform(ww/W,0,0,hh/H,0,0);ctx.clearRect(0,0,W,H);return ctx;
+}
+function line(c,x,y,x2,y2,col=C.ink,w=1,dash=[]){c.beginPath();c.setLineDash(dash);c.moveTo(x,y);c.lineTo(x2,y2);c.strokeStyle=col;c.lineWidth=w;c.stroke();c.setLineDash([]);}
+function poly(c,pts,fill,stroke,w=1,close=true,dash=[]){c.beginPath();c.setLineDash(dash);c.moveTo(...pts[0]);for(let i=1;i<pts.length;i++)c.lineTo(...pts[i]);if(close)c.closePath();if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.stroke();}c.setLineDash([]);}
+function rect(c,x,y,w,h,fill,stroke,r=0){c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h);if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=1.5;c.stroke()}}
+function circle(c,x,y,r,fill,stroke,w=1,dash=[]){c.beginPath();c.arc(x,y,r,0,TAU);if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.setLineDash(dash);c.strokeStyle=stroke;c.lineWidth=w;c.stroke();c.setLineDash([])}}
+function ellipse(c,x,y,rx,ry,fill,stroke,w=1){c.beginPath();c.ellipse(x,y,rx,ry,0,0,TAU);if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.stroke()}}
+function text(c,s,x,y,col=C.ink,size=14,weight=500,align='left'){c.fillStyle=col;c.font=(weight>=650?'bold':'normal')+' '+size+'px Arial, sans-serif';c.textAlign=align;c.textBaseline='middle';c.fillText(s,x,y);}
+function arrow(c,x,y,x2,y2,col,w=2){line(c,x,y,x2,y2,col,w);const a=Math.atan2(y2-y,x2-x);poly(c,[[x2,y2],[x2-8*Math.cos(a-.5),y2-8*Math.sin(a-.5)],[x2-8*Math.cos(a+.5),y2-8*Math.sin(a+.5)]],col,null);}
+function coilSpring(c,x,y,y2,color){const pts=[[x,y]];for(let i=1;i<=21;i++)pts.push([x+(i%2?10:-10),y+(y2-y)*i/22]);pts.push([x,y2]);poly(c,pts,null,color,2.4,false);}
+function callout(c,x,y,w,col,title,sub,targetX,targetY,side='left'){const a=side==='left'?x+w:x,b=side==='left'?a+14:a-14;poly(c,[[a,y+29],[b,y+29],[targetX,targetY]],null,col,1.6,false,[4,3]);circle(c,targetX,targetY,3,col,'white',1);rect(c,x,y,w,51,'rgba(255,255,255,.94)',null,8);rect(c,x,y,4,51,col,null,2);text(c,title,x+11,y+15,col,14,750);text(c,sub,x+11,y+35,C.ink,11,550);}
+function scene(s){
+ const c=canvasContext($('scene'),800,560),A=settings.A*70,bx=390+A*Math.sin(s.p),by=307-A*Math.cos(s.p),waterY=285,rod=65+settings.L*25,frameHalf=112,py=by-195,magx=bx+rod*Math.sin(s.theta),magy=py+rod*Math.cos(s.theta),coily=py+rod+16,pumpX=bx+67,pistonY=445+(by-307),plateY=536;
+ const sky=c.createLinearGradient(0,0,0,300);sky.addColorStop(0,'#def4f7');sky.addColorStop(1,'#a5d8e7');rect(c,0,0,800,560,sky,null);
+ // distant clouds, abstract horizon
+ c.globalAlpha=.58;for(const [x,y,k] of [[70,75,1],[655,89,.85],[220,48,.6]]){ellipse(c,x,y,43*k,11*k,'#fff');ellipse(c,x-10*k,y-8*k,23*k,14*k,'#fff');ellipse(c,x+22*k,y-4*k,28*k,13*k,'#fff');}c.globalAlpha=1;
+ line(c,0,waterY,800,waterY,'#638da1',1,[6,6]);
+ const water=c.createLinearGradient(0,230,0,560);water.addColorStop(0,'#71c6e0');water.addColorStop(.5,'#2789b2');water.addColorStop(1,'#155273');
+ const surface=[];for(let i=-40;i<=840;i+=4){const q=s.p-(i-390)/75;surface.push([i+A*Math.sin(q),waterY-A*Math.cos(q)]);}
+ poly(c,[...surface,[870,560],[-80,560]],water,null);poly(c,surface,null,'#f0fbff',2.5,false);
+ for(let j=0;j<5;j++){const points=[];for(let i=-30;i<=830;i+=9){points.push([i,340+j*49-A*.24*Math.exp(-j*.4)*Math.cos(s.p-(i-390)/75+j*.45)]);}poly(c,points,null,'rgba(206,242,255,.14)',1,false);}
+ for(const x of [55,150,650,745])for(const y of [355,450,505]){const r=A*.40*Math.exp(-(y-355)/140),q=s.p-(x-390)/75;circle(c,x,y,r,null,'rgba(220,247,255,.27)',1,[3,4]);circle(c,x+r*Math.sin(q),y-r*Math.cos(q),3,'#d0edf7',null);}
+ // Submerged reaction plate and pump (horizontal guide, vertically fixed).
+ line(c,pumpX,by-1,pumpX,pistonY,C.steel,7);rect(c,pumpX-29,375,58,540-375-12,'rgba(221,253,241,.38)','#b9eadc',7);
+ rect(c,pumpX-25,pistonY-5,50,10,'#0a8e72','#e0fff4',2);coilSpring(c,pumpX,pistonY+6,515,'#b0f8dd');line(c,pumpX,515,pumpX,528,'#b0f8dd',2);line(c,pumpX,528,pumpX,536,'#b7d8d8',5);
+ rect(c,pumpX-64,plateY-3,128,8,'#345b69','#c0e3e9',3);line(c,pumpX-53,plateY+6,pumpX+53,plateY+6,'#1b4357',2);
+ // check valves and sensor chamber, delivery line
+ poly(c,[[pumpX-29,498],[pumpX-79,498],[pumpX-79,522]],null,'#d4f7e9',6,false);poly(c,[[pumpX+29,498],[pumpX+81,498],[pumpX+81,425]],null,'#d4f7e9',6,false);
+ arrow(c,pumpX-79,518,pumpX-79,501,'#0c846a',2);arrow(c,pumpX+40,498,pumpX+70,498,'#0c846a',2);
+ rect(c,pumpX+55,396,62,30,'#e4fbf3','#087f67',5);text(c,'pH',pumpX+86,411,'#087f67',14,800,'center');
+ // flow dots only along active pipe
+ for(let i=0;i<4;i++){const v=((t*27+i*18)%68);if(s.delivery){const xx=pumpX+29+Math.min(v,52),yy=498-Math.max(0,v-52);circle(c,xx,yy,3,'#0a8c70',null)}else{const yy=522-Math.min(v,24),xx=pumpX-79+Math.max(0,v-24);circle(c,xx,yy,3,'#0a8c70',null)}}
+ // buoy hull with 3D-like shaded face
+ const hull=c.createLinearGradient(bx,by-34,bx,by+4);hull.addColorStop(0,'#ffda78');hull.addColorStop(1,'#e18b25');poly(c,[[bx-128,by-28],[bx+128,by-28],[bx+105,by+1],[bx+72,by+7],[bx-72,by+7],[bx-105,by+1]],hull,'#8c5726',2);rect(c,bx-136,by-36,272,13,'#f4b645','#9a6326',5);line(c,bx-95,by-7,bx+95,by-7,'#b46926',2);text(c,'OCEAN GUARDIAN',bx,by-16,'#704921',12,800,'center');
+ // gantry and protective frame
+ rect(c,bx-frameHalf,py-9,224,10,'#415c69','#203747',2);for(const dx of [-frameHalf+3,frameHalf-3]){rect(c,bx+dx-5,py,10,by-36-py,'#748e99','#2d4d60',2);line(c,bx+dx,py+5,bx+dx,by-39,'#b8d2d7',2);}
+ rect(c,bx-16,py-13,32,17,'#4a6a79','#254857',4);
+ // beacon atop the frame
+ rect(c,bx-19,py-25,38,12,'#405c69','#29495a',3);
+ if(light){const glow=c.createRadialGradient(bx,py-39,5,bx,py-39,48);glow.addColorStop(0,'rgba(255,216,79,.8)');glow.addColorStop(1,'rgba(255,216,79,0)');circle(c,bx,py-39,48,glow,null);for(let i=0;i<5;i++){const a=Math.PI+i*Math.PI/4;line(c,bx+26*Math.cos(a),py-39+26*Math.sin(a),bx+39*Math.cos(a),py-39+39*Math.sin(a),'#ffc83c',3)}}
+ rect(c,bx-14,py-49,28,25,light?'#ffdf47':'#eac67d','#9b6a32',8);line(c,bx-9,py-41,bx+9,py-41,light?'#fff4b4':'#fae1a6',2);
+ // generator coil with wire to beacon and storage
+ for(let i=0;i<11;i++)ellipse(c,bx-30+i*6,coily,5,9,null,'#a36a32',2.6);
+ const coilIntensity=clamp(Math.abs(s.voltage)/Math.max(.01,model.maxV),0,1);if(coilIntensity>.1){c.globalAlpha=coilIntensity*.6;ellipse(c,bx,coily,44,18,null,'#ffc962',3);c.globalAlpha=1;}
+ poly(c,[[bx-30,coily+9],[bx-30,by-42],[bx+101,by-42],[bx+101,py-19],[bx+19,py-19]],null,'#a36a32',1.7,false);rect(c,bx+70,by-59,30,16,'#e4e9eb','#536a75',3);rect(c,bx+73,by-56,24*battery/8,10,'#ddb047',null,1);
+ // pendulum rod and moving permanent magnet
+ if($('pen').checked){line(c,bx,py,bx,py+rod+6,C.orange,1.5,[5,5]);const arc=[];for(let i=0;i<=50;i++){const a=(i/50*2-1)*model.thetaMax;arc.push([bx+rod*Math.sin(a),py+rod*Math.cos(a)]);}poly(c,arc,null,C.orange,3,false,[5,4]);line(c,magx,magy,magx,coily+20,C.orange,1,[3,3]);}
+ line(c,bx,py,magx,magy,'#355466',4);circle(c,bx,py,5,'#233c4d','#b5d2dc',1);c.save();c.translate(magx,magy);c.rotate(-s.theta);rect(c,-18,-10,36,20,'#fff','#314e5d',3);rect(c,-17,-9,17,18,'#cc4d40',null,2);rect(c,0,-9,17,18,'#2976c4',null,2);text(c,'N',-8,0,'white',11,750,'center');text(c,'S',8,0,'white',11,750,'center');c.restore();
+ // inertial motion sensor mounted on hull
+ rect(c,bx-89,by-56,49,23,'#e2f1ff','#1767c4',3);text(c,'IMU',bx-64,by-44,C.blue,12,800,'center');
+ // orbit centered at reference point, tracker is ACTUALLY on buoy base
+ if($('orb').checked){circle(c,390,307,A,'rgba(23,103,196,.07)','#e5f7ff',4,[5,4]);circle(c,390,307,A,null,C.blue,2,[5,4]);line(c,390-A-10,307,390+A+10,307,'#ddf5ff',1,[3,4]);line(c,390,307-A-10,390,307+A+10,'#ddf5ff',1,[3,4]);circle(c,390,307,3,'#164d94','white',1);line(c,390,307,bx,by,'#064fbc',3);circle(c,bx,by,6,C.blue,'white',2);const q=s.p+.28;arrow(c,bx,by,bx+21*Math.cos(q),by+21*Math.sin(q),'#f0f9ff',2);}
+ if($('spr').checked){line(c,pumpX+45,445-A,pumpX+45,445+A,'#d8fff1',1,[4,4]);arrow(c,pumpX+45,445,pumpX+45,pistonY,'#076e57',3);line(c,pumpX,445,pumpX+53,445,'#ddfff4',1,[4,4]);circle(c,pumpX+45,pistonY,4,'#087f67','white',1);line(c,pumpX+44,445-A,pumpX+54,445-A,'white',1);line(c,pumpX+44,445+A,pumpX+54,445+A,'white',1);}
+ if($('labels').checked){
+  callout(c,12,204,183,C.blue,'Wave surveillance','Track the buoy base',bx,by,'left');
+  callout(c,603,70,185,C.orange,'Emergency beacon','Magnet + fixed coil',magx,magy,'right');
+  callout(c,10,389,191,C.green,'Pollution sampling','Spring-loaded piston',pumpX,pistonY,'left');
+  text(c,'HEAVE PLATE',pumpX,plateY+16,'#e2f6fb',11,700,'center');
+  if($('orb').checked&&A>22)text(c,'r',390+((bx-390)*.55)+7,307+((by-307)*.55)-8,'#063f8e',14,800);
+  text(c,Math.abs(Math.sin(s.p))<.035?'TURNING':s.delivery?'DELIVERY':'INTAKE',pumpX+86,439,'#e9fff6',10,800,'center');
+ }
+}
+function plot(id,type){
+ const el=$(id);if(!el.getClientRects().length)return;const wide=type===5,small=el.clientWidth<560,W=wide?(small?450:900):450,H=wide?(small?200:230):140,c=canvasContext(el,W,H);
+ const xl=53,xr=W-12,yt=12,yb=H-29,mid=(yt+yb)/2;const units=[settings.A,model.stroke/2,model.thetaMax*180/Math.PI,Math.max(.05,model.maxV)],max=wide?1:units[type-1]*1.12;
+ const fn=[s=>s.x,s=>s.piston,s=>s.theta*180/Math.PI,s=>s.voltage],colors=[C.blue,C.green,C.orange,C.violet];
+ for(let i=0;i<=4;i++){const x=xl+(xr-xl)*i/4;line(c,x,yt,x,yb,'#e5ecef',1);text(c,fmt(settings.T*2*i/4,1),x,H-20,'#5a7180',10,500,'center');}
+ for(let i=-1;i<=1;i++){let y=mid-i*(yb-yt)/2;line(c,xl,y,xr,y,i===0?'#b7cbd3':'#e5ecef',1);const lab=i===0?'0':(i>0?'+':'−')+fmt(max,wide?1:(max<.1?3:2));text(c,lab,xl-6,y,'#5a7180',10,500,'right');}
+ text(c,'Time (s)',(xl+xr)/2,H-6,'#557181',10,600,'center');
+ const indices=wide?[0,1,2]:[type-1];for(const i of indices){const pts=[];for(let j=0;j<=360;j++){const s=state(j/360*settings.T*2),v=fn[i](s)/(wide?Math.max(1e-9,units[i]):1);pts.push([xl+(xr-xl)*j/360,mid-v/max*(yb-yt)/2]);}poly(c,pts,null,colors[i],2,false);}
+ const current=(t%(2*settings.T))/(2*settings.T),cx=xl+(xr-xl)*current;line(c,cx,yt,cx,yb,'#688592',1.3,[3,3]);for(const i of indices){const s=state(t),v=fn[i](s)/(wide?Math.max(1e-9,units[i]):1);circle(c,cx,mid-v/max*(yb-yt)/2,4,colors[i],'white',1);}
+}
+function render(){const s=state(t);scene(s);if(display==='separate'){for(let i=1;i<=4;i++)plot('g'+i,i)}else plot('g5',5);if(lastUI<0||Math.abs(t-lastUI)>.045||!running){updateUI(s);lastUI=t;}}
+function frame(now){if(last&&running){let dt=Math.min(.1,(now-last)/1000)*speed;while(dt>0){const d=Math.min(dt,.008);advance(d);dt-=d;}}last=now;if(running&&now-lastPaint>=30){render();lastPaint=now;}requestAnimationFrame(frame);}
+function playback(){set('play',running?'❚❚ Pause':'▶ Play');$('play').setAttribute('aria-pressed',String(running));}
+$('play').onclick=()=>{running=!running;playback();render()};$('step').onclick=()=>{running=false;playback();for(let i=0;i<50;i++)advance(.005);render()};$('reset').onclick=()=>restart();
+document.querySelectorAll('[data-speed]').forEach(b=>b.onclick=()=>{speed=+b.dataset.speed;document.querySelectorAll('[data-speed]').forEach(x=>x.classList.toggle('active',x===b));});
+document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{Object.assign(settings,presets[b.dataset.preset]);document.querySelectorAll('[data-preset]').forEach(x=>x.classList.toggle('active',x===b));rebuild();restart()});
+$('tune').onclick=()=>{settings.L=Math.round(g*Math.pow(settings.T/TAU,2)*100)/100;document.querySelectorAll('[data-preset]').forEach(b=>b.classList.remove('active'));rebuild();restart()};
+function switchGraph(which){display=which;$('individual').hidden=which!=='separate';$('combined').hidden=which==='separate';$('separate').classList.toggle('active',which==='separate');$('compare').classList.toggle('active',which!=='separate');render();}
+$('separate').onclick=()=>switchGraph('separate');$('compare').onclick=()=>switchGraph('compare');
+const headers=['Trial','Wave amplitude (m)','Wave period (s)','Wave height (m)','Orbital speed (m/s)','Acceleration (m/s²)','Spring stiffness (N/m)','Piston area (cm²)','Stroke (m)','Max spring force (N)','Sample volume (L)','Sampling rate (L/min)','Pendulum length (m)','Natural period (s)','Flux linkage (Wb-turn)','Max swing (deg)','Mean generated power (W)','Elapsed time (s)','Water delivered (L)','Generated energy (J)'];
+function record(){rows.push([rows.length+1,settings.A,settings.T,settings.A*2,model.w*settings.A,model.w**2*settings.A,settings.k,settings.area,model.stroke,settings.k*model.stroke,model.vol,model.rate,settings.L,model.period,settings.flux,model.thetaMax*180/Math.PI,model.avg,t,delivered,generated].map((v,i)=>i===0?v:+v.toFixed(4)));showRows();}
+function showRows(){set('recordcount',rows.length+' recorded trial'+(rows.length===1?'':'s'));$('csv').disabled=$('clear').disabled=!rows.length;if(!rows.length){set('recordtable','Record the current settings and calculated mission outputs to compare trials.');return;}const cols=[0,1,2,4,7,11,12,13,16,17,18,19];$('recordtable').innerHTML='<table><thead><tr>'+cols.map(i=>'<th>'+headers[i]+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+cols.map(i=>'<td>'+r[i]+'</td>').join('')+'</tr>').join('')+'</tbody></table>';}
+$('record').onclick=record;$('clear').onclick=()=>{rows=[];showRows()};$('csv').onclick=()=>{const csv=[headers,...rows].map(row=>row.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\r\n');const url=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='Ocean_Guardian_Trials.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+document.querySelectorAll('.overlays input').forEach(el=>el.addEventListener('change',render));window.addEventListener('resize',render);
+rebuild();switchGraph('separate');playback();requestAnimationFrame(frame);
+</script>
+<style>[hidden]{display:none!important}</style>
+</body>
+</html>
