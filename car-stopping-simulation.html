@@ -1,0 +1,779 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>The Science of Stopping</title>
+<style>
+:root{color-scheme:dark;--bg:#101721;--panel:#182330;--panel2:#202e3d;--line:#344353;--text:#f1f5f9;--muted:#b4c3d3;--cyan:#52d3f5;--orange:#ffad61;--red:#ff6e76;--green:#6fe2a0;--yellow:#f7d46b;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-size:15px;line-height:1.5}main{max-width:1460px;margin:auto;padding:22px}header{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:18px}h1{font-size:clamp(27px,4vw,42px);line-height:1.13;margin:0;letter-spacing:-1.5px}h2{font-size:20px;margin:0 0 12px}h3{font-size:15px;margin:0 0 8px}p{margin:6px 0;color:var(--muted)}small,.hint{font-size:13px;color:var(--muted)}.eyebrow{font-size:12px;color:var(--cyan);font-weight:750;letter-spacing:1.5px;text-transform:uppercase}section,.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}.layout{display:grid;grid-template-columns:minmax(245px, 300px) minmax(0,1fr);gap:14px;align-items:start}.stack{display:grid;gap:14px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.spread{justify-content:space-between}.field{margin-bottom:16px}.field label{display:flex;justify-content:space-between;gap:6px;font-weight:650}.field output{color:var(--cyan);font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:var(--cyan);height:32px;margin:3px 0 0;touch-action:pan-y}button,select{font:inherit;color:var(--text);background:var(--panel2);border:1px solid #4c6073;border-radius:9px;padding:10px 13px;min-height:44px;touch-action:manipulation}button{font-weight:720;cursor:pointer}button:disabled,select:disabled,input:disabled{opacity:.42;cursor:default}button:not(:disabled):hover{filter:brightness(1.15)}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}select{max-width:100%;width:100%}input[type=checkbox]{width:21px;height:21px;accent-color:var(--cyan)}.drive{background:#156e49;border-color:#269964}.brake{background:#b92e3e;border-color:#fa6571;font-size:17px;min-width:110px}.primary{background:#115d7f;border-color:#3b9fbb}.status{color:var(--cyan);font-weight:800;font-size:13px;letter-spacing:.7px;text-transform:uppercase}.status.skid{color:var(--red)}.status.hazard{color:var(--yellow)}.status.stop{color:var(--green)}.canvas{display:block;width:100%;height:330px;border-radius:10px;background:#101923}.road-wrap{position:relative}.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:9px}.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}.metric{background:#111a25;border:1px solid #2e3e4e;border-radius:10px;padding:10px;min-width:0}.metric span{display:block;font-size:12px;color:var(--muted)}.metric strong{display:block;font-size:clamp(17px,2vw,25px);line-height:1.25;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.metric small{display:block;font-size:11px}.bar{display:flex;height:20px;background:#101923;border-radius:5px;overflow:hidden;margin:8px 0}.bar>div{height:100%}.gauge{height:20px;position:relative;background:linear-gradient(90deg,#26955a 0 var(--limit),#a83848 var(--limit) 100%);border-radius:4px;margin:16px 0 6px}.gauge .pointer{position:absolute;top:-7px;height:34px;width:3px;background:white;box-shadow:0 0 3px #000}.gauge .limit{position:absolute;top:-4px;height:28px;width:2px;background:var(--yellow)}.graphs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.graph{background:#111a25;border:1px solid #2e3e4e;border-radius:10px;padding:10px;min-width:0}.graph canvas{display:block;width:100%;height:190px}.graph h3{font-size:14px;margin:0}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.comparison canvas{height:360px;width:100%;display:block;border-radius:10px;background:#101923}.comparison .two{margin-bottom:10px}.table-wrap{overflow:auto;max-height:300px;margin-top:12px}table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}td,th{text-align:right;padding:8px;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left}th{color:var(--muted);position:sticky;top:0;background:var(--panel)}.investigations{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.investigations article{border:1px solid var(--line);border-radius:9px;padding:12px;background:#111a25}.investigations p{font-size:13px}.formula{font-size:17px;font-weight:650;color:var(--cyan)}.footer{font-size:12px;color:var(--muted);padding:10px 2px}.controls{margin-bottom:12px}.controls button{flex:1}.controls select{width:auto}.notice{background:#26313a;border-left:3px solid var(--yellow);padding:9px 11px;border-radius:3px;font-size:13px;color:#e6edf5;margin-top:10px}.hidden{display:none!important}@media(max-width:900px){main{padding:12px}.layout{grid-template-columns:1fr}.settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}.settings h2,.settings .full{grid-column:1/-1}.investigations{grid-template-columns:repeat(2,minmax(0,1fr))}header{align-items:start}}@media(max-width:540px){main{padding:9px}section,.panel{padding:12px}header{display:block}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.graphs,.two,.investigations{grid-template-columns:1fr}.settings{gap:0 12px}.canvas{height:310px}.comparison canvas{height:350px}.controls button{min-width:30%}.graph canvas{height:180px}.controls select{width:100%}}
+#hazardBanner{margin:10px 0 0;border:1px solid #526779;border-radius:11px;padding:12px;background:#1f3040;color:#e6f1fa}#hazardBanner strong{display:block;font-size:clamp(16px,2.4vw,23px);line-height:1.2}#hazardBanner .detail{font-size:13px;margin-top:5px}#hazardBanner.green{background:#143f32;border-color:#49ac77}#hazardBanner.amber{background:#634515;border-color:#f7cc65;animation:cautionGlow 1.4s ease-in-out infinite}#hazardBanner.red{background:#671f2b;border-color:#ff6678;animation:cautionGlow 1.4s ease-in-out infinite}#hazardBanner.impact{background:#821f30;border:2px solid #ff7a87;animation:impactPulse .55s ease-out 1}#hazardBanner .hazardReadouts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:9px}#hazardBanner .hazardReadouts div{background:#0d182d44;padding:6px 8px;border-radius:6px;font-size:12px}#hazardBanner .hazardReadouts b{display:block;font-size:16px;color:#fff}.road-wrap.impact{outline:3px solid #ff596b;border-radius:10px;animation:impactPulse .55s ease-out 1}@keyframes cautionGlow{50%{box-shadow:0 0 0 3px #ffcf7033}}@keyframes impactPulse{0%{box-shadow:0 0 0 8px #ff4759a0}100%{box-shadow:0 0 0 0 #ff475900}}@media(prefers-reduced-motion:reduce){#hazardBanner,.road-wrap.impact{animation:none!important}}@media(max-width:540px){#hazardBanner .hazardReadouts{gap:5px;grid-template-columns:repeat(2,minmax(0,1fr))}#hazardBanner .hazardReadouts div{padding:6px;font-size:11px}}
+/* Live digital dashboard: MPH is primary, with SI units retained for physics. */
+.driving-display{display:grid;grid-template-columns:142px minmax(0,1fr);align-items:center;gap:10px}
+.driving-display .road-wrap{min-width:0}
+.speedometer{min-width:0;box-sizing:border-box;border:1px solid #406477;border-radius:13px;padding:15px 8px 14px;background:linear-gradient(150deg,#182b3b,#0b1420 78%);text-align:center;box-shadow:0 4px 12px #0003;color:#52d3f5;font-variant-numeric:tabular-nums}
+.speedometer-label{font-size:11px;color:#bdcbd7;font-weight:750;letter-spacing:.11em;display:block;margin-bottom:8px}
+.speedometer-reading{line-height:1;display:flex;flex-direction:column;align-items:center}
+.speedometer-reading strong{font-size:clamp(36px,4vw,45px);font-weight:850;letter-spacing:-.045em;line-height:1}
+.speedometer-reading span{font-size:18px;letter-spacing:.09em;font-weight:800;margin-top:5px}
+.speedometer-si{border-top:1px solid #3a5062;font-size:14px;font-weight:600;color:#bdcbd7;margin-top:12px;padding-top:9px}
+.speedometer.impact{color:#ff8490;border-color:#ff6678;background:linear-gradient(150deg,#4c2533,#19202a)}
+#mphOut{font-size:17px;font-weight:750;color:#52d3f5}
+@media(max-width:640px){.driving-display{grid-template-columns:minmax(0,1fr);gap:8px}.speedometer{display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:10px 12px;text-align:left}.speedometer-label{margin:0;max-width:72px;line-height:1.3}.speedometer-reading{flex-direction:row;align-items:baseline;gap:5px}.speedometer-reading strong{font-size:40px}.speedometer-reading span{font-size:14px;margin:0}.speedometer-si{border:0;border-left:1px solid #3a5062;padding:0 0 0 10px;margin:0 0 0 auto;font-size:12px;white-space:nowrap}}
+@media(max-width:370px){.speedometer{gap:7px;padding:8px}.speedometer-reading strong{font-size:35px}.speedometer-label{font-size:10px}.speedometer-si{padding-left:6px}}
+
+/* Energy → Work bars (top of left column) */
+.ebars{margin:-2px 0 16px;padding:0 0 14px;border-bottom:1px solid var(--line)}
+.ebars-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
+.ebars-head h2{margin:0}
+.ebars-head .formula{font-size:14px}
+.ebars-chart{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:16px 8px 0 30px}
+.ebars-ref{z-index:2;position:absolute;left:0;right:0;top:16px;height:0;border-top:1.5px dashed var(--yellow);pointer-events:none}
+.ebars-ref span{position:absolute;left:0;top:-9px;font-size:11px;font-weight:800;color:var(--yellow);background:var(--panel);padding-right:3px}
+.ebars-half{z-index:2;position:absolute;left:30px;right:8px;top:calc(16px + 85px);border-top:1px dashed #ffffff55;pointer-events:none}
+.ebars-half span{position:absolute;left:-30px;top:-8px;font-size:10px;color:var(--muted)}
+.ebar-col{min-width:0;text-align:center}
+.ebar-track{position:relative;height:170px;background:#101923;border:1px solid #2e3e4e;border-radius:8px 8px 4px 4px;overflow:hidden}
+.ebar-fill{position:absolute;left:0;right:0;bottom:0;height:0}
+.ebar-fill.ke{background:linear-gradient(180deg,#8be6fb,var(--cyan) 30%,#2a9ec0)}
+.ebar-fill.work{background:linear-gradient(180deg,#ffd2a2,var(--orange) 30%,#d77d2c)}
+.ebar-pct{position:absolute;left:0;right:0;top:6px;font-size:12px;font-weight:800;color:#fff;text-shadow:0 1px 2px #000;font-variant-numeric:tabular-nums}
+.ebar-name{font-size:12px;font-weight:750;margin-top:7px;line-height:1.25}
+.ebar-name.ke{color:var(--cyan)}.ebar-name.work{color:var(--orange)}
+.ebar-val{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.3}
+.ebars-eq,.ebars-fd{font-size:12.5px;color:#e4edf5;background:#111a25;border:1px solid #2e3e4e;border-radius:8px;padding:7px 9px;margin-top:8px;font-variant-numeric:tabular-nums;line-height:1.45}
+.ebars-fd b{color:var(--orange)}.ebars-eq b{color:var(--cyan)}
+.ebars small{display:block;margin-top:7px}
+@media(max-width:900px){.ebar-track{height:140px}.ebars-half{top:calc(16px + 70px)}}
+
+[hidden]{display:none!important}
+/* Energy bars stacked under the speedometer */
+.dash-col{display:grid;gap:8px;min-width:0;align-content:center}
+.ebars-mini{border:1px solid #406477;border-radius:13px;padding:8px 8px 7px;background:linear-gradient(150deg,#182b3b,#0b1420 78%);box-shadow:0 4px 12px #0003}
+.ebars-mini .mini-title{font-size:10px;letter-spacing:.11em;color:#bdcbd7;font-weight:750;text-align:center}
+.ebars-mini .ebars-chart{padding:10px 0 0;gap:8px}
+.ebars-mini .ebars-ref{top:10px}.ebars-mini .ebars-ref span{display:none}
+.ebars-mini .ebars-half{left:0;right:0;top:calc(10px + 42.5px)}.ebars-mini .ebars-half span{display:none}
+.ebars-mini .ebar-track{height:85px}
+.ebars-mini .ebar-pct{font-size:10.5px;top:4px}
+.ebars-mini .ebar-name{font-size:11px;margin-top:4px}
+.ebars-mini .ebar-val{font-size:12.5px;line-height:1.25}
+@media(max-width:640px){.ebars-mini .ebar-track{height:80px}.ebars-mini .ebars-half{top:calc(12px + 40px)}}
+/* ===== guided lab ===== */
+body{font-size:16px}p{color:#d3deea}.hint,small{color:var(--muted)}
+.bar1{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;background:#0d141d;border-bottom:1px solid var(--line);font-size:14px;padding:6px 22px;color:var(--muted)}
+.bar1 b{color:var(--text)}.bar1 .cd{font-family:ui-monospace,Consolas,Menlo,monospace;letter-spacing:.1em;font-size:16px;color:var(--yellow)}.bar1 button{min-height:36px;padding:4px 12px;font-size:13px;margin-left:auto}.bar1 button.armed{background:#b92e3e;border-color:#fa6571}
+.tabs{display:flex;gap:6px}.tabwrap{margin-left:auto}.bar1 #over{margin-left:0}.bar1 .tabs button{margin:0}.m-guide:not(.home) header{display:none}.controls button{white-space:nowrap;padding-inline:8px}.m-guide main{padding-top:16px}.tabs button[aria-selected=true]{background:#115d7f;border-color:var(--cyan)}
+.gate{position:fixed;inset:0;z-index:50;background:#0b111a;display:grid;place-items:center;padding:16px;overflow:auto}
+.gatebox{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px;max-width:500px;width:100%}.gatebox h2{font-size:24px;letter-spacing:-.4px}.gatebox form,.gatebox #gC{display:grid;gap:13px}.gatebox label{display:grid;gap:5px;font-weight:650}
+input[type=text],textarea{font:inherit;font-size:17px;padding:10px;border:1px solid #6b8297;border-radius:9px;background:var(--bg);color:var(--text);width:100%}textarea{resize:vertical;line-height:1.5}input[type=text]:focus-visible,textarea:focus-visible{outline:3px solid var(--cyan);outline-offset:1px}
+.note{border-left:4px solid var(--yellow);background:#332c17;padding:11px 13px;border-radius:0 8px 8px 0;color:#fff3cf;margin:0}
+.big{display:block;font:700 42px/1.2 ui-monospace,Consolas,Menlo,monospace;letter-spacing:.14em;text-align:center;padding:12px;border:2px solid var(--yellow);border-radius:10px;color:var(--yellow)}
+.err{color:#ff9aa0;margin:0;font-weight:650}.err:empty{display:none}
+/* hub */
+.hub{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}.hc{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:8px;align-content:start;justify-items:start}.hc h3{font-size:20px;margin:0}.hc.wu{border-color:var(--cyan)}.hc.off h3,.hc.off p{opacity:.6}.hc .st{display:flex;gap:8px;align-items:center;font-weight:650}.lead{font-size:17px;max-width:70ch}
+/* page modes */
+.lab{display:grid;gap:16px;align-items:start}.m-guide .lab{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}.m-guide .fo{display:none!important}.m-free .go{display:none!important}.m-free .lab{grid-template-columns:minmax(245px,300px) minmax(0,1fr)}
+.m-guide #simcol{position:sticky;top:58px}.m-guide .canvas{height:min(300px,38vh);min-height:230px}
+.m-guide #settings{border:0;padding:0;background:none;margin:8px 0 10px}.m-guide #settings .field{display:none;margin:0}.m-guide #settings .field.own{display:block;background:#12303d;border:2px solid var(--cyan);border-radius:10px;padding:10px 14px}.m-guide #settings .field.own label{font-size:17px}
+.fixed{display:flex;flex-wrap:wrap;gap:7px;font-size:14px;align-items:center}.fixed span{background:#111a25;border:1px solid #2e3e4e;border-radius:7px;padding:4px 9px;color:#e4edf5}.fixed svg{width:14px;height:14px;vertical-align:-2px}
+.m-guide .idle .controls,.m-guide .idle #settings{display:none}.m-guide .idle #road{opacity:.55}
+.simmsg{margin:0 0 10px;padding:10px 13px;border-radius:9px;background:#111a25;border:1px solid #2e3e4e;color:#e6edf5}.simmsg:empty{display:none}.simmsg.bad{background:#43212a;border-color:#ff6e76;color:#ffe3e5}.simmsg.good{background:#143f32;border-color:#49ac77;color:#e3fff0}
+.controls button{min-height:50px}.controls .rec{background:#115d7f;border-color:#3b9fbb}.m-guide .controls .rec:not(:disabled){background:var(--yellow);color:#231c05;border-color:var(--yellow)}
+.m-guide .metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+/* guide panel */
+#gpanel{padding:18px 20px}.gtop{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}.gtop button{min-height:36px;padding:4px 12px;font-size:14px}
+.gq{font-size:18px;color:var(--text);border-left:4px solid var(--cyan);padding-left:12px;margin:14px 0}.gq span{display:block;font-size:13px;color:var(--muted);font-weight:650}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}.steps button{min-height:34px;padding:3px 10px;font-size:13px;font-weight:650;display:flex;gap:5px;align-items:center}.steps button[aria-current=step]{background:#115d7f;border-color:var(--cyan)}.steps svg{width:13px;height:13px}
+#gpanel h2{font-size:22px;margin:0 0 10px;letter-spacing:-.3px}
+.gl{list-style:none;margin:0;padding:0;display:grid;gap:8px}.gl>li{border-radius:10px}
+.lk{display:flex;gap:9px;align-items:center;padding:7px 12px;color:var(--muted);opacity:.6;font-size:15px}.lk svg{width:15px;height:15px;flex:none}
+.dn{background:#111a25;border:1px solid #2e3e4e}.dn summary{cursor:pointer;display:flex;gap:9px;align-items:center;padding:9px 12px;font-size:15px}.dn summary svg{color:var(--green);width:17px;height:17px;flex:none}.dn summary b{color:var(--text)}.dn details>div{padding:0 14px 12px 38px;font-size:15px}
+.ac{background:#1d2b3a;border:2px solid var(--cyan);padding:16px 18px}.ac.k-mc{border-color:var(--red)}.ac.k-paper,.ac.k-text,.ac.k-pred{border-color:var(--yellow)}
+.ac h3{font-size:19px;line-height:1.3;margin:6px 0 8px}.tag{display:inline-flex;gap:7px;align-items:center;font-weight:750;font-size:14px;color:var(--cyan)}.tag svg{width:20px;height:20px}.k-mc .tag{color:#ff9aa0}.k-paper .tag,.k-text .tag,.k-pred .tag{color:var(--yellow)}
+.ac p{margin:9px 0;max-width:66ch}.ac ol{padding-left:24px;color:#d3deea}.ac li{margin:6px 0}.ac b{color:#fff}
+.why{font-size:15px;color:#c3d2e0;border-left:3px solid #4c6073;padding-left:11px}.why b{color:#dfe9f2}
+.ac .v,.dn .v,.gt .v{color:#7ce6ff}.ac .f,.dn .f,.gt .f{color:#ffb269}.ac .d,.dn .d,.gt .d{color:var(--green)}.ac .k,.dn .k{color:#9fb8ff}.ac .m,.dn .m{color:#e7b6ff}.ac .p,.dn .p{color:#ffe08a}.ac .w,.dn .w{color:#ffb269}
+.bigf{font-size:27px;font-weight:700;text-align:center;color:#fff!important;padding:8px 0;max-width:none!important}
+.fb{margin:12px 0 0;padding:11px 13px;border-radius:9px;color:#fff}.fb:empty{display:none}.fb.no{background:#43212a;border:1px solid var(--red)}.fb.yes{background:#143f32;border:1px solid #49ac77;display:flex;gap:10px}.fb.hint2{background:#3a3016;border:1px solid var(--yellow)}.fb svg{width:21px;height:21px;flex:none;color:var(--yellow);margin-top:2px}.fb p{margin:0 0 6px}
+.ans{font-weight:650}.ac button.primary,.hc button.primary,.gatebox button.primary{margin-top:12px;font-size:16px;padding:11px 18px}.gatebox button.primary,.gatebox button{margin-top:0}
+.inrow{display:flex;gap:10px;align-items:center;margin-top:10px}.inrow input{max-width:190px}
+.pl{display:grid;gap:5px;margin-top:12px;font-weight:650}
+.copyit{display:flex;gap:9px;align-items:center;color:var(--yellow)!important;font-weight:650}.copyit svg{width:19px;height:19px;flex:none}
+.gt{margin:0 0 12px;background:#111a25;border:1px solid #2e3e4e;border-radius:10px;padding:8px 12px}.gt summary{cursor:pointer;font-weight:650;font-size:15px}.gt th{background:none;position:static}.gt td,.gt th{padding:6px 8px;font-size:14px}
+.code{background:#332c17;border:2px solid var(--yellow);border-radius:12px;padding:16px 18px;margin-bottom:14px}.code p{color:#fff3cf}.code #cc{display:block;font:700 clamp(17px,2.1vw,23px)/1.4 ui-monospace,Consolas,Menlo,monospace;color:var(--yellow);overflow-wrap:anywhere;margin:8px 0;user-select:all}
+.ggraph{width:100%;height:auto;background:#111a25;border-radius:8px;margin-top:10px}.ggraph text{fill:#d3deea}.gg{stroke:#2e3e4e;fill:none}.ga{stroke:#9aabbb;fill:none;stroke-width:1.5}.gl2{stroke:var(--cyan);fill:none;stroke-width:2.5}.gp{fill:var(--orange)}.gm{stroke:var(--green);fill:none;stroke-width:2;stroke-dasharray:6 5}
+#jump{display:none}
+details.fold>summary{cursor:pointer;font-size:19px;font-weight:700}details.fold[open]>summary{margin-bottom:12px}
+.more>summary{cursor:pointer;font-weight:700;padding:8px 0}
+button.link{background:none;border:0;text-decoration:underline;color:var(--cyan);min-height:0;padding:4px}
+@media(max-width:980px){.m-guide .lab,.m-free .lab{grid-template-columns:minmax(0,1fr)}.m-guide #simcol{position:static;scroll-margin-top:60px}.m-guide #jump{display:block;position:fixed;right:12px;bottom:12px;z-index:15;box-shadow:0 3px 14px #000a}.hub{grid-template-columns:1fr}main{padding-bottom:80px}.m-free #settings{order:2}}
+@media(max-width:540px){.big{font-size:34px}.bar1{padding:6px 10px}.m-guide .metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.metric{padding:8px}.ac{padding:14px}.bigf{font-size:23px}}
+.m-guide #hazardBanner{display:none}
+@media(min-width:981px){.m-guide #simcol{max-height:calc(100vh - 66px);overflow:auto;border-radius:14px}}
+@media(min-width:981px) and (max-height:790px){.m-guide #simbox{padding:12px}.m-guide #simbox>.row:first-child{position:absolute;right:16px;top:8px}.m-guide #simbox{position:relative}.m-guide #simT{display:none}.m-guide .fixed{padding-right:90px}.m-guide .canvas{height:215px;min-height:0}.m-guide .speedometer{padding:8px}.m-guide .speedometer-label{margin-bottom:4px}.m-guide .speedometer-reading strong{font-size:32px}.m-guide .speedometer-reading span{font-size:14px;margin-top:2px}.m-guide .speedometer-si{margin-top:6px;padding-top:5px}.m-guide .ebar-track{height:60px}.m-guide .ebars-mini .ebars-half{top:40px}.m-guide .ebars-mini{padding:5px 8px}.m-guide .metrics{margin-top:8px}.m-guide .metric{padding:6px 10px}.m-guide .metric small{display:none}.m-guide .controls{margin-bottom:8px}.m-guide .controls button{min-height:44px}.m-guide .simmsg{padding:7px 12px;margin-bottom:8px}.m-guide #settings .field.own{padding:6px 14px}}
+@media(max-width:980px){.m-guide #settings{display:block}}
+@media(min-width:981px) and (max-height:790px){.m-guide #status{display:none}.m-guide .fixed{padding-right:0}}
+@media(max-width:640px){.bar1{gap:4px 10px}.bar1 .tabwrap{margin-left:0;order:3}.bar1 .tabs button{font-size:12px;padding:3px 9px}.bar1 #over{margin-left:auto;order:2;font-size:12px}.m-guide .controls button{min-width:28%}.m-guide .controls #reset{flex:0 1 28%}.m-guide .controls select{flex:1;width:auto}.m-guide .dash-col{order:2}.m-guide #settings .field.own label{white-space:nowrap}.m-guide .canvas{height:230px}.ggraph text{font-size:19px}}
+
+</style></head>
+<body class="m-guide">
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="ckT"><div class="gatebox">
+ <h2 id="ckT">The Science of Stopping: clock in</h2>
+ <p class="note" id="ckH" hidden>This is the student version. The Teacher Checker is a separate file that stays on the teacher’s own computer.</p>
+ <form id="ckF" autocomplete="off">
+  <p class="note">Check your version of the “Clock-in and Completion CODES” Google Sheet on Google Classroom to make sure you are using the formal version of your name.</p>
+  <label>First name<input type="text" id="ckA" maxlength="40" spellcheck="false" autocapitalize="words" autocomplete="off"></label>
+  <label>Last name<input type="text" id="ckB" maxlength="40" spellcheck="false" autocapitalize="words" autocomplete="off"></label>
+  <p class="hint">Your name sets your own car and your own numbers. A different spelling gives you different numbers and a different code.</p>
+  <p class="err" id="ckE" role="alert"></p>
+  <button class="primary">Clock in</button>
+ </form>
+ <div id="ckC" hidden>
+  <p id="ckW" style="margin:0"></p>
+  <b>Your login code</b><output class="big" id="ckS"></output>
+  <button class="primary" id="ckCopy">Copy Code</button><p class="hint" id="ckM" role="status" style="margin:0"></p>
+  <p class="note"><b>1.</b> Record this code in the boxes at the top of your paper worksheet.<br><b>2.</b> Please copy and paste this code into your version of the “Clock-in and Completion Codes” Google Sheet on Google Classroom <b>NOW</b>.</p>
+  <p class="hint">A round character is always the number 0, and a straight one is always the number 1. The letters O and I are never used.</p>
+  <div class="row"><button class="primary" id="ckGo" disabled>Start the lab</button><button id="ckBack">Fix my name</button></div>
+  <p class="hint" id="ckN" style="margin:0">Press Copy Code first to turn on the start button.</p>
+ </div></div></div>
+<div id="app" hidden>
+<div class="bar1"><b id="bW"></b><span>Login code <b class="cd" id="bC"></b></span><span class="tabwrap"><div class="tabs" role="tablist"><button role="tab" id="tG" aria-selected="true">Guided inquiries</button><button role="tab" id="tF" aria-selected="false">Free play</button></div></span><button id="over">Start Over</button></div>
+<main>
+<header><div><h1>The Science of Stopping</h1><p>A moving car cannot stop until its energy is gone. How much road does that take?</p></div></header>
+<div id="ghub" class="go"></div>
+<div class="lab" id="lab">
+<section id="gpanel" class="go" aria-label="Steps"></section>
+<div id="asideSlot"><aside class="panel settings" id="settings" aria-label="Controls">
+ <h2 class="fo">Controls</h2>
+ <div class="field" data-f="speed"><label for="speed">Initial speed <output id="speedOut"></output></label><input id="speed" type="range" min="5" max="40" step="1" value="20"><small id="mphOut"></small></div>
+ <div class="field" data-f="mass"><label for="mass">Vehicle mass <output id="massOut"></output></label><input id="mass" type="range" min="800" max="2500" step="50" value="1200"></div>
+ <div class="field" data-f="pedal"><label for="pedal">Brake pressure <output id="pedalOut"></output></label><input id="pedal" type="range" min="5" max="100" step="1" value="100"></div>
+ <div class="field" data-f="surface"><label for="surface">Road surface</label><select id="surface"><option value="dry">Dry asphalt</option><option value="wet">Wet asphalt</option><option value="snow">Packed snow</option><option value="ice">Ice</option></select></div>
+ <details class="more full fo"><summary>More controls</summary>
+  <div class="field full"><label for="mode">Experiment mode</label><select id="mode"><option value="lab">Physics laboratory</option><option value="challenge">Driver reaction challenge</option></select><small id="modeHint"></small></div>
+  <div class="field full"><label style="justify-content:flex-start;align-items:center"><input type="checkbox" id="abs" checked> Anti-lock braking (ABS)</label><small>Keeps the wheels from locking, so the tires hold their best grip.</small></div>
+  <div class="field full"><label style="justify-content:flex-start;align-items:center"><input type="checkbox" id="hazardZone"> Barrier in the road</label><small>Stop before you reach it.</small></div>
+  <div class="field full" id="spaceField"><label for="space">Space before the barrier <output id="spaceOut">50 m</output></label><input id="space" type="range" min="20" max="150" step="5" value="50"><small>Starts where you brake, or at the STOP signal in the reaction challenge.</small></div>
+  <div class="full"><h3>Tire grip gauge</h3><small>The force you ask for, against the grip you have</small><div class="gauge" id="gauge"><div class="limit" id="gripLimit"></div><div class="pointer" id="requestPointer"></div></div><div class="row spread"><small>0</small><small>1.2 mg</small></div><p id="gripText" class="hint"></p><div class="notice" id="gripMode"></div><small id="coeff"></small></div>
+ </details>
+ <p class="hint full fo">Controls lock while the car moves. Press Reset to change them.</p>
+</aside></div>
+<div class="stack" id="simcol">
+<section id="simbox"><div class="row spread"><h2 id="simT">Test track</h2><div id="status" class="status" role="status" aria-live="polite">Ready</div></div>
+<div class="fixed go" id="fixed"></div>
+<div id="ownSlot"></div>
+<div class="row controls"><button class="drive" id="drive">▶ DRIVE</button><button class="brake" id="brake">BRAKE</button><button class="rec" id="record">RECORD</button><button id="reset">Reset</button><button id="pause" class="fo">Pause</button><button id="replay" class="fo">Replay</button><select id="rate" aria-label="Playback speed"><option value=".25">¼× slow motion</option><option value=".5">½× slow motion</option><option value="1" selected>1× real time</option><option value="2">2× faster</option></select></div>
+<div class="simmsg go" id="simmsg" role="status" aria-live="polite"></div>
+<div class="driving-display">
+<div class="dash-col">
+ <div class="speedometer" id="speedometer" aria-label="Digital speedometer"><span class="speedometer-label" id="speedometerLabel">SET SPEED</span><div class="speedometer-reading"><strong id="speedometerMPH">44.7</strong><span>MPH</span></div><div class="speedometer-si" id="speedometerSI">20.0 m/s</div></div>
+ <div class="ebars-mini"><div class="mini-title">ENERGY</div><div class="ebars-chart" id="ebChart" role="img" aria-label="Kinetic energy and work done by the brakes"><div class="ebars-ref"><span>KE₀</span></div><div class="ebars-half"><span>½</span></div>
+  <div class="ebar-col"><div class="ebar-track"><div class="ebar-fill ke" id="ebKE" style="height:100%"></div><div class="ebar-pct" id="ebKEp">100%</div></div><div class="ebar-name ke">KE</div><div class="ebar-val fo" style="color:var(--cyan)" id="ebKEv">—</div></div>
+  <div class="ebar-col"><div class="ebar-track"><div class="ebar-fill work" id="ebW" style="height:0%"></div><div class="ebar-pct" id="ebWp">0%</div></div><div class="ebar-name work" id="ebWn">Heat</div><div class="ebar-val fo" style="color:var(--orange)" id="ebWv">—</div></div>
+ </div></div>
+</div>
+<div class="road-wrap" id="roadWrap"><canvas class="canvas" id="road" aria-label="Top down view of the car on the road, with arrows for speed and braking force"></canvas></div>
+</div>
+<div class="legend fo"><span><i class="dot" style="background:var(--cyan)"></i>Velocity</span><span><i class="dot" style="background:var(--orange)"></i>Braking force</span><span><i class="dot" style="background:var(--yellow)"></i>Brake or hazard line</span><span><i class="dot" style="background:#080a0d;border:1px solid #aaa"></i>Locked tire marks</span><span id="hazardLegend"><i class="dot" style="background:#54baff"></i>Ideal ABS line</span></div>
+<div id="hazardBanner" aria-live="polite"><strong id="hazardTitle">Barrier on</strong><div id="hazardDetail" class="detail"></div><div class="hazardReadouts fo"><div>Available space<b id="spaceLive">—</b></div><div>Ideal ABS braking<b id="absLive">—</b></div><div>Braking without a barrier<b id="predLive">—</b></div><div>Predicted margin<b id="marginLive">—</b></div></div></div>
+<div class="metrics"><div class="metric"><span>Speed</span><strong id="vVal">—</strong><small id="vMph">—</small></div><div class="metric"><span>Braking force</span><strong id="fVal">—</strong><small id="aVal">—</small></div><div class="metric"><span>Braking distance</span><strong id="dVal">—</strong><small id="skidVal" class="fo">—</small></div><div class="metric fo"><span>Reaction distance</span><strong id="rVal">—</strong><small id="tVal">—</small></div></div>
+<div class="notice fo" id="message"></div>
+</section>
+<section class="fo"><div class="row spread"><h2>Work and energy</h2><span class="formula">½mv² + E<sub>dissipated</sub> = KE<sub>initial</sub></span></div>
+<div class="bar"><div id="keBar" style="background:var(--cyan);width:100%"></div><div id="heatBar" style="background:var(--orange);width:0%"></div></div>
+<div class="metrics"><div class="metric"><span>Initial KE</span><strong id="ke0">—</strong></div><div class="metric"><span>Current KE</span><strong style="color:var(--cyan)" id="ke">—</strong></div><div class="metric"><span>Energy dissipated</span><strong style="color:var(--orange)" id="heat">—</strong></div><div class="metric"><span>Net work on car</span><strong id="work">—</strong></div></div><p id="energyNote" class="hint"></p>
+<div class="ebars-fd" id="ebFd">—</div><div class="ebars-eq" id="ebEq">—</div><p class="hint">The braking force points opposite to the motion, so it does negative work: W = −F·d. Every joule of work the brakes do is a joule of kinetic energy removed.</p></section>
+</div></div>
+<div class="stack fo" style="margin-top:14px">
+<section><div class="row spread"><h2>Recorded trials</h2><div class="row"><button id="csvSummary">Download trials CSV</button><button id="csvTime">Download time-series CSV</button><button id="clear">Clear records</button></div></div><p id="recordMsg" aria-live="polite">Run a trial, then press RECORD. Free-play trials do not count toward the guided inquiries.</p>
+<div class="table-wrap"><table><thead><tr><th>Trial</th><th>Mode</th><th>Road</th><th>ABS</th><th>Mass (kg)</th><th>Speed (m/s)</th><th>Pedal (%)</th><th>Force (N)</th><th>Brake time (s)</th><th>Brake dist. (m)</th><th>Skid dist. (m)</th><th>Reaction (s)</th><th>Total dist. (m)</th><th>Initial KE (J)</th><th>Net work (J)</th><th>Space (m)</th><th>Predicted margin (m)</th><th>Outcome</th><th>Impact speed (m/s)</th><th>Impact KE (J)</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<section><details class="fold"><summary>Plot my trials</summary><div class="two"><div><label for="xAxis">Horizontal axis (X)</label><select id="xAxis"></select></div><div><label for="yAxis">Vertical axis (Y)</label><select id="yAxis"></select></div></div><div class="graph" style="margin-top:10px"><canvas id="scatter" style="height:275px" aria-label="Scatterplot of recorded trials"></canvas><small>Each point is a recorded trial. Cyan: the tires kept their grip. Red: the wheels locked.</small></div></details></section>
+<section><details class="fold"><summary>Real-time graphs</summary><div class="graphs">
+<div class="graph"><h3>Speed vs. time</h3><canvas id="gV" aria-label="Speed vs time"></canvas><small>Slope = acceleration.</small></div>
+<div class="graph"><h3>Braking force vs. time</h3><canvas id="gF" aria-label="Braking force vs time"></canvas><small>Size of the force. It points opposite to the motion.</small></div>
+<div class="graph"><h3>Kinetic &amp; dissipated energy vs. time</h3><canvas id="gE" aria-label="Kinetic and dissipated energy vs time"></canvas><small><b style="color:var(--cyan)">KE</b> + <b style="color:var(--orange)">dissipated energy</b> = initial KE.</small></div>
+<div class="graph"><h3>Net work vs. braking distance</h3><canvas id="gW" aria-label="Net work vs braking distance"></canvas><small>Slope = −braking force.</small></div></div></details></section>
+<section class="comparison"><details class="fold"><summary>Compare two trials side by side</summary><div class="row"><button id="compare" class="primary">▶ Animate both</button><button id="compareReset">Reset comparison</button></div><p>Both cars start at the braking line and use the same distance scale.</p><div class="two"><div><label for="compareA">Trial A</label><select id="compareA"></select></div><div><label for="compareB">Trial B</label><select id="compareB"></select></div></div><canvas id="compareRoad" aria-label="Two cars stopping on parallel roads at a common distance scale"></canvas><p id="compareInfo"></p></details></section>
+<section><details class="fold"><summary>Physics model and limits</summary><div class="two"><div><p class="formula">F<sub>request</sub> = 1.2(pedal fraction)mg</p><p>Rolling grip: F ≤ μ<sub>s</sub>mg. With ABS off, a request beyond this limit locks the wheels and F = μ<sub>k</sub>mg. ABS on caps the modeled force at μ<sub>s</sub>mg.</p><p class="formula">a = −F/m &nbsp;·&nbsp; d = v₀²/(2|a|)</p></div><div><p class="formula">W<sub>net</sub> = −Fd = KE − KE₀</p><p>This level-road model leaves out air drag, brake fade, load transfer, tire rotation energy and steering. Friction values are illustrative, not measured road values. Mass cancels from this friction-limited braking distance but still changes the energy of an impact. At impact, the model freezes just before contact. This is a classroom simulation, not a driving test or a guide to following distance.</p></div></div></details></section>
+</div>
+<details class="fold go" style="margin-top:18px" id="kq"><summary style="font-size:16px">Key quantities: what the letters mean</summary><p><b>v</b>, speed, in meters per second (m/s). 10 m/s is about 22 mph. &nbsp; <b>m</b>, mass, in kilograms (kg): how much stuff is in the car. &nbsp; <b>F</b>, braking force, in newtons (N): how hard the road pushes back. &nbsp; <b>d</b>, braking distance, in meters (m). &nbsp; <b>KE</b>, kinetic energy, in joules (J): the energy of motion. &nbsp; <b>W</b>, work, in joules (J): energy moved by a force over a distance.</p></details>
+<p class="footer">Works offline. Your work is saved in this browser until you press Start Over.</p>
+</main><button class="primary" id="jump">Go to the test track</button></div>
+<script>
+(()=>{'use strict';
+/* ===== Settings you can change ===== */
+const SALT='LAB_2026_BRAKETEST7'; // secret word. Change it before a new school year, never during an assignment: it changes every code and every student's numbers. Type the same word in the Teacher Checker.
+const TOL=.10;          // calculator answers may be this far off (0.10 = 10%). Graph readings have their own, wider limit.
+const HINT_AFTER=3;     // wrong calculator answers in a row before the big hint, and again before the answer is shown
+const NUM_WAIT=5;       // time-out after every HINT_AFTER wrong calculator answers, in seconds
+const QUICK_WAIT=10;    // pause after two quick wrong dropdown answers, in seconds
+/* =================================== */
+function makeCompletionCode(first,last,inquiry){const L=loginCode(first+last),b=b34(hnum('body|'+inquiry+L)%34**8,8)+b34(hnum('more|'+inquiry+L)%34**8,8);return[PRE[inquiry]||PRE[1],...(b+b34(hnum('done|'+inquiry+b)%34**4,4)).match(/.{4}/g)].join('-')}
+/* ---------- shared by the student lab and the Teacher Checker: hashing, student values, physics, codes ---------- */
+const G=9.81, MPH=2.236936292;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=(x,d=0)=>Number(x).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const r1=x=>Math.round(x*10+1e-9)/10, r10=x=>Math.round(x/10+1e-9)*10;
+/* SHA-256, written out so it works offline and from a plain file */
+const sha=(()=>{const K=[],I=[];let n=2;const fr=x=>((x-Math.floor(x))*4294967296)|0;while(K.length<64){let p=true;for(let i=2;i*i<=n;i++)if(n%i===0){p=false;break}if(p){if(I.length<8)I.push(fr(Math.sqrt(n)));K.push(fr(Math.cbrt(n)))}n++}
+  return s=>{const b=new TextEncoder().encode(s),L=b.length,N=((L+8)>>6)+1,W=new Int32Array(N*16),H=I.slice(),w=new Int32Array(64);for(let i=0;i<L;i++)W[i>>2]|=b[i]<<(24-i%4*8);W[L>>2]|=128<<(24-L%4*8);W[N*16-1]=L*8;
+  const R=(x,k)=>x>>>k|x<<32-k;for(let o=0;o<W.length;o+=16){let[a,b2,c,d,e,f,g2,h]=H;for(let i=0;i<64;i++){if(i<16)w[i]=W[o+i];else{const x=w[i-15],y=w[i-2];w[i]=(w[i-16]+(R(x,7)^R(x,18)^x>>>3)+w[i-7]+(R(y,17)^R(y,19)^y>>>10))|0}const t1=(h+(R(e,6)^R(e,11)^R(e,25))+(e&f^~e&g2)+K[i]+w[i])|0,t2=((R(a,2)^R(a,13)^R(a,22))+(a&b2^a&c^b2&c))|0;h=g2;g2=f;f=e;e=(d+t1)|0;d=c;c=b2;b2=a;a=(t1+t2)|0}[a,b2,c,d,e,f,g2,h].forEach((v,i)=>H[i]=(H[i]+v)|0)}return H.map(v=>(v>>>0).toString(16).padStart(8,'0')).join('')}})();
+const ALPH='0123456789ABCDEFGHJKLMNPQRSTUVWXYZ'; // 34 characters: no letter O, no letter I
+const b34=(n,len)=>{let s='';for(let i=0;i<len;i++){s=ALPH[n%34]+s;n=Math.floor(n/34)}return s};
+const hnum=s=>parseInt(sha(SALT+'|'+s).slice(0,13),16);
+const cleanName=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z\p{L}]/gu,'');
+/* login code: 5 characters from the name plus 1 check character. Same name, same code. Always has a digit and a letter other than E, so a spreadsheet never reads it as a number. */
+const loginCheck=d=>ALPH[hnum('lc|'+d)%34];
+const loginCode=name=>{for(let t=0;;t++){const d=b34(hnum('login'+t+'|'+cleanName(name))%34**5,5),c=d+loginCheck(d);if(/\d/.test(c)&&/[A-DF-Z]/.test(c))return c}};
+const validLogin=c=>/^[0-9A-HJ-NP-Z]{6}$/.test(c)&&loginCheck(c.slice(0,5))===c[5];
+const dayNow=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
+function prng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const range=(a,b,s=1)=>{const o=[];for(let v=a;v<=b+1e-9;v+=s)o.push(v);return o};
+/* each student's own starting values come from the login code */
+function valuesFor(login){
+  const r=prng(hnum('values|'+login)%4294967296),p=l=>l[Math.floor(r()*l.length)];
+  const A={m:p(range(1000,1800,50)),tire:+(.9+Math.floor(r()*101)/1000).toFixed(3),
+    w2v:p(range(15,25)),w3v:p(range(12,20)),
+    v1:p(range(7,12)),D:p([20,25,30,35,40]),q:p([8,9,11,12,13,14]),
+    v:p(range(12,16)),p1:p(range(48,60,2)),ramp:p([50000,60000,75000,90000,100000])};
+  return A;
+}
+const roads={dry:{name:'Dry asphalt',s:.85,k:.75,color:'#51575c',shoulder:'#3c523c'},wet:{name:'Wet asphalt',s:.55,k:.45,color:'#414d5b',shoulder:'#32483f'},snow:{name:'Packed snow',s:.30,k:.22,color:'#8496a5',shoulder:'#536d7e'},ice:{name:'Ice',s:.20,k:.12,color:'#859eb1',shoulder:'#b5cedb'}};
+function physics(c){const tf=c.tire||1,R=roads[c.road],r={s:R.s*tf,k:R.k*tf},req=1.2*c.p/100,locked=!c.abs&&req>r.s+1e-10,mu=locked?r.k:Math.min(req,r.s),a=mu*G,F=c.m*a,t=c.v/a,d=c.v*c.v/(2*a);return {req,locked,mu,a,F,t,d,ke0:.5*c.m*c.v*c.v,limited:c.abs&&req>r.s+1e-10,absDist:c.v*c.v/(2*r.s*G)};}
+/* what the lab shows for one trial. Force is rounded to 10 N and distance to 0.1 m. */
+function measure(A,c){const k={v:c.v,m:c.m??A.m,p:c.p??100,road:c.road||'dry',space:c.space||0},P=physics({...k,tire:A.tire,abs:true});
+  const o={...k,F:r10(P.F),d:r1(P.d),ke:Math.round(P.ke0)};if(k.space){o.hit=P.d>k.space+1e-8;o.d=o.hit?k.space:o.d;o.vi=o.hit?r1(Math.sqrt(k.v*k.v-2*P.a*k.space)):0}return o}
+/* what a student may choose, in the order it is packed into the code */
+const safeSpeed=A=>Math.sqrt(2*Math.min(1.2,roads.dry.s*A.tire)*G*A.D);
+const CH={W1:()=>range(10,35),W2:()=>range(20,100),W3:()=>['wet','snow','ice'],
+  1:{T3:()=>range(26,35),T4:()=>range(8,35),B1:A=>range(Math.ceil(safeSpeed(A))+1,Math.ceil(safeSpeed(A))+6)},
+  2:{T3:()=>range(10,20),T4:()=>['wet','snow','ice'],M1:A=>range(A.m+300,2500,50)}};
+const TRIAL={ // settings for every trial, from the login values (A) and the student's choice (x)
+  W1:(A,x)=>({v:x}),W2:(A,x)=>({v:A.w2v,p:x}),W3:(A,x)=>({v:A.w3v,road:x}),
+  1:{T1:A=>({v:A.v1}),T2:A=>({v:2*A.v1}),T3:(A,x)=>({v:x}),T4:(A,x)=>({v:x}),B1:(A,x)=>({v:x,space:A.D})},
+  2:{T1:A=>({v:A.v,p:A.p1}),T2:A=>({v:A.v,p:A.p1/2}),T3:(A,x)=>({v:A.v,p:x}),T4:(A,x)=>({v:A.v,road:x}),M0:A=>({v:A.v}),M1:(A,x)=>({v:A.v,m:x})}};
+const GAP=3; // Inquiry 1, trial 4 must be at least this far (m/s) from trials 1 to 3
+/* a value to read off the student's own graph: between trials, and not one they already ran */
+function readAt(n,A,D){
+  if(n===1){const xs=D.slice(0,4).map(d=>d.v);return [18,20,22,17,23,16,24,15,21,19].map(v=>[v,Math.min(...xs.map(x=>Math.abs(x-v)))]).sort((a,b)=>Math.min(2,b[1])-Math.min(2,a[1]))[0][0]}
+  const F1=D[0].F,F2=D[1].F,xs=D.slice(0,4).map(d=>d.F);return range(Math.ceil(F2*1.18/500)*500,Math.floor(F1*.92/500)*500,500).map(F=>[F,Math.min(...xs.map(x=>Math.abs(x-F)))]).sort((a,b)=>b[1]-a[1])[0][0]}
+const readAns=(n,A,x)=>n===1?x*x/(2*Math.min(1.2,roads.dry.s*A.tire)*G):.5*A.m*A.v*A.v/x;
+const PREDS={1:['stay the same','go up, but less than double','double','become more than double'],2:['be cut in half','stay the same','go up, but less than double','double','become four times as long']};
+/* completion code: packs every choice, then masks and signs it */
+const PRE={1:'CS1',2:'CS2'},CAP={min:128,day:1024,bad:32,shown:8,pred:5};
+const RADIX=(n)=>n===1?{T3:10,T4:28,B1:6}:{T3:11,T4:3,M1:27};
+const FULL=34n**16n;
+const maskOf=(n,tag)=>BigInt('0x'+sha(`${SALT}|mask|${n}|${tag}`).slice(0,40))%FULL;
+const big34=(v,len)=>{let s='';for(let i=0;i<len;i++){s=ALPH[Number(v%34n)]+s;v/=34n}return s};
+const un34=s=>[...s].reduce((v,c)=>v*34n+BigInt(ALPH.indexOf(c)),0n);
+const tagOf=(n,body)=>b34(hnum(`tag|${n}|${body}`)%34**4,4);
+const FIELDS=n=>[['W1',26],['W2',81],['W3',3],...Object.entries(RADIX(n)),...Object.entries(CAP)];
+function encodeDone(n,login,f){let v=un34(login.slice(0,5));for(const[k,r]of FIELDS(n))v=v*BigInt(r)+BigInt(Math.max(0,Math.min(r-1,f[k])));
+  const plain=big34(v,16),tag=tagOf(n,plain),body=big34((v+maskOf(n,tag))%FULL,16);return[PRE[n],...(body+tag).match(/.{4}/g)].join('-')}
+function decodeDone(code){const c=code.toUpperCase().replace(/[^0-9A-Z]/g,''),n=c.startsWith(PRE[1])?1:c.startsWith(PRE[2])?2:0,b=c.slice(3);if(!n||!/^[0-9A-HJ-NP-Z]{20}$/.test(b))return null;
+  const tag=b.slice(16);let v=(un34(b.slice(0,16))-maskOf(n,tag)+FULL)%FULL;const plain=big34(v,16);if(tagOf(n,plain)!==tag)return null;
+  const f={};for(const[k,r]of FIELDS(n).reverse()){f[k]=Number(v%BigInt(r));v/=BigInt(r)}const d=big34(v,5);return{n,login:d+loginCheck(d),f}}
+/* turn packed choices back into full trial data. Returns null where a choice is not possible. */
+function rebuild(n,A,f){const ix=(l,i)=>i<l.length?l[i]:null,o={};for(const w of['W1','W2','W3']){const x=ix(CH[w](A),f[w]);o[w]=x===null?null:measure(A,TRIAL[w](A,x))}
+  for(const t in TRIAL[n]){const x=CH[n][t]?ix(CH[n][t](A),f[t]):0;o[t]=x===null?null:measure(A,TRIAL[n][t](A,x))}return o}
+/* clean axis steps */
+function nice(hi,n){const raw=hi/n,p=10**Math.floor(Math.log10(raw)),st=[1,2,2.5,5,10].map(k=>k*p).find(s=>s>=raw-1e-12),t=[];for(let v=0;v<hi+st*.999;v+=st)t.push(+v.toPrecision(8));return t}
+/* the finished graph, shown only after the student has drawn one by hand. Inquiry 1: d = a v². Inquiry 2: d = KE / F. */
+function graphSVG(n,A,D,mark){
+  const P=D.slice(0,4).map(d=>n===1?[d.v,d.d]:[d.F,d.d]),f=n===1?x=>readAns(1,A,x):x=>readAns(2,A,x);
+  const W=520,H=340,l=62,b=52,t=16,r=18,X=nice(Math.max(...P.map(p=>p[0]))*1.04,6),Y=nice(Math.max(...P.map(p=>p[1]))*1.06,6),xm=X.at(-1),ym=Y.at(-1),x=v=>l+v/xm*(W-l-r),y=v=>H-b-v/ym*(H-b-t);
+  let pts=[];for(let i=0;i<=160;i++){const v=xm*i/160;if(n===2&&v<=0)continue;const q=f(v);if(q<=ym)pts.push(x(v).toFixed(1)+','+y(q).toFixed(1))}
+  const place=P.map((p,i)=>`<circle cx="${x(p[0])}" cy="${y(p[1])}" r="6" class="gp"/><text x="${x(p[0])+(n===1?-11:11)}" y="${y(p[1])-9}" font-size="13" font-weight="700" text-anchor="${n===1?'end':'start'}">Trial ${i+1}</text>`).join('');
+  return `<svg class="ggraph" viewBox="0 0 ${W} ${H}" role="img" aria-label="Graph of braking distance against ${n===1?'speed. The curve gets steeper as speed goes up.':'braking force. The curve falls steeply, then flattens.'}">${X.map(v=>`<path d="M${x(v)} ${t}V${H-b}" class="gg"/><text x="${x(v)}" y="${H-b+18}" font-size="13" text-anchor="middle">${nf(v)}</text>`).join('')}${Y.map(v=>`<path d="M${l} ${y(v)}H${W-r}" class="gg"/><text x="${l-7}" y="${y(v)+4}" font-size="13" text-anchor="end">${+v.toFixed(2)}</text>`).join('')}<path d="M${l} ${t}V${H-b}H${W-r}" class="ga"/><polyline points="${pts.join(' ')}" class="gl2"/>${mark?`<path d="M${x(mark[0])} ${H-b}V${y(mark[1])}H${l}" class="gm"/>`:''}${place}<text x="${(l+W-r)/2}" y="${H-10}" font-size="14" text-anchor="middle">${n===1?'Speed (m/s)':'Braking force (N)'}</text><text transform="translate(17 ${(t+H-b)/2}) rotate(-90)" font-size="14" text-anchor="middle">Braking distance (m)</text></svg>`}
+
+const $=id=>document.getElementById(id);
+let ME=null,A=null,MODE='guide',gi=-1,GS=null;
+/* ---------- the guided lab: what students read, do and answer ----------
+   k: read · trial · pred · num (calculator or graph reading) · mc (stop-sign check, dropdown) · paper · graph · text
+   mc: the first option is always the right one. The page shuffles them for each student. */
+const T=id=>GS[gi].tr[id], b_=(c,s)=>`<b class="${c}">${s}</b>`, sp=v=>b_('v',v+' m/s'), mph=v=>nf(v*MPH,0)+' mph';
+const td=id=>b_('d',nf(T(id).d,1)+' m'), tF=id=>b_('f',nf(T(id).F)+' N'), tv=id=>sp(T(id).v), kg=m=>nf(m)+' kg', J=x=>nf(x)+' J';
+const RN={wet:'wet asphalt',snow:'packed snow',ice:'ice',dry:'dry asphalt'};
+const near=(a,b,t=.03)=>Math.abs(a-b)<=Math.abs(b)*t+1e-9;
+const needs=(u,L)=>x=>L.includes(x)?null:`Choose from ${L[0]} to ${L[L.length-1]}${u}.`;
+const exactly=(f,u,n)=>x=>x===f()?null:`For trial ${n}, set it to exactly ${f()}${u}.`;
+const WARM={title:'Warm-ups: I CHOSE',question:'How do the controls work, and what do the numbers mean?',phases:[{name:'Warm-ups',items:[
+ {k:'trial',id:'W1',own:'speed',name:'Warm-up 1: I CHOSE the speed',why:'Every trial in this lab starts with a speed. Learn that control first.',
+  body:`<b>Move</b> the <b>Initial speed</b> slider to any speed from 10 to 35 m/s. Then <b>press DRIVE</b>, <b>press BRAKE</b>, wait for the car to stop, and <b>press RECORD</b>.`,check:needs(' m/s',CH.W1()),
+  after:()=>`You chose ${tv('W1')}, which is about ${mph(T('W1').v)}. After you hit the brakes, the car kept rolling for ${td('W1')}. That is the <b>braking distance</b>: how far a car travels from the moment the brakes go on until it stops. A moving car has <b>kinetic energy (KE)</b>, the energy of motion, and it cannot stop until that energy is gone. Watch the blue KE bar drain as it brakes.`},
+ {k:'trial',id:'W2',own:'pedal',name:'Warm-up 2: I CHOSE the brake pressure',why:'This control sets how hard you press the pedal, like squeezing a bike brake gently or hard.',
+  body:()=>`Your login set the speed at ${sp(A.w2v)}. <b>Move</b> the <b>Brake pressure</b> slider to any value from 20 to 100%. Then <b>press DRIVE</b>, <b>BRAKE</b>, and <b>RECORD</b>.`,check:needs('%',CH.W2()),
+  after:()=>{const t=T('W2'),lim=physics({...t,road:'dry',tire:A.tire,abs:true}).limited;return`At ${b_('p',t.p+'%')} pressure, the road pushed back on the car with ${tF('W2')}. That backward push is the <b>braking force</b>, measured in <b>newtons (N)</b>. ${lim?'You pressed harder than the tires could hold. The most push the tires can get from the road is called <b>grip</b>, and you used all of it.':'A harder press makes a bigger braking force, until the tires run out of <b>grip</b>, which is their hold on the road.'} This car needed ${td('W2')} to stop.`}},
+ {k:'trial',id:'W3',own:'surface',name:'Warm-up 3: I CHOSE the road',why:'Drivers do not get to pick the weather. In here, you can.',
+  body:()=>`Your login set the speed at ${sp(A.w3v)} with the brakes fully on. <b>Choose</b> a <b>Road surface</b>: wet, snow, or ice. Then <b>press DRIVE</b>, <b>BRAKE</b>, and <b>RECORD</b>.`,check:x=>x==='dry'?'You have already tried a dry road. Choose wet asphalt, packed snow, or ice.':null,
+  after:()=>{const k=measure(A,{v:A.w3v});return`On ${RN[T('W3').road]} the braking force was only ${tF('W3')}, and the car needed ${td('W3')} to stop. On a dry road the same car would stop in about ${nf(k.d,0)} m. The pedal was fully down both times. What changed is <b>friction</b>, the rubbing force between tire and road. Less friction means less grip, like running in socks on a polished floor.`}}]}]};
+
+const I1={title:'Speed and stopping',pre:1,sum:'Find out what going faster really costs when you need to stop.',
+ question:'If you drive twice as fast, how much more road do you need to stop?',
+ phases:[WARM.phases[0],
+ {name:'Predict',items:[
+  {k:'read',name:'Why am I doing this?',body:`<p>One day you will be driving, and something will roll into the road. What saves you then is a choice you made earlier: <b>how fast to go</b>.</p><p>Most people guess wrong about what extra speed costs them. Speed works like a loan. It is easy to take, and it has to be paid back in road. Today you find out the price, using your own data, so you can judge a safe speed <b>before</b> you need it.</p><p><b>How it fits the big idea:</b> this whole lab asks what it takes to stop a moving car. Speed is the part of that the driver controls.</p>`},
+  {k:'read',name:'The puzzle',body:`<p>A ball rolls into the street. A driver going 25 mph brakes and stops with room to spare. Later, a second driver in the same kind of car, on the same road, with the same brakes, is going 50 mph. A ball rolls out at the same distance.</p><p>The second driver brakes at the same spot and <b>does not come close to stopping in time</b>.</p><p><b>How much more road did the second driver need?</b></p>`},
+  {k:'pred',name:'Make a testable prediction',why:'A prediction is a smart guess that you can test. Writing it first keeps you honest. It is fine if it turns out wrong.',sel:'If I double the speed, then the braking distance will',ws:'Step 1'},
+  {k:'mc',name:'Plan a fair test',why:'If you change two things at once, you cannot tell which one mattered. It is like changing both the flour and the oven heat, and then wondering why the cake came out flat.',q:'You want to know how <b>speed</b> affects braking distance. What should you do?',opts:()=>[['Change only the speed, and keep the car, road and brakes the same',1],['Change the speed and the road together, to save time',0,'If the distance changes, would you know whether the speed or the road caused it?'],['Keep everything the same and run it four times',0,'Then you would get the same answer four times. What do you need to change to learn about speed?']],good:'Yes. That is a <b>fair test</b>: change one thing and hold the rest still. The lab will lock the car, road and brakes for you.'}]},
+ {name:'Collect data',items:[
+  {k:'trial',id:'T1',own:'speed',name:'Trial 1',why:'Your login chose this speed. It is your starting point for comparing.',body:()=>`<b>Set</b> the speed to ${sp(A.v1)}, about ${mph(A.v1)}. <b>Press DRIVE</b>, <b>BRAKE</b>, and <b>RECORD</b>.`,check:exactly(()=>A.v1,' m/s',1),after:()=>`At ${tv('T1')} the car stopped in ${td('T1')}. Keep that number in mind.`},
+  {k:'trial',id:'T2',own:'speed',name:'Trial 2: double it',why:'This is the exact test of your prediction.',body:()=>`<b>Set</b> the speed to ${sp(2*A.v1)}, twice as fast. <b>Press DRIVE</b>, <b>BRAKE</b>, and <b>RECORD</b>.`,check:exactly(()=>2*A.v1,' m/s',2),after:()=>`At ${tv('T2')} the car needed ${td('T2')}. Compare that with ${td('T1')}.`},
+  {k:'num',name:'How many times farther?',why:'Dividing tells you how many times bigger one number is. It is a better test than saying "a lot more."',q:()=>`<b>Use your calculator.</b> Divide your trial 2 distance by your trial 1 distance:<br>${td('T2')} ÷ ${td('T1')}`,ans:()=>T('T2').d/T('T1').d,unit:'times',
+   hint:v=>near(v,T('T2').d-T('T1').d)?'You subtracted. To find "how many times," divide.':v<1?'You divided upside down. Put the bigger distance, trial 2, first.':'Type the trial 2 distance, press ÷, type the trial 1 distance, then press =.',
+   big:()=>`Ask yourself: how many of your trial 1 distances fit inside your trial 2 distance? On the calculator press <b>${nf(T('T2').d,1)} ÷ ${nf(T('T1').d,1)} =</b>. The answer is between 3 and 5.`,show:()=>`${nf(T('T2').d,1)} ÷ ${nf(T('T1').d,1)} = <b>${nf(T('T2').d/T('T1').d,1)}</b>. The second distance is about 4 of the first ones, end to end.`,good:'About <b>4 times</b> as far, from only 2 times the speed.'},
+  {k:'mc',name:'Check your prediction',why:'Stop and compare before you go on. This is the main result of the lab.',q:'You doubled the speed. What happened to the braking distance?',opts:()=>[['It became about four times as long',1],['It doubled, because the speed doubled',0,`Double your trial 1 distance: ${nf(2*T('T1').d,1)} m. Is that what trial 2 gave you?`],['It went up by the same number of meters as the speed went up',0,'Meters and meters per second are different things. Look at the number of <b>times</b> you just calculated.'],['It stayed the same, because the brakes are the same',0,'The brakes are the same. Now look at your two distances. Are they?']],good:'Yes. Twice the speed, four times the road. But one comparison could be a fluke, so now test it your way.'},
+  {k:'trial',id:'T3',own:'speed',name:'Trial 3: your choice',why:'Patterns sometimes break at the extremes, so test a fast one. You are the scientist now.',body:`<b>Choose</b> any speed from 26 to 35 m/s (about 58 to 78 mph). <b>Press DRIVE</b>, <b>BRAKE</b>, and <b>RECORD</b>.`,check:needs(' m/s',CH[1].T3()),after:()=>`You chose ${tv('T3')}, and the car needed ${td('T3')}. A school bus is about 12 m long, so that is ${nf(T('T3').d/12,1)} buses in a row.`},
+  {k:'trial',id:'T4',own:'speed',name:'Trial 4: your choice',why:'A fourth speed fills a gap, so your graph will have a clear shape.',body:`<b>Choose</b> one more speed from 8 to 35 m/s. Keep it at least ${GAP} m/s away from your other trials so it tells you something new.`,check:x=>needs(' m/s',CH[1].T4())(x)||(['T1','T2','T3'].some(q=>Math.abs(T(q).v-x)<GAP)?`That is too close to a trial you already ran. Move at least ${GAP} m/s away from ${['T1','T2','T3'].map(q=>T(q).v).join(', ')}.`:null),after:()=>`You chose ${tv('T4')} and got ${td('T4')}. You now have enough points to see a pattern.`},
+  {k:'mc',name:'Does the pattern hold?',why:'A pattern you can trust should work for the speeds you picked too.',q:()=>`Your trial 3 speed was <b>${nf(T('T3').v/T('T1').v,1)} times</b> your trial 1 speed. How did the braking distance grow?`,opts:()=>[[`By much more than ${nf(T('T3').v/T('T1').v,1)} times`,1],[`By exactly ${nf(T('T3').v/T('T1').v,1)} times`,0,`Divide ${nf(T('T3').d,1)} by ${nf(T('T1').d,1)}. Is it the same number?`],[`By less than ${nf(T('T3').v/T('T1').v,1)} times`,0,`Divide ${nf(T('T3').d,1)} by ${nf(T('T1').d,1)}. Is it smaller or bigger?`]],good:()=>`Yes. It grew about ${nf(T('T3').d/T('T1').d,0)} times. Braking distance grows faster than speed does.`}]},
+ {name:'Graph it',items:[
+  {k:'paper',name:'Build your graph',time:45,why:'A table is a list of facts. A graph is a picture of the pattern, and a picture is quicker to read.',body:`<p>On your worksheet, <b>build</b> the graph yourself from your four trials:</p><ol><li><b>Label</b> the bottom axis <b>Speed (m/s)</b> and the side axis <b>Braking distance (m)</b>.</li><li><b>Number</b> both axes from 0 in equal steps, so your points fill most of the grid.</li><li><b>Plot</b> all four trials.</li><li><b>Draw</b> one smooth line through the points and back to zero. Do not connect the dots with a ruler.</li></ol>`},
+  {k:'mc',name:'What shape is it?',why:'The shape tells you the rule. A straight line means every step costs the same.',q:'Look at your graph. What do the points make?',opts:()=>[['A curve that gets steeper as speed goes up',1],['A straight line',0,'Lay a ruler from zero through trial 1. Do the fast trials land on it, or far above it?'],['A curve that flattens out as speed goes up',0,'Check your fastest trial. Is the line climbing faster there, or slower?'],['A flat line',0,'A flat line means the distance never changed. Did yours?']],good:'Yes. Each extra m/s costs <b>more</b> road than the one before it. Going from 30 to 31 costs far more than going from 10 to 11.'},
+  {k:'num',name:'Use your graph to predict',why:'If your curve is right, it can answer for speeds you never tested. That is what makes a pattern powerful.',q:()=>`<b>Find</b> ${sp(readAt(1,A,D4()))} on the bottom axis. <b>Go up</b> to your curve, then <b>go left</b> to the side axis. What braking distance do you read?`,ans:()=>readAns(1,A,readAt(1,A,D4())),tol:.2,unit:'m',
+   hint:v=>v>readAns(1,A,readAt(1,A,D4()))?'That is too far. Check that your curve is smooth and passes close to all four points.':'That is too short. Go straight up from the speed until you touch the curve, then straight left.',
+   big:()=>{const x=readAt(1,A,D4()),s=D4().map(d=>[d.v,d.d]).concat([[0,0]]).sort((a,b)=>a[0]-b[0]),lo=s.filter(q=>q[0]<x).pop(),hi=s.find(q=>q[0]>x);return`This speed sits between two of your own trials: ${lo[0]?lo[0]+' m/s ('+nf(lo[1],1)+' m)':'zero'} and ${hi[0]} m/s (${nf(hi[1],1)} m). The distance must be between those two. On a curve that gets steeper, it is a little <b>below</b> the straight-line middle.`},show:()=>`At ${readAt(1,A,D4())} m/s the curve reads about <b>${nf(readAns(1,A,readAt(1,A,D4())),0)} m</b>. If yours was far off, check how you numbered the side axis.`,good:'You just predicted a trial without running it.'},
+  {k:'graph',name:'Check your graph',body:'Here is the same data. <b>Compare</b> the shape with yours. Different numbers on the axes are fine. The dashed line shows the point you just read.'},
+  {k:'read',name:'Why does this happen?',body:`<p>When you go twice as fast, <b>two</b> things get worse at once.</p><p><b>1. It takes twice as long to stop.</b> The brakes take away speed at a steady rate. Twice as much speed takes twice as much time to remove, the way a bathtub that is twice as full takes longer to drain.</p><p><b>2. You cover ground twice as fast during that time.</b></p><p>Twice the time, at twice the speed: <b>2 × 2 = 4</b> times the distance.</p>`},
+  {k:'mc',name:'Say why',why:'Knowing the reason lets you use the pattern anywhere, not only in this lab.',q:'Why does doubling the speed make the braking distance four times as long?',opts:()=>[['The car brakes for twice the time and moves twice as fast while it brakes',1],['The brakes get weaker when you go fast',0,'In your trials the brakes were fully on every time, and the braking force was the same. What about the time it takes to stop?'],['The car gets heavier when you go fast',0,'The mass was locked in every trial. What two things change when you go faster?']],good:'Right. Two effects multiply. Now you are ready to measure the energy behind them.'}]},
+ {name:'Calculate energy',items:[
+  {k:'read',name:'The formula for kinetic energy',body:()=>`<p>You have seen the blue KE bar drain as the car brakes. Now find out how much energy is in it. We measure energy in <b>joules (J)</b>. Lifting an apple up to your waist takes about 1 joule.</p><p class="bigf"><span class="k">KE</span> = ½ × <span class="m">m</span> × <span class="v">v</span>²</p><p><span class="k">KE</span> is the <b>kinetic energy</b>, in joules. <span class="m">m</span> is the <b>mass</b>, how much stuff is in the car, in kilograms. <span class="v">v</span> is the <b>speed</b>, in m/s.</p><p>The small <b>²</b> means "times itself." 5² is 5 × 5 = 25. It applies <b>only to the speed</b>. That one small 2 is the reason for everything you have seen today.</p>`},
+  {k:'num',name:'Square your speed',why:'Do the squaring first, by itself. It is the step people most often miss.',q:()=>`Your trial 4 speed was ${tv('T4')}. <b>Multiply</b> it by itself: ${T('T4').v} × ${T('T4').v}`,ans:()=>T('T4').v**2,unit:'m²/s²',hint:v=>near(v,T('T4').v*2)?'You multiplied by 2. Squaring means the number times <b>itself</b>.':'Type your speed, press ×, type your speed again, then press =.',big:()=>`Squared means "times itself." For example, 4² is 4 × 4 = 16, not 4 × 2 = 8. Now press <b>${T('T4').v} × ${T('T4').v} =</b>`,show:()=>`${T('T4').v} × ${T('T4').v} = <b>${T('T4').v**2}</b>`,good:'Good. Keep that number for the next step.'},
+  {k:'num',name:'Calculate the kinetic energy',why:'This is the energy the brakes had to get rid of in your trial 4.',q:()=>`<b>Use your calculator.</b> KE = ½ × m × v², with your car's mass, ${b_('m',kg(A.m))}, and v² = <b>${T('T4').v**2}</b>:<br>0.5 × ${A.m} × ${T('T4').v**2}`,ans:()=>.5*A.m*T('T4').v**2,unit:'J',
+   hint:v=>near(v,A.m*T('T4').v**2)?'You left out the ½. Multiply by 0.5 too.':near(v,.5*A.m*T('T4').v)?'You used the speed, not the speed squared.':near(v,(.5*A.m*T('T4').v)**2)?'You squared everything. Square only the speed.':'Multiply all three numbers together: 0.5, the mass, and the speed squared.',
+   big:()=>`Do it in two parts. First, half the mass: 0.5 × ${A.m} = <b>${A.m/2}</b>. Then multiply that by the speed squared: ${A.m/2} × ${T('T4').v**2} = ?`,show:()=>`0.5 × ${A.m} × ${T('T4').v**2} = <b>${J(.5*A.m*T('T4').v**2)}</b>`,good:()=>`That is enough energy to lift the whole car about ${nf(T('T4').v**2/(2*G),0)} m straight up. All of it has to leave before the car can stop. The brakes and tires turn it into <b>heat</b>, which is why real brakes get hot.`},
+  {k:'mc',name:'Connect energy to distance',why:'This links the two halves of the lab: the energy and the road.',q:()=>`At ${tv('T1')} your car had ${J(T('T1').ke)}. At ${tv('T2')} it had ${J(T('T2').ke)}. What does that tell you?`,opts:()=>[['Doubling the speed gives four times the kinetic energy, so the car needs four times the road',1],['Doubling the speed doubles the kinetic energy',0,'Divide the bigger number of joules by the smaller one. What do you get?'],['Kinetic energy has nothing to do with braking distance',0,'Energy grew 4 times and distance grew 4 times. Is that likely to be a coincidence?']],good:'Yes. The brakes push equally hard every time, so each meter of road removes the same amount of energy. Four times the energy takes four times the meters.'},
+  {k:'paper',name:'Solve for the speed',time:25,why:'Crash investigators do this. They work backward from the energy to find out how fast a car was going.',body:()=>`<p>Go to <b>"Solve for the speed"</b> on your worksheet. You will use your <b>trial 3</b> data.</p><p>The lab measured the kinetic energy your car had in trial 3. <b>Copy</b> it: ${b_('k','KE = '+J(T('T3').ke))}</p><p><b>Work backward</b> to find the speed, then check your answer against the speed you really set.</p>`}]},
+ {name:'Beat the barrier',items:[
+  {k:'read',name:'Now there is something in the road',body:()=>`<p>So far you had endless road. Real drivers do not.</p><p>On this test track, a <b>foam barrier</b> stands exactly ${b_('d',A.D+' m')} past the point where the brakes go on. Stop before it and you are safe.</p><p>You can work out your top safe speed without guessing, because <b>you already drew the map</b>. This time, read your graph the other way: start with the distance, and find the speed.</p>`},
+  {k:'num',name:'Find your top safe speed',why:'This is the skill that matters on a real road: look at the space you have, then pick your speed.',q:()=>`On your graph, <b>find</b> ${b_('d',A.D+' m')} on the <b>side</b> axis. <b>Go right</b> to your curve, then <b>go down</b> to the bottom axis. What speed do you read?`,ans:()=>safeSpeed(A),tol:.12,unit:'m/s',
+   hint:v=>v>safeSpeed(A)?'That is too fast. At that speed you would hit the barrier. Start at the side axis, go right to the curve, then straight down.':'You could go a bit faster than that and still stop. Read straight down from where you touch the curve.',
+   big:()=>{const s=D4().map(d=>[d.v,d.d]).concat([[0,0]]).sort((a,b)=>a[1]-b[1]),lo=s.filter(q=>q[1]<=A.D).pop(),hi=s.find(q=>q[1]>A.D);return`${A.D} m is between two of your own trials: ${lo[0]?nf(lo[1],1)+' m ('+lo[0]+' m/s)':'zero'} and ${nf(hi[1],1)} m (${hi[0]} m/s). So the speed must be between ${lo[0]} and ${hi[0]} m/s. Follow your curve between those two points.`},show:()=>`Your car can stop in ${A.D} m from any speed up to about <b>${nf(safeSpeed(A),0)} m/s</b>, or ${mph(safeSpeed(A))}.`,good:'That is your limit for this much road. So what happens to someone who goes only a little over it?'},
+  {k:'trial',id:'B1',own:'speed',name:'Go a little too fast',why:'Nobody gets hurt on a test track. Find out what "just a little over" really means.',body:()=>`<b>Choose</b> a speed slightly over the limit, from ${CH[1].B1(A)[0]} to ${CH[1].B1(A)[5]} m/s. <b>Guess</b> first: will the car just tap the barrier? Then <b>press DRIVE</b>, <b>BRAKE</b>, and <b>RECORD</b>.`,check:x=>needs(' m/s',CH[1].B1(A))(x),after:()=>`You started only about ${nf(T('B1').v-safeSpeed(A),0)||1} m/s over the limit. But you reached the barrier still going ${b_('v',nf(T('B1').vi,1)+' m/s')}, about ${mph(T('B1').vi)}. That was no tap.`},
+  {k:'mc',name:'Why so fast at the end?',why:'This surprises most drivers. It is the best argument for slowing down a little.',q:()=>`The brakes were on for the whole ${A.D} m. Why was the car still going ${nf(T('B1').vi,1)} m/s?`,opts:()=>[['The extra speed added a lot of extra kinetic energy, and the brakes ran out of road before they could remove it',1],['The brakes stopped working near the barrier',0,'The braking force stayed the same the whole way. Think about how much energy had to be removed, and how much road there was.'],['Cars speed up just before they hit something',0,'The car was slowing down the whole time. Was there enough road to remove all its energy?']],good:'Yes. A few m/s less at the start would have meant no crash at all. In real life you also lose road while you <b>react</b>, before your foot even reaches the pedal, so leave more room than this.'}]},
+ {name:'Explain',items:[
+  {k:'text',id:'claim',name:'Claim',why:'Finding a pattern is half of science. The other half is convincing someone else, the way a lawyer or a mechanic has to.',q:'<b>Answer the question in one or two sentences:</b> if you drive twice as fast, how much more road do you need to stop? Was your prediction right?',min:30},
+  {k:'text',id:'evid',name:'Evidence',why:'Anyone can say it. Your numbers prove it.',q:'<b>Prove your claim</b> with your own data. Use at least two numbers from your trials, with units.',min:30,nums:2,ids:['T1','T2','T3','T4','B1']},
+  {k:'text',id:'reas',name:'Reasoning',why:'Reasoning joins your numbers to the science. It answers "so what?"',q:'<b>Explain why</b> your numbers came out that way. Use the term <b>kinetic energy</b>, and say what happens to it when the car stops.',min:45,words:/kinetic|\bKE\b/i,wmsg:'Use the term <b>kinetic energy</b> in your explanation.'},
+  {k:'mc',name:'Final question: a wet road',why:'If you can use the pattern on a new road, it belongs to you.',q:()=>`On a wet road, a car going 10 m/s needs <b>${A.q} m</b> to stop. How much does it need at <b>30 m/s</b>, three times as fast?`,opts:()=>[[nf(9*A.q)+' m',1],[nf(3*A.q)+' m',0,'That would be true if distance grew the same way as speed. Your graph curved. What is 3 × 3?'],[nf(6*A.q)+' m',0,'You may have doubled the 3. Squaring means 3 <b>times itself</b>.'],[nf(A.q+20)+' m',0,'You added the extra speed. Think in <b>times</b>: three times the speed means how many times the energy?']],good:'Yes: 3 × 3 = 9 times the road. You can now look at a speed limit sign and know what it is buying you.'}]}]};
+
+const I2={title:'Grip and stopping',pre:2,sum:'Find out why the same car at the same speed can need far more road.',
+ question:'If the road can only push back half as hard, how much farther will the car go?',
+ phases:[WARM.phases[0],
+ {name:'Predict',items:[
+  {k:'read',name:'Why am I doing this?',body:`<p>Every winter, good drivers with good brakes slide through stop signs. They pressed the pedal as hard as always. <b>The road did not hold up its end.</b></p><p>Stopping a car is like paying off a bill. You can pay it in a few big payments or in many small ones, but you have to pay all of it. Today you find out what the bill is, and why a slippery road makes you pay in small amounts over a long distance. Then you can judge how much room to leave <b>before</b> the road gets slick.</p><p><b>How it fits the big idea:</b> this whole lab asks what it takes to stop a moving car. The push from the road is what does the stopping.</p>`},
+  {k:'read',name:'The puzzle',body:`<p>On steep mountain highways you may see a side road that goes nowhere. It is a deep bed of loose gravel, and it is called a <b>runaway truck ramp</b>. If a truck's brakes fail, the driver steers into it, and the gravel drags the truck to a stop.</p><p>Engineers have to decide how long to build it. Too short, and the truck goes off the end. To decide, they need the answer to one question:</p><p><b>If the push that stops you is only half as strong, how much farther do you go?</b></p>`},
+  {k:'pred',name:'Make a testable prediction',why:'A prediction is a smart guess that you can test. Writing it first keeps you honest. It is fine if it turns out wrong.',sel:'If the braking force is cut in half, then the braking distance will',ws:'Step 1'},
+  {k:'mc',name:'Plan a fair test',why:'If you change two things at once, you cannot tell which one mattered. It is like changing both the flour and the oven heat, and then wondering why the cake came out flat.',q:'You want to know how <b>braking force</b> affects braking distance. What should you do?',opts:()=>[['Change only the braking force, and keep the speed and the car the same',1],['Change the force and the speed together, to save time',0,'If the distance changes, would you know whether the force or the speed caused it?'],['Keep everything the same and run it four times',0,'Then you would get the same answer four times. What do you need to change to learn about force?']],good:'Yes. That is a <b>fair test</b>: change one thing and hold the rest still. The lab will lock the speed and the car for you.'}]},
+ {name:'Collect data',items:[
+  {k:'trial',id:'T1',own:'pedal',name:'Trial 1',why:'The pedal is how you control the braking force. Your login chose this setting as your starting point.',body:()=>`<b>Set</b> the brake pressure to ${b_('p',A.p1+'%')}. <b>Press DRIVE</b>, <b>BRAKE</b>, and <b>RECORD</b>.`,check:exactly(()=>A.p1,'%',1),after:()=>`The braking force was ${tF('T1')}, and the car stopped in ${td('T1')}. Keep both numbers in mind.`},
+  {k:'trial',id:'T2',own:'pedal',name:'Trial 2: half the push',why:'This is the exact test of your prediction.',body:()=>`<b>Set</b> the brake pressure to ${b_('p',A.p1/2+'%')}, half as hard. <b>Press DRIVE</b>, <b>BRAKE</b>, and <b>RECORD</b>.`,check:exactly(()=>A.p1/2,'%',2),after:()=>`The braking force fell to ${tF('T2')}, half of trial 1. The car needed ${td('T2')}.`},
+  {k:'num',name:'How many times farther?',why:'Dividing tells you how many times bigger one number is. It is a better test than saying "a lot more."',q:()=>`<b>Use your calculator.</b> Divide your trial 2 distance by your trial 1 distance:<br>${td('T2')} ÷ ${td('T1')}`,ans:()=>T('T2').d/T('T1').d,unit:'times',
+   hint:v=>near(v,T('T2').d-T('T1').d)?'You subtracted. To find "how many times," divide.':v<1?'You divided upside down. Put the bigger distance, trial 2, first.':'Type the trial 2 distance, press ÷, type the trial 1 distance, then press =.',
+   big:()=>`Ask yourself: how many of your trial 1 distances fit inside your trial 2 distance? On the calculator press <b>${nf(T('T2').d,1)} ÷ ${nf(T('T1').d,1)} =</b>. The answer is between 1 and 3.`,show:()=>`${nf(T('T2').d,1)} ÷ ${nf(T('T1').d,1)} = <b>${nf(T('T2').d/T('T1').d,1)}</b>. The second distance is about 2 of the first ones, end to end.`,good:'About <b>2 times</b> as far, from half the force.'},
+  {k:'mc',name:'Check your prediction',why:'Stop and compare before you go on. This is the main result of the lab.',q:'You cut the braking force in half. What happened to the braking distance?',opts:()=>[['It doubled',1],['It was cut in half too',0,'Compare your two distances. Did trial 2 stop sooner or later than trial 1?'],['It became four times as long',0,`Four times your trial 1 distance is ${nf(4*T('T1').d,1)} m. Is that what trial 2 gave you?`],['It stayed the same, because the speed was the same',0,'The speed was the same. Now look at your two distances. Are they?']],good:'Yes. Half the force, twice the road. But one comparison could be a fluke, so now test it your way.'},
+  {k:'trial',id:'T3',own:'pedal',name:'Trial 3: your choice',why:'Patterns sometimes break at the extremes, so test a very weak push. You are the scientist now.',body:`<b>Choose</b> any brake pressure from 10 to 20%. This is like a car with badly worn brakes. <b>Press DRIVE</b>, <b>BRAKE</b>, and <b>RECORD</b>. If it takes a while, set the playback to 2×.`,check:needs('%',CH[2].T3()),after:()=>`You chose ${b_('p',T('T3').p+'%')}. The force was only ${tF('T3')}, and the car rolled for ${td('T3')}. A school bus is about 12 m long, so that is ${nf(T('T3').d/12,1)} buses in a row.`},
+  {k:'trial',id:'T4',own:'surface',name:'Trial 4: your choice',why:'Now the brakes are fine and the road is the problem. Find out whether the car can tell the difference.',body:`The brakes are fully on this time. <b>Choose</b> a road surface: wet asphalt, packed snow, or ice. <b>Press DRIVE</b>, <b>BRAKE</b>, and <b>RECORD</b>.`,check:x=>x==='dry'?'Choose a slippery surface this time: wet asphalt, packed snow, or ice.':null,after:()=>`On ${RN[T('T4').road]}, even with the pedal fully down, the tires could only get ${tF('T4')} of push from the road. The car needed ${td('T4')}.`},
+  {k:'mc',name:'Does the pattern hold?',why:'A pattern you can trust should work for the settings you picked too.',q:'Put your four trials in order, from the biggest braking force to the smallest. What happens to the braking distance?',opts:()=>[['It gets longer every time the force gets smaller, no matter why the force is small',1],['It follows the pattern for the weak pedal, but not for the slippery road',0,'Put trial 4 in line with the others by its force in newtons. Does its distance fit in the same order?'],['There is no order to it',0,'Write the four forces from biggest to smallest, with each distance next to it. What do you see?']],good:'Yes. The car does not care whether the cause is a weak pedal or an icy road. All that counts is how hard the road pushes back.'}]},
+ {name:'Graph it',items:[
+  {k:'paper',name:'Build your graph',time:45,why:'A table is a list of facts. A graph is a picture of the pattern, and a picture is quicker to read.',body:`<p>On your worksheet, <b>build</b> the graph yourself from your four trials:</p><ol><li><b>Label</b> the bottom axis <b>Braking force (N)</b> and the side axis <b>Braking distance (m)</b>.</li><li><b>Number</b> both axes from 0 in equal steps, so your points fill most of the grid. Count the forces by 1,000s or 2,000s.</li><li><b>Plot</b> all four trials.</li><li><b>Draw</b> one smooth curve through the points. Do not connect the dots with a ruler, and do not force it to zero.</li></ol>`},
+  {k:'mc',name:'What shape is it?',why:'The shape tells you the rule. A straight line means every step costs the same.',q:'Look at your graph from left to right. What do the points make?',opts:()=>[['A curve that drops steeply, then flattens out',1],['A straight line going down',0,'Lay a ruler across your leftmost and rightmost points. Are the middle points on it, or below it?'],['A curve that goes up',0,'Left to right means a bigger and bigger force. Does the distance go up or down?'],['A flat line',0,'A flat line means the distance never changed. Did yours?']],good:'Yes. When one thing goes up and the other goes down like this, the pattern is called <b>inverse</b>. Double one and you halve the other. Sharing a pizza works this way: twice the people, half the pizza each.'},
+  {k:'num',name:'Use your graph to predict',why:'If your curve is right, it can answer for forces you never tested. That is what makes a pattern powerful.',q:()=>`<b>Find</b> ${b_('f',nf(readAt(2,A,D4()))+' N')} on the bottom axis. <b>Go up</b> to your curve, then <b>go left</b> to the side axis. What braking distance do you read?`,ans:()=>readAns(2,A,readAt(2,A,D4())),tol:.2,unit:'m',
+   hint:v=>v>readAns(2,A,readAt(2,A,D4()))?'That is too far. Check that your curve is smooth and passes close to all four points.':'That is too short. Go straight up from the force until you touch the curve, then straight left.',
+   big:()=>{const x=readAt(2,A,D4()),s=D4().map(d=>[d.F,d.d]).sort((a,b)=>a[0]-b[0]),lo=s.filter(q=>q[0]<=x).pop(),hi=s.find(q=>q[0]>x);return`This force sits between two of your own trials: ${nf(lo[0])} N (${nf(lo[1],1)} m) and ${nf(hi[0])} N (${nf(hi[1],1)} m). The distance must be between those two. On a curve that sags like this one, it is a little <b>below</b> the straight-line middle.`},show:()=>`At ${nf(readAt(2,A,D4()))} N the curve reads about <b>${nf(readAns(2,A,readAt(2,A,D4())),0)} m</b>. If yours was far off, check how you numbered the axes.`,good:'You just predicted a trial without running it.'},
+  {k:'graph',name:'Check your graph',body:'Here is the same data. <b>Compare</b> the shape with yours. Different numbers on the axes are fine. The dashed line shows the point you just read.'},
+  {k:'read',name:'Why does this happen?',body:`<p>A moving car has <b>kinetic energy</b>, the energy of motion. To stop, it has to get rid of all of it.</p><p>It does that by pushing against the road. A strong push removes a lot of energy in every meter. A weak push removes only a little in every meter, so it needs <b>more meters</b> to finish the job.</p><p>It is like shoveling a driveway. The snow is the energy and the shovel is the force. With half the shovel you need twice the scoops, but the pile of snow is the same size.</p>`},
+  {k:'mc',name:'Say why',why:'Knowing the reason lets you use the pattern anywhere, not only in this lab.',q:'Why does a car go farther when the braking force is small?',opts:()=>[['Each meter of road removes less energy, so it takes more meters to remove it all',1],['The car has more energy on a slippery road',0,'The speed and the car were the same in every trial. Could the starting energy be different?'],['A slippery road pushes the car forward',0,'The road still pushes <b>backward</b>. What is different about that push?']],good:'Right. The job is the same size, but each meter does less of it. Now measure the job.'}]},
+ {name:'Calculate work',items:[
+  {k:'read',name:'The formula for work',body:`<p>In physics, <b>work</b> means using a force over a distance to move energy from one place to another. Here, the brakes take energy out of the car.</p><p class="bigf"><span class="w">W</span> = <span class="f">F</span> × <span class="d">d</span></p><p><span class="w">W</span> is the <b>work</b>, in <b>joules (J)</b>, the same unit we use for energy. <span class="f">F</span> is the <b>braking force</b>, in newtons. <span class="d">d</span> is the <b>braking distance</b>, in meters.</p><p>Think of pushing a stalled car. It is more work if you push harder, and more work if you push farther.</p><p>You may also see the work of brakes written with a minus sign. That only shows that the energy is going <b>out</b> of the car.</p>`},
+  {k:'num',name:'Work in trial 1',why:'Trial 1 had a strong push and a short distance.',q:()=>`<b>Use your calculator.</b> Multiply your trial 1 force by your trial 1 distance:<br>${tF('T1')} × ${td('T1')}`,ans:()=>T('T1').F*T('T1').d,unit:'J',hint:v=>near(v,T('T1').F/T('T1').d)?'You divided. Work is force <b>times</b> distance.':near(v,T('T1').F*T('T2').d)?'You used the trial 2 distance. Use trial 1 for both.':'Type the force without the comma, press ×, type the distance, then press =.',big:()=>`Calculators do not use commas. Press <b>${T('T1').F} × ${nf(T('T1').d,1)} =</b>. The answer is more than ${nf(Math.floor(T('T1').F*T('T1').d/50000)*50000)} J.`,show:()=>`${nf(T('T1').F)} × ${nf(T('T1').d,1)} = <b>${J(T('T1').F*T('T1').d)}</b>`,good:'That is the energy the brakes took out of the car in trial 1.'},
+  {k:'num',name:'Work in trial 4',why:'Trial 4 had a weak push and a long distance. Will the work be less, more, or the same? Guess first.',q:()=>`Now do the same for your slippery road, trial 4:<br>${tF('T4')} × ${td('T4')}`,ans:()=>T('T4').F*T('T4').d,unit:'J',hint:v=>near(v,T('T4').F/T('T4').d)?'You divided. Work is force <b>times</b> distance.':near(v,T('T1').F*T('T4').d)||near(v,T('T4').F*T('T1').d)?'You mixed two trials. Use trial 4 for both numbers.':'Type the force without the comma, press ×, type the distance, then press =.',big:()=>`Press <b>${T('T4').F} × ${nf(T('T4').d,1)} =</b>. Look back at your trial 1 answer too. This one should be close to it.`,show:()=>`${nf(T('T4').F)} × ${nf(T('T4').d,1)} = <b>${J(T('T4').F*T('T4').d)}</b>`,good:'Compare that with trial 1. The force and the distance are very different, yet the work is nearly the same.'},
+  {k:'mc',name:'What is the bill?',why:'This is the most important idea in the lab.',q:()=>`The lab measured your car's kinetic energy just before braking. It was ${b_('k',J(T('T1').ke))} in every trial. Why did the work come out nearly the same each time?`,opts:()=>[['The brakes always have to remove all of the car\'s kinetic energy, and it was the same each time',1],['It is a coincidence',0,'Try trial 2 on your calculator. Is it still a coincidence?'],['The braking force was the same each time',0,'Look at your table. The forces were very different. What about the car\'s starting energy?']],good:'Yes. <b>Work done by the brakes = kinetic energy the car had.</b> Scientists call this the <b>work-energy theorem</b>. The bill never changes. A slippery road just makes you pay it in smaller amounts. (Small gaps come from rounding.)'}]},
+ {name:'Load the car',items:[
+  {k:'read',name:'Does a heavier car go farther?',body:()=>`<p>Fill a car with people and luggage. It has more <b>mass</b>, which means more stuff in it, measured in kilograms. Will it need more road to stop?</p><p>There are good reasons to say yes. A moving car's kinetic energy comes from its mass and its speed:</p><p class="bigf"><span class="k">KE</span> = ½ × <span class="m">m</span> × <span class="v">v</span>²</p><p>The small <b>²</b> means "times itself," and it applies only to the speed. More mass means more energy to remove. <b>Decide</b> what you think will happen, then test it on a dry road with the brakes fully on.</p>`},
+  {k:'trial',id:'M0',own:'pedal',name:'Your car, normal load',why:'You need something to compare with, so start with your own car.',body:()=>`<b>Set</b> the brake pressure to <b class="p">100%</b>. <b>Press DRIVE</b>, <b>BRAKE</b>, and <b>RECORD</b>.`,check:x=>x===100?null:'Set the brake pressure all the way up, to 100%.',after:()=>`Your ${kg(A.m)} car stopped in ${td('M0')}, with a braking force of ${tF('M0')}.`},
+  {k:'trial',id:'M1',own:'mass',name:'Your car, loaded: your choice',why:'Change only the mass. The speed, road and brakes stay the same, so it is a fair test.',body:()=>`<b>Choose</b> a heavier car, from ${nf(A.m+300)} to 2,500 kg. <b>Press DRIVE</b>, <b>BRAKE</b>, and <b>RECORD</b>.`,check:x=>needs(' kg',CH[2].M1(A))(x),after:()=>`You chose ${b_('m',kg(T('M1').m))}. The braking force rose to ${tF('M1')}, and the car stopped in ${td('M1')}. Compare that with ${td('M0')}.`},
+  {k:'num',name:'Energy of the loaded car',why:'Check whether the loaded car really had more energy to remove.',q:()=>`<b>Use your calculator.</b> KE = ½ × m × v², with your loaded mass, ${b_('m',kg(T('M1').m))}, and your speed, ${sp(A.v)}:<br>0.5 × ${T('M1').m} × ${A.v} × ${A.v}`,ans:()=>.5*T('M1').m*A.v**2,unit:'J',
+   hint:v=>near(v,T('M1').m*A.v**2)?'You left out the ½. Multiply by 0.5 too.':near(v,.5*T('M1').m*A.v)?'You used the speed only once. It has to be multiplied by itself.':near(v,(.5*T('M1').m*A.v)**2)?'You squared everything. Square only the speed.':'Multiply all four numbers together: 0.5, the mass, the speed, and the speed again.',
+   big:()=>`Do it in two parts. First, the speed times itself: ${A.v} × ${A.v} = <b>${A.v**2}</b>. Then half the mass times that: ${T('M1').m/2} × ${A.v**2} = ?`,show:()=>`0.5 × ${T('M1').m} × ${A.v**2} = <b>${J(.5*T('M1').m*A.v**2)}</b>`,good:()=>`Your normal car had only ${J(T('M0').ke)}. So the loaded car had a bigger bill to pay.`},
+  {k:'mc',name:'Why the same distance?',why:'Two effects are racing here. Work out who wins.',q:'The loaded car had more kinetic energy, yet it stopped in the same distance. Why?',opts:()=>[['The extra weight pressed the tires harder onto the road, so the braking force grew too',1],['The loaded car was going slower',0,'The speed was locked. Look at your two braking forces instead.'],['Heavier cars have less kinetic energy',0,'You just calculated it. Was it more or less than '+J(T('M0').ke)+'?']],good:'Yes. A bigger bill, paid in bigger amounts, takes the same distance. It is a tie. <b>A caution:</b> this works only while the brakes are strong enough to use all of the tires\' grip. A real loaded truck can overheat its brakes, lose braking force, and go much farther. That is why truck ramps exist.'},
+  {k:'paper',name:'Solve for the mass',time:25,why:'Crash investigators use this idea to work backward from evidence on the road.',body:`<p>Go to <b>"Solve for the mass"</b> on your worksheet. You will use the data from your <b>loaded car</b> trial.</p><p>The work the brakes did equals the energy the car had: <b>F × d = ½ × m × v²</b>. <b>Work backward</b> to find the mass, then check your answer against the mass you really chose.</p>`}]},
+ {name:'Explain',items:[
+  {k:'text',id:'claim',name:'Claim',why:'Finding a pattern is half of science. The other half is convincing someone else, the way a lawyer or a mechanic has to.',q:'<b>Answer the question in one or two sentences:</b> if the road can only push back half as hard, how much farther will the car go? Was your prediction right?',min:30},
+  {k:'text',id:'evid',name:'Evidence',why:'Anyone can say it. Your numbers prove it.',q:'<b>Prove your claim</b> with your own data. Use at least two numbers from your trials, with units.',min:30,nums:2,ids:['T1','T2','T3','T4','M0','M1']},
+  {k:'text',id:'reas',name:'Reasoning',why:'Reasoning joins your numbers to the science. It answers "so what?"',q:'<b>Explain why</b> your numbers came out that way. Use the terms <b>work</b> and <b>kinetic energy</b>.',min:45,words:/(?=[\s\S]*\bwork)(?=[\s\S]*(kinetic|\bKE\b))/i,wmsg:'Use both terms in your explanation: <b>work</b> and <b>kinetic energy</b>.'},
+  {k:'mc',name:'Final question: build the truck ramp',why:'This is the puzzle you started with. Now you have the tool to solve it.',q:()=>`A runaway truck has <b>9,000,000 J</b> of kinetic energy. The gravel pushes back with <b>${nf(A.ramp)} N</b>. How long must the ramp be to stop it?`,opts:()=>{const d=9e6/A.ramp;return[[nf(d)+' m',1],[nf(d/2)+' m',0,`Check it: ${nf(A.ramp)} N × ${nf(d/2)} m = ${J(9e6/2)}. Is that enough work to remove all the energy?`],[nf(d*10)+' m',0,`Check it: ${nf(A.ramp)} N × ${nf(d*10)} m. Does that equal 9,000,000 J? Count the zeros.`],[nf(d+50)+' m',0,`It would stop, but not exactly there. Divide the energy by the force: 9,000,000 ÷ ${nf(A.ramp)}.`]]},good:'Yes. Energy ÷ force = distance. Engineers then build it longer, to be safe. You just did the calculation behind a real mountain road.'}]}]};
+const GI={0:WARM,1:I1,2:I2};
+const D4=()=>['T1','T2','T3','T4'].map(T);
+
+const settings=['mode','speed','mass','pedal','surface','abs','hazardZone','space'];let run=null,last=null,records=[],nextID=1,paused=false,replaying=false,lastFrame=null,compareState=null,dirty=true,frameDraw=0,weatherClock=0,weatherFrame=0;
+const fmt=(x,d=1)=>(Math.abs(x)<.5*Math.pow(10,-d)?0:Number(x)).toFixed(d), ceil=(x,d)=>Math.ceil(x/d)*d;
+function config(){return {tire:A?A.tire:1,mode:$('mode').value,v:+$('speed').value,m:+$('mass').value,p:+$('pedal').value,road:$('surface').value,abs:$('abs').checked,zone:$('hazardZone').checked,space:+$('space').value};}
+function settingsUpdate(){const c=config(),p=physics(c),r={s:roads[c.road].s*(c.tire||1),k:roads[c.road].k*(c.tire||1)};$('spaceOut').textContent=c.space+' m';$('spaceField').classList.toggle('hidden',!c.zone);$('hazardLegend').classList.toggle('hidden',!c.zone);$('speedOut').textContent=c.v+' m/s';$('mphOut').textContent=fmt(c.v*MPH,1)+' mph';$('massOut').textContent=c.m+' kg';$('pedalOut').textContent=c.p+'%';$('coeff').textContent='Grip of your tires here: μs = '+r.s.toFixed(2)+' · μk = '+r.k.toFixed(2);$('gauge').style.setProperty('--limit',100*r.s/1.2+'%');$('gripLimit').style.left=100*r.s/1.2+'%';$('requestPointer').style.left=Math.min(99.5,100*p.req/1.2)+'%';$('gripText').textContent='Request '+fmt(p.req*c.m*G,0)+' N · grip limit '+fmt(r.s*c.m*G,0)+' N';$('gripMode').textContent=p.locked?'Predicted wheel lock → sliding friction ('+fmt(p.F,0)+' N)':p.limited?'ABS limits force to '+fmt(p.F,0)+' N':'Rolling grip maintained · '+fmt(p.F,0)+' N';$('modeHint').textContent=c.mode==='lab'?'Drive, then press BRAKE whenever you choose.':'Wait for a red STOP signal, then press BRAKE as quickly as you can.';dirty=true;if(!run)render();}
+function makeRun(c,hazardAt=null,brakeAt=null){return {c:{...c},p:physics(c),t:0,hazardAt,brakeAt,done:false,recorded:false};}
+// End at the first physical event: full stop, or contact with the fixed obstacle.
+function zoneOrigin(r){return !r.c.zone?null:r.c.mode==='challenge'?r.hazardAt:r.brakeAt;}
+function endEvent(r){
+ const {c,p,brakeAt:b}=r,o=zoneOrigin(r);
+ if(o===null)return b===null?null:{t:b+p.t,impact:false};
+ const hitBeforeBrake=o+c.space/c.v;
+ if(b===null||b>=hitBeforeBrake-1e-10)return {t:hitBeforeBrake,impact:true};
+ const distance=c.space-c.v*(b-o);
+ if(p.d>distance+1e-8){
+  const impactV=Math.sqrt(Math.max(0,c.v*c.v-2*p.a*distance));
+  return {t:b+2*distance/(c.v+impactV),impact:true};
+ }
+ return {t:b+p.t,impact:false};
+}
+function snapshot(r,t=r.t){
+ const {c,p}=r,b=r.brakeAt,o=zoneOrigin(r),ev=endEvent(r);
+ const done=!!ev&&t>=ev.t-1e-9,impact=done&&ev.impact;
+ if(done)t=ev.t;
+ const braking=b!==null&&t>=b,bt=braking?Math.min(p.t,Math.max(0,t-b)):0;
+ const v=done&&!impact?0:Math.max(0,c.v-p.a*bt),d=braking?Math.min(p.d,c.v*bt-.5*p.a*bt*bt):0;
+ const x=impact?c.v*o+c.space:braking?c.v*b+d:c.v*t;
+ const hazard=r.hazardAt!==null&&t>=r.hazardAt,rt=c.mode==='challenge'&&hazard?Math.max(0,(b===null?t:Math.min(b,t))-r.hazardAt):0,rd=rt*c.v;
+ const ke=.5*c.m*v*v,heat=p.ke0-ke,zoneActive=o!==null&&t>=o;
+ const used=zoneActive?Math.max(0,x-c.v*o):0,remaining=zoneActive?Math.max(0,c.space-used):null;
+ const forecast=zoneActive?(braking?rd+p.d:used+p.d):null;
+ const margin=forecast===null?null:c.space-forecast;
+ return {t,v,x,d,bt,done,impact,braking,hazard,rt,rd,ke,heat,work:-heat,force:braking&&!done?p.F:0,acc:braking&&!done?-p.a:0,skid:p.locked&&braking?d:0,zoneActive,used,remaining,forecast,margin};
+}
+function start(){if(run&&!run.done)return;const c=config();if(MODE==='guide'){const why=guideBlocked();simMsg(why,'bad');if(why)return;}run=makeRun(c,c.mode==='challenge'?2+Math.random()*3:null);paused=false;replaying=false;lastFrame=null;if(c.mode==='challenge')$('rate').value='1';sync();render();}
+function brake(){if(!run||run.done||paused||replaying||run.brakeAt!==null)return;if(run.c.mode==='challenge'&&run.t<run.hazardAt)return;run.brakeAt=run.t;sync();render();}
+function reset(){run=null;paused=false;replaying=false;lastFrame=null;settingsUpdate();sync();render();}
+function replay(){if(!last)return;const c=last.c;$('mode').value=c.mode;$('mass').value=c.m;$('speed').value=c.v;$('pedal').value=c.p;$('surface').value=c.road;$('abs').checked=c.abs;$('hazardZone').checked=c.zone;$('space').value=c.space;run=makeRun(c,last.hazardAt,last.brakeAt);run.recorded=last.recorded;paused=false;replaying=true;lastFrame=null;settingsUpdate();sync();render();}
+function finish(){run.t=endEvent(run).t;run.done=true;if(!replaying){last={c:{...run.c},p:{...run.p},hazardAt:run.hazardAt,brakeAt:run.brakeAt,t:run.t,recorded:false};}replaying=false;paused=false;sync();}
+function advance(dt){if(!run||run.done||paused)return;const rate=run.c.mode==='challenge'&&!replaying?1:+$('rate').value;run.t+=dt*rate;const ev=endEvent(run);if(ev&&run.t>=ev.t)finish();}
+function sync(){const active=run&&!run.done;settings.forEach(i=>$(i).disabled=!!run);$('space').disabled=!!run||!$('hazardZone').checked;$('drive').disabled=!!run;$('brake').disabled=!active||paused||replaying||run.brakeAt!==null||(run.c.mode==='challenge'&&run.t<run.hazardAt);$('pause').disabled=!active;$('pause').textContent=paused?'Resume':'Pause';$('replay').disabled=!last||active;$('rate').disabled=!!(active&&run.c.mode==='challenge'&&!replaying);$('record').disabled=!run||!run.done||run.recorded||!last;if(MODE==='guide')guideSync();$('csvTime').disabled=!last;$('csvSummary').disabled=!records.length;$('clear').disabled=!records.length;$('compare').disabled=records.length<2;$('compareReset').disabled=records.length<2;}
+function updateMetrics(r,s){const p=r.p,c=r.c;const ready=!run;if(MODE==='guide'){$('message').hidden=true}else $('message').hidden=false;let state=ready?'Ready':s.impact?'IMPACT':s.done?'Stopped':s.braking?(p.locked?'Skidding — wheels locked':p.limited?'Braking — ABS regulating':'Braking — rolling grip'):s.hazard?'STOP! Press BRAKE':'Driving';if(paused)state='Paused · '+state;if(replaying)state='Replay · '+state;$('status').textContent=state;$('status').className='status '+(s.impact?'skid':s.done?'stop':s.braking&&p.locked?'skid':s.hazard&&!s.braking?'hazard':'');
+const mphText=fmt(s.v*MPH,1);$('speedometerMPH').textContent=mphText;$('speedometerSI').textContent=fmt(s.v,1)+' m/s';$('speedometerLabel').textContent=ready?'SET SPEED':s.impact?'IMPACT SPEED':'LIVE SPEED';$('speedometer').classList.toggle('impact',!!s.impact);
+$('vVal').textContent=fmt(s.v)+' m/s';$('vMph').textContent=mphText+' mph';$('fVal').textContent=nf(r10(s.done&&r.brakeAt!==null&&s.d>0?p.F:s.force))+' N';$('aVal').textContent=s.done?'while braking':fmt(s.acc,2)+' m/s²';$('dVal').textContent=fmt(s.d,1)+' m';$('skidVal').textContent='Skid: '+fmt(s.skid,2)+' m';$('rVal').textContent=c.mode==='challenge'?fmt(s.rd,2)+' m':'—';$('tVal').textContent=c.mode==='challenge'?'Reaction: '+fmt(s.rt,2)+' s':'Braking: '+fmt(s.bt,2)+' s';
+for(const [id,value] of [['ke0',p.ke0],['ke',s.ke],['heat',s.heat],['work',s.work]])$(id).textContent=fmt(value/1000,2)+' kJ';$('keBar').style.width=(100*s.ke/p.ke0)+'%';$('heatBar').style.width=(100*s.heat/p.ke0)+'%';$('energyNote').textContent='Energy balance: '+fmt((s.ke+s.heat)/1000,2)+' kJ · Work = −F × braking distance = '+fmt(-p.F*s.d/1000,2)+' kJ.';
+$('message').textContent=ready?'Set conditions and press DRIVE.':s.impact?'Impact at '+fmt(s.v,2)+' m/s ('+fmt(s.v*MPH,1)+' mph), with '+fmt(s.ke/1000,2)+' kJ of kinetic energy remaining. The trial ends immediately before contact. Record this outcome.':s.done?'Stopped in '+fmt(s.bt,2)+' s of braking · '+fmt(s.d+s.rd,1)+' m '+(c.mode==='challenge'?'total stopping distance':'braking distance')+'. '+(p.locked?'Locked tire marks remain. ':'Traction maintained. ')+(run.recorded?'Trial already recorded.':'Press RECORD to save this trial.'):s.braking?(p.locked?'Wheel lock: kinetic friction is lower than peak grip. Skid marks grow along the road.':p.limited?'ABS maintains peak modeled grip. Kinetic energy is transformed as the car slows.':'Braking force opposes the velocity. Watch the energy transfer.'):s.hazard?'STOP signal! Reaction distance is accumulating until you press BRAKE.':c.mode==='challenge'?'Keep watching. The STOP signal will appear unexpectedly.':'Cruising at constant speed. Press BRAKE when ready.';updateHazard(r,s);energyBars(r,s);
+}
+function energyBars(r,s){
+ const {c,p}=r,ke0=p.ke0,keF=ke0>0?Math.max(0,Math.min(1,s.ke/ke0)):0,wF=ke0>0?Math.max(0,Math.min(1,s.heat/ke0)):0,kj=x=>fmt(x/1000,1)+' kJ';
+ $('ebKE').style.height=(100*keF)+'%';$('ebW').style.height=(100*wF)+'%';
+ $('ebKEp').textContent=fmt(100*keF,0)+'%';$('ebWp').textContent=fmt(100*wF,0)+'%';
+ $('ebKEv').textContent=kj(s.ke);$('ebWv').textContent=(s.heat>1e-6?'−':'')+kj(s.heat);
+ const F=s.braking?p.F:0;
+ $('ebFd').innerHTML=!s.braking?'<b>No braking yet:</b> F = 0, so W = 0. The car keeps all '+kj(ke0)+' of its kinetic energy.':'<b>W = −F·d</b> = −('+fmt(F,0)+' N)('+fmt(s.d,2)+' m) = −'+kj(F*s.d);
+ $('ebEq').innerHTML='<b>KE₀</b> = ½('+c.m+' kg)('+fmt(c.v,0)+' m/s)² = '+kj(ke0)+'<br>KE + |W| = '+fmt(s.ke/1000,1)+' + '+fmt(s.heat/1000,1)+' = '+kj(s.ke+s.heat);
+ $('ebChart').setAttribute('aria-label','Kinetic energy '+kj(s.ke)+', work by brakes −'+kj(s.heat)+', of '+kj(ke0)+' initial kinetic energy');
+}
+function updateHazard(r,s){
+ const {c,p}=r,el=$('hazardBanner');
+ el.classList.toggle('hidden',!c.zone);$('roadWrap').classList.toggle('impact',s.impact);
+ if(!c.zone)return;
+ let title='HAZARD ZONE READY',detail=c.mode==='challenge'?'The obstacle will appear with the STOP signal.':'The obstacle is placed at the selected distance when you press BRAKE.',kind='';
+ if(s.zoneActive){
+  if(s.impact){kind='impact';title='IMPACT — NOT ENOUGH STOPPING SPACE';detail='Speed at contact: '+fmt(s.v,2)+' m/s ('+fmt(s.v*MPH,1)+' mph) · Kinetic energy remaining: '+fmt(s.ke/1000,2)+' kJ. Collision dynamics are not simulated.';}
+  else if(s.done){kind='green';title=s.remaining<=1e-7?'STOPPED AT THE LIMIT':'STOPPED BEFORE THE OBSTACLE';detail='Remaining clearance: '+fmt(s.remaining,2)+' m.';}
+  else if(s.margin<-1e-8){kind='red';title='⚠ INSUFFICIENT STOPPING DISTANCE';detail=s.braking?'Predicted stopping point is '+fmt(-s.margin,1)+' m beyond the obstacle.':'Brake now — the selected braking conditions predict an overshoot.';}
+  else if(s.used/c.space>=.70||s.forecast/c.space>=.70){kind='amber';title='⚠ CAUTION — LIMITED STOPPING SPACE';detail=fmt(s.remaining,1)+' m of road remaining. Predicted clearance: '+fmt(s.margin,1)+' m.';}
+  else{kind='green';title='STOPPING SPACE AVAILABLE';detail='Predicted clearance: '+fmt(s.margin,1)+' m.';}
+ }
+ const cls=kind+' '+(!c.zone?'hidden':'');if(el.className!==cls.trim())el.className=cls.trim();
+ if($('hazardTitle').textContent!==title)$('hazardTitle').textContent=title;
+ $('hazardDetail').textContent=detail;$('spaceLive').textContent=fmt(s.remaining===null?c.space:s.remaining,1)+' m';
+ $('absLive').textContent=fmt(p.absDist,1)+' m';$('predLive').textContent=fmt(p.d,1)+' m';$('marginLive').textContent=s.margin===null?'—':(s.margin>=0?'+':'')+fmt(s.margin,1)+' m';
+}
+function canvas(id){const el=$(id),b=el.getBoundingClientRect(),w=Math.max(1,b.width),h=Math.max(1,b.height),d=Math.min(2,window.devicePixelRatio||1);if(el.width!==Math.round(w*d)||el.height!==Math.round(h*d)){el.width=Math.round(w*d);el.height=Math.round(h*d);}const ctx=el.getContext('2d');ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);return {ctx,w,h};}
+function line(ctx,x1,y1,x2,y2,color,width=1,dash=[]){ctx.beginPath();ctx.setLineDash(dash);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.setLineDash([]);}
+function text(ctx,t,x,y,color='#dce7f1',size=12,align='left',bold=false){ctx.fillStyle=color;ctx.font=(bold?'700 ':'500 ')+size+'px system-ui, sans-serif';ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillText(t,x,y);}
+function rr(ctx,x,y,w,h,r,fill){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();ctx.fillStyle=fill;ctx.fill();}
+function arrow(ctx,x,y,len,col,label,min,max){if(Math.abs(len)<1)return;const end=Math.max(min,Math.min(max,x+len)),dir=Math.sign(end-x);if(Math.abs(end-x)<3)return;line(ctx,x,y,end,y,col,3);ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(end,y);ctx.lineTo(end-dir*9,y-5);ctx.lineTo(end-dir*9,y+5);ctx.fill();if(label){const lx=Math.max(46,Math.min(max-34,(x+end)/2));ctx.save();ctx.font='700 11px system-ui, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.strokeStyle='#17232bcc';ctx.lineWidth=2.8;ctx.strokeText(label,lx,y-11);text(ctx,label,lx,y-11,col,11,'center',true);ctx.restore();}}
+// Vehicle graphics use a normalized, detailed sedan silhouette; physics stays in road coordinates.
+const tireTrack=L=>L*.218;
+const tireOffset=L=>L*.30;
+function poly(ctx,points,fill,stroke=null,width=.7){
+ ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();
+ ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke();}
+}
+function car(ctx,x,y,L,rolling,braking,locked,color='#4dc8ed'){
+ ctx.save();ctx.translate(x,y);ctx.scale(L/100,L/100);
+ // Road shadow, four independent tires and visible tread bands.
+ rr(ctx,-51,-22,104,47,12,'#090e15aa');
+ for(const wx of [-30,30])for(const wy of [-21.8,21.8]){
+  rr(ctx,wx-10,wy-4.7,20,9.4,2.5,'#070a0d');
+  rr(ctx,wx-8,wy-3.7,16,7.4,2,'#242b30');
+  const phase=locked?0:((rolling%4)+4)%4;
+  for(let j=0;j<4;j++){let tx=wx-7+(j*4+phase)%14;line(ctx,tx,wy-3.2,tx,wy+3.2,'#616c75',.8);}
+ }
+ // Metallic paint with a softly rounded bumper, hood, trunk and side panels.
+ const paint=ctx.createLinearGradient(0,-23,0,23);
+ paint.addColorStop(0,'#e0f8ff');paint.addColorStop(.18,color);paint.addColorStop(.57,color);paint.addColorStop(1,'#236381');
+ ctx.beginPath();ctx.moveTo(-49,-12);ctx.quadraticCurveTo(-48,-21,-37,-22);ctx.lineTo(31,-22);
+ ctx.quadraticCurveTo(48,-21,50,-9);ctx.lineTo(50,9);ctx.quadraticCurveTo(47,21,31,22);
+ ctx.lineTo(-37,22);ctx.quadraticCurveTo(-49,20,-49,12);ctx.closePath();
+ ctx.fillStyle=paint;ctx.fill();ctx.strokeStyle='#183947';ctx.lineWidth=1.1;ctx.stroke();
+ // Refined front and rear seams, sculpted bonnet and trunk.
+ line(ctx,27,-19,27,19,'#23627c',.85);line(ctx,-29,-19,-29,19,'#23627c',.85);
+ line(ctx,28,-13,43,-10,'#d5f0fa',.8);line(ctx,28,13,43,10,'#1a7296',.8);
+ line(ctx,-43,-13,-31,-16,'#d5f0fa',.8);line(ctx,-43,13,-31,16,'#1a7296',.8);
+ // Panoramic glass cabin, front windshield on right, rear glass on left.
+ const glass=ctx.createLinearGradient(0,-16,0,16);glass.addColorStop(0,'#54788d');glass.addColorStop(.4,'#294858');glass.addColorStop(1,'#142936');
+ poly(ctx,[[-29,-16],[-17,-19],[13,-19],[29,-13],[29,13],[13,19],[-17,19],[-29,16]],glass,'#16303d',1);
+ poly(ctx,[[13,-18],[28,-12],[28,12],[13,18]],'#608b9f','#102d3a',.8);
+ poly(ctx,[[-28,-15],[-17,-18],[-17,18],[-28,15]],'#456e81','#102d3a',.8);
+ rr(ctx,-16,-13,29,26,4,paint);
+ rr(ctx,-12,-10,13,20,2,'#284c60');
+ line(ctx,-11,-8,0,-8,'#7899ae',.65);
+ line(ctx,17,-12,23,-7,'#ceeaf4',.85);line(ctx,17,-9,25,-3,'#a3cedf',.65);
+ // Side-window pillars, door shut lines and handles.
+ for(const sy of [-1,1]){
+  line(ctx,-3,sy*14,-3,sy*19,'#102c3c',1.2);
+  line(ctx,-3,sy*19,-3,sy*21,'#1d607e',.8);
+  line(ctx,-13,sy*19,-8,sy*19,'#e4f6ff',1.3);
+  line(ctx,6,sy*19,11,sy*19,'#e4f6ff',1.3);
+  rr(ctx,15,sy*24-2.6,8,5.2,2,'#0c2836');rr(ctx,15,sy*24-2.8,7,4,1.8,color);
+ }
+ // Headlights, rear brake light clusters, grille and license plate.
+ for(const sy of [-1,1]){
+  poly(ctx,[[40,sy*17],[47,sy*13],[47,sy*8],[40,sy*11]],'#edfaff','#90b3c2',.6);
+  line(ctx,42,sy*14,46,sy*11,'#fff1ae',1.2);
+  if(braking){ctx.save();ctx.shadowColor='#ff2639';ctx.shadowBlur=9;}
+  rr(ctx,-48,sy*14-3,7,6,1.6,braking?'#ff2639':'#91333e');
+  if(braking)ctx.restore();
+  line(ctx,-47,sy*14,-42,sy*14,braking?'#ffd0cd':'#e05b64',1.4);
+ }
+ rr(ctx,46,-6,4,12,1.2,'#1a242a');rr(ctx,-49,-5,3.5,10,1,'#edf1e5');
+ line(ctx,48,-3,48,3,'#8296a1',.7);
+ ctx.restore();
+ return tireTrack(L);
+}
+// Repeatable drifting particles: visual weather is independent of the measured friction model.
+function weather(ctx,kind,w,top,bottom,clock){
+ if(kind!=='wet'&&kind!=='snow')return;
+ const h=bottom-top,mod=(n,m)=>((n%m)+m)%m;
+ const rand=(i,k)=>{const n=Math.sin(i*91.73+k*47.21)*43758.5453;return n-Math.floor(n);};
+ ctx.save();ctx.beginPath();ctx.rect(0,top,w,h);ctx.clip();
+ const rain=kind==='wet',count=Math.min(185,Math.max(42,Math.round(w*h/(rain?1350:1700))));
+ if(rain){
+  // Muted road reflections and slanted rain streaks.
+  ctx.fillStyle='#b4ddf012';ctx.fillRect(0,top+h*.16,w,h*.2);ctx.fillRect(0,top+h*.72,w,h*.13);
+ }else{
+  ctx.fillStyle='#e6f2f240';ctx.fillRect(0,top,w,8);ctx.fillRect(0,bottom-8,w,8);
+ }
+ for(let i=0;i<count;i++){
+  const speed=rain?160+rand(i,4)*130:20+rand(i,4)*32;
+  const y=top+mod(rand(i,1)*(h+28)+clock*speed,h+28)-14;
+  const drift=rain?speed*.23:speed*.28;
+  const x=mod(rand(i,2)*(w+28)+clock*drift+(rain?0:5*Math.sin(clock*1.6+i)),w+28)-14;
+  if(rain){
+   const len=10+rand(i,3)*14;line(ctx,x,y,x+len*.23,y+len,'rgba(185,225,255,'+(.28+rand(i,5)*.40)+')',.8+rand(i,6)*.65);
+  }else{
+   const radius=1.6+rand(i,3)*2.2;ctx.beginPath();ctx.arc(x,y,radius,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,'+(.58+rand(i,5)*.4)+')';ctx.fill();
+   if(i%6===0){line(ctx,x-radius*1.3,y,x+radius*1.3,y,'#eef8ffad',.7);line(ctx,x,y-radius*1.3,x,y+radius*1.3,'#eef8ffad',.7);}
+  }
+ }
+ ctx.restore();
+}
+function niceStep(span,n=6){const raw=Math.max(0.0001,span/n),power=10**Math.floor(Math.log10(raw)),z=raw/power;return (z<=1?1:z<=2?2:z<=5?5:10)*power;}
+function paintZone(ctx,X,start,end,top,bottom,w){
+ const caution=X(start+.7*(end-start)),last=X(end),first=X(start);
+ ctx.save();ctx.beginPath();ctx.rect(0,top,w,bottom-top);ctx.clip();
+ ctx.fillStyle='#15855355';ctx.fillRect(first,top,caution-first,bottom-top);
+ ctx.fillStyle='#fbba385c';ctx.fillRect(caution,top,last-caution,bottom-top);
+ ctx.fillStyle='#db344c8c';ctx.fillRect(last,top,Math.max(0,w-last),bottom-top);
+ ctx.restore();
+}
+function zoneLines(ctx,X,start,end,ideal,top,bottom,w,carL,y){
+ const caution=X(start+.7*(end-start)),last=X(end);
+ if(MODE==='free'){line(ctx,caution,top,caution,bottom,'#ffd66a',2,[5,4]);
+ text(ctx,'70%',Math.max(18,Math.min(w-18,caution)),top+16,'#fff1aa',10,'center',true);}
+ if(ideal!==null&&X(ideal)>=12&&X(ideal)<=w-12){
+  const ix=X(ideal);line(ctx,ix,top,ix,bottom,'#60c8ff',2,[5,4]);text(ctx,MODE==='free'?'IDEAL ABS':'WOULD STOP HERE',Math.max(52,Math.min(w-52,ix)),bottom-12,'#bdefff',10,'center',true);
+ }
+ line(ctx,last,top,last,bottom,'#ff536a',3);
+ text(ctx,MODE==='free'?'LIMIT':'BARRIER',Math.max(24,Math.min(w-24,last)),top+33,'#fff',11,'center',true);
+ // The car is an enlarged illustration; the obstacle contact line refers to its reference point.
+ const bx=last+carL*.5, bh=Math.min(65,carL*.65);
+ rr(ctx,bx,y-bh/2,13,bh,2,'#f4e9da');ctx.save();ctx.beginPath();ctx.rect(bx,y-bh/2,13,bh);ctx.clip();for(let q=-12;q<bh+12;q+=13)line(ctx,bx,y-bh/2+q,bx+13,y-bh/2+q+10,'#c62c3f',5);ctx.restore();
+}
+function roadDraw(r,s){const {ctx,w,h}=canvas('road'),c=r.c,p=r.p,rd=roads[c.road];const l=Math.min(72,w*.22),right=w-l,usable=Math.max(50,right-l),brakeX=r.brakeAt===null?null:c.v*r.brakeAt,hazardX=s.hazard&&c.mode==='challenge'?c.v*r.hazardAt:null;let left,span;const o=zoneOrigin(r),zoneX=s.zoneActive?c.v*o:null,obstacleX=zoneX===null?null:zoneX+c.space;
+if(zoneX!==null){span=Math.max(24,c.space*1.21+6);left=zoneX-span*.10;}
+else if(brakeX!==null){const origin=hazardX===null?brakeX:hazardX;span=Math.max(22,(brakeX+p.d-origin)*1.17+6);left=origin-span*.12;}
+else if(hazardX!==null){span=Math.max(32,(s.x-hazardX+p.d)*1.17+6);left=hazardX-span*.12;}
+else{span=Math.max(28,c.v*1.7);left=Math.max(-span*.20,s.x-span*.50);}
+const px=x=>l+(x-left)/span*usable,scale=usable/span,carL=2*Math.max(34,Math.min(61,4.5*Math.max(50,w-50)/span)),top=49,bottom=h-48,y=(top+bottom)/2-14;
+ctx.fillStyle=rd.shoulder;ctx.fillRect(0,0,w,h);ctx.fillStyle=rd.color;ctx.fillRect(0,top,w,bottom-top);if(zoneX!==null)paintZone(ctx,px,zoneX,obstacleX,top,bottom,w);weather(ctx,c.road,w,top,bottom,weatherClock);line(ctx,0,top+5,w,top+5,'#eef2f6',2);line(ctx,0,bottom-5,w,bottom-5,'#eef2f6',2);
+const step=niceStep(span,7),origin=hazardX??brakeX??0;for(let m=origin+Math.ceil((left-origin)/step)*step;m<=left+span+step*.2;m+=step){const xx=px(m);if(xx<0||xx>w)continue;line(ctx,xx,top+6,xx,bottom-6,'#d5e5ed33',1);line(ctx,xx,bottom-7,xx,bottom+6,'#e5eef4',1);text(ctx,fmt(m-(hazardX??brakeX??0),step<1?1:0)+' m',xx,bottom+19,'#eff6fb',10,'center');}
+const dash=Math.max(8,3*scale),offset=((px(0)% (2*dash))+(2*dash))%(2*dash);for(let xx=offset-2*dash;xx<w;xx+=2*dash)line(ctx,xx,y+46,xx+dash,y+46,'#fbd66a',2);
+if(zoneX!==null){zoneLines(ctx,px,zoneX,obstacleX,brakeX===null?null:brakeX+p.absDist,top,bottom,w,carL,y);}
+if(hazardX!==null){const xx=px(hazardX);line(ctx,xx,top,xx,bottom,'#ff646e',2,[5,4]);text(ctx,'HAZARD',Math.max(34,Math.min(w-34,xx)),top-13,'#ffb0b5',11,'center',true);}
+if(brakeX!==null){const xx=px(brakeX);line(ctx,xx,top,xx,bottom,'#ffda68',2,[5,4]);text(ctx,'BRAKE',Math.max(32,Math.min(w-32,xx)),bottom-16,'#ffeb91',10,'center',true);if(p.locked&&s.d>0){const ty=tireTrack(carL);for(const sign of [-1,1])line(ctx,xx-tireOffset(carL),y+sign*ty,px(s.x)-tireOffset(carL),y+sign*ty,'#121316',Math.max(3,carL*.07));}}
+const x=px(s.x);car(ctx,x,y,carL,s.x*7,s.braking&&!s.done,p.locked&&s.braking,'#51d2f5');
+if(s.v>0&&!s.impact)arrow(ctx,x,y-carL*.26-10,Math.min(w*.19,12+2.8*s.v), '#7ce6ff',s.v>0?'v = '+fmt(s.v,1)+' m/s':'',12,w-12);if(s.force>0)arrow(ctx,x,y+carL*.26+17,-Math.min(w*.22,15+90*s.force/(c.m*G)),'#ffb269','F = '+nf(r10(s.force))+' N',12,w-12);
+const scaleLen=niceStep(span,7);line(ctx,w-15-scaleLen*scale,17,w-15,17,'#fff',2);line(ctx,w-15-scaleLen*scale,13,w-15-scaleLen*scale,21,'#fff',1);line(ctx,w-15,13,w-15,21,'#fff',1);text(ctx,fmt(scaleLen,scaleLen<1?1:0)+' m',w-15-scaleLen*scale/2,30,'#fff',11,'center');text(ctx,rd.name,12,16,'#fff',12,'left',true);if(c.road==='wet'||c.road==='snow')text(ctx,c.road==='wet'?'Rain falling':'Snow falling',12,32,'#e1f4ff',11,'left',true);if(s.impact)text(ctx,'IMPACT',w/2,31,'#ff9aa8',15,'center',true);else if(s.done)text(ctx,'STOPPED',w/2,31,'#a7ffcf',14,'center',true);else if(s.hazard&&!s.braking){rr(ctx,w/2-46,5,92,32,6,'#b92238');text(ctx,'STOP!',w/2,21,'white',20,'center',true);}
+text(ctx,'Overhead · distances measured from vehicle reference point',w/2,h-10,'#e0e9ef',10,'center');
+}
+function chart(id,series,opt={}){const {ctx,w,h}=canvas(id),l=w<350?51:57,r=w-15,t=13,b=h-38;const pts=series.flatMap(s=>s.points),xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);let xmin=opt.xmin??Math.min(0,...xs),xmax=opt.xmax??Math.max(1,...xs),ymin=opt.ymin??Math.min(0,...ys),ymax=opt.ymax??Math.max(1,...ys);if(xmax<=xmin)xmax=xmin+1;if(ymax<=ymin)ymax=ymin+1;const sx=niceStep(xmax-xmin,5),sy=niceStep(ymax-ymin,4);xmin=Math.floor(xmin/sx)*sx;xmax=Math.ceil(xmax/sx)*sx;ymin=Math.floor(ymin/sy)*sy;ymax=Math.ceil(ymax/sy)*sy;const X=x=>l+(x-xmin)/(xmax-xmin)*(r-l),Y=y=>b-(y-ymin)/(ymax-ymin)*(b-t);const tick=n=>Math.abs(n)>=10000?Number(n).toExponential(1):Number(n.toPrecision(4)).toString();for(let i=0;i<=Math.round((ymax-ymin)/sy);i++){const n=ymin+i*sy,yy=Y(n);line(ctx,l,yy,r,yy,'#344353',1);text(ctx,tick(n),l-5,yy,'#b4c3d3',10,'right');}for(let i=0;i<=Math.round((xmax-xmin)/sx);i++){const n=xmin+i*sx,xx=X(n);line(ctx,xx,t,xx,b,'#283746',1);text(ctx,tick(n),xx,b+12,'#b4c3d3',10,'center');}line(ctx,l,t,l,b,'#9aabbb');line(ctx,l,b,r,b,'#9aabbb');text(ctx,opt.xLabel||'',(l+r)/2,h-8,'#dce7f1',11,'center');ctx.save();ctx.translate(11,(t+b)/2);ctx.rotate(-Math.PI/2);text(ctx,opt.yLabel||'',0,0,'#dce7f1',11,'center');ctx.restore();if(opt.marker!==null&&opt.marker!==undefined&&opt.marker>=xmin&&opt.marker<=xmax)line(ctx,X(opt.marker),t,X(opt.marker),b,'#f7d46b',1.5,[5,4]);ctx.save();ctx.beginPath();ctx.rect(l-2,t-2,r-l+4,b-t+4);ctx.clip();for(const ser of series){if(!ser.points.length)continue;ctx.strokeStyle=ser.color;ctx.lineWidth=2.4;ctx.fillStyle=ser.color;if(ser.scatter){for(const p of ser.points){ctx.beginPath();ctx.arc(X(p[0]),Y(p[1]),5,0,Math.PI*2);ctx.fill();if(p[2])text(ctx,'#'+p[2],X(p[0])+8,Y(p[1])-8,'#e7eef5',10);}}else{ctx.beginPath();ser.points.forEach((p,i)=>i?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1])));ctx.stroke();const p=ser.points[ser.points.length-1];ctx.beginPath();ctx.arc(X(p[0]),Y(p[1]),3,0,Math.PI*2);ctx.fill();}}ctx.restore();if(!pts.length)text(ctx,'Record a trial to plot data',(l+r)/2,(t+b)/2,'#b4c3d3',12,'center');}
+function samples(r,end=r.t,step=null){const ts=[0,end];const n=step?Math.ceil(end/step):Math.min(240,Math.ceil(end*20));for(let i=1;i<n;i++)ts.push(step?i*step:i*end/n);if(r.hazardAt!==null&&r.hazardAt<end)ts.push(r.hazardAt);if(r.brakeAt!==null&&r.brakeAt<=end){ts.push(r.brakeAt);if(r.brakeAt>0)ts.push(Math.max(0,r.brakeAt-0.000001));if(r.brakeAt+r.p.t<=end){ts.push(r.brakeAt+r.p.t);ts.push(Math.max(r.brakeAt,r.brakeAt+r.p.t-0.000001));}}return [...new Set(ts)].filter(t=>t<=end+1e-9).sort((a,b)=>a-b).map(t=>snapshot(r,t));}
+function graphs(r){const a=samples(r),b=r.brakeAt,cyan='#52d3f5',orange='#ffad61',tmax=Math.max(1,r.t),series=(key,color,div=1,x='t',arr=a)=>({color,points:arr.map(s=>[s[x],s[key]/div])});chart('gV',[series('v',cyan)],{xLabel:'Time (s)',yLabel:'Speed (m/s)',xmax:tmax,ymax:Math.max(1,r.c.v*1.05),marker:b});chart('gF',[series('force',orange)],{xLabel:'Time (s)',yLabel:'Force (N)',xmax:tmax,ymax:Math.max(1,r.p.F*1.05),marker:b});chart('gE',[series('ke',cyan,1000),series('heat',orange,1000)],{xLabel:'Time (s)',yLabel:'Energy (kJ)',xmax:tmax,ymax:Math.max(1,r.p.ke0/1000*1.05),marker:b});const ba=a.filter(s=>s.braking);chart('gW',[series('work',orange,1000,'d',ba.length?ba:[{d:0,work:0}])],{xLabel:'Braking distance (m)',yLabel:'Net work (kJ)',xmax:Math.max(1,...ba.map(s=>s.d)),ymax:0,ymin:Math.min(-1,...ba.map(s=>s.work/1000))});}
+function render(){const r=run||makeRun(config()),s=snapshot(r);updateMetrics(r,s);roadDraw(r,s);if(MODE==='free')graphs(r);sync();dirty=false;}
+const columns=[['id','Trial'],['mode','Mode'],['surface','Road'],['abs','ABS'],['mass','Mass (kg)'],['speed','Initial speed (m/s)'],['mph','Initial speed (mph)'],['speed2','Speed squared (m²/s²)'],['pedal','Pedal (%)'],['muS','Static coefficient'],['muK','Kinetic coefficient'],['mu','Effective friction coefficient'],['request','Requested braking force (N)'],['force','Braking force (N)'],['acc','Acceleration (m/s²)'],['brakeTime','Braking time (s)'],['brakeDist','Braking distance to stop/impact (m)'],['skidDist','Skid distance (m)'],['reaction','Reaction time (s)'],['reactionDist','Reaction distance (m)'],['total','Total distance to stop/impact (m)'],['ke','Initial KE (J)'],['work','Net work (J)'],['heat','Dissipated energy (J)'],['locked','Wheels locked'],['available','Available stopping space (m)'],['absDist','Ideal ABS braking distance (m)'],['predicted','Predicted braking distance without obstacle (m)'],['predTotal','Predicted total distance without obstacle (m)'],['margin','Predicted stopping margin (m)'],['clearance','Actual clearance (m)'],['outcome','Outcome'],['impactV','Impact speed (m/s)'],['impactKE','Impact kinetic energy (J)']];
+const numeric=columns.filter(([k])=>!['id','mode','surface','abs','locked','outcome'].includes(k));
+function summary(r,id){const {c,p}=r,s=snapshot(r),braked=r.brakeAt!==null&&r.brakeAt<s.t-1e-9;
+ return {id,mode:c.mode,surface:roads[c.road].name,abs:c.abs?'On':'Off',mass:c.m,speed:c.v,mph:c.v*MPH,speed2:c.v*c.v,pedal:c.p,muS:roads[c.road].s*(c.tire||1),muK:roads[c.road].k*(c.tire||1),mu:p.mu,request:p.req*c.m*G,force:braked?p.F:0,acc:braked?-p.a:0,brakeTime:s.bt,brakeDist:s.d,skidDist:s.skid,reaction:c.mode==='challenge'&&braked?s.rt:null,reactionDist:c.mode==='challenge'?s.rd:null,total:s.rd+s.d,ke:p.ke0,work:s.work,heat:s.heat,locked:p.locked&&braked?'Yes':'No',available:c.zone?c.space:null,absDist:p.absDist,predicted:p.d,predTotal:braked?s.rd+p.d:null,margin:c.zone?s.margin:null,clearance:c.zone?s.remaining:null,outcome:s.impact?'Impact':c.zone?(s.remaining<=1e-7?'Stopped at limit':'Stopped before obstacle'):'Stopped (no obstacle)',impactV:c.zone?(s.impact?s.v:0):null,impactKE:c.zone?(s.impact?s.ke:0):null};
+}
+function record(){if(!run||!run.done||run.recorded)return;if(MODE==='guide')return guideRecord();run.recorded=true;last.recorded=true;const id=nextID++,data=summary(run,id);records.push({data,r:{...run,c:{...run.c},p:{...run.p}}});$('recordMsg').textContent='Trial '+id+' recorded. '+records.length+' trial(s) in this session.';recordsUI();render();}
+function options(){for(const el of [$('xAxis'),$('yAxis')]){el.replaceChildren();for(const [k,v] of numeric){const o=document.createElement('option');o.value=k;o.textContent=v;el.appendChild(o);}}$('xAxis').value='speed';$('yAxis').value='brakeDist';}
+function recordsUI(){const tbody=$('rows');tbody.replaceChildren();const keys=['id','mode','surface','abs','mass','speed','pedal','force','brakeTime','brakeDist','skidDist','reaction','total','ke','work','available','margin','outcome','impactV','impactKE'];for(const {data:d} of records){const tr=document.createElement('tr');for(const key of keys){const td=document.createElement('td'),v=d[key];td.textContent=v===null?'—':typeof v==='number'?fmt(v,['force','ke','work','id','mass','speed','pedal'].includes(key)?0:2):v;tr.append(td);}tbody.append(tr);}if(!records.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=20;td.textContent='No recorded trials yet.';tr.append(td);tbody.append(tr);}const A=$('compareA'),B=$('compareB'),av=A.value,bv=B.value;for(const el of [A,B]){el.replaceChildren();for(const {data:d} of records){const op=document.createElement('option');op.value=d.id;op.textContent='#'+d.id+' · '+d.speed+' m/s · '+d.surface+' · ABS '+d.abs;el.append(op);}if(!records.length){const op=document.createElement('option');op.textContent='Record trials first';op.value='';el.append(op);}}if(records.some(e=>String(e.data.id)===av))A.value=av;else A.selectedIndex=0;if(records.some(e=>String(e.data.id)===bv)&&bv!==av)B.value=bv;else B.selectedIndex=Math.min(1,records.length-1);A.disabled=B.disabled=records.length<2;compareState=null;drawScatter();drawCompare();sync();}
+function drawScatter(){const x=$('xAxis').value,y=$('yAxis').value,points=records.filter(({data:d})=>d[x]!==null&&d[y]!==null),list=(locked,color)=>({color,scatter:true,points:points.filter(({data:d})=>d.locked===locked).map(({data:d})=>[d[x],d[y],d.id])});chart('scatter',[list('No','#52d3f5'),list('Yes','#ff6e76')],{xLabel:numeric.find(a=>a[0]===x)?.[1]||'',yLabel:numeric.find(a=>a[0]===y)?.[1]||''});}
+function chosen(){return ['compareA','compareB'].map(k=>records.find(e=>e.data.id===+$(k).value));}
+function drawCompare(){const {ctx,w,h}=canvas('compareRoad'),[A,B]=chosen();if(!A||!B||records.length<2){text(ctx,'Record at least two trials to compare.',w/2,h/2,'#b4c3d3',13,'center');$('compareInfo').textContent='';return;}const entries=[A,B],max=Math.max(...[A,B].flatMap(e=>[e.data.brakeDist,e.data.available===null?0:Math.max(0,e.data.available-(e.data.reactionDist||0))]),5),start=Math.min(64,w*.2),end=w-start,sc=(end-start)/(max*1.12),X=d=>start+d*sc,carL=2*Math.max(23,Math.min(48,4.5*Math.max(50,w-85)/(max*1.12))),step=niceStep(max,5);for(let i=0;i<2;i++){const {data:d,r}=entries[i],p=r.p,bt=compareState?Math.min(d.brakeTime,compareState.t):d.brakeTime,dist=Math.min(d.brakeDist,r.c.v*bt-.5*p.a*bt*bt),y=66+i*(h/2),road=roads[r.c.road],moving=bt<d.brakeTime-1e-8;ctx.fillStyle=road.color;ctx.fillRect(0,y-37,w,78);const limit=d.available===null?null:Math.max(0,d.available-(d.reactionDist||0));if(limit!==null){paintZone(ctx,X,0,limit,y-37,y+41,w);line(ctx,X(limit),y-37,X(limit),y+41,'#ff536a',3);}weather(ctx,r.c.road,w,y-37,y+41,weatherClock);line(ctx,0,y+36,w,y+36,'#f6f1c8',1.5,[14,8]);line(ctx,start,y-37,start,y+41,'#f7d46b',2,[4,3]);for(let m=0;m<=max*1.12;m+=step){line(ctx,X(m),y+42,X(m),y+47,'#c6d4e0',1);text(ctx,fmt(m,step<1?1:0)+' m',X(m),y+58,'#c6d4e0',10,'center');}if(p.locked&&dist>0){const ty=tireTrack(carL);for(const n of [-1,1])line(ctx,start-tireOffset(carL),y+n*ty,X(dist)-tireOffset(carL),y+n*ty,'#101318',Math.max(3,carL*.07));}car(ctx,X(dist),y,carL,dist*7,moving,p.locked,i?'#ffc067':'#52d3f5');text(ctx,(i?'B':'A')+' · #'+d.id+' · '+d.speed+' m/s · '+fmt(dist,1)+' m'+(moving?'':d.outcome==='Impact'?' · IMPACT':' · stopped'),12,y-50,i?'#ffc067':'#52d3f5',12,'left',true);}const ratio=A.data.brakeDist>0?B.data.brakeDist/A.data.brakeDist:null;$('compareInfo').textContent='A: '+fmt(A.data.brakeDist,2)+' m braking, '+(A.data.reactionDist===null?'no reaction phase':fmt(A.data.reactionDist,2)+' m reaction')+' · B: '+fmt(B.data.brakeDist,2)+' m braking, '+(B.data.reactionDist===null?'no reaction phase':fmt(B.data.reactionDist,2)+' m reaction')+' · B/A braking distance = '+(ratio===null?'—':fmt(ratio,2)+'×')+'. Outcomes: '+A.data.outcome+' / '+B.data.outcome+'.';}
+function exportCSV(name,headers,rows){const esc=v=>v===null?'':typeof v==='number'?String(Math.round(v*1e8)/1e8):'"'+String(v).replace(/"/g,'""')+'"';const csv=[headers,...rows].map(r=>r.map(esc).join(',')).join('\r\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);}
+function summaryCSV(){exportCSV('stopping_trials.csv',columns.map(c=>c[1]),records.map(({data:d})=>columns.map(c=>d[c[0]])));}
+function timeCSV(){if(!last)return;const r=last;const arr=samples(r,r.t,.05);exportCSV('stopping_time_series.csv',['Time (s)','Phase','Position from drive start (m)','Speed (m/s)','Braking force magnitude (N)','Acceleration (m/s²)','Braking distance (m)','Skid distance (m)','Reaction distance (m)','Kinetic energy (J)','Dissipated energy (J)','Net work (J)','Remaining obstacle space (m)','Predicted margin (m)'],arr.map(s=>[s.t,s.impact?'Impact':s.done?'Stopped':s.braking?(r.p.locked?'Skidding':'Braking'):s.hazard?'Reacting':'Driving',s.x,s.v,s.force,s.acc,s.d,s.skid,r.c.mode==='challenge'?s.rd:null,s.ke,s.heat,s.work,s.remaining,s.margin]));}
+/* ---------- guided lab: state, locks and checks ---------- */
+const IC={read:'<path d="M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1zM12 6v14"/>',trial:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M3.5 10.5h6.200M14.300 10.500h6.200M12 14.500V21"/>',num:'<rect x="5" y="2.500" width="14" height="19" rx="2"/><path d="M8.500 7h7M8.500 12h.01M12 12h.01M15.500 12h.01M8.500 16.500h.01M12 16.500h.01M15.500 16.500h.01"/>',stop:'<path d="M8 2.500h8L21.500 8v8L16 21.500H8L2.500 16V8z"/><path d="M8 12h8"/>',write:'<path d="M4 20l1-5L16.500 3.500l4 4L9 19z"/>',graph:'<path d="M4 3v17h17M7 16c5 0 9-4 11-11"/>',ok:'<path d="M4 12.500l5.500 5.500L20 6.500"/>',lock:'<rect x="5" y="11" width="14" height="9.500" rx="2"/><path d="M8 11V7.500a4 4 0 0 1 8 0V11"/>',idea:'<path d="M9 18h6M10 21.500h4M12 2.500a6.500 6.500 0 0 0-4 11.600c.8.700 1 1.400 1 2.400h6c0-1 .2-1.700 1-2.400a6.500 6.500 0 0 0-4-11.600z"/>'};
+const ic=n=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+const KIND={read:['read','Read'],trial:['trial','Do: run a trial'],num:['num','Calculate'],mc:['stop','Stop and check'],pred:['write','Write'],paper:['write','Work on paper'],graph:['graph','Look'],text:['write','Write']};
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const newG=p=>({p,n:0,look:null,ms:0,bad:0,shown:0,ok:{},val:{},tr:{},cool:{},wrong:{},cnt:{},t0:{},code:''});
+const LS=k=>'stopping-lab2-'+k,sign=t=>hnum('save|'+ME.login+'|'+t).toString(36);
+function saveG(){if(!ME)return;try{const t=JSON.stringify(GS);localStorage.setItem(LS(ME.login),sign(t)+'|'+t)}catch(e){}}
+function loadG(){GS=[newG(0),newG(1),newG(1)];try{const q=localStorage.getItem(LS(ME.login));if(q){const i=q.indexOf('|'),t=q.slice(i+1);if(sign(t)===q.slice(0,i))GS=JSON.parse(t)}}catch(e){}}
+const val=v=>typeof v==='function'?v():v,key=(p,n)=>p+'-'+n,akey=()=>key(GS[gi].p,GS[gi].n);
+const act=()=>{if(gi<0)return null;const s=GS[gi],p=GI[gi].phases[s.p];return p&&!s.code?p.items[s.n]:null};
+const warmDone=()=>GS[0].p>0;
+/* trial set-up */
+const OWN={speed:{k:'v',get:()=>+$('speed').value,u:' m/s'},pedal:{k:'p',get:()=>+$('pedal').value,u:'%'},mass:{k:'m',get:()=>+$('mass').value,u:' kg'},surface:{k:'road',get:()=>$('surface').value,u:''}};
+const live=()=>{const it=act();return it&&it.k==='trial'&&!GS[gi].ok[akey()]&&GS[gi].look===null?it:null};
+const trialSet=(it,x)=>{const n=/^W/.test(it.id)?TRIAL:TRIAL[gi];return{v:20,m:A.m,p:100,road:'dry',space:0,...n[it.id](A,x)}};
+let moved=false;
+function simMsg(t,c=''){const e=$('simmsg');e.className='simmsg go '+c;e.innerHTML=t||''}
+function setup(){
+  const it=live();$('simbox').classList.toggle('idle',!it);run=null;last=null;paused=false;replaying=false;lastFrame=null;moved=false;
+  document.querySelectorAll('#settings .field').forEach(f=>f.classList.toggle('own',!!it&&f.dataset.f===it.own));
+  $('ebWn').textContent=gi===2&&GS[2].p>=4?'Work':'Heat';
+  if(!it){$('fixed').innerHTML='';simMsg('No trial to run right now. Follow the steps in the panel.');settingsUpdate();return}
+  const c=trialSet(it,undefined),start={speed:5,pedal:5,surface:'dry',mass:A.m}[it.own];
+  $('mode').value='lab';$('abs').checked=true;$('hazardZone').checked=!!c.space;$('space').value=c.space||50;
+  $('speed').value=it.own==='speed'?start:c.v;$('mass').value=it.own==='mass'?start:c.m;$('pedal').value=it.own==='pedal'?start:c.p;$('surface').value=it.own==='surface'?start:c.road;
+  const chips=[['speed','Speed '+c.v+' m/s'],['mass','Mass '+nf(c.m)+' kg'],['pedal','Brakes '+c.p+'%'],['surface',(roads[c.road]||{}).name]].filter(q=>q[0]!==it.own).map(q=>`<span>${ic('lock')} ${q[1]}</span>`);
+  if(c.space)chips.push(`<span>${ic('lock')} Barrier at ${c.space} m</span>`);
+  $('fixed').innerHTML='Set by your login: '+chips.join('');
+  simMsg({speed:'Start here: <b>move</b> the speed slider.',pedal:'Start here: <b>move</b> the brake pressure slider.',mass:'Start here: <b>move</b> the mass slider.',surface:'Start here: <b>choose</b> a road surface.'}[it.own]);
+  $('rate').value='1';settingsUpdate();sync();
+}
+function guideBlocked(){const it=live();if(!it)return'No trial to run right now. Follow the steps in the panel.';return it.check(OWN[it.own].get())||''}
+function guideSync(){const it=live();if(!it){for(const i of['drive','brake','record','reset'])$(i).disabled=true;return}
+  settings.forEach(i=>$(i).disabled=!!run||i!==it.own);$('reset').disabled=!run;
+  if(run&&run.done&&!run.recorded&&!/RECORD/.test($('simmsg').textContent))simMsg(run.c.zone?'The car reached the barrier. Now press <b>RECORD</b>.':'The car stopped. Now press <b>RECORD</b>.','good');
+  else if(run&&!run.done&&run.brakeAt===null&&!/BRAKE/.test($('simmsg').textContent))simMsg('The car is moving at a steady speed. Press <b>BRAKE</b> when you are ready.')
+  else if(run&&!run.done&&run.brakeAt!==null&&!/slowing/.test($('simmsg').textContent))simMsg('The car is slowing down. Watch the KE bar.')}
+function guideRecord(){const it=live(),s=GS[gi];if(!it||!run||!run.done||run.recorded)return;
+  const x=run.c[OWN[it.own].k],e=it.check(x);if(e)return simMsg(e,'bad');
+  const c=trialSet(it,x),q=run.c;if(q.v!==c.v||q.m!==c.m||q.p!==c.p||q.road!==c.road||!q.abs||q.mode!=='lab'||q.zone!==!!c.space)return simMsg('Something changed during that run. Press Reset and run it again.','bad');
+  run.recorded=true;s.tr[it.id]=measure(A,c);solve();simMsg('Recorded. Copy it onto your worksheet.','good');$('fixed').innerHTML='';
+  if(innerWidth<=980)$('gact').scrollIntoView({block:'start',behavior:calm?'auto':'smooth'})}
+function solve(){GS[gi].ok[akey()]=1;saveG();panel();sync()}
+/* reading and writing time, so the page cannot be clicked straight through */
+const words=t=>String(t).replace(/<[^>]+>/g,' ').split(/\s+/).length;
+const waitFor=it=>it.k==='read'?Math.max(4,Math.min(12,words(val(it.body))/8)):it.k==='graph'?5:it.k==='paper'?it.time||25:0;
+function holding(){const s=GS[gi],it=act(),w=it?waitFor(it):0;if(!w)return 0;const k=akey();if(!s.t0[k]){s.t0[k]=Date.now();saveG()}return s.t0[k]+w*1000-Date.now()}
+let holdT=0;function hold(){clearTimeout(holdT);const b=$('gnext');if(!b||!act())return;const l=holding();b.disabled=l>0;b.textContent=l>0?(act().k==='paper'?'Take your time: ':'Read first: ')+Math.ceil(l/1000)+' s':b.dataset.t;if(l>0)holdT=setTimeout(hold,250)}
+function next(){const s=GS[gi],it=act();if(!it||!s.ok[akey()]&&!['read','paper','graph'].includes(it.k)||holding()>0)return; // the lock lives here, not in the styling
+  s.ok[akey()]=1;s.n++;if(s.n>=GI[gi].phases[s.p].items.length){if(gi===0){s.p=1;s.n=0;saveG();return openHub(true)}if(s.p===6){s.n--;s.code=issue()}else{s.p++;s.n=0}}
+  s.look=null;saveG();setup();panel(true)}
+function issue(){const s=GS[gi],W=GS[0].tr,f={W1:CH.W1().indexOf(W.W1.v),W2:CH.W2().indexOf(W.W2.p),W3:CH.W3().indexOf(W.W3.road),min:Math.min(127,Math.floor(s.ms/60000)),day:dayNow()%1024,bad:Math.min(31,s.bad),shown:Math.min(7,s.shown),pred:s.val.pred};
+  for(const t in CH[gi]){const it=GI[gi].phases.flatMap(p=>p.items).find(i=>i.id===t);f[t]=CH[gi][t](A).indexOf(s.tr[t][OWN[it.own].k])}
+  return Object.values(f).some(v=>!(v>=0))?'':encodeDone(gi,ME.login,f)}
+/* answers */
+function fb(m,c='no'){const f=$('gfb');if(f){f.className='fb '+c;f.innerHTML=m}}
+let coolT=0;const cooling=()=>(GS[gi].cool[akey()]||0)-Date.now();
+function cool(){clearTimeout(coolT);const b=$('gsub');if(!b||gi<0)return;const l=cooling();b.disabled=l>0;document.querySelectorAll('#gsel,#gnum').forEach(e=>e.disabled=l>0);b.textContent=l>0?`Think it over: ${Math.ceil(l/1000)} s`:'Check my answer';if(l>0)coolT=setTimeout(cool,250);else if(GS[gi].cnt[akey()]>=2*HINT_AFTER&&act()&&act().k==='num'&&!GS[gi].ok[akey()])reveal()}
+function reveal(){const s=GS[gi],k=akey(),it=act();s.shown++;s.val[k]='worked out together';s.given=s.given||{};s.given[k]=1;solve()}
+const bigHint=it=>fb(`<p><b>Here is a bigger hint.</b></p><p>${it.big()}</p>`,'hint2');
+function submit(){const s=GS[gi],it=act(),k=akey();if(!it||s.ok[k]||cooling()>0)return;
+  if(it.k==='mc'){const v=$('gsel').value;if(v==='')return fb('Choose an answer from the menu first.');const o=val(it.opts)[+v];if(o[1]){s.val[k]=o[0];return solve()}
+    s.bad++;const t=Date.now(),rapid=t-(s.wrong[k]||0)<15000;s.wrong[k]=rapid?0:t;if(rapid)s.cool[k]=t+QUICK_WAIT*1000;saveG();fb('Not yet. '+o[2]+(rapid?' <b>Read the question again while you wait.</b>':''));if(rapid)cool();return}
+  if(it.k==='num'){const raw=$('gnum').value.replace(/[,\s]/g,''),v=Number(raw);if(raw===''||!isFinite(v))return fb('Type a number first, without units.');const a=it.ans();
+    if(Math.abs(v-a)<=Math.abs(a)*(it.tol||TOL)+1e-9){s.val[k]=nf(v,Math.min(3,(raw.split('.')[1]||'').length))+' '+it.unit;return solve()}
+    s.bad++;const c=s.cnt[k]=(s.cnt[k]||0)+1;s.last=s.last||{};if(c%HINT_AFTER===0){s.cool[k]=Date.now()+NUM_WAIT*1000;saveG();if(c>=2*HINT_AFTER)fb('That is six tries. Take a breath. The worked answer is coming up.','hint2');else bigHint(it);return cool()}
+    saveG();return fb('Not yet. '+it.hint(v)+(c>HINT_AFTER?'<br><br><b>Bigger hint:</b> '+it.big():''))}
+  if(it.k==='pred'){const v=$('psel').value,w=$('gtxt').value.trim();if(v==='')return fb('Choose how your sentence ends first.');if(w.length<15||new Set(w.toLowerCase().match(/[a-z']{2,}/g)||[]).size<4)return fb('Add your reason in your own words. One full thought is enough.');s.val.pred=+v;s.val[k]=`${it.sel} <b>${PREDS[gi][+v]}</b> because ${esc(w)}`;return solve()}
+  if(it.k==='text'){const w=$('gtxt').value.trim();if(w.length<it.min)return fb('Say a little more. Aim for one or two full sentences.');if(new Set(w.toLowerCase().match(/[a-z']{2,}/g)||[]).size<6)return fb('Write it as a real sentence in your own words.');
+    if(it.nums){const own=it.ids.filter(i=>s.tr[i]).flatMap(i=>{const t=s.tr[i];return[t.v,t.d,...(gi===2?[t.F]:[]),t.ke,...(t.vi?[t.vi]:[]),...(i==='M1'?[t.m]:[])]}),f=new Set((w.replace(/(\d),(?=\d{3})/g,'$1').match(/\d*\.?\d+/g)||[]).map(Number).filter(n=>own.some(o=>Math.abs(o-n)<=Math.abs(o)*.01+1e-9)));if(f.size<it.nums)return fb('Include at least two different numbers from <b>your own trials</b>. Open "My data so far" at the top of this panel to find them.')}
+    if(it.words&&!it.words.test(w))return fb(it.wmsg);s.val[k]=esc(w);return solve()}}
+/* drawing the panel */
+const NM={W1:'Warm-up 1',W2:'Warm-up 2',W3:'Warm-up 3',T1:'Trial 1',T2:'Trial 2',T3:'Trial 3',T4:'Trial 4',B1:'Barrier',M0:'Normal load',M1:'Loaded car'};
+const setting=t=>`${t.v} m/s`;
+function rowOf(id,t){if(gi===0)return[`${t.v} m/s`,t.p+'%',roads[t.road].name,nf(t.F)+' N',nf(t.d,1)+' m'];if(gi===1)return[`${t.v} m/s`,id==='B1'?`hit at ${nf(t.vi,1)} m/s`:nf(t.d,1)+' m'];return[id==='M1'||id==='M0'?nf(t.m)+' kg':t.road==='dry'?t.p+'% brakes':roads[t.road].name,nf(t.F)+' N',nf(t.d,1)+' m']}
+const HEADS=[['Speed','Brakes','Road','Force','Distance'],['Speed','Braking distance'],['Setting','Braking force','Braking distance']];
+function gTable(){const s=GS[gi],R=Object.keys(s.tr);if(!R.length||gi===0&&!warmDone())return'';return`<details class="gt" ${s.p!==2?'open':''}><summary>My data so far</summary><div class="table-wrap" style="margin-top:6px"><table><tr><th>Trial</th>${HEADS[gi].map(h=>`<th>${h}</th>`).join('')}</tr>${R.map(r=>`<tr><td>${NM[r]}</td>${rowOf(r,s.tr[r]).map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div></details>`}
+const shuf=(l,k)=>l.map((o,i)=>[hnum(`mc|${gi}|${k}|${i}|${ME.login}`),i]).sort((a,b)=>a[0]-b[0]).map(q=>q[1]);
+const graphNow=()=>{const x=readAt(gi,A,D4());return graphSVG(gi,A,D4(),[x,readAns(gi,A,x)])};
+function panel(jump){const g=GI[gi],s=GS[gi],P=s.look===null?s.p:s.look,wu=gi===0,ph=g.phases[wu?0:P],past=wu?s.p>0:P<s.p||!!s.code;
+  const nav=wu?'':`<nav class="steps" aria-label="Steps">${g.phases.map((q,i)=>!i?'':`<button data-l="${i}" ${i>s.p?'disabled':''} ${i===P?'aria-current="step"':''}>${i>s.p?ic('lock'):i<s.p||s.code?ic('ok'):''}${i}. ${q.name}</button>`).join('')}</nav>`;
+  const body=ph.items.map((it,n)=>{const k=key(wu?0:P,n),open=!past&&n===s.n,done=past||n<s.n;
+    if(!open&&!done)return`<li class="lk" aria-disabled="true">${ic('lock')}<span>${it.name}</span></li>`;
+    if(done){const t=it.k==='trial'&&s.tr[it.id],sum=t?rowOf(it.id,t).slice(wu?0:0).join(', '):it.k==='num'||it.k==='mc'?s.val[k]:'';
+      const inner=it.k==='trial'?`<p>${it.after()}</p>`:it.k==='read'||it.k==='paper'?val(it.body):it.k==='graph'?graphNow():it.k==='pred'||it.k==='text'?`<p>${s.val[k]}</p>`:`<p>${val(it.q)}</p>${s.given&&s.given[k]?`<p>${it.show()}</p>`:''}<p>${val(it.good)}</p>`;
+      return`<li class="dn"><details><summary>${ic('ok')}<span>${it.name}${sum?`${/[?:]$/.test(it.name)?'':':'} <b>${sum}</b>`:''}</span></summary><div>${inner}</div></details></li>`}
+    const ok=s.ok[k],[icn,verb]=KIND[it.k];let h='',btn='Next';
+    const box=(q,inp,save)=>`<p>${q}</p>${ok?`<p class="ans">${s.given&&s.given[k]?`Worked answer: ${it.show()}`:`Your answer: <b>${s.val[k]}</b>`}</p>${it.good?`<div class="fb yes">${ic('idea')}<div>${val(it.good)}</div></div>`:''}<p class="copyit">${ic('write')} <span>Write it on your worksheet too.</span></p>`:inp+`<button class="primary" id="gsub">${save?'Save my answer':'Check my answer'}</button><div id="gfb" class="fb" role="status"></div>`}`;
+    if(it.k==='read'){h=val(it.body);btn='I read it. Next'}
+    if(it.k==='paper'){h=val(it.body);btn='I did this on my worksheet'}
+    if(it.k==='graph'){h=`<p>${it.body}</p>${graphNow()}`}
+    if(it.k==='trial'){const W=/^W/.test(it.id),o=OWN[it.own];h=ok?`${W?`<p class="ans">I CHOSE: <b>${it.own==='surface'?roads[s.tr[it.id].road].name:s.tr[it.id][o.k]+o.u}</b></p>`:''}<div class="fb yes">${ic('idea')}<div>${it.after()}</div></div><p class="copyit">${ic('write')} <span>Copy this trial onto your worksheet.</span></p>`:`<p>${val(it.body)}</p>`;btn='I copied it. Next'}
+    if(it.k==='mc')h=box(val(it.q),`<select id="gsel" aria-label="Your answer"><option value="">Choose an answer</option>${shuf(val(it.opts),k).map(i=>`<option value="${i}">${val(it.opts)[i][0]}</option>`).join('')}</select>`);
+    if(it.k==='num')h=box(val(it.q),`<div class="inrow"><input type="text" inputmode="decimal" id="gnum" aria-label="Your answer" autocomplete="off"><b>${it.unit}</b></div>`);
+    if(it.k==='pred')h=box('There is no wrong answer yet.',`<label class="pl"><span>${it.sel}...</span><select id="psel"><option value="">Choose an ending</option>${PREDS[gi].map((o,j)=>`<option value="${j}">${o}</option>`).join('')}</select></label><label class="pl"><span>because...</span><textarea id="gtxt" rows="2"></textarea></label>`,1);
+    if(it.k==='text')h=box(it.q,`<textarea id="gtxt" rows="4" aria-label="${it.name}"></textarea>`,1);
+    const go=ok||['read','paper','graph'].includes(it.k);if(!go||it.k==='mc'||it.k==='num'||it.k==='text'||it.k==='pred')btn='Next';
+    return`<li class="ac k-${it.k}" id="gact"><span class="tag">${ic(icn)} ${verb}</span><h3>${it.name}</h3>${it.why&&!ok?`<p class="why"><b>Why?</b> ${it.why}</p>`:''}${h}${go?`<button class="primary" id="gnext" data-t="${btn}">${btn}</button>`:''}</li>`}).join('');
+  $('gpanel').innerHTML=`<div class="gtop"><button id="ghome">All activities</button>${wu?'':`<small>Inquiry ${gi}: ${g.title}</small>`}</div><p class="gq"><span>${wu?'Warm-up question':'Our question'}</span>${g.question}</p>${nav}<h2>${wu?'Warm-ups':`Step ${P} of 6: ${ph.name}`}</h2>${wu&&!past?'<p>Three quick trials teach you the controls. In each one your login sets everything <b>except one thing, and you choose that one.</b> Your first recorded trial counts.</p>':''}${s.code&&P===s.p?`<div class="code"><h3>Inquiry ${gi} complete</h3><p><b>Your completion code</b></p><output id="cc">${s.code}</output><button class="primary" id="gcopy">Copy Code</button><p id="gcm" role="status"></p><p><b>Please copy and paste this code into your version of the “Clock-in and Completion Codes” Google Sheet on Google Classroom NOW.</b> You do not need to write it on your worksheet.</p><p>The code carries the data from your warm-ups and this inquiry. Check that your worksheet shows the same numbers. Then finish the paper-only part: the diagram, the vocabulary, and the reflections.</p></div>`:''}${gTable()}<ol class="gl">${body}</ol>`;
+  $('ghome').onclick=()=>openHub();$('gpanel').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{s.look=+b.dataset.l===s.p?null:+b.dataset.l;setup();panel()});
+  if($('gnext')){$('gnext').onclick=next;hold()}if($('gcopy'))$('gcopy').onclick=()=>copyText(s.code,$('gcm'),$('cc'));
+  if($('gsub')){$('gsub').onclick=submit;const it=act();if(it.k==='num'&&(s.cnt[akey()]||0)>=HINT_AFTER)bigHint(it);if(cooling()>0||(s.cnt[akey()]||0)>=2*HINT_AFTER&&it.k==='num')cool()}
+  const t=$('gtxt');if(t){const dk='d'+akey();t.value=s.val[dk]||'';t.oninput=()=>{s.val[dk]=t.value;saveG()}}
+  if($('gnum'))$('gnum').onkeydown=e=>{if(e.key==='Enter')submit()};
+  if(jump){const e=$('gact')||$('gpanel'),r=e.getBoundingClientRect();if(r.top<60||r.bottom>innerHeight)scrollTo({top:Math.max(0,scrollY+r.top-70),behavior:calm?'auto':'smooth'})}}
+for(const ev of['paste','drop'])document.addEventListener(ev,e=>{if(e.target.closest&&e.target.closest('#gpanel')){e.preventDefault();fb('Pasting is turned off here. Type it yourself, in your own words.')}},true);
+document.addEventListener('beforeinput',e=>{if(/^insertFrom(Paste|Drop|Yank)/.test(e.inputType)&&e.target.closest('#gpanel'))e.preventDefault()},true);
+function openHub(just){gi=-1;document.body.classList.add('home');$('ghub').hidden=false;$('lab').hidden=true;$('jump').hidden=true;$('kq').hidden=true;const w=warmDone(),n=w?3:GS[0].n;
+  $('ghub').innerHTML=`<p class="lead">${w?just===true?'<b>Warm-ups done. Both inquiries are open.</b> Do the one your teacher assigned.':'Both inquiries are open. Do the one your teacher assigned.':'Start with the three warm-ups. They unlock <b>both</b> inquiries.'} Keep your paper worksheet and a calculator beside you.</p>
+  <div class="hc wu"><h3>Warm-ups: I CHOSE</h3><p>Learn the controls in three quick trials. ${n} of 3 recorded.</p><button class="${w?'':'primary'}" data-go="0">${w?'See my warm-ups':n?'Keep going':'Start the warm-ups'}</button></div>
+  <div class="hub">${[1,2].map(i=>{const g=GI[i],s=GS[i],st=s.p>1||s.n;return`<div class="hc ${w?'':'off'}"><h3>Inquiry ${i}: ${g.title}</h3><p>${g.question}</p><p class="st">${ic(s.code?'ok':w?'read':'lock')} ${s.code?'Finished. Your completion code is inside.':w?st?`In progress: step ${s.p} of 6`:'Open and ready':'Locked until your three warm-ups are recorded'}</p><button class="${w?'primary':''}" data-go="${i}" ${w?'':'disabled'}>${s.code?'See my work and code':st?'Keep going':'Start inquiry '+i}</button></div>`}).join('')}</div>`;
+  $('ghub').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>openInq(+b.dataset.go));scrollTo(0,0)}
+function openInq(i){if(i>0&&!warmDone())return;gi=i;document.body.classList.remove('home');$('ghub').hidden=true;$('lab').hidden=false;$('jump').hidden=false;$('kq').hidden=i===0;GS[i].look=null;setup();panel();scrollTo(0,0);dirty=true}
+function setMode(m){if(m===MODE&&m!=='init')return;MODE=m==='init'?'guide':m;const f=MODE==='free';document.body.className='m-'+MODE+(f?'':' home');$('tG').setAttribute('aria-selected',!f);$('tF').setAttribute('aria-selected',f);
+  (f?$('asideSlot'):$('ownSlot')).append($('settings'));$('asideSlot').hidden=!f;run=null;last=null;paused=replaying=false;$('ebWn').textContent='|W|';
+  if(f){$('lab').hidden=false;$('simbox').classList.remove('idle');for(const[i,v]of[['mode','lab'],['speed',20],['mass',A.m],['pedal',100],['surface','dry'],['space',50]])$(i).value=v;$('abs').checked=true;$('hazardZone').checked=false;settingsUpdate();sync();recordsUI();render()}
+  else if(gi<0)openHub();else openInq(gi)}
+$('tG').onclick=()=>setMode('guide');$('tF').onclick=()=>setMode('free');
+$('jump').onclick=()=>{const up=$('simcol').getBoundingClientRect().top<120;(up?$('gact')||$('gpanel'):$('simcol')).scrollIntoView({block:'start',behavior:calm?'auto':'smooth'})};
+addEventListener('scroll',()=>{$('jump').textContent=$('simcol').getBoundingClientRect().top<120?'Back to the steps':'Go to the test track'},{passive:true});
+/* codes */
+const COPIED='Copied. Now paste it into your Google Sheet.',NOCOPY='The code is selected. Press Ctrl+C, or Command+C on a Mac.';
+function copyText(t,msg,el,done){const ok=()=>{msg.textContent=COPIED;done&&done()},old=()=>{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();let g=false;try{g=document.execCommand('copy')}catch(e){}a.remove();if(g)return ok();const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);msg.textContent=NOCOPY;done&&done()};
+  navigator.clipboard&&isSecureContext?navigator.clipboard.writeText(t).then(ok,old):old()}
+/* clock-in */
+let PEND=null;const tidy=s=>s.trim().replace(/\s+/g,' ');
+$('ckF').onsubmit=e=>{e.preventDefault();const f=tidy($('ckA').value),l=tidy($('ckB').value);if(!/\p{L}/u.test(f)||!/\p{L}/u.test(l)){$('ckE').textContent='Type your first and last name.';return}$('ckE').textContent='';PEND={f,l,login:loginCode(f+l)};$('ckW').innerHTML=`You are clocked in as <b>${esc(f)} ${esc(l)}</b>.`;$('ckS').textContent=PEND.login;$('ckM').textContent='';$('ckGo').disabled=true;$('ckN').hidden=false;$('ckF').hidden=true;$('ckC').hidden=false;$('ckCopy').focus()};
+$('ckCopy').onclick=()=>copyText(PEND.login,$('ckM'),$('ckS'),()=>{$('ckGo').disabled=false;$('ckN').hidden=true});
+$('ckBack').onclick=()=>{$('ckC').hidden=true;$('ckF').hidden=false;$('ckA').focus()};
+$('ckGo').onclick=()=>{if($('ckGo').disabled||!PEND)return;try{sessionStorage.setItem('stopping-now',JSON.stringify([PEND.f,PEND.l]))}catch(e){}enter(PEND)};
+function enter(p){ME=p;A=valuesFor(ME.login);loadG();$('gate').hidden=true;$('app').hidden=false;$('bW').textContent=ME.f+' '+ME.l;$('bC').textContent=ME.login;setMode('init')}
+let armT=0;$('over').onclick=()=>{const b=$('over');if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Erase all my work? Press again';armT=setTimeout(()=>{b.classList.remove('armed');b.textContent='Start Over'},5000);return}
+  clearTimeout(armT);const L=ME.login;ME=null;try{localStorage.removeItem(LS(L));sessionStorage.removeItem('stopping-now')}catch(e){}location.reload()};
+/* working time: counts only while the page is open in front of the student */
+let lastT=Date.now();setInterval(()=>{const t=Date.now(),d=Math.min(2000,t-lastT);lastT=t;if(ME&&MODE==='guide'&&gi>=0&&!GS[gi].code&&document.visibilityState==='visible'){GS[gi].ms+=d;if(Math.random()<.2)saveG()}},1000);
+/* controls */
+for(const id of settings)$(id).addEventListener('input',()=>{settingsUpdate();const it=MODE==='guide'&&live();if(it){const e=it.check(OWN[it.own].get());simMsg(e||'Good. Now press <b>DRIVE</b>.',e?'':'good')}});
+$('drive').onclick=start;$('brake').onclick=brake;$('reset').onclick=()=>{reset();if(MODE==='guide')setup()};$('replay').onclick=replay;$('pause').onclick=()=>{if(!run||run.done)return;paused=!paused;lastFrame=null;sync();render()};$('record').onclick=record;$('csvSummary').onclick=summaryCSV;$('csvTime').onclick=timeCSV;
+$('clear').onclick=()=>{records=[];nextID=1;$('recordMsg').textContent='Free-play records cleared.';recordsUI()};
+$('xAxis').onchange=$('yAxis').onchange=drawScatter;$('compareA').onchange=$('compareB').onchange=()=>{compareState=null;drawCompare()};$('compare').onclick=()=>{compareState={t:0,playing:true};drawCompare()};$('compareReset').onclick=()=>{compareState={t:0,playing:false};drawCompare()};
+document.querySelectorAll('details.fold').forEach(d=>d.addEventListener('toggle',()=>{if(MODE==='free'){dirty=true;drawScatter();drawCompare()}}));
+addEventListener('resize',()=>{dirty=true;if(MODE==='free'&&ME){drawScatter();drawCompare()}});
+function loop(now){const dt=lastFrame===null?0:Math.min(.1,(now-lastFrame)/1000);lastFrame=now;weatherClock+=dt;
+  if(ME&&!$('lab').hidden){const active=run&&!run.done&&!paused;if(active){advance(dt);if(now-frameDraw>32||run.done){render();frameDraw=now}}else if(dirty)render();else if(!calm&&now-weatherFrame>40){const r=run||makeRun(config());if(r.c.road==='wet'||r.c.road==='snow')roadDraw(r,snapshot(r));weatherFrame=now}
+   if(compareState&&compareState.playing){const[a,b]=chosen();if(a&&b){compareState.t+=dt*(+$('rate').value);const m=Math.max(a.data.brakeTime,b.data.brakeTime);if(compareState.t>=m){compareState.t=m;compareState.playing=false}drawCompare()}}}
+  requestAnimationFrame(loop)}
+const hash=()=>{$('ckH').hidden=location.hash!=='#teacher'};addEventListener('hashchange',hash);hash();
+options();window.makeCompletionCode=makeCompletionCode;
+try{const q=JSON.parse(sessionStorage.getItem('stopping-now')||'null');if(q)enter({f:q[0],l:q[1],login:loginCode(q[0]+q[1])})}catch(e){}
+requestAnimationFrame(loop);
+
+})();
+</script></body></html>
