@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spring Loaded Lab</title>
+<style>
+:root{--ink:#1B2150;--soft:#525A86;--page:#E6E9F6;--panel:#fff;--line:#C3C9E4;--force:#CF2F3C;--dist:#1F4FD6;--k:#0A7558;--sun:#FFC83D;--night:#1B2150}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 "Avenir Next","Segoe UI",Roboto,"Trebuchet MS",Verdana,sans-serif}
+h1,h2,h3{font-family:ui-rounded,"Arial Rounded MT Bold","Avenir Next","Trebuchet MS",Roboto,Verdana,sans-serif;line-height:1.2;margin:0;text-wrap:balance}
+p{margin:0 0 .6em}
+[hidden]{display:none!important}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:2px solid var(--ink);background:#fff;border-radius:8px;padding:8px 14px;min-height:44px;font-weight:600}
+button:hover:not(:disabled){background:#EEF1FC}
+button:active:not(:disabled){transform:translateY(2px)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.main{background:var(--sun)}button.main:hover:not(:disabled){background:#FFD769}
+button[aria-pressed=true],button[aria-pressed=true]:hover:not(:disabled){background:var(--ink);color:#fff}
+:focus-visible{outline:3px solid #1F4FD6;outline-offset:2px}
+.tm{font-size:.6em;font-weight:400;vertical-align:.14em;margin:0 .15em}
+.f{color:var(--force);font-weight:700}.x{color:var(--dist);font-weight:700}.k{color:var(--k);font-weight:700}
+header{background:var(--night);color:#fff;padding:8px 20px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
+header h1{font-size:22px}
+header nav{display:flex;gap:6px;flex-wrap:wrap}
+header button{background:transparent;color:#fff;border-color:#6C75AC}
+header button:hover:not(:disabled){background:#2D3570}
+header button[aria-current=page],header button[aria-current=page]:hover:not(:disabled){background:var(--sun);color:var(--ink);border-color:var(--sun)}
+#mute{margin-left:auto}
+main{max-width:1320px;margin:0 auto;padding:16px 20px 48px}
+canvas{display:block;width:100%;border-radius:10px}
+/* intro */
+#intro{padding-top:14px}
+#intro h2{font-size:clamp(28px,4.6vw,52px);max-width:20ch}
+#intro .lead{font-size:19px;max-width:62ch;margin:12px 0 18px}
+.five{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:22px}
+.five button{padding:0 0 8px;border-radius:12px;overflow:hidden;text-align:center}
+.five canvas{border-radius:0;margin-bottom:6px}
+.go{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.go .main{font-size:19px;padding:12px 24px}
+/* bench */
+.picker{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.picker .n{font-size:13px;font-weight:400;display:block;line-height:1.2}
+.sw{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:8px;vertical-align:-2px;border:2px solid #fff}
+.about{max-width:105ch;margin-bottom:12px}
+.bench{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.controls{display:grid;grid-template-columns:1fr auto;gap:10px 20px;align-items:center;background:#fff;border-radius:10px;padding:12px 16px;margin:12px 0}
+.controls label{font-weight:700;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.controls input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--dist);cursor:grab}
+.zone{height:8px;border-radius:4px;background:#D5DAEF;position:relative;overflow:hidden}
+.zone i{position:absolute;right:0;top:0;bottom:0;background:var(--force)}
+.zl{font-size:13px;display:flex;justify-content:space-between;color:var(--soft)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.say{background:var(--night);color:#fff;border-radius:10px;padding:12px 16px;margin-bottom:14px;min-height:52px;font-size:17px}
+.say.bad{background:#8E1626}.say.good{background:#0A5F49}
+.lower{display:grid;grid-template-columns:1.15fr 1fr;gap:28px}
+.lower h3{margin:0 0 8px;font-size:19px}
+.eq{font-size:24px;font-weight:700;margin:2px 0 4px;font-variant-numeric:tabular-nums}
+.tw{max-height:250px;overflow:auto;background:#fff;border-radius:10px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:6px 12px;text-align:right;border-bottom:1px solid var(--line)}
+th{position:sticky;top:0;background:#fff;font-size:14px}
+th:first-child,td:first-child{text-align:left}
+dl{margin:0}dt{font-weight:700}dd{margin:0 0 .7em}
+.inside{background:#fff;border-radius:10px;padding:14px 16px;margin-bottom:16px}
+.atoms{display:grid;grid-template-columns:220px 1fr;gap:16px;align-items:start}
+.pips{display:inline-flex;gap:5px;vertical-align:middle;margin-left:8px}
+.pips i{width:13px;height:13px;border-radius:50%;border:2px solid var(--ink)}.pips i.on{background:var(--sun)}
+/* missions */
+.mlist{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.mlist button{text-align:left;padding:10px 14px}
+.mlist span{display:block;font-weight:400;font-size:14px}
+.mission{display:grid;grid-template-columns:1.15fr 1fr;gap:20px;align-items:start}
+.brief{background:#fff;border-radius:10px;padding:16px}
+.brief h2{font-size:23px;margin-bottom:8px}
+.money{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;margin:10px 0 4px}
+.bar{height:12px;background:#D5DAEF;border-radius:6px;overflow:hidden;margin-bottom:12px}.bar i{display:block;height:100%;background:var(--sun);transition:width .3s}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.row input[type=number]{width:110px;height:44px;border:2px solid var(--ink);border-radius:8px;padding:0 10px}
+.row input[type=range]{flex:1;min-width:180px;height:32px;accent-color:var(--k)}
+details{margin-top:10px}summary{cursor:pointer;font-weight:700;padding:6px 0}
+/* supported version */
+body.egm header nav,.eg #picker,.eg #lineBtn,.eg #clear,.eg #fresh,.eg #demoBtn,.eg #zoneBox{display:none!important}
+.eg #gpanel{font-size:18px}.eg #labcol{font-size:17px}#gpanel h2.eq1{font-size:26px;margin-bottom:14px}.est{list-style:none;display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0 0 16px}.est li{border:2px solid var(--ink);border-radius:8px;padding:5px 14px;background:#fff;font-weight:700}.est li[aria-current]{background:var(--sun)}.est .dn{color:var(--k);border-color:var(--k)}
+.etab{background:#fff;border-radius:10px;margin-bottom:14px}.etab caption{text-align:left;font-weight:700;padding-bottom:4px}.etab td,.etab th{font-size:18px;height:42px;text-align:left;position:static}.epic{display:block;width:100%;max-width:560px;margin:0 0 12px;font-family:inherit}
+.eg .ac p{margin-bottom:.8em}.eg .ac select{font-size:18px;width:auto;min-width:180px;display:inline-block;margin-bottom:14px}.eg .k-mc>#esel{width:100%}.psent{font-size:21px;line-height:2.2}#eread{float:right;margin:0 0 8px 12px}.idea{font-size:25px;font-weight:700;line-height:1.35}.eg #echk,.eg #gnext{display:block;font-size:18px;clear:both}
+/* clock-in */
+#who{margin-left:auto;display:flex;gap:10px;align-items:center;font-size:15px}#who b{letter-spacing:.08em;color:var(--sun)}#who+#mute{margin-left:0}header button:disabled{opacity:.4}
+.cbox{max-width:620px;margin:5vh auto;background:#fff;border-radius:14px;padding:28px 32px}.cbox h2{font-size:29px;margin-bottom:10px}.cbox label{display:block;font-weight:700;margin-top:12px}.cbox input{width:100%;height:50px;border:2px solid var(--ink);border-radius:8px;padding:0 12px;font-size:19px}.cbox form .main{font-size:19px;padding:10px 26px}#cerr{color:#8E1626;font-weight:700;min-height:1.5em;margin:8px 0}.lcode{font-size:56px;font-weight:700;letter-spacing:.16em;line-height:1.2;margin:4px 0 14px}.cnow{background:#FFF1C9;border:3px solid var(--sun);border-radius:10px;padding:14px 18px;margin:0 0 16px;font-size:19px}.cnow p{margin:0 0 10px}.csm{margin-top:16px;color:var(--soft)}
+.wu{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18px}.wu p{margin:0}.hc.off h3,.hc.off p{color:var(--soft)}.ich,.ichose b{background:var(--sun);border-radius:6px;padding:3px 9px}.ichose{font-size:18px}#gch{border:2px solid var(--ink);border-radius:8px;height:46px;padding:0 10px;background:#fff;width:150px}.code button{color:var(--ink)}.code b.sm{font-size:inherit;letter-spacing:0;color:#fff}
+/* guided */
+#gpanel{display:none}.guided{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);gap:22px;align-items:start}.guided #gpanel{display:block}
+.guided #labcol{position:sticky;top:10px}.guided #graph,.guided .lower,.guided #about{display:none}.guided .bench,.guided .controls{grid-template-columns:minmax(0,1fr)}.guided #labcol .picker .n{display:none}
+.ic{width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.3em;flex:none}
+#ghub h2{font-size:32px}#ghub .lead{font-size:18px;max-width:70ch;margin:8px 0 18px}.hub{display:grid;grid-template-columns:1fr 1fr;gap:18px}.hc{background:#fff;border-radius:12px;padding:20px}.hc h3{font-size:22px;margin-bottom:8px}.hc ul{list-style:none;padding:0;margin:12px 0 16px}.hc li{padding:4px 0}.hc .dim{color:var(--soft)}
+.gq{margin:12px 0;font-size:18px}.steps{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}.steps button{padding:4px 10px;min-height:36px;font-size:14px;border-width:1.5px}.steps button[aria-current=step]{background:var(--sun)}
+#gpanel h2{font-size:25px;margin-bottom:8px}.gl{list-style:none;padding:0;margin:12px 0}.gl>li{margin-bottom:8px}
+.lk{display:flex;gap:10px;align-items:center;color:#5E668F;border:1.5px dashed #A3ABD0;border-radius:8px;padding:7px 14px;user-select:none}
+.dn summary{display:flex;gap:10px;align-items:center;font-weight:400;padding:7px 14px;color:var(--k)}.dn summary span{color:var(--ink)}.dn details{margin:0;background:#F4F6FD;border-radius:8px}.dn details>div{padding:0 14px 10px 46px}
+.ac{background:#fff;border:3px solid var(--ink);border-radius:12px;padding:16px 18px;scroll-margin-top:10px}.ac h3{font-size:20px;margin-bottom:10px}.vb{background:var(--ink);color:#fff;border-radius:6px;padding:2px 9px;font-size:15px;margin:0 6px 0 8px}.k-trial .vb{background:var(--dist)}.k-mc .vb{background:var(--force)}.k-num .vb{background:var(--k)}
+.ac ol{padding-left:22px;margin:0 0 12px}.ac li{margin-bottom:4px}.big{font-size:28px;font-weight:700;text-align:center}
+.ac select,.ac textarea,#gnum{border:2px solid var(--ink);border-radius:8px;padding:9px 10px;min-height:46px;background:#fff;font:inherit;max-width:100%}.ac>select{width:100%;margin-bottom:12px}.ac textarea{width:100%;margin-bottom:10px;resize:vertical}#gnum{width:140px}
+.pl{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center;margin-bottom:10px}.pl textarea{margin:0}
+.fb{border-radius:8px}.fb.no{background:#FBE3E5;color:#7C1220;padding:10px 14px;margin-top:12px}.fb.yes{display:flex;gap:10px;background:#DDF3EB;color:#073F30;padding:12px 14px;margin:4px 0 12px}.ans{margin-bottom:8px}.use{color:var(--soft)}.nar{display:none}
+.gt{margin:0 0 10px}.gt .tw{max-height:270px}.gt td,.gt th{padding:4px 10px;font-size:14px}
+.code{background:var(--ink);color:#fff;border-radius:12px;padding:16px 18px;margin-bottom:12px}.code b{font-size:clamp(20px,2.1vw,29px);letter-spacing:.04em;color:var(--sun)}
+@media(max-width:860px){.guided{display:block}.guided #labcol{position:static;margin-top:16px}.hub,.pl{grid-template-columns:1fr}.wide{display:none}.nar{display:inline}main{padding:12px}.bench,.lower,.mission,.controls{grid-template-columns:1fr}.five{grid-template-columns:repeat(2,1fr)}.five button:last-child{grid-column:span 2}.mlist{grid-template-columns:1fr}.atoms{grid-template-columns:1fr}.atoms canvas{max-width:240px}header{padding:8px 12px}#mute{margin-left:0}}
+</style>
+</head>
+<body>
+<header>
+ <h1>Spring Loaded Lab</h1>
+ <nav aria-label="Sections">
+  <button disabled data-view="intro">Start</button><button disabled data-view="coil">Coil bench</button><button disabled data-view="wild">Wild springs</button><button disabled data-view="missions">Challenges</button><button disabled data-view="guide">Guided inquiries</button>
+ </nav>
+ <div id="who" hidden><span id="whoName"></span> <b id="whoCode"></b> <button id="over">Start over</button></div>
+ <button id="mute" aria-pressed="false">Sound on</button>
+</header>
+<main>
+<section id="clock" hidden><div class="cbox"><form id="cform" autocomplete="off"><h2>Clock in to the Spring Loaded Lab</h2><p>Type your name exactly as it appears on the class list. Your name gives you your own springs and your own numbers, so your data will not match your neighbor's.</p><label for="cf">First name</label><input id="cf" autocomplete="off" spellcheck="false" maxlength="40"><label for="cl">Last name</label><input id="cl" autocomplete="off" spellcheck="false" maxlength="40"><p id="cerr" role="alert"></p><button class="main">Clock in</button></form><div id="cdone" hidden><h2>You are clocked in, <span id="cname"></span></h2><p id="cback"></p><p>This is your login code:</p><p class="lcode" id="ccode"></p><div class="cnow"><p><b>Copy and paste this code into your version of the “Clock-in and Completion Codes” form NOW.</b></p><button class="main" id="ccopy">Copy code</button></div><p>Then write the code at the top of your worksheet.</p><div class="btns"><button id="centry">Enter the lab</button><button id="cfix">My name is wrong</button></div><p class="csm">The letters O and I are never used, so a round one is always a zero and a straight one is always a one. To come back later on this computer, clock in with the same name.</p></div></div></section>
+<section id="intro">
+ <h2>Do all springs play by the same rule?</h2>
+ <p class="lead">A shrimp that punches. A phone that feels an earthquake. Your own heel. All five of these depend on a spring, and none of them looks like the coil in your pen. Do they push and pull back the same way?</p>
+ <div class="five" id="five"></div>
+ <div class="go"><button class="main" id="begin">Start with an ordinary coil</button><span>Learn how one spring behaves first. Then go test the wild ones.</span></div>
+</section>
+
+<section id="ghub" hidden></section>
+<section id="lab" hidden>
+ <div id="gpanel"></div>
+ <div id="labcol">
+ <div class="picker" id="picker" role="group" aria-label="Choose a spring"></div>
+ <p class="about" id="about"></p>
+ <div class="bench">
+  <canvas id="scene" role="img" aria-label="Spring in the testing machine"></canvas>
+  <canvas id="graph" role="img" aria-label="Graph of force against distance. The same data is in the table below."></canvas>
+ </div>
+ <div class="controls">
+  <div>
+   <label for="pull"><span id="pullName"></span><span class="x" id="pullVal"></span></label>
+   <input type="range" id="pull" min="0" value="0">
+   <div id="zoneBox"><div class="zone"><i id="zone"></i></div><div class="zl"><span>Safe</span><span>Danger zone</span></div></div>
+  </div>
+  <div class="btns">
+   <button class="main" id="rec">Record this point</button>
+   <button id="lineBtn" aria-pressed="false"></button>
+   <button id="demoBtn">See it work</button>
+   <button id="fresh">Get a fresh spring</button>
+   <button id="clear">Clear data</button>
+  </div>
+ </div>
+ <div class="say" id="say" role="status"></div>
+ <div class="lower">
+  <div id="explain"></div>
+  <div><h3>Your data</h3><div class="tw"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
+    <p style="margin-top:8px" id="ratioNote"></p></div>
+ </div>
+ </div>
+</section>
+
+<section id="missions" hidden>
+ <div class="mlist" id="mlist"></div>
+ <div class="mission">
+  <div><canvas id="mscene" role="img" aria-label="Challenge animation"></canvas><canvas id="mgraph" role="img" aria-label="Graph of your readings" style="margin-top:12px"></canvas></div>
+  <div class="brief"><div id="mtext"></div><p class="money">Budget left: <span id="cash"></span></p><div class="bar"><i id="cashbar"></i></div><div id="mctl"></div><div class="say" id="msay" role="status" style="margin:12px 0 0"></div><div class="row"><button id="mnew">Reset with a new job</button></div><div id="mhelp"></div></div>
+ </div>
+</section>
+</main>
+<script>
+"use strict";
+(()=>{
+const FAST=1;
+const SALT=String.fromCharCode(78,77,79,84,83,90,81,92,95,66,47,45,47,43,66,73,88,83,89,82,83,48,81,88,92,91,48,78,92,89,89,81,88,66,101,42,76,109).replace(/[\s\S]/g,c=>String.fromCharCode(c.charCodeAt(0)^29));
+/* shared by the student lab and the teacher checker */
+const A34='ABCDEFGHJKLMNPQRSTUVWXYZ0123456789';
+function h53(str,seed=0){let a=0xdeadbeef^seed,b=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}
+ a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return 4294967296*(2097151&b)+(a>>>0)}
+const hs=(k,s)=>h53(SALT+'|'+k+'|'+s+'|'+SALT,7);
+const normName=n=>String(n).normalize('NFD').replace(/[^A-Za-z]/g,'').toLowerCase();
+const chars=(v,n)=>{let o='';for(let i=0;i<n;i++){o+=A34[v%34];v=Math.floor(v/34)}return o};
+const loginCheck=d=>A34[hs('lc',d)%34];
+function makeLogin(name){for(let t=0;;t++){const d=chars(hs('login'+t,normName(name)),5),c=d+loginCheck(d);if(/\d/.test(c)&&/[A-Z]/.test(c))return c}}
+const validLogin=c=>/^[A-HJ-NP-Z0-9]{6}$/.test(c)&&loginCheck(c.slice(0,5))===c[5];
+const rng_=(a,b,s)=>{const o=[];for(let i=0;a+i*s<=b+1e-9;i++)o.push(+(a+i*s).toFixed(3));return o};
+function makeParams(login){let a=hs('seed',login)>>>0;const r=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},p=l=>l[Math.floor(r()*l.length)];
+ const P={km:p(rng_(36,64,2)),ks:p(rng_(16,26,2)),kh:p(rng_(84,104,4)),t1:p([3,3.5,4,4.5,5]),w2x:p(rng_(4,10,.5)),w3:p(['phone','shrimp','tendon']),bag:p([.12,.16,.18,.22,.24,.26,.28,.32]),
+  k1:p([1,1.1,1.2,1.3]),b:p([8.5,9,9.5,10]),u1:p([3,3.5,4]),ph:p(rng_(.9,1.2,.05)),ta:p([14,15,16,17]),sh:p(rng_(40,54,2)),qk:p([10,11,12,13])};
+ P.k2=+(P.k1*2.8).toFixed(2);P.gx=p([6,7,9,11,12].filter(v=>v!==P.t1&&v!==2*P.t1));return P}
+const STD={km:50,ks:20,kh:100,k1:1.2,k2:3.6,b:9,ph:1.2,ta:17,sh:50,qk:12};
+const LIMS={soft:20,med:18,stiff:14};
+const FORCE={coil:(k,l,x)=>{const kc=k/100;return x<=l?kc*x:kc*l+.25*kc*(x-l)},soft:(x,P)=>FORCE.coil(P.ks,20,x),med:(x,P)=>FORCE.coil(P.km,18,x),stiff:(x,P)=>FORCE.coil(P.kh,14,x),
+ phone:(x,P)=>P.ph*x,tendon:(x,P)=>{x=Math.max(0,x);return x<5?P.ta*x*x:P.ta*25+P.ta*10*(x-5)},shrimp:(x,P)=>P.sh*x,truck:(x,P)=>x<P.b?P.k1*x:P.k1*P.b+P.k2*(x-P.b),quake:(x,P)=>P.qk*x+(100-P.qk)*2*Math.min(1,x/2)};
+const FD={soft:1,med:1,stiff:1,phone:1,tendon:0,shrimp:1,truck:1,quake:0},XD={soft:1,med:1,stiff:1,phone:0,tendon:1,shrimp:2,truck:1,quake:0},UN={soft:['cm','N'],med:['cm','N'],stiff:['cm','N'],phone:['nm','nN'],tendon:['mm','N'],shrimp:['mm','N'],truck:['cm','kN'],quake:['cm','kN']};
+const Fr=(sp,x,P)=>+FORCE[sp](x,P).toFixed(FD[sp]);
+/* what a student may choose, in the order it is packed into the code */
+const CH={W1:()=>rng_(2,12,.5),W2:()=>['soft','stiff'],W3:P=>({phone:rng_(1,40,1),shrimp:rng_(.02,.8,.02),tendon:rng_(.5,15,.5)})[P.w3],
+ I0:{T3:()=>rng_(11,18,.5),T4:()=>rng_(2,18,.5),C1:()=>['soft','stiff'],X1:()=>rng_(18.5,22.5,.5)},I1:{T3:()=>rng_(11,12,.5),T4:()=>rng_(13.5,15,.5),P1:()=>rng_(5,20,1),A1:()=>rng_(1,7,.5),S1:()=>rng_(.1,.4,.02),Q1:()=>rng_(2,15,1)}};
+const RX={I0:{T3:15,T4:33,C1:2,X1:9},I1:{T3:3,T4:4,P1:16,A1:13,S1:16,Q1:14}},HEAD=[21,2,40,128,1024,16];
+const tagOf=(salt2,s)=>chars(h53(SALT+salt2+s+SALT,11),4);
+function mask(p,tag,dir){let o='';for(let i=0;i<p.length;i++)o+=A34[(A34.indexOf(p[i])+dir*(hs('mask'+i,tag)%34)+34)%34];return o}
+function encodeDone(d,decoy){ // d={inq,login,head:[w1,w2,w3,minutes,day,wrong],t:{id:index}}
+ let v=0n;const add=(x,r)=>{v=v*BigInt(r)+BigInt(x)};add(d.inq,2);for(const c of d.login.slice(0,5))add(A34.indexOf(c),34);HEAD.forEach((r,i)=>add(d.head[i],r));const R=RX['I'+d.inq];for(const k in R){add(d.t[k],R[k])}
+ let s='';for(let i=0;i<16;i++){s=A34[Number(v%34n)]+s;v/=34n}const tag=tagOf(decoy?'#D':'#C',s);return(mask(s,tag,1)+tag).match(/.{4}/g).join('-')}
+/* the supported version: 3 trials, one relationship */
+const EGR=[[2,5],[7,10],[12,16]],EGP=['go up','go down','stay the same'],EGH=[3,128,1024,16];
+function encodeEG(d,decoy){let v=0n;const add=(x,r)=>{v=v*BigInt(r)+BigInt(x)};for(const c of d.login.slice(0,5))add(A34.indexOf(c),34);d.x.forEach((x,i)=>add(x-EGR[i][0],EGR[i][1]-EGR[i][0]+1));EGH.forEach((r,i)=>add(d.head[i],r));
+ let s='';for(let i=0;i<12;i++){s=A34[Number(v%34n)]+s;v/=34n}const tag=tagOf(decoy?'#F':'#E',s);return'EG-'+(mask(s,tag,1)+tag).match(/.{4}/g).join('-')}
+let PR=STD;const EG=/^#coil$/i.test(location.hash);
+const $=id=>document.getElementById(id), TAU=Math.PI*2, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t;
+const INK='#1B2150',FC='#CF2F3C',XC='#1F4FD6',KC='#0A7558',FONT='"Avenir Next","Segoe UI",Roboto,"Trebuchet MS",Verdana,sans-serif';
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* ---------- sound ---------- */
+let AC=null,muted=false;
+function tone(f,d=.08,type='sine',v=.12,to=f,delay=0){ if(muted)return; try{
+  AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended')AC.resume();
+  const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+delay; o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,to),t+d);
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d);}catch(e){} }
+const snd={tick:p=>tone(280+p*700,.04,'triangle',.07),rec:()=>tone(720,.12,'sine',.13,1080),
+ win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.25,'triangle',.13,f,i*.1)),
+ snap:()=>{tone(1400,.35,'sawtooth',.14,90);tone(200,.5,'triangle',.18,40,.08)},
+ bad:()=>{tone(220,.25,'square',.06,120)},boing:()=>tone(140,.5,'triangle',.16,420),thud:()=>tone(130,.3,'sine',.3,35)};
+$('mute').onclick=e=>{muted=!muted;e.target.textContent=muted?'Sound off':'Sound on';e.target.setAttribute('aria-pressed',muted)};
+/* ---------- canvas helpers ---------- */
+let S=1; // css px per logical px, used to keep text readable on small screens
+function prep(cv,W,H){const w=cv.clientWidth;if(!w)return null;const d=Math.min(window.devicePixelRatio||1,2),pw=Math.round(w*d),ph=Math.round(w*H/W*d);
+ if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph;cv.style.aspectRatio=W+'/'+H}
+ const c=cv.getContext('2d');c.setTransform(pw/W,0,0,pw/W,0,0);c.clearRect(0,0,W,H);c.lineJoin=c.lineCap='round';S=w/W;return c}
+function txt(c,s,x,y,o={}){c.save();c.font=(o.b?'700 ':'')+Math.max(o.s||15,11/S)+'px '+FONT;c.fillStyle=o.c||INK;c.textAlign=o.a||'left';c.textBaseline=o.m||'middle';if(o.halo){c.strokeStyle=o.halo;c.lineWidth=5;c.strokeText(s,x,y)}c.fillText(s,x,y);c.restore()}
+function rr(c,x,y,w,h,r,fill,stroke,lw=2){c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h);if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=lw;c.stroke()}}
+function ln(c,p,col,lw=2){c.beginPath();p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.strokeStyle=col;c.lineWidth=lw;c.stroke()}
+function dot(c,x,y,r,f,s,lw=2){c.beginPath();c.arc(x,y,r,0,TAU);if(f){c.fillStyle=f;c.fill()}if(s){c.strokeStyle=s;c.lineWidth=lw;c.stroke()}}
+function arrow(c,x0,y0,x1,y1,col,lw=7){const L=Math.hypot(x1-x0,y1-y0);if(L<4)return;const a=Math.atan2(y1-y0,x1-x0),h=Math.min(16,L*.6);
+ ln(c,[[x0,y0],[x1-Math.cos(a)*h,y1-Math.sin(a)*h]],col,lw);c.beginPath();c.moveTo(x1,y1);c.lineTo(x1-Math.cos(a-.5)*h*1.25,y1-Math.sin(a-.5)*h*1.25);c.lineTo(x1-Math.cos(a+.5)*h*1.25,y1-Math.sin(a+.5)*h*1.25);c.closePath();c.fillStyle=col;c.fill()}
+function mix(a,b,t){const p=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)),A=p(a),B=p(b);return'#'+A.map((v,i)=>Math.round(lerp(v,B[i],clamp(t,0,1))).toString(16).padStart(2,'0')).join('')}
+function coil(c,cx,y0,y1,n,amp,lw,col){const p=(y1-y0)/n,dk=mix(col,'#101434',.45),hi=mix(col,'#ffffff',.5);
+ for(let i=0;i<n;i++){const y=y0+i*p;c.beginPath();c.moveTo(cx+amp,y+p*.5);c.bezierCurveTo(cx+amp*.9,y+p*.9,cx-amp*.9,y+p*.6,cx-amp,y+p);c.strokeStyle=dk;c.lineWidth=lw;c.stroke()}
+ for(let i=0;i<n;i++){const y=y0+i*p,P=()=>{c.beginPath();c.moveTo(cx-amp,y);c.bezierCurveTo(cx-amp*.9,y+p*.4,cx+amp*.9,y+p*.1,cx+amp,y+p*.5)};P();c.strokeStyle=col;c.lineWidth=lw;c.stroke();P();c.strokeStyle=hi;c.lineWidth=lw*.28;c.stroke()}}
+function dial(c,cx,cy,r,F,max,unit,dark){const a=v=>Math.PI*.75+clamp(v/max,0,1)*Math.PI*1.5;dot(c,cx,cy,r+7,dark?'#5862A0':INK);dot(c,cx,cy,r,'#fff');
+ for(let i=0;i<=10;i++){const q=a(max*i/10),L=i%5?7:13;ln(c,[[cx+Math.cos(q)*(r-4),cy+Math.sin(q)*(r-4)],[cx+Math.cos(q)*(r-4-L),cy+Math.sin(q)*(r-4-L)]],INK,i%5?1.5:3)}
+ const q=a(Math.abs(F));ln(c,[[cx-Math.cos(q)*10,cy-Math.sin(q)*10],[cx+Math.cos(q)*(r-18),cy+Math.sin(q)*(r-18)]],FC,4);dot(c,cx,cy,6,INK);
+ txt(c,'Force',cx,cy-r*.36,{a:'center',s:13});}
+/* ---------- coil spring model ---------- */
+const COILS={soft:{name:'Soft coil',k:20,lim:20,snap:25,col:'#E09A00',lw:4,mark:0},med:{name:'Medium coil',k:50,lim:18,snap:23,col:'#C2368F',lw:6.5,mark:1},stiff:{name:'Stiff coil',k:100,lim:14,snap:18,col:'#4A5273',lw:9,mark:2}};
+for(const q in COILS)Object.assign(COILS[q],{id:q,set:0,far:0,broken:false,pts:[],line:false});
+function coilF(s,x){ if(s.broken)return 0; const kc=s.k/100; // N per cm
+ if(x>=s.far-1e-9||!s.set){ if(x<=s.lim&&!s.set)return kc*x; return x>s.lim?kc*s.lim+.25*kc*(x-s.lim):0 } return Math.max(0,kc*(x-s.set)) }
+function coilMove(s,x){ if(x>s.lim&&x>s.far){s.far=x;s.set=x-(s.k/100*s.lim+.25*s.k/100*(x-s.lim))/(s.k/100)} }
+/* ---------- wild springs ---------- */
+const BE={xy:2,k1:100,k2:12};
+const WILD=[
+{id:'phone',name:'Phone quake sensor',unit:'nm',uname:'nanometers',Fu:'nN',xmax:40,Fmax:50,step:1,dp:0,fd:1,verb:'Push distance',move:'pushed',bg:'#1A2050',dark:1,
+ F:x=>FORCE.phone(x,PR),
+ about:'Inside a phone\'s motion sensor, a tiny silicon block hangs from silicon springs. When the ground shakes the phone, the block lags behind and the springs bend. The phone measures how far. 1 nanometer (nm) is a billionth of a meter, and 1 nanonewton (nN) is a billionth of a newton.',
+ inside:'<p>Each spring is a thin silicon beam folded back and forth. When the block moves, the beams <b>bend like tiny diving boards</b>. Silicon atoms are locked in a crystal, and the bonds between them act like very small springs. For a bend this gentle, twice the push gives twice the bend.</p><p><b>Why this suits the job:</b> the phone only knows the distance the block moved. It has to work backward to the force, so it needs a simple, dependable pattern.</p>',
+ labels:x=>[[340+x*1.35,238,300,392,'silicon block'],[322+x*.4,100,250,30,'folded springs']]},
+{id:'tendon',name:'Achilles tendon',unit:'mm',uname:'millimeters',Fu:'N',xmax:15,Fmax:2400,step:.5,dp:1,fd:0,verb:'Stretch distance',move:'stretched',bg:'#FFE2CF',
+ F:x=>FORCE.tendon(x,PR),
+ about:'The Achilles tendon joins your calf muscle to your heel. Every time your foot lands, it stretches and stores energy. When you push off, it gives most of that energy back. Here a machine stretches one tendon by a few millimeters (mm).',
+ inside:'<p>A tendon is a bundle of collagen fibers, and at rest <b>the fibers are wavy, like crimped hair</b>. The first bit of stretch only pulls the waves straight, which is easy. Once the fibers are straight, you have to stretch the fibers themselves, and that is much harder.</p><p><b>Why this suits the job:</b> it gives a little at the start of each step, then gets stiff enough to carry several times your body weight.</p>',
+ labels:x=>[[330,104,250,34,'collagen fibers'],[414,330,300,268,'where it is in your leg']]},
+{id:'shrimp',name:'Mantis shrimp arm',unit:'mm',uname:'millimeters',Fu:'N',xmax:.8,Fmax:45,step:.02,dp:2,fd:1,verb:'Squeeze distance',move:'squeezed',bg:'#BDE9EA',
+ F:x=>FORCE.shrimp(x,PR),
+ about:'A mantis shrimp punches faster than muscle alone could manage. First it slowly squeezes a stiff, saddle-shaped piece of its shell. A latch holds everything still. Then the latch lets go. You are squeezing the saddle, by less than one millimeter (mm).',
+ inside:'<p>The saddle is curved like a horse saddle or a potato chip. Squeezing it makes it <b>bend, so its top layer is pressed together while its bottom layer is pulled</b>. The hard, mineral-rich top is good at being squeezed. The tougher bottom is good at being stretched.</p><p><b>Why this suits the job:</b> it works like a bow and arrow. The arm loads slowly, then all the stored energy comes out at once.</p>',
+ labels:x=>[[388,186+x*22,340,52,'saddle'],[345,268,250,365,'club']]},
+{id:'truck',name:'Truck suspension',unit:'cm',uname:'centimeters',Fu:'kN',xmax:15,Fmax:35,step:.5,dp:1,fd:1,verb:'Squash distance',move:'squashed',bg:'#CDE4FF',
+ F:x=>FORCE.truck(x,PR),
+ about:'Many heavy trucks ride on leaf springs: long, curved strips of steel stacked together. Add cargo and the frame sinks as the strips flatten. Watch the gap above the short top strip. 1 kilonewton (kN) is 1,000 newtons.',
+ inside:'<p>There are <b>two sets of steel strips</b>. The long ones carry a light load alone. The short one on top does nothing until the frame sinks far enough to touch it. From then on, both sets push back. It is like a friend who steps in to help only when the couch gets too heavy.</p><p><b>Why this suits the job:</b> an empty truck needs a soft ride, and a full truck needs strong support. One spring has to do both.</p>',
+ labels:x=>[[480,195+x*5+(95-x*5)*.47+4,545,352,'long strips'],[350,Math.max(195+PR.b*5,195+x*5)+(281-Math.max(195+PR.b*5,195+x*5))*.5,222,300,'short strip']]},
+{id:'quake',name:'Earthquake bearing',unit:'cm',uname:'centimeters',Fu:'kN',xmax:30,Fmax:600,Fmin:-250,step:1,dp:0,fd:0,verb:'Sideways slide',move:'slid sideways',bg:'#DDD5F6',z:0,
+ F(x){return BE.k2*x+(BE.k1-BE.k2)*BE.xy*this.z},
+ about:'Some buildings stand on giant bearings that let the ground slide sideways underneath them. Each one is a stack of rubber and steel with a lead core. Slide it out, record points, then <b>slide it back and record more</b>. A negative force means you have to push it back the other way.',
+ inside:'<p>The rubber layers <b>lean over like a deck of cards pushed sideways</b>, and they try to spring back. The lead core holds firm at first. Past a certain push it gives way and starts to flow, and that turns some of the motion into heat. The lead does not spring back by itself, so the trip home follows a different path.</p><p><b>Why this suits the job:</b> it stays firm in wind, gives way in a big quake, and soaks up some of the shaking.</p>',
+ labels:x=>[[340+x*1.3,268,215,232,'rubber and steel'],[405+x*1.2,280,562,240,'lead core']]}
+];
+WILD.forEach(w=>Object.assign(w,{pts:[],line:false,open:false}));
+/* ---------- scenes: each draws in a 620 x 430 box ---------- */
+const DRAW={
+ coil(c,x,F,s,t){ c.fillStyle='#D9E0F7';c.fillRect(0,0,620,430);
+  const hot=clamp((x-s.lim*.85)/(s.snap-s.lim*.85),0,1),sh=x>s.lim&&!s.broken&&!calm?Math.sin(t*60)*2*hot:0,cx=312+sh,y0=62,rest=168,P=8.8,y=rest+x*P;
+  rr(c,218,30,12,380,4,'#8D97C6');rr(c,396,30,12,380,4,'#8D97C6');rr(c,205,22,216,26,6,INK);
+  // ruler
+  rr(c,428,rest-14,58,25*P+28,5,'#FFE08A',INK);for(let i=0;i<=50;i++){const yy=rest+i*P/2,b=i%10===0,m=i%2===0;ln(c,[[428,yy],[428+(b?24:m?14:8),yy]],INK,b?2:1);if(b)txt(c,i/2+'',458,yy,{s:14,b:1})}txt(c,'cm',458,rest-27,{s:14,a:'center'});
+  if(s.broken){coil(c,cx,y0,y0+75,8,30,s.lw,s.col);const g=Math.min(1,t-s.when);coil(c,cx+g*18,rest+110+g*70,rest+170+g*72,6,30,s.lw,s.col);txt(c,'SNAP!',312,205,{s:44,b:1,a:'center',c:FC,halo:'#fff'});y0;}
+  else{ln(c,[[cx,48],[cx,y0]],INK,5);coil(c,cx,y0,y-18,13,32,s.lw,mix(s.col,'#FF2A1A',hot));ln(c,[[cx,y-18],[cx,y]],INK,5);
+   rr(c,222,y,182,20,5,INK);ln(c,[[404,y],[428,y]],XC,4);
+   if(x>.2){ln(c,[[500,rest],[500,y]],XC,4);ln(c,[[492,rest],[508,rest]],XC,4);ln(c,[[492,y],[508,y]],XC,4);txt(c,x.toFixed(view==='eg'?0:1)+' cm',514,(rest+y)/2,{c:XC,b:1,s:18})}
+   ln(c,[[236,rest],[388,rest]],'#8D97C6',2);
+   arrow(c,374,y-2,374,y-2-F*9.5,FC,8)}
+  dial(c,108,150,66,F,16,'N');txt(c,F.toFixed(1)+' N',108,244,{a:'center',b:1,s:26,c:FC});txt(c,'pulling back',108,268,{a:'center',s:14});
+  if(!s.broken)txt(c,'Drag the bar down',312,418,{a:'center',s:13,c:'#525A86'})},
+ phone(c,x,F,o,t){ c.fillStyle='#1A2050';c.fillRect(0,0,620,430);const sh=o.demo?Math.sin(t*13)*o.amp*7:0;
+  rr(c,48+sh,40,86,164,14,'#fff');rr(c,54+sh,52,74,140,6,'#7FD1C6');
+  c.beginPath();for(let i=0;i<=70;i++){const v=Math.sin((i*.35)+t*9)*(o.demo?o.amp*22:2)*Math.sin(i/70*Math.PI);i?c.lineTo(56+sh+i,122+v):c.moveTo(56+sh,122)}c.strokeStyle=INK;c.lineWidth=2.5;c.stroke();
+  ln(c,[[128+sh,60],[205,50]],'#6C75AC',2);ln(c,[[128+sh,75],[205,340]],'#6C75AC',2);rr(c,205,50,385,290,16,'#33408F','#8FA0F0',3);
+  const dx=x*1.35,cx=395+dx;
+  [[1,320],[1,470],[-1,320],[-1,470]].forEach(([v,ax])=>{const ay=v>0?66:324;rr(c,ax-17,ay-9,34,18,3,'#8FA0F0');const by=195-v*56,bx=ax+dx,Y=u=>lerp(ay,by,u),pts=[[ax,ay]];const n=6;for(let i=0;i<n;i++){const u=(i+.5)/n;const w=i%2?-17:17;pts.push([lerp(ax,bx,u)+w,Y(i/n+.02)],[lerp(ax,bx,u)+w,Y((i+1)/n)])}pts.push([bx,by]);ln(c,pts,'#FFC83D',4)});
+  rr(c,cx-92,138,184,114,6,'#E8ECFF');for(let i=0;i<4;i++)for(let j=0;j<7;j++)dot(c,cx-72+j*24,158+i*24,3.5,'#33408F');
+  for(let i=0;i<5;i++){rr(c,cx+92,144+i*22,22,5,1,'#E8ECFF');rr(c,554,155+i*22,-22,5,1,'#8FA0F0')}rr(c,554,142,14,110,2,'#8FA0F0');
+  if(!o.demo){arrow(c,cx,195,cx-F*2.2,195,'#FF6A74',8);if(x>1){ln(c,[[395,266],[395,286]],'#8FB4FF',3);ln(c,[[cx,266],[cx,286]],'#8FB4FF',3);ln(c,[[395,276],[cx,276]],'#8FB4FF',4)}txt(c,'Movement exaggerated so you can see it',398,360,{a:'center',c:'#C9D1FF',s:14})}},
+ tendon(c,x,F,o,t){ c.fillStyle='#FFE2CF';c.fillRect(0,0,620,430);
+  const leg=(ox,oy,s,load,hop)=>{c.save();c.translate(ox,oy-hop);c.scale(s,s);const a=load*.34;// foot on the ground, shin tips forward as the tendon loads
+   const hl=[-34,-10],an=[-8,-34],kn=[an[0]+Math.sin(a+.05)*150,an[1]-Math.cos(a+.05)*150],mid=[lerp(an[0],kn[0],.5)-20,lerp(an[1],kn[1],.5)-4];
+   c.beginPath();c.moveTo(kn[0]-20,kn[1]);c.quadraticCurveTo(mid[0]-32,mid[1]-34,an[0]-12,an[1]+4);c.lineTo(an[0]+16,an[1]+4);c.quadraticCurveTo(lerp(an[0],kn[0],.5)+26,lerp(an[1],kn[1],.5),kn[0]+22,kn[1]);c.closePath();c.fillStyle='#B4704F';c.fill();
+   c.beginPath();c.moveTo(-40,0);c.quadraticCurveTo(-48,-34,-26,-38);c.lineTo(14,-38);c.quadraticCurveTo(34,-24,72,-20);c.quadraticCurveTo(90,-14,86,0);c.closePath();c.fillStyle='#1F4FD6';c.fill();rr(c,-42,-4,130,9,4,'#fff',INK,2);
+   ln(c,[[mid[0]-2,mid[1]],hl],mix('#FFF3DF','#FF5A3C',load),11);ln(c,[[mid[0]-2,mid[1]],hl],'#7A3E25',1.5);c.restore()};
+  if(o.demo){rr(c,0,372,620,60,0,'#E0A983');for(let i=0;i<8;i++)rr(c,((i*95-t*210)%760+760)%760-90,392,46,7,3,'#C98C64');leg(300,370,1.85,clamp(x/15,0,1),o.hop||0);return}
+  const ex=x*4.8,L=210,R=470+ex,w=1-clamp(x/5,0,1);for(let i=0;i<9;i++){const y=70+i*9;c.beginPath();for(let q=L;q<=R;q+=3){const v=y+Math.sin((q-L)/(R-L)*TAU*9)*6.5*w;q===L?c.moveTo(q,v):c.lineTo(q,v)}c.strokeStyle=mix(i%2?'#F6B99A':'#E9946F','#D8402A',F/2600);c.lineWidth=7;c.stroke()}
+  rr(c,L-46,48,56,118,6,INK);rr(c,R-10,48,56,118,6,INK);
+  if(x>.2){ln(c,[[470,182],[470,204]],XC,3);ln(c,[[R,182],[R,204]],XC,3);ln(c,[[470,193],[R,193]],XC,4)}arrow(c,R-12,30,R-12-F*.075,30,FC,8);
+  rr(c,200,400,420,30,0,'#E0A983');leg(420,398,.98,clamp(x/15,0,1),0)},
+ shrimp(c,x,F,o,t){ c.fillStyle='#BDE9EA';c.fillRect(0,0,620,430);c.beginPath();c.moveTo(0,392);for(let i=0;i<=620;i+=20)c.lineTo(i,392+Math.sin(i*.03)*6);c.lineTo(620,430);c.lineTo(0,430);c.fillStyle='#F0D79A';c.fill();
+  if(o.demo)c.translate(-85,0);
+  const G='#2E9C6A',D='#17653F';[[34,14,-.7],[24,46,-.1],[52,-4,-1.2]].forEach(([q,w,e])=>{c.save();c.translate(62,232);c.rotate(e+Math.PI);c.beginPath();c.ellipse(26,0,34,13,0,0,TAU);c.fillStyle='#E05BB0';c.fill();c.strokeStyle=INK;c.lineWidth=2;c.stroke();c.restore()});
+  for(let i=0;i<7;i++){const X=74+i*27,Y=224-Math.sin(i/7*2.2)*34,R=27+i*3.2;for(let j=0;j<1;j++)ln(c,[[X,Y+R-6],[X-10,Y+R+20]],'#E0523A',6);c.beginPath();c.ellipse(X,Y,20,R,-.12,0,TAU);c.fillStyle=i%2?G:'#3DB57E';c.fill();c.strokeStyle=D;c.lineWidth=2.5;c.stroke()}
+  ln(c,[[290,166],[240,84],[150,60]],'#E0523A',3);ln(c,[[300,164],[262,66],[185,28]],'#E0523A',3);
+  c.beginPath();c.moveTo(232,176);c.quadraticCurveTo(262,132,322,156);c.quadraticCurveTo(346,186,322,232);c.quadraticCurveTo(280,264,236,240);c.closePath();c.fillStyle='#F2A33B';c.fill();c.strokeStyle=INK;c.lineWidth=2.5;c.stroke();
+  [[286,102],[318,116]].forEach(([ex,ey])=>{ln(c,[[300,158],[ex,ey]],G,9);c.save();c.translate(ex,ey);c.rotate(-.5);c.beginPath();c.ellipse(0,0,20,14,0,0,TAU);c.fillStyle='#E05BB0';c.fill();c.fillStyle=INK;c.fillRect(-20,-2.5,40,5);c.restore()});
+  const load=clamp(x/.8,0,1),sw=o.swing||0,px=452,py=236,a=lerp(Math.PI*.93-load*.05+.06,-.12,sw);
+  // merus
+  c.beginPath();c.moveTo(272,262);c.quadraticCurveTo(300,196,452,214);c.quadraticCurveTo(476,234,452,256);c.quadraticCurveTo(340,296,272,262);c.fillStyle='#F2743B';c.fill();
+  // saddle bends flatter as it is squeezed
+  const h=34-load*20;c.beginPath();c.moveTo(348+load*5,212);c.quadraticCurveTo(388,212-h*1.9,430-load*5,214);c.quadraticCurveTo(388,212-h*.7,348+load*5,212);c.fillStyle=mix('#8D5BE0','#FF3B30',load);c.fill();c.strokeStyle=INK;c.lineWidth=2.5;c.stroke();
+  // club
+  c.save();c.translate(px,py);c.rotate(a);c.beginPath();c.moveTo(0,-14);c.quadraticCurveTo(80,-24,128,-26);c.quadraticCurveTo(168,-14,150,22);c.quadraticCurveTo(110,34,86,14);c.lineTo(0,14);c.closePath();c.fillStyle='#D23B2B';c.fill();c.strokeStyle=INK;c.stroke();c.restore();dot(c,px,py,11,'#FFC83D',INK);
+  if(o.demo){const sx=606,sy=225;if(o.hit){for(let i=0;i<12;i++){const q=i/12*TAU;ln(c,[[sx-15+Math.cos(q)*26,sy+Math.sin(q)*26],[sx-15+Math.cos(q)*(40+i%3*18),sy+Math.sin(q)*(40+i%3*18)]],'#fff',5)}}
+   else{dot(c,sx+20,sy+4,46,'#C99B6A',INK,3);c.beginPath();for(let q=0;q<13;q+=.3){const r=40-q*3;c.lineTo(sx+20+Math.cos(q)*r,sy+4+Math.sin(q)*r)}c.strokeStyle=INK;c.lineWidth=2;c.stroke()}}
+  else{ arrow(c,404,100,398,Math.min(168,130+load*38),INK,6);arrow(c,452,200,452,200-F*2.2,FC,8);if(x>.01){ln(c,[[498,186],[498,186+load*60]],XC,4);ln(c,[[490,186],[506,186]],XC,4);ln(c,[[490,186+load*60],[506,186+load*60]],XC,4)}txt(c,'Movement exaggerated so you can see it',420,410,{a:'center',s:14})}},
+ truck(c,x,F,o,t){ c.fillStyle='#CDE4FF';c.fillRect(0,0,620,430);const w=o.wheel||0;rr(c,0,388,620,44,0,'#6C7494');for(let i=0;i<7;i++)rr(c,(((i*110-(o.demo?t*260:0))%770)+770)%770-90,406,56,6,2,'#F4F6FF');if(w)rr(c,350,388-w,100,w+4,20,'#6C7494');
+  const X=400,ay=330-w,d=x*5-w,cy=175+d;
+  dot(c,X,ay,60,'#30365E');dot(c,X,ay,34,'#C9CFE8');for(let i=0;i<5;i++){const q=i/5*TAU+(o.demo?t*5:0);dot(c,X+Math.cos(q)*21,ay+Math.sin(q)*21,4.5,'#6C7494')}
+  // cab and bed
+  c.beginPath();c.moveTo(568,cy);c.lineTo(568,cy-118);c.lineTo(640,cy-118);c.lineTo(640,cy+40);c.lineTo(568,cy+40);c.closePath();c.fillStyle='#CF2F3C';c.fill();rr(c,582,cy-100,60,48,5,'#E9F4FF');
+  rr(c,232,cy-26,330,14,3,'#A23A2E');rr(c,226,cy-60,10,46,2,'#A23A2E');rr(c,232,cy-10,400,18,3,INK);
+  const n=Math.round(F/32.4*12);for(let i=0;i<(o.demo?5:n);i++){const r=Math.floor(i/6);rr(c,248+(i%6)*50+r*4,cy-26-42*(r+1),44,40,3,i%2?'#E3AE5C':'#D2953C','#8A5A17',2);ln(c,[[250+(i%6)*50+r*4,cy-6-42*(r+1)-1],[290+(i%6)*50+r*4,cy-6-42*(r+1)-1]],'#8A5A17',1.5)}
+  // long strips
+  const e=cy+20,mid=290-w,arc=mid-e;[0,1,2].forEach(i=>{const half=110-i*26,p=[];for(let u=-half;u<=half;u+=4)p.push([X+u,e+arc*(1-(u/110)**2)+i*8]);ln(c,p,i%2?'#7B87B5':'#5D699C',7)});
+  [-1,1].forEach(v=>{rr(c,X+v*110-6,cy+6,12,18,3,INK);dot(c,X+v*110,e,6,'#FFC83D',INK)});
+  // short strip on top and its contact pads
+  const pad=cy+20,rest=195+PR.b*5-w,tip=Math.max(rest,pad),hit=pad>=rest-.5,cen=mid-9,p=[];for(let u=-75;u<=75;u+=5)p.push([X+u,cen+(tip-cen)*(u/75)**2]);ln(c,p,hit?'#CF2F3C':'#F08A24',9);
+  [-1,1].forEach(v=>{rr(c,X+v*75-12,cy+6,24,14,2,hit?'#CF2F3C':INK)});rr(c,X-13,cen-10,26,ay-cen+12,4,'#30365E');
+  if(!o.demo){arrow(c,540,e+70,540,e+70-F*1.7,FC,8);if(x>.2){ln(c,[[212,175],[212,cy]],XC,4);ln(c,[[204,175],[220,175]],XC,4);ln(c,[[204,cy],[220,cy]],XC,4)}}},
+ quake(c,x,F,o,t){ c.fillStyle='#DDD5F6';c.fillRect(0,0,620,430);const g=x*2.6,b=o.demo?x*.5:0,X=400,top=208,bot=334;
+  c.save();c.translate(b,0);rr(c,X-150,-20,300,205,0,'#fff',INK,3);for(let r=0;r<4;r++)for(let q=0;q<6;q++)rr(c,X-132+q*46,r*44+4,30,30,3,(r*q+r)%3?'#8FB4FF':'#FFC83D');rr(c,X-165,182,330,26,4,INK);c.restore();
+  const n=12,h=(bot-top)/n,sx=y=>lerp(g,b,(bot-y)/(bot-top));for(let i=0;i<n;i++){const y=top+i*h;c.beginPath();c.moveTo(X-95+sx(y),y);c.lineTo(X+95+sx(y),y);c.lineTo(X+95+sx(y+h),y+h);c.lineTo(X-95+sx(y+h),y+h);c.closePath();c.fillStyle=i%2?'#AEB7DA':'#3B3F63';c.fill()}
+  const heat=o.heat||0;c.beginPath();c.moveTo(X-20+b,top);c.lineTo(X+20+b,top);c.lineTo(X+20+g,bot);c.lineTo(X-20+g,bot);c.closePath();c.fillStyle=mix('#8791A8','#FF4B1F',heat);c.fill();
+  rr(c,X-150+g,bot,300,22,4,INK);c.fillStyle='#8B6B4E';c.beginPath();c.moveTo(0,430);c.lineTo(0,o.demo?366+Math.sin(t*20)*2:362);for(let i=0;i<=31;i++)c.lineTo(i*20,360+((i*7+Math.round(g/20)*0)%3)*2);c.lineTo(620,430);c.fill();for(let i=0;i<9;i++)dot(c,((i*83+g)%700+700)%700,392+(i%3)*11,5,'#6E5239');
+  if(!o.demo){if(x>.2){ln(c,[[X,344],[X,374]],'#fff',3);ln(c,[[X+g,344],[X+g,374]],'#fff',3);ln(c,[[X,366],[X+g,366]],'#8FB4FF',4)}arrow(c,X+155+g,bot-14,X+155+g-F*.17,bot-14,FC,8)}}
+};
+function demoState(id,t){ // looping "at work" animation
+ const o={demo:true};let x=0;
+ if(id==='phone'){const u=t%5;o.amp=u<1?0:Math.sin(clamp((u-1)/3.4,0,1)*Math.PI);x=Math.sin(t*13+2.4)*o.amp*32}
+ if(id==='tendon'){const u=(t*1.5)%1;if(u<.55){x=15*Math.sin(u/.55*Math.PI)}else o.hop=48*Math.sin((u-.55)/.45*Math.PI)}
+ if(id==='shrimp'){const u=t%3.6;if(u<1.9)x=.8*clamp(u/1.5,0,1);else if(u<2.6){o.swing=clamp((u-1.9)/.09,0,1);o.hit=u>1.98}else o.swing=1-clamp((u-2.6)/.7,0,1)}
+ if(id==='truck'){const u=(t%2.4);o.wheel=u<.5?20*Math.sin(u/.5*Math.PI):0;x=5+(u<.5?o.wheel/7:2.4*Math.exp(-(u-.5)*2.4)*Math.cos((u-.5)*9+1.9))}
+ if(id==='quake'){const u=t%6,e=u<.6?0:Math.sin(clamp((u-.6)/4.6,0,1)*Math.PI);x=e*25*Math.sin(t*5);o.heat=clamp((u-1)/4,0,.9)*(u<5.4?1:Math.max(0,(6-u)/.6))}
+ return[x,o]}
+/* ---------- intro ---------- */
+WILD.forEach(w=>{const b=document.createElement('button');b.innerHTML='<canvas aria-hidden="true"></canvas>'+w.name;b.onclick=()=>{cur=w;show('wild')};$('five').append(b);w.thumb=b.firstChild});
+/* ---------- lab state ---------- */
+let view='intro',cur=null,coilCur=COILS.med,wildCur=WILD[0],x=0,target=0,demoT=-1,now=0;
+const isCoil=()=>!!cur&&cur.lim!==undefined;
+const force=()=>isCoil()?coilF(cur,x):cur.F(x);
+const M=()=>view==='eg'?{unit:'cm',Fu:'N',xmax:16,Fmax:16,Fmin:0,step:1,dp:0,fd:1}:isCoil()?{unit:'cm',Fu:'N',xmax:25,Fmax:16,Fmin:0,step:.5,dp:1,fd:1}:Object.assign({Fmin:0},cur);
+function moveTo(nx){ if(isCoil()){coilMove(cur,nx);if(!cur.broken&&nx>=cur.snap){cur.broken=true;cur.when=now;x=nx;snd.snap();refresh();speak();return}}
+ else if(cur.id==='quake'){cur.z=view==='guide'?clamp(nx/BE.xy,-1,1):clamp(cur.z+(nx-x)/BE.xy,-1,1);if(cur.z>=1)cur.up=nx;if(cur.z<=-1)cur.lo=nx} x=nx }
+function setTarget(v){v=clamp(v,0,M().xmax);if(isCoil()&&cur.broken)return;demoT=-1;if(v!==target)snd.tick(v/M().xmax);target=v;$('pull').value=v;pullLabel();speak()}
+function pullLabel(){const m=M();$('pullVal').textContent=target.toFixed(m.dp)+' '+m.unit;$('pull').setAttribute('aria-valuetext',target.toFixed(m.dp)+' '+m.unit)}
+function resetPos(){x=target=0;$('pull').value=0;if(cur.id==='quake'){cur.z=0;cur.up=cur.lo=null}demoT=-1}
+function freshCoil(s){s.broken=false;s.set=0;s.far=0}
+function show(v){ if(!ME)v='clock';else if(EG)return egShow();view=v;$('clock').hidden=v!=='clock';applyP(v==='guide'?PS:STD);for(const b of document.querySelectorAll('[data-view]'))b.toggleAttribute('aria-current',false),b.dataset.view===v&&b.setAttribute('aria-current','page');
+ $('intro').hidden=v!=='intro';$('lab').hidden=!(v==='coil'||v==='wild');$('lab').className=v==='guide'?'guided':'';$('ghub').hidden=v!=='guide';if(v==='guide'){Object.values(COILS).forEach(freshCoil);openHub()}else if(gi>=0){gi=-1;Object.values(COILS).forEach(freshCoil)}$('missions').hidden=v!=='missions';
+ if(v==='coil')pick(coilCur);if(v==='wild')pick(cur&&WILD.includes(cur)?cur:wildCur);if(v==='missions')openMission(mid);window.scrollTo(0,0)}
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{if(b.dataset.view==='wild')cur=wildCur;show(b.dataset.view)});
+$('begin').onclick=()=>show('coil');
+function pick(s){cur=s;if(isCoil())coilCur=s;else wildCur=s;const m=M(),p=$('pull');resetPos();p.max=m.xmax;p.step=m.step;p.value=0;
+ $('picker').innerHTML='';(view==='guide'?gAllowed():isCoil()?Object.values(COILS):WILD).forEach(q=>{const b=document.createElement('button');b.setAttribute('aria-pressed',q===s);
+  b.innerHTML=isCoil()?`<i class="sw" style="background:${q.col}"></i>${q.name}`:`${q.name}<span class="n"></span>`;b.onclick=()=>{pick(q);[...$('picker').children].find(z=>z.getAttribute('aria-pressed')==='true').focus()};q.btn=b;$('picker').append(b)});
+ $('about').innerHTML=isCoil()?'Stretch a coil, read how hard it pulls back, and record points on the graph. Try all three coils and compare their lines.':s.about;
+ $('pullName').textContent=isCoil()?'Stretch past its resting length':s.verb;$('zoneBox').style.display=isCoil()?'':'none';if(isCoil())$('zone').style.width=(1-s.lim/25)*100+'%';
+ $('scene').style.touchAction=isCoil()?'none':'pan-y';$('demoBtn').hidden=isCoil();$('fresh').hidden=!isCoil();
+ pullLabel();refresh();speak()}
+$('pull').oninput=e=>setTarget(+e.target.value);
+function good(s){return s.pts.filter(p=>p.ok&&p.x>0)}
+function fitK(s){const g=good(s);let a=0,b=0;g.forEach(p=>{a+=p.x*p.F;b+=p.x*p.x});return a/b*100} // N/m, line through zero
+$('rec').onclick=()=>{ if(demoT>=0){demoT=-1;resetPos();refresh();speak();return} if(isCoil()&&cur.broken)return; moveTo(target); if(isCoil()&&cur.broken)return; if(view==='guide')return guideRecord();if(view==='eg')return egRecord(); const F=force(),m=M();
+ const last=cur.pts[cur.pts.length-1];if(last&&last.x===x&&Math.abs(last.F-F)<1e-9){say('You already have that point. Change the distance, then record again.');return}
+ cur.pts.push({x,F,up:cur.up,lo:cur.lo,ok:!isCoil()||(!cur.set&&x<=cur.lim)});snd.rec();
+ if(!isCoil()&&!cur.open&&cur.pts.length>=5){cur.open=true;snd.win();say('Five points recorded. The inside view is open: scroll down to see what is going on in there.','good');refresh();return}
+ refresh();const n=good(cur).length;
+ if(isCoil()&&n===3&&!cur.line)say('Three points. Press "Draw the line" to see the pattern and find this spring\'s k.','good');
+ else say(`Recorded: ${x.toFixed(m.dp)} ${m.unit} and ${F.toFixed(m.fd)} ${m.Fu}. Now change the distance and record another.`)};
+$('clear').onclick=()=>{cur.pts=[];cur.line=false;refresh();say('Data cleared for this spring.')};
+$('fresh').onclick=()=>{freshCoil(cur);resetPos();snd.boing();refresh();pullLabel();speak()};
+$('lineBtn').onclick=()=>{cur.line=!cur.line;refresh();if(cur.line)snd.rec();if(isCoil()&&cur.line)say(`The steepness (slope) of this line is ${fitK(cur).toFixed(0)} newtons for every meter of stretch. That number is the spring constant, k.`,'good');else if(cur.line)say('The dashed line runs from zero through your first point. It shows where every point would land if the pattern stayed the same.')};
+$('demoBtn').onclick=()=>{if(demoT>=0){demoT=-1;resetPos()}else{resetPos();demoT=0;demoSeen=true;snd.boing()}refresh();pullLabel();speak()};
+function say(t,c=''){$('say').className='say '+c;$('say').textContent=t}
+function speak(){const m=M();if(view==='eg')return egSpeak();if(demoT>=0)return say('This is the spring doing its real job. Press "Back to testing" when you are ready.');
+ if(isCoil()){const s=cur;if(s.broken)return say('SNAP! You pulled the metal past what it could take. Press "Get a fresh spring" and it is good as new.','bad');
+  const F=coilPreview(s,target);if(target>s.lim)return say('Careful! In the danger zone the metal is bending out of shape for good. The force stops climbing the way it did before.','bad');
+  if(s.set)return say(`This coil is stretched out. It now rests ${s.set.toFixed(1)} cm longer than it used to, so its old pattern is gone. Get a fresh spring to go on.`,'bad');
+  if(!target)return say('The coil is resting. No stretch, so no pull. Drag the slider or the bar to stretch it.');
+  return say(`You stretched the ${s.name.toLowerCase()} ${target.toFixed(1)} cm past its resting length. It pulls back with ${F.toFixed(1)} N.`)}
+ if(!target&&!(cur.id==='quake'&&cur.pts.length))return say('Nothing is pushing or pulling on it yet. Move the slider to begin.');
+ let F;if(cur.id==='quake'){const z=view==='guide'?clamp(target/BE.xy,-1,1):clamp(cur.z+(target-x)/BE.xy,-1,1);F=BE.k2*target+(BE.k1-BE.k2)*BE.xy*z}else F=cur.F(target);
+ say(F<-1?`At ${target.toFixed(m.dp)} ${m.unit} on the way back, you now have to push the other way with ${Math.abs(F).toFixed(m.fd)} ${m.Fu}. It does not come home by itself.`:`It is ${cur.move} ${target.toFixed(m.dp)} ${m.unit}. It pushes back with ${F.toFixed(m.fd)} ${m.Fu}.`)}
+function coilPreview(s,v){const c={...s};coilMove(c,v);return coilF(c,v)}
+function refresh(){const m=M(),co=isCoil(),n=good(cur).length,L=$('lineBtn');
+ L.textContent=co?(cur.line?'Hide the line':'Draw the line'):(cur.line?'Hide the straight line':'Compare with a straight line');L.setAttribute('aria-pressed',cur.line);L.disabled=co?n<3:!cur.pts.some(p=>p.x>0);if(L.disabled)cur.line=false;
+ L.title=co&&n<3?'Record at least 3 points first':'';
+ $('demoBtn').textContent=demoT>=0?'Back to testing':'See it work';$('rec').textContent=demoT>=0?'Stop and test it':'Record this point';$('rec').disabled=co&&cur.broken;$('pull').disabled=co&&cur.broken;$('clear').disabled=!cur.pts.length;$('fresh').className=co&&(cur.broken||cur.set)?'main':'';if(view==='guide'){const it=gi>=0&&act(),idle=!it||it.k!=='trial'||!!GS[gi].ok[akey()];if(idle&&demoT<0)$('rec').disabled=true;$('clear').hidden=L.hidden=true}else $('clear').hidden=L.hidden=false;
+ $('thead').innerHTML=`<tr><th>Point</th><th class="x">Distance x (${m.unit})</th><th class="f">Force F (${m.Fu})</th><th>F ÷ x (${m.Fu}/${m.unit})</th></tr>`;
+ $('tbody').innerHTML=cur.pts.length?cur.pts.map((p,i)=>`<tr><td>${i+1}${p.ok?'':' (damaged)'}</td><td>${p.x.toFixed(m.dp)}</td><td>${p.F.toFixed(m.fd)}</td><td>${p.x?(p.F/p.x).toPrecision(3).replace(/e.*/,''):'–'}</td></tr>`).join(''):'<tr><td colspan="4" style="text-align:left">No points yet. Set a distance and press "Record this point".</td></tr>';
+ $('ratioNote').innerHTML='<b>What is the last column for?</b> It tells you how much force you get for each unit of distance. Watch whether it stays the same from point to point.';
+ if(!co)WILD.forEach(w=>{const s=w.btn&&w.btn.querySelector('.n');if(s)s.textContent=view==='guide'?'':w.pts.length?w.pts.length+(w.pts.length===1?' point':' points'):'not tested'});
+ const E=$('explain');
+ if(co){const kn=cur.line?fitK(cur).toFixed(0):'?';E.innerHTML=`<h3>The three numbers to watch</h3><p class="eq"><span class="f">F</span> = <span class="k">k</span> <span class="tm">×</span> <span class="x">x</span></p><p class="eq" style="font-size:18px" id="live"></p>
+ <dl><dt class="x">x, the stretch</dt><dd>How far past its resting length the spring has moved. It is not the spring's whole length. The graph uses centimeters, and the formula uses meters (100 cm = 1 m).</dd>
+ <dt class="f">F, the force</dt><dd>How hard the spring pulls back, in newtons (N). Holding a small apple takes about 1 N.</dd>
+ <dt class="k">k, the spring constant</dt><dd>How stubborn the spring is, in newtons per meter (N/m). It is the steepness of the line. It belongs to the spring, so it stays the same however far you stretch (until you ruin it).</dd></dl>
+ <div class="inside"><h3>Zoom in on the metal</h3><div class="atoms"><canvas id="atoms" role="img" aria-label="Metal atoms joined by bonds"></canvas><div><p>Pulling a coil mostly <b>twists</b> its wire. The twist shifts each row of metal atoms a tiny bit sideways. The bonds between atoms act like tiny springs and pull the rows back into line.</p><p>In the danger zone, whole rows <b>slip</b> into new places. They have new neighbors now, so nothing pulls them home.</p></div></div></div>`;E.dataset.k=kn}
+ else E.innerHTML=cur.open?`<div class="inside"><h3>What is happening inside</h3>${cur.inside}<p>The parts are now labeled in the picture above. How does this structure explain the shape of <em>your</em> graph?</p></div>`:
+  `<div class="inside"><h3>What is happening inside?<span class="pips">${[0,1,2,3,4].map(i=>`<i class="${i<cur.pts.length?'on':''}"></i>`).join('')}</span></h3><p>Record 5 points to open the inside view. Spread them out from a small distance to a large one so you see the whole pattern.</p></div><p><b>Reading the graph:</b> <span class="x">distance</span> goes across and <span class="f">force</span> goes up. Each spring has its own units, because a phone sensor and a building are very different sizes. Compare the <b>shapes</b> of the graphs, not the size of the numbers.</p>`}
+/* drag on the picture */
+{const cv=$('scene');let d=null;cv.onpointerdown=e=>{if(demoT>=0||isCoil()&&cur.broken||$('pull').disabled)return;d=[e.clientX,e.clientY,target];cv.setPointerCapture(e.pointerId)};
+ cv.onpointermove=e=>{if(!d)return;const s=620/cv.clientWidth,m=M(),v=isCoil()||cur.id==='truck'||cur.id==='shrimp',px=(v?e.clientY-d[1]:e.clientX-d[0])*s,per=isCoil()?8.8:{phone:1.35,tendon:4.8,shrimp:120,truck:5,quake:2.6}[cur.id];const q=Math.round((d[2]+px/per)/m.step)*m.step;if(Math.abs(q-target)>1e-6)setTarget(+q.toFixed(3))};
+ cv.onpointerup=cv.onpointercancel=()=>d=null;cv.style.cursor='grab'}
+/* ---------- graph ---------- */
+function marker(c,k,x,y,r,f,s){if(!k)return dot(c,x,y,r,f,s);c.beginPath();if(k===1){c.moveTo(x,y-r*1.25);c.lineTo(x+r*1.15,y+r*.85);c.lineTo(x-r*1.15,y+r*.85);c.closePath()}else c.rect(x-r,y-r,2*r,2*r);c.fillStyle=f;c.fill();c.strokeStyle=s;c.lineWidth=2;c.stroke()}
+function axes(c,m,H,xt,yt){const g={l:78,r:600,t:20,b:H-58},X=v=>g.l+v/m.xmax*(g.r-g.l),Y=v=>g.b-(v-m.Fmin)/(m.Fmax-m.Fmin)*(g.b-g.t);
+ rr(c,0,0,620,H,0,'#fff');const nice=(r,n)=>{const s=r/n,p=10**Math.floor(Math.log10(s)),q=s/p;return(q<1.5?1:q<3.5?2:q<7.5?5:10)*p},sx=nice(m.xmax,5),sy=nice(m.Fmax-m.Fmin,6),f=v=>+v.toFixed(3)+'';
+ for(let v=0;v<=m.xmax+1e-9;v+=sx){ln(c,[[X(v),g.t],[X(v),g.b]],'#E1E5F4',1.2);txt(c,f(v),X(v),g.b+15,{a:'center',s:14})}
+ for(let v=Math.ceil(m.Fmin/sy)*sy;v<=m.Fmax+1e-9;v+=sy){ln(c,[[g.l,Y(v)],[g.r,Y(v)]],'#E1E5F4',1.2);txt(c,(+f(v)).toLocaleString('en-US'),g.l-9,Y(v),{a:'right',s:14})}
+ ln(c,[[g.l,g.t],[g.l,g.b]],INK,2.5);ln(c,[[g.l,Y(0)],[g.r,Y(0)]],INK,2.5);txt(c,xt,(g.l+g.r)/2,H-18,{a:'center',b:1,c:XC,s:16});c.save();c.translate(17,(g.t+g.b)/2);c.rotate(-Math.PI/2);txt(c,yt,0,0,{a:'center',b:1,c:FC,s:16});c.restore();return{X,Y,g}}
+/* Best-fit curves for the wild springs. The points carry no random error, so the spring's own curve is the best fit.
+   The bearing follows one curve sliding out and another sliding back, so each point is matched to the path it was on. */
+function bestFit(c,P,X,Y,g){const n=new Set(P.map(p=>p.x+'/'+p.F)).size;
+ if(n<3){if(P.length)txt(c,`Record ${3-n} more to see the best-fit curve.`,g.l+14,g.t+14,{s:14,c:'#525A86',halo:'#fff'});return}
+ const draw=(f,a,b,col,dash)=>{if(Math.abs(b-a)<1e-6)return;const q=[];for(let i=0;i<=240;i++){const v=lerp(a,b,i/240);q.push([X(v),Y(f(v))])}c.setLineDash(dash||[]);ln(c,q,col,3.5);c.setLineDash([])},A='#6E7FD0',B='#C2368F';
+ if(cur.id!=='quake'){draw(v=>cur.F(v),0,Math.max(...P.map(p=>p.x)),A);txt(c,'Best-fit curve',g.l+44,g.t+14,{s:14,b:1,halo:'#fff'});ln(c,[[g.l+12,g.t+14],[g.l+36,g.t+14]],A,3.5);return}
+ const Z=z=>v=>BE.k2*v+(BE.k1-BE.k2)*BE.xy*clamp(z(v),-1,1),out=Z(v=>v/BE.xy),on=(f,p)=>Math.abs(f(p.x)-p.F)<.5,back={},again={};let far=0;
+ P.forEach(p=>{const b=Z(v=>1-(p.up-v)/BE.xy),a=Z(v=>-1+(v-p.lo)/BE.xy);if(on(out,p))far=Math.max(far,p.x);else if(p.up!=null&&on(b,p)){far=Math.max(far,p.up);back[p.up]=Math.min(back[p.up]??99,p.x)}else if(p.lo!=null&&on(a,p))again[p.lo]=Math.max(again[p.lo]??0,p.x)});
+ draw(out,0,far,A);for(const u in back)draw(Z(v=>1-(u-v)/BE.xy),+u,back[u],B,[11,8]);for(const l in again)draw(Z(v=>-1+(v-l)/BE.xy),+l,again[l],A);
+ ln(c,[[g.l+12,g.t+10],[g.l+40,g.t+10]],A,3.5);txt(c,'Best fit, sliding out',g.l+48,g.t+10,{s:14,b:1,halo:'#fff'});
+ if(Object.keys(back).length){c.setLineDash([9,7]);ln(c,[[g.l+12,g.t+32],[g.l+40,g.t+32]],B,3.5);c.setLineDash([]);txt(c,'Best fit, sliding back',g.l+48,g.t+32,{s:14,b:1,halo:'#fff'})}}
+function drawGraph(){const c=prep($('graph'),620,430);if(!c)return;const m=M(),{X,Y,g}=axes(c,m,430,isCoil()?'Stretch, x (cm)':`${cur.verb}, x (${m.unit})`,`Force, F (${m.Fu})`);
+ c.save();c.beginPath();c.rect(g.l,g.t-8,g.r-g.l+10,g.b-g.t+16);c.clip();
+ if(isCoil()){for(const s of Object.values(COILS)){if(s.line&&good(s).length>=3){const k=fitK(s)/100,xe=Math.min(25,16/k);ln(c,[[X(0),Y(0)],[X(xe),Y(k*xe)]],s.col,3);
+    if(s===cur){const a=xe*.45,b=xe*.72;ln(c,[[X(a),Y(k*a)],[X(b),Y(k*a)]],XC,3);ln(c,[[X(b),Y(k*a)],[X(b),Y(k*b)]],FC,3)}
+    const lx=xe>=25?22:xe*.9;txt(c,`k = ${(k*100).toFixed(0)} N/m`,X(lx)-(xe>=25?0:14),Y(k*lx)-(xe>=25?32:0),{a:xe>=25?'center':'right',b:1,s:16,c:mix(s.col,'#101434',.35),halo:'#fff'})}
+   s.pts.forEach(p=>marker(c,s.mark,X(p.x),Y(p.F),6,p.ok?s.col:'#fff',p.ok?'#fff':FC))}}
+ else{const P=cur.pts;if(cur.line){const p=P.find(p=>p.x>0),k=p.F/p.x,xe=Math.min(m.xmax,m.Fmax/k);c.setLineDash([9,8]);ln(c,[[X(0),Y(0)],[X(xe),Y(k*xe)]],KC,3);c.setLineDash([])}
+  bestFit(c,P,X,Y,g);P.forEach(p=>dot(c,X(p.x),Y(p.F),6.5,INK,'#fff'))}
+ if(demoT<0&&!(isCoil()&&cur.broken)){const F=force();c.setLineDash([3,5]);ln(c,[[X(x),Y(0)],[X(x),Y(F)]],FC,2);ln(c,[[X(0),Y(F)],[X(x),Y(F)]],XC,2);c.setLineDash([]);dot(c,X(x),Y(F),8,'#FFC83D',INK,2.5)}
+ c.restore();if(!cur.pts.length)txt(c,'Record the yellow dot to leave a point.',(g.l+g.r)/2,g.t+16,{a:'center',s:14,c:'#525A86',halo:'#fff'})}
+function drawAtoms(){const cv=$('atoms');if(!cv)return;const c=prep(cv,220,180);if(!c)return;c.fillStyle='#EEF1FC';c.fillRect(0,0,220,180);const s=cur,sl=x>s.lim||s.set?1:0,el=(s.broken?0:sl?force()/(s.k/100*s.lim):x/s.lim)*7,P=(r,q)=>[28+q*27+(4-r)*el-8+(sl&&r<2?27:0),26+r*32],inb=()=>true;
+ for(let r=0;r<5;r++)for(let q=-3;q<10;q++){const a=P(r,q),b=P(r,q+1);if(inb(a)&&inb(b))ln(c,[a,b],'#A9B4DE',3);if(r<4){const dq=sl&&r===1?1:0,d=P(r+1,q+dq);if(inb(a)&&inb(d))ln(c,[a,d],dq?FC:'#A9B4DE',3)}}
+ for(let r=0;r<5;r++)for(let q=-3;q<10;q++){const a=P(r,q);if(inb(a))dot(c,a[0],a[1],9,sl&&r<2?'#F08A24':'#4A5273',INK,1.5)}}
+/* ---------- missions ---------- */
+let mid=0,Mi=null;const medals=['','',''],RANK={'':0,Bronze:1,Silver:2,Gold:3};
+const rnd=(a,b)=>a+Math.random()*(b-a),pickOne=a=>a[Math.floor(Math.random()*a.length)];
+const MI=[{t:'Weigh a meteorite',s:'Use a spring as a scale'},{t:'Land the egg on Mars',s:'Choose the right landing springs'},{t:'The broken ruler',s:'Boss level'}];
+function mList(){$('mlist').innerHTML='';MI.forEach((m,i)=>{const b=document.createElement('button'),lock=i===2&&!(medals[0]&&medals[1]);b.disabled=lock;b.setAttribute('aria-pressed',i===mid);b.innerHTML=m.t+`<span>${lock?'Earn a medal in the first two to unlock':medals[i]?medals[i]+' medal earned':m.s}</span>`;b.onclick=()=>openMission(i);$('mlist').append(b)})}
+function msay(t,c=''){$('msay').className='say '+c;$('msay').textContent=t}
+function pay(n){Mi.cash=Math.max(0,Mi.cash-n);money();if(Mi.cash<=0&&!Mi.done){Mi.out=true;lockM()}}
+function money(){$('cash').textContent='$'+Mi.cash;$('cashbar').style.width=Mi.cash/Mi.max*100+'%'}
+function lockM(){$('mctl').querySelectorAll('button,input').forEach(e=>e.disabled=true)}
+function award(md,why){Mi.done=true;const was=medals[2]||(medals[0]&&medals[1]);if(RANK[md]>RANK[medals[mid]])medals[mid]=md;mList();snd.win();const un=!was&&medals[0]&&medals[1];msay(`${md} medal! ${why}${un?' You unlocked the boss level.':''}`,'good');Mi.party=now;Mi.medal=md;lockM()}
+$('mnew').onclick=()=>openMission(mid);
+function openMission(i){mid=i;mList();$('mgraph').style.display=i===2?'':'none';
+ if(i===0){const who=pickOne(['Dr. Vega','Captain Okafor','Curator Lindqvist','Ranger Patel']),where=pickOne(['on a frozen lake','in a cornfield','on the roof of a bakery','on a school soccer field']);
+  Mi={cash:100,max:100,W:Math.round(rnd(5,8.6)*10)/10,s:null,y:0};
+  $('mtext').innerHTML=`<h2>Weigh a meteorite</h2><p>${who} found this meteorite ${where}. The force gauge is out for repair, so a spring will have to be the scale. Hang the rock, read the stretch on the ruler, and work out its weight.</p><p class="eq" style="font-size:20px"><span class="f">weight F</span> = <span class="k">k</span> <span class="tm">×</span> <span class="x">stretch x</span></p><p>Each hang costs $10. A broken spring costs $30 more. A wrong answer costs $20.</p>`;
+  $('mctl').innerHTML=`<p style="margin:0"><b>Hang it on:</b></p><div class="row">${Object.values(COILS).map(s=>`<button data-c="${s.id}"><i class="sw" style="background:${s.col}"></i>${s.name}, k = ${s.k} N/m</button>`).join('')}</div><div class="row"><label for="ans"><b>Its weight is</b></label><input type="number" id="ans" step="0.1" min="0"> N <button class="main" id="chk">Check weight</button></div>`;
+  $('mctl').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const s=COILS[b.dataset.c];Mi.s=s;Mi.t0=now;Mi.brk=Mi.W>s.k/100*s.lim;snd.boing();if(Mi.brk){Mi.snapAt=now+.35;pay(40);msay(Mi.out?'The spring snapped, and that was the last of the money. Reset to try a new rock.':`SNAP! The rock is too heavy for the ${s.name.toLowerCase()}. Its safe limit is ${(s.k*s.lim/100).toFixed(0)} N. Try a stiffer one.`,'bad');setTimeout(()=>snd.snap(),350)}else{pay(10);msay(Mi.out?'Out of money. Reset to try a new rock.':'Wait for it to stop bouncing, then read the blue pointer on the ruler. Remember to change centimeters to meters.',Mi.out?'bad':'')}});
+  $('chk').onclick=()=>{const v=parseFloat($('ans').value);if(isNaN(v))return msay('Type a number in newtons first.');if(!Mi.s||Mi.brk)return msay('Hang the rock on a spring that can hold it first.');if(Math.abs(v-Mi.W)<=.4){const m=Mi.cash>=80?'Gold':Mi.cash>=50?'Silver':'Bronze';award(m,`The meteorite weighs ${Mi.W.toFixed(1)} N, and you had $${Mi.cash} left.`)}else{snd.bad();pay(20);msay(Mi.out?`Out of money. It weighed ${Mi.W.toFixed(1)} N. Reset to try a new rock.`:Math.abs(v/100-Mi.W)<.5||Math.abs(v/10-Mi.W)<.5?'Close idea, but check your units. The stretch must be in meters: divide centimeters by 100.':'Not quite. Multiply k by the stretch in meters (centimeters ÷ 100).','bad')}};
+  $('mhelp').innerHTML='<details><summary>How does a spring weigh things?</summary><p>When the rock stops bouncing, the spring pulls up exactly as hard as gravity pulls down. So if you know the spring\'s force, you know the weight.</p><p><b>Example:</b> a spring with k = 40 N/m stretches 5 cm. That is 0.05 m. F = 40 × 0.05 = 2 N.</p><p>Gold: $80 left. Silver: $50 left. Bronze: a correct answer.</p></details>'}
+ if(i===1){const m=Math.round(rnd(1.5,3)*10)/10,v=3,g=3.7,d=.2,kmin=2*(.5*m*v*v+m*g*d)/(d*d),Fmin=kmin*d,lim=Math.ceil(Fmin*1.4/5)*5;Mi={cash:500,max:500,m,v,g,d,kmin,Fmin,lim,k:300,ph:'wait'};const nm=pickOne(['Eggward','Shelly','Yolko','Sunny','Benedict']);Mi.nm=nm;
+  $('mtext').innerHTML=`<h2>Land the egg on Mars</h2><p>${nm} is a very fragile astronaut. The lander touches down at 3 m/s, and its springs have to stop it gently. They can squeeze only <span class="x">20 cm</span> before they bottom out. ${nm} cracks if the spring force goes over <span class="f">${lim} N</span>.</p><p>Lander and egg together: <b>${m.toFixed(1)} kg</b>. Each test landing costs $100.</p>`;
+  $('mctl').innerHTML=`<label for="mk"><b>Landing spring stiffness, <span class="k">k = <span id="mkv">300</span> N/m</span></b></label><div class="row"><input type="range" id="mk" min="100" max="1800" step="20" value="300"></div><div class="row"><button class="main" id="drop">Test the landing</button></div>`;
+  $('mk').oninput=e=>{Mi.k=+e.target.value;$('mkv').textContent=Mi.k;snd.tick(Mi.k/1800);if(Mi.ph==='end')Mi.ph='wait'};
+  $('drop').onclick=()=>{if(Mi.ph==='fall'||Mi.ph==='squash')return;Object.assign(Mi,{ph:'fall',h:1,x:0,vv:0,pk:0,res:'',t0:now});$('drop').disabled=$('mk').disabled=true;tone(700,.6,'sine',.08,300);msay('Here it comes...')};msay('Set the stiffness, then test the landing.');
+  $('mhelp').innerHTML=`<details><summary>What is the trade-off?</summary><p>Think about jumping off a step. If you bend your knees, you stop over a longer distance and it hurts less. Land with stiff legs and the force is huge.</p><p>A <b>soft</b> spring squeezes a long way, so it may run out of room and slam. A <b>stiff</b> spring stops the lander in a short distance, so the force shoots up. Look for the stiffness in between.</p><p>Gold: the gentlest landings. Silver: a good landing. Bronze: ${nm} survives.</p></details>`}
+ if(i===2){const k=Math.round(rnd(13,45))*2,off=Math.round(rnd(3,8)*10)/10;Mi={cash:100,max:100,k,off,x:0,tx:0,pts:[],lim:Math.min(18,Math.floor(1400/k))};
+  $('mtext').innerHTML='<h2>The broken ruler</h2><p>The end of this ruler snapped off, so it <b>does not start at zero</b>. The spring is a mystery too. The force gauge is the only thing you can trust. Find the spring constant anyway.</p><p>Each reading costs $10. A wrong answer costs $20.</p>';
+  $('mctl').innerHTML=`<label for="bp"><b>Pull the mystery spring</b></label><div class="row"><input type="range" id="bp" min="0" max="${Mi.lim}" step="0.5" value="0"></div><div class="row"><button class="main" id="br">Take a reading</button></div><div class="row"><label for="ans"><b>k is</b></label><input type="number" id="ans" min="0"> N/m <button id="chk">Check k</button></div>`;
+  $('bp').oninput=e=>{Mi.tx=+e.target.value;snd.tick(Mi.tx/18)};
+  $('br').onclick=()=>{const p={x:Mi.tx+Mi.off,F:Mi.k*Mi.tx/100};if(Mi.pts.some(q=>q.x===p.x))return msay('You already have that reading. Move the slider first.');Mi.pts.push(p);snd.rec();pay(10);msay(Mi.out?'Out of money. Reset to try a new mystery spring.':`Reading ${Mi.pts.length}: the ruler says ${p.x.toFixed(1)} cm and the gauge says ${p.F.toFixed(1)} N.`,Mi.out?'bad':'')};
+  $('chk').onclick=()=>{const v=parseFloat($('ans').value);if(isNaN(v))return msay('Type a number in N/m first.');if(Mi.pts.length<2)return msay('Take at least two readings first.');if(Math.abs(v-Mi.k)<=Mi.k*.06){award(Mi.cash>=70?'Gold':Mi.cash>=40?'Silver':'Bronze',`k = ${Mi.k} N/m. The ruler was off by ${Mi.off.toFixed(1)} cm, but the slope of the line never cared.`)}else{snd.bad();pay(20);const t=Mi.pts.some(p=>p.F>0&&Math.abs(v-p.F/p.x*100)<1.5);msay(Mi.out?`Out of money. It was ${Mi.k} N/m. Reset to try a new one.`:t?'You divided one force by one ruler reading. But this ruler does not start at zero! What can you still trust about it?':Math.abs(v*100-Mi.k)<3?'Right pattern, wrong units. That is newtons per centimeter. Multiply by 100 for newtons per meter.':'Not quite. Look at how much the force changes when the ruler reading changes.','bad')}};
+  $('mhelp').innerHTML='<details><summary>Give me a hint</summary><p>A shifted ruler gets every position wrong by the <b>same amount</b>. So the distance <b>between</b> two readings is still right.</p><p>Compare two points: how much did the force grow, and how far did the pointer move (in meters)? Points that are far apart work best.</p><p>Gold: $70 left. Silver: $40 left. Bronze: a correct answer.</p></details>';msay('Pull the spring to different places and take readings.')}
+ if(i===0)msay('Pick a spring and hang the meteorite.');money()}
+function confetti(c){if(!Mi.done||calm)return;const u=now-Mi.party;if(u<3)for(let i=0;i<50;i++){c.save();c.translate((i*137)%620,(-40-(i*71)%200)+u*(180+i%7*30));c.rotate(u*5+i);rr(c,-5,-3,10,6,1,['#FFC83D','#CF2F3C','#1F4FD6','#0A9C75'][i%4]);c.restore()}
+ }
+function medalPic(c,x,y){if(!Mi.done)return;const col={Gold:'#FFC83D',Silver:'#C9D0E6',Bronze:'#D9935B'}[Mi.medal];ln(c,[[x-20,y-70],[x,y-30]],'#CF2F3C',14);ln(c,[[x+20,y-70],[x,y-30]],'#CF2F3C',14);dot(c,x,y,36,col,INK,3);txt(c,Mi.medal,x,y,{a:'center',b:1,s:15})}
+function drawMission(dt){const c=prep($('mscene'),620,430);if(!c)return;
+ if(mid===0||mid===2){c.fillStyle=mid?'#D8D0EF':'#D9E0F7';c.fillRect(0,0,620,430);rr(c,180,20,240,24,6,INK);rr(c,190,30,10,380,3,'#8D97C6');const cx=300,rest=150,P=9.6,off=mid?Mi.off:0;let x=0,F=0,s=Mi.s,gone=false;
+  if(mid===2){Mi.x+=(Mi.tx-Mi.x)*Math.min(1,dt*12);x=Mi.x;F=Mi.k*x/100;s={col:'#7447C8',lw:5+Mi.k/20}}
+  else if(s){const u=now-Mi.t0;if(Mi.brk){gone=u>.35;x=gone?0:Math.min(1,u/.35)*22}else{const xe=Mi.W/s.k*100;x=calm?xe:xe*(1-Math.exp(-u*1.7)*Math.cos(u*9));}}
+  const y=rest+x*P;
+  rr(c,410,rest-14,72,25*P-off*P*.0+28,mid?2:5,'#FFE08A',INK);
+  if(mid){c.fillStyle='#D8D0EF';c.beginPath();c.moveTo(405,rest-20);for(let i=0;i<=8;i++)c.lineTo(405+i*10.4,rest-10+(i%2)*9);c.lineTo(490,rest-20);c.fill()}
+  for(let v=Math.ceil(off*2)/2;v<=off+25;v+=.5){const yy=rest+(v-off)*P;if(yy>rest+25*P+10)break;const b=v%5===0,m=v%1===0;ln(c,[[410,yy],[410+(b?26:m?16:9),yy]],INK,b?2:1);if(b)txt(c,v+'',442,yy,{b:1,s:15})}
+  txt(c,'cm',446,rest-30,{a:'center',s:14});
+  if(s&&!gone){ln(c,[[cx,44],[cx,54]],INK,5);coil(c,cx,54,y-16,12,32,s.lw,s.col);ln(c,[[cx,y-16],[cx,y]],INK,5);ln(c,[[cx-40,y],[410,y]],XC,4);c.beginPath();c.moveTo(412,y);c.lineTo(398,y-8);c.lineTo(398,y+8);c.fillStyle=XC;c.fill()}
+  if(gone){coil(c,cx,54,105,7,32,s.lw,s.col);txt(c,'SNAP!',300,200,{a:'center',b:1,s:44,c:FC,halo:'#fff'})}
+  const rock=(rx,ry)=>{c.beginPath();[[-38,2],[-28,-20],[-4,-26],[22,-20],[38,0],[30,24],[4,32],[-24,24]].forEach((p,i)=>i?c.lineTo(rx+p[0],ry+p[1]):c.moveTo(rx+p[0],ry+p[1]));c.closePath();c.fillStyle='#6B4F4A';c.fill();c.strokeStyle=INK;c.lineWidth=2.5;c.stroke();dot(c,rx-12,ry-4,7,'#4F3835');dot(c,rx+12,ry+8,9,'#4F3835');dot(c,rx+10,ry-10,4,'#4F3835')};
+  if(mid===0){if(!s)rock(96,385);else if(gone)rock(cx-20,Math.min(385,y+(now-Mi.t0-.35)**2*900+30));else rock(cx,y+28);rr(c,40,120,110,70,8,'#fff',INK);txt(c,'Force gauge',95,143,{a:'center',s:14,b:1});txt(c,'out for repair',95,166,{a:'center',s:14,c:FC});medalPic(c,550,140)}
+  else{rr(c,cx-60,y,120,18,4,INK);dial(c,96,150,62,F,16,'N');txt(c,F.toFixed(1)+' N',96,238,{a:'center',b:1,s:24,c:FC});txt(c,(x+off).toFixed(1)+' cm',496,y,{b:1,c:XC,s:18});txt(c,'on the ruler',496,y+20,{s:13});medalPic(c,550,90)}
+  if(mid===2){const g=prep($('mgraph'),620,330);if(g){const a=axes(g,{xmax:30,Fmax:16,Fmin:0},330,'Ruler reading (cm)','Force, F (N)');if(Mi.pts.length>1){const p=[...Mi.pts].sort((a,b)=>a.x-b.x);ln(g,[p[0],p[p.length-1]].map(q=>[a.X(q.x),a.Y(q.F)]),'#7447C8',3)}Mi.pts.forEach(p=>dot(g,a.X(p.x),a.Y(p.F),7,'#7447C8','#fff'))}}
+ }else{ // Mars
+  c.fillStyle='#F2B48C';c.fillRect(0,0,620,430);dot(c,520,80,26,'#FFF1D6');c.beginPath();c.moveTo(0,330);c.quadraticCurveTo(140,250,260,320);c.quadraticCurveTo(420,250,620,310);c.lineTo(620,430);c.lineTo(0,430);c.fillStyle='#D9824F';c.fill();rr(c,0,372,620,60,0,'#B0552F');
+  const PX=380,slow=.13;
+  if(Mi.ph==='fall'){Mi.h-=dt*1.6;if(Mi.h<=0){Mi.h=0;Mi.ph='squash';Mi.vv=Mi.v;Mi.x=0;snd.boing()}}
+  else if(Mi.ph==='squash'){const n=20,h=dt*slow/n;for(let q=0;q<n&&Mi.ph==='squash';q++){Mi.vv+=(Mi.g-Mi.k*Mi.x/Mi.m)*h;Mi.x+=Mi.vv*h;Mi.pk=Math.max(Mi.pk,Mi.x);if(Mi.x>=Mi.d&&Mi.vv>.05){Mi.x=Mi.d;finish('slam')}else if(Mi.k*Mi.x>Mi.lim)finish('crack');else if(Mi.vv<=0)finish('ok')}}
+  else if(Mi.ph==='end'&&Mi.res==='ok'&&!calm){const u=now-Mi.t1,eq=Mi.m*Mi.g/Mi.k;Mi.x=eq+(Mi.pk-eq)*Math.exp(-u*2.4)*Math.cos(u*7)}
+  const h=Mi.ph==='wait'||Mi.ph===undefined?.62:Mi.ph==='fall'?Mi.h:0,sq=Mi.ph==='wait'||Mi.ph==='fall'?0:Mi.x,foot=372-h*200,body=foot-Mi.d*PX+sq*PX-14,X=300,sf=Mi.k*sq,hot=clamp(sf/Mi.lim,0,1);
+  [-62,62].forEach(o=>{coil(c,X+o,body+14,foot-4,5,17,3+Mi.k/300,mix('#4A5273','#FF2A1A',hot));rr(c,X+o-28,foot-7,56,9,3,INK)});
+  if(Mi.ph==='fall')[-40,40].forEach(o=>{c.beginPath();c.moveTo(X+o-9,body+14);c.lineTo(X+o+9,body+14);c.lineTo(X+o,body+36+Math.random()*16);c.fillStyle='#FFC83D';c.fill()});
+  const bad=Mi.ph==='end'&&Mi.res!=='ok';
+  if(!bad){const ey=body-52;c.beginPath();c.moveTo(X-38,ey+14);c.bezierCurveTo(X-36,ey-60,X+36,ey-60,X+38,ey+14);c.bezierCurveTo(X+36,ey+52,X-36,ey+52,X-38,ey+14);c.fillStyle='#FFF8EC';c.fill();c.strokeStyle=INK;c.lineWidth=3;c.stroke();const wd=Mi.ph==='wait'?0:4;dot(c,X-13,ey+4,4+wd*.5,INK);dot(c,X+13,ey+4,4+wd*.5,INK);c.beginPath();if(Mi.ph==='end'||Mi.ph==='wait')c.arc(X,ey+12,10,.2,Math.PI-.2);else c.arc(X,ey+22,6,0,TAU);c.strokeStyle=INK;c.stroke()}
+  else{const by=body-6;c.beginPath();c.ellipse(X,by,100,16,0,0,TAU);c.fillStyle='#FFF8EC';c.fill();c.beginPath();c.ellipse(X,by-8,38,18,0,0,TAU);c.fillStyle='#FFB81C';c.fill();[-80,-45,52,86].forEach((o,q)=>{c.beginPath();c.moveTo(X+o,by-20-q*5);c.lineTo(X+o+16,by-30);c.lineTo(X+o+12,by-6);c.closePath();c.fillStyle='#FFF8EC';c.fill();c.strokeStyle=INK;c.lineWidth=2;c.stroke()});txt(c,Mi.res==='slam'?'SLAM!':'CRACK!',X,by-90,{a:'center',b:1,s:46,c:FC,halo:'#fff'})}
+  rr(c,X-96,body-6,192,20,6,'#fff',INK,3);
+  dial(c,92,110,58,Mi.ph==='end'?Mi.pf:sf,Mi.lim*1.4,'N');txt(c,(Mi.ph==='end'?Mi.pf:sf).toFixed(0)+' N',92,192,{a:'center',b:1,s:22,c:'#8E1626'});txt(c,Mi.ph==='end'?'peak force':'limit '+Mi.lim+' N',92,215,{a:'center',s:14});
+  rr(c,430,170,26,200,3,'#fff',INK);const pk=Mi.ph==='end'?Mi.pk:sq;rr(c,433,173,20,194*clamp(pk/Mi.d,0,1),2,XC);txt(c,'Squeeze',464,180,{s:14,b:1});txt(c,(pk*100).toFixed(1)+' cm',464,202,{s:18,b:1,c:'#163AA3'});txt(c,'of 20 cm',464,224,{s:14});medalPic(c,540,320)}
+ confetti(c)}
+function finish(r){Mi.ph='end';Mi.res=r;Mi.pf=r==='slam'?Mi.lim*1.4:Mi.k*Mi.pk;Mi.t1=now;Mi.cash-=100;money();$('drop').disabled=$('mk').disabled=false;$('drop').textContent='Test again';
+ if(r==='ok'){const q=Mi.pf/Mi.Fmin,m=q<=1.12?'Gold':q<=1.25?'Silver':'Bronze',tx=`${Mi.nm} is safe. Peak force ${Mi.pf.toFixed(0)} N, squeeze ${(Mi.pk*100).toFixed(1)} cm.${m==='Gold'?'':' A softer spring could be even gentler, if it has room. Move the slider to try.'}`;const keep=Mi.cash>0&&m!=='Gold';award(m,tx);if(keep){$('drop').disabled=$('mk').disabled=false}return}
+ snd.thud();if(Mi.cash<=0){Mi.out=true;lockM();return msay('Out of money, and out of eggs. Reset to try a new lander.','bad')}
+ msay(r==='slam'?`SLAM! The springs ran out of room. They squeezed the full 20 cm and the lander was still moving. Should they be stiffer or softer?`:`CRACK! The springs pushed back harder than ${Mi.lim} N. Should they be stiffer or softer?`,'bad')}
+/* ---------- main loop ---------- */
+let lastT=0;function frame(ts){const dt=Math.min(.05,(ts-lastT)/1000||0);lastT=ts;now=ts/1000;workClock();step(dt);requestAnimationFrame(frame)}
+function step(dt){
+ if(view==='intro')WILD.forEach((w,i)=>{const c=prep(w.thumb,620,430);if(!c)return;const[xx,o]=demoState(w.id,calm?1.3:now+i*.7);DRAW[w.id](c,xx,0,o,calm?1.3:now+i*.7)});
+ else if(view==='missions')drawMission(dt);
+ else{ if(!cur||$('lab').hidden)return; if(demoT<0&&!(isCoil()&&cur.broken)){const d=target-x,s=Math.abs(d)<M().xmax*.002||calm?d:d*Math.min(1,dt*14);if(d)moveTo(x+s)}
+  const c=prep($('scene'),620,430),F=force();if(c){if(isCoil())DRAW.coil(c,x,F,cur,now);
+   else if(demoT>=0){demoT+=dt;const[xx,o]=demoState(cur.id,demoT);DRAW[cur.id](c,xx,0,o,demoT)}
+   else{DRAW[cur.id](c,x,F,{heat:cur.id==='quake'?clamp((x-2)/40,0,.6):0},now);dial(c,92,316,58,F,cur.Fmax,cur.Fu,cur.dark);txt(c,F.toFixed(cur.fd).replace(/^-0$/,'0').replace(/\B(?=(\d{3})+(?!\d))/g,cur.fd?'':',')+' '+cur.Fu,92,400,{a:'center',b:1,s:21,c:cur.dark?'#FF9AA1':FC,halo:cur.dark?'':'#ffffffcc'});
+    if(cur.open||view==='guide'&&gi===1&&GS[1].p>4)cur.labels(x).forEach(([ax,ay,lx,ly,tx])=>{ln(c,[[lx,ly],[ax,ay]],cur.dark?'#fff':INK,2);dot(c,ax,ay,4,cur.dark?'#fff':INK);c.font='700 15px '+FONT;const w=c.measureText(tx).width*Math.max(1,11/S/15)+16;rr(c,lx-w/2,ly-13,w,26,6,'#fff',INK);txt(c,tx,lx,ly,{a:'center',b:1})})}}
+  if(view==='guide')return drawGG();if(view==='eg')return;drawGraph();if(isCoil()){drawAtoms();const l=$('live');if(l){const kn=cur.line?fitK(cur).toFixed(0)+' N/m':'? N/m',h=cur.broken||cur.set||x>cur.lim?'This spring no longer follows its pattern.':`<span class="f">${F.toFixed(1)} N</span> = <span class="k">${kn}</span> <span class="tm">×</span> <span class="x">${(x/100).toFixed(3)} m</span>${cur.line?'':'<span style="font-weight:400;font-size:15px;display:block">Draw the line to find k.</span>'}`;if(l._h!==h){l._h=h;l.innerHTML=h}}}}}
+/* ================= guided inquiries ================= */
+const ICO={read:'<path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zm0 0v14"/>',do:'<path d="M5 3l5 16 2.6-6.4L19 10z"/><path d="M13 13l6 6"/>',write:'<path d="M4 20l1-5L16 4l4 4L9 19z"/><path d="M14 6l4 4"/>',calc:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.1M12 12h.1M16 12h.1M8 16h.1M12 16h.1M16 16h.1"/>',stop:'<path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z"/><path d="M12 7v6M12 16.5v.1"/>',idea:'<path d="M9 18h6M10 21h4M8.5 15A6 6 0 1 1 15.500 15z"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',ok:'<path d="M4 13l5 5L20 6"/>'};
+const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICO[n]}</svg>`;
+const KIND={read:['read','Read'],trial:['do','Do'],paper:['write','Write'],mc:['stop','Checkpoint'],num:['calc','Calculate'],pred:['write','Predict'],text:['write','Write'],graph:['read','Compare']};
+const SP={soft:COILS.soft,med:COILS.med,stiff:COILS.stiff};WILD.forEach(w=>SP[w.id]=w);
+const dpOf=s=>s.lim!==undefined?[1,1,'cm','N']:[s.dp,s.fd,s.unit,s.Fu];
+let gi=-1,GS=[1,1,0].map(newG),PS=STD,ME=null;
+const UW={nm:'nanometers (nm)',mm:'millimeters (mm)',cm:'centimeters (cm)'},chose=()=>GS[gi].val['c'+akey()]||GS[gi].val['c0-'+(+T('W3')?2:0)],allowOf=it=>val(it.allow);
+function newG(p){return{p,ms:0,bad:0,t0:{},n:0,look:null,ok:{},val:{},tr:{},cool:{},wrong:{},code:''}}
+const LS=k=>'springlab-'+k,sign=t=>hs('save',ME.login+t).toString(36);
+function saveG(){if(!ME)return;try{const t=JSON.stringify(GS);localStorage.setItem(LS(ME.login),sign(t)+'|'+t)}catch(e){}}
+function loadG(){GS=[1,1,0].map(newG);try{const q=localStorage.getItem(LS(ME.login));if(q){const i=q.indexOf('|'),t=q.slice(i+1);if(sign(t)===q.slice(0,i))GS=JSON.parse(t)}}catch(e){}}
+function applyP(P){COILS.soft.k=P.ks;COILS.med.k=P.km;COILS.stiff.k=P.kh;BE.k2=P.qk;PR=P}
+const T=id=>GS[gi].tr[id], tx=id=>{const t=T(id),d=dpOf(SP[t.s]);return`<b class="x">${t.x.toFixed(d[0])} ${d[2]}</b>`}, tf=id=>{const t=T(id),d=dpOf(SP[t.s]);return`<b class="f">${t.F.toFixed(d[1])} ${d[3]}</b>`};
+const eq=(a,b)=>Math.abs(a-b)<1e-6;
+const between=(x,a,b,u)=>x<a-1e-9||x>b+1e-9?`Choose a distance from ${a} to ${b} ${u}.`:null;
+const dbl=(sid,A,lo,hi,u,why)=>{const nm=SP[sid].name;return[
+ {k:'trial',id:A+'1',name:`${nm}, trial A`,allow:[sid],body:`<b>Choose</b> any distance from ${lo} to ${hi} ${u}. <b>Set</b> it and <b>press</b> Record this point.`,check:x=>between(x,lo,hi,u),after:()=>`That is your starting point: ${tx(A+'1')} and ${tf(A+'1')}. Now you will double the distance.`},
+ {k:'trial',id:A+'2',name:`${nm}, trial B`,allow:[sid],body:()=>`<b>Double</b> your distance. Set it to <b class="x">${(T(A+'1').x*2).toFixed(SP[sid].dp)} ${u}</b> and <b>press</b> Record this point.`,check:x=>eq(x,+(T(A+'1').x*2).toFixed(3))?null:`Double your trial A distance: set the slider to ${(T(A+'1').x*2).toFixed(SP[sid].dp)} ${u}.`,after:()=>`Trial A was ${tf(A+'1')}. Trial B is ${tf(A+'2')}.`},
+ {k:'mc',name:`${nm}: did the force double?`,q:()=>`You doubled the distance. The force went from ${tf(A+'1')} to ${tf(A+'2')}. What did the force do?`,opts:()=>{const r=T(A+'2').F/T(A+'1').F,c=Math.abs(r-2)<.06?1:r<2?0:2,h=`Multiply your trial A force by 2: that is ${(T(A+'1').F*2).toFixed(SP[sid].fd)} ${SP[sid].Fu}. Is trial B smaller, the same, or bigger?`;return['It went up, but less than double','It doubled','It more than doubled'].map((t,i)=>[t,i===c,h])},good:why}]};
+const paper=(name,body)=>({k:'paper',name,body});
+const GI=[
+{title:'How does a coil pull back?',pre:'COIL',sum:'Find the pattern between how far you stretch a spring and how hard it pulls back.',
+ question:'If you stretch a coil twice as far, how hard does it pull back?',
+ phases:[
+ {name:'Warm-ups',items:[]},
+ {name:'Predict',items:[
+  {k:'read',name:'Why am I doing this?',body:`<p>A chair, a trampoline, a car, and a bathroom scale all depend on someone knowing exactly how hard a spring will push or pull. Today you find that pattern yourself.</p><p>It is like learning a new shower. Once you know how far to turn the handle, you control the water. Once you know a spring's pattern, <b>you can predict what it will do before you touch it</b>.</p><p><b>How it fits the big question:</b> to find out whether all springs play by the same rule, you first need to know the rule.</p>`},
+  {k:'read',name:'The puzzle',body:`<p>A simple luggage scale has a hook, a pointer, and one spring inside. No battery. No computer. Hang a suitcase on it, and it tells you the weight.</p><p><b>How can a stretched coil know how heavy a suitcase is?</b></p><p>You can test part of that puzzle here: <b>if you stretch a coil twice as far, how hard does it pull back?</b></p>`},
+  {k:'pred',name:'Make a testable prediction',body:'A prediction is a smart guess that you can test. There is no wrong answer yet.',sel:[['If I stretch a coil twice as far, then the force will',['stay the same','go up, but less than double','double','more than double']]],why:'because...',ws:'Step 1'}]},
+ {name:'Collect data',items:[
+  {k:'read',name:'Why four trials?',body:`<p>One point could be luck. Several points show a <b>pattern</b>, the way one text message tells you little but a whole chat tells you a lot.</p><p>You will use the <b>same coil</b> every time and change <b>only the stretch</b>. That is a <b>fair test</b>: if the force changes, you know the stretch caused it.</p>`},
+  {k:'trial',id:'T1',name:'Trial 1',allow:['med'],body:()=>`<b>Set</b> the stretch to <b class="x">${PS.t1.toFixed(1)} cm</b>. Your login chose this number. <b>Press</b> Record this point.`,check:x=>eq(x,PS.t1)?null:`For trial 1, set the stretch to exactly ${PS.t1.toFixed(1)} cm.`,after:()=>`At ${tx('T1')} the coil pulls back with ${tf('T1')}. This is your starting point for comparing.`},
+  {k:'trial',id:'T2',name:'Trial 2',allow:['med'],body:()=>`<b>Set</b> the stretch to <b class="x">${(2*PS.t1).toFixed(1)} cm</b>, twice as far. <b>Press</b> Record this point.`,check:x=>eq(x,2*PS.t1)?null:`For trial 2, set the stretch to exactly ${(2*PS.t1).toFixed(1)} cm.`,after:()=>`At ${tx('T2')} the coil pulls back with ${tf('T2')}. Compare that with trial 1.`},
+  {k:'mc',name:'Compare trials 1 and 2',q:()=>`The stretch went from ${tx('T1')} to ${tx('T2')}. What happened to the force?`,opts:()=>[['It stayed the same',0,'Look at your two forces again. Did the number change?'],[`It went up by ${PS.t1} N, because the stretch went up by ${PS.t1} cm`,0,'The stretch did go up by that much, but newtons and centimeters are different things. Subtract your two forces to see the real change.'],['It doubled',1],['It became four times as big',0,'Divide the trial 2 force by the trial 1 force. What do you get?']],good:'Yes. Twice the stretch, twice the force. But two points could be a lucky match, so now test it your way.'},
+  {k:'trial',id:'T3',name:'Trial 3: your choice',allow:['med'],body:`You are the scientist now. <b>Choose</b> any stretch from 11 to 18 cm. <b>Press</b> Record this point.`,check:x=>between(x,11,18,'cm'),after:()=>`You chose ${tx('T3')} and got ${tf('T3')}. A big stretch is a good test, because a pattern can hold for small stretches and still fail for large ones.`},
+  {k:'trial',id:'T4',name:'Trial 4: your choice',allow:['med'],body:`<b>Choose</b> one more stretch from 2 to 18 cm. Make it at least 2 cm away from your other trials so it tells you something new.`,check:x=>between(x,2,18,'cm')||(['T1','T2','T3'].some(q=>Math.abs(T(q).x-x)<2-1e-9)?'That is too close to a trial you already ran. Move at least 2 cm away from the others.':null),after:()=>`You chose ${tx('T4')} and got ${tf('T4')}. You now have enough points to look for a pattern.`},
+  {k:'num',name:'How many times bigger?',q:()=>`Compare your own trial 3 with trial 1. <b>Divide</b> the trial 3 force, ${tf('T3')}, by the trial 1 force, ${tf('T1')}.`,ans:()=>T('T3').F/T('T1').F,unit:'times',hint:v=>v<1?'You divided upside down. Put the trial 3 force first.':'Type the trial 3 force, press ÷, then type the trial 1 force.',good:'Now divide your two <b>stretches</b> the same way, trial 3 ÷ trial 1. You should get about the same number. The force and the stretch grow together.'}]},
+ {name:'Graph it',items:[
+  {k:'read',name:'Why draw a graph?',body:`<p>A table is a list of facts. A graph is a <b>picture of the pattern</b>. You can spot a face in a photo faster than from a written description, and it works the same way with data.</p>`},
+  paper('Build your graph',`<p>On your worksheet, <b>build</b> the graph yourself:</p><ol><li><b>Label</b> the bottom axis Stretch (cm) and the side axis Force (N).</li><li><b>Choose</b> numbers so your points fill most of the grid. Count by equal steps.</li><li><b>Plot</b> your four trials.</li><li><b>Draw</b> one line with a ruler that follows the points, back to the left edge.</li></ol>`),
+  {k:'mc',name:'What shape is it?',q:'Look at your graph. What do the four points make?',opts:[['A straight line',1],['A curve that gets steeper',0,'Lay the edge of a ruler or an ID card along your points. Do they all touch it?'],['A curve that flattens out',0,'Check your side axis. Do the numbers go up by equal steps? Uneven steps bend a straight line.'],['Random dots with no pattern',0,'Check each point again: go across for stretch, then up for force.']],good:'Yes. A straight line means that every extra centimeter adds the same amount of force. Think of stairs where each step is the same height.'},
+  {k:'mc',name:'Where does the line start?',q:'Follow your line back to a stretch of 0 cm. What is the force there, and why?',opts:[['0 N, because a spring that is not stretched does not pull',1],['The same as trial 1, because that was the first trial',0,'Trial 1 was not at 0 cm. Keep following the line to the left.'],['You cannot know, because we never tested it',0,'You did see it. Before you moved the slider, what did the gauge say?']],good:'Right. A straight line that starts at zero has a special name: the force is <b>proportional</b> to the stretch. Double one and you double the other, like buying two identical snacks instead of one.'},
+  {k:'num',name:'Use your line to predict',q:()=>`You can now predict a trial. <b>Use your line</b> to find the force at a stretch of <b class="x">${PS.gx} cm</b>.`,ans:()=>PS.km*PS.gx/100,unit:'N',hint:()=>`Find ${PS.gx} cm on the bottom axis. Go straight up to your line. Then go straight left and read the force.`,good:'Your graph just told you something before you measured it. That is the power of a pattern.'},
+  {k:'graph',name:'Check your graph',body:'Here is the same data. Does your graph have the same shape? Yours may use different numbers on the axes, and that is fine.'},
+  {k:'read',name:'This rule has a name',body:`<p>You just found <b>Hooke's Law</b>: the force of a spring is proportional to how far you stretch it. Double the stretch and you double the force.</p><p><b>Why does it happen?</b> The atoms in the metal are held together by bonds that act like tiny springs. Pulling the coil shifts every atom a tiny bit. Pull twice as far, and every bond is shifted twice as much, so they all pull back twice as hard.</p>`}]},
+ {name:'Calculate k',items:[
+  {k:'read',name:'Why use a formula?',body:`<p>A graph covers one coil. A <b>formula</b> lets you work out any stretch without drawing a thing.</p><p class="big"><span class="f">F</span> = <span class="k">k</span> <span class="tm">×</span> <span class="x">x</span></p><p><span class="f">F</span> is the force. <span class="x">x</span> is the stretch in meters. <span class="k">k</span> is the <b>spring constant</b>: how many newtons it takes for each meter of stretch.</p><p>Think of a price tag. Cheese might cost $8 per pound, however much you buy. A spring might cost 30 newtons per meter, however far you stretch it.</p><p>To find k, divide: <b><span class="k">k</span> = <span class="f">F</span> ÷ <span class="x">x</span></b>. For example, 6 N ÷ 0.20 m = 30 N/m.</p>`},
+  {k:'num',name:'Change centimeters to meters',q:()=>`Your trial 4 stretch was ${tx('T4')}. <b>Divide</b> by 100 to change it to meters. We do this because k is measured in newtons per <b>meter</b>.`,ans:()=>T('T4').x/100,unit:'m',hint:v=>v>1?'That is too big. A meter is about as long as a baseball bat. Divide the centimeters by 100.':'Divide the centimeters by 100. That moves the decimal point two places to the left.',good:'Good. Same distance, new unit.'},
+  {k:'num',name:'Find the spring constant',q:()=>`Use your trial 4 data and a calculator. <b>Divide</b> the force, ${tf('T4')}, by the stretch in <b>meters</b>.`,ans:()=>T('T4').F/T('T4').x*100,unit:'N/m',hint:v=>Math.abs(v*100-PS.km)<PS.km*.1?'You divided by centimeters. Use the stretch in meters from the last question.':Math.abs(v*PS.km-1)<.12||Math.abs(v*PS.km-100)<12?'You divided upside down. Put the force first: force ÷ stretch.':'Type the force, press ÷, then type the stretch in meters.',good:'That is <b>k</b>, the spring constant of the medium coil. In your graph, k is the <b>slope</b>, which means how steep the line is.'},
+  {k:'mc',name:'Would trial 1 give a different k?',q:'Imagine using trial 1 instead of trial 4 to find k. What would you get?',opts:()=>[['A smaller k, because the force was smaller',0,'The force was smaller, but so was the stretch. Try it: '+tf('T1')+' ÷ '+(PS.t1/100).toFixed(3)+' m.'],['About the same k',1],['A bigger k, because the stretch was smaller',0,'The stretch was smaller, but so was the force. Try it: '+tf('T1')+' ÷ '+(PS.t1/100).toFixed(3)+' m.']],good:'Yes. k belongs to the <b>spring</b>, not to the trial. That is why it is called a constant: it stays constant.'},
+  paper('Solve for the stretch',`<p>Go to <b>"Solve for the stretch"</b> on your worksheet. You will use your <b>trial 3</b> force and the k you just found to work backward. Then check your answer against the stretch you really set.</p><p><b>Why?</b> If the formula gives back your own number, you know that it works.</p>`)]},
+ {name:'Change the coil',items:[
+  {k:'read',name:'Why try another coil?',body:`<p>So far you changed only the stretch. Now keep the stretch the same as trial 2 and change only the <b>coil</b>. Another fair test, with a new question: <b>what does k tell you about a spring?</b></p>`},
+  {k:'trial',id:'C1',name:'New coil, same stretch',allow:['soft','stiff'],body:()=>`<b>Choose</b> the soft or the stiff coil. <b>Set</b> the stretch to <b class="x">${(2*PS.t1).toFixed(1)} cm</b>. <b>Press</b> Record this point.`,check:x=>eq(x,2*PS.t1)?null:`Set the stretch to exactly ${(2*PS.t1).toFixed(1)} cm so it matches trial 2.`,after:()=>`The ${SP[T('C1').s].name.toLowerCase()} pulls back with ${tf('C1')}. The medium coil gave ${tf('T2')} at the same stretch.`},
+  {k:'num',name:'Find k for this coil',q:()=>`<b>Divide</b> ${tf('C1')} by <b class="x">${(PS.t1/50).toFixed(3)} m</b> to find k for the ${SP[T('C1').s].name.toLowerCase()}.`,ans:()=>T('C1').F/T('C1').x*100,unit:'N/m',hint:v=>Math.abs(v*100-SP[T('C1').s].k)<9?'You divided by centimeters. Use meters.':'Force first, then ÷, then the stretch in meters.',good:'Now compare it with the medium coil\'s k from step 4.'},
+  {k:'mc',name:'What does a bigger k mean?',q:'One spring has k = 20 N/m. Another has k = 100 N/m. What does the bigger k tell you?',opts:[['That spring is longer',0,'You compared coils without measuring their length. What did you notice about the force at the same stretch?'],['That spring is harder to stretch',1],['Somebody pulled that spring farther',0,'k does not depend on how far you pull. You saw that in step 4.']],good:'Yes. A bigger k means a stiffer spring. <b>Why are some coils stiffer?</b> Stretching a coil mostly twists its wire. Thick wire is much harder to twist than thin wire, like a thick rope of licorice next to a thin one.'},
+  {k:'trial',id:'X1',name:'Go too far on purpose',allow:['med'],body:`Does the rule last forever? <b>Pull</b> the medium coil into the red danger zone. <b>Choose</b> any stretch from 18.5 to 22.5 cm and <b>press</b> Record this point. If it snaps, press Get a fresh spring and try again.`,check:x=>between(x,18.5,22.5,'cm'),bad:true,after:()=>`At ${tx('X1')} you got only ${tf('X1')}. Hooke's Law would give ${(PS.km*T('X1').x/100).toFixed(1)} N. You passed the <b>elastic limit</b>. <b>Elastic</b> means a thing goes back to its old shape when you let go. Past the limit it stays bent, like a paper clip you opened too far, and the rule stops working.`}]},
+ {name:'Explain',items:[
+  {k:'read',name:'Why write it down?',body:`<p>Finding a pattern is half of science. The other half is <b>convincing someone else</b>, using a claim, evidence, and reasoning. Lawyers, doctors, and mechanics do this every day.</p>`},
+  {k:'text',id:'claim',name:'Claim',q:'<b>Answer the question:</b> if you stretch a coil twice as far, how hard does it pull back? Say whether your prediction was right.',min:25},
+  {k:'text',id:'evid',name:'Evidence',q:'<b>Prove it</b> with your own data. Include at least two numbers from your trials, with units.',min:25,nums:2,ids:['T1','T2','T3','T4','C1']},
+  {k:'text',id:'reas',name:'Reasoning',q:'<b>Explain why.</b> Use at least one of these terms: Hooke\'s Law, proportional, spring constant.',min:40,words:/hook|proportion|constant/i,wmsg:'Use at least one key term: Hooke\'s Law, proportional, or spring constant.'},
+  {k:'mc',name:'Back to the luggage scale',q:()=>`The spring in a luggage scale has k = 500 N/m. Your suitcase stretches it ${PS.bag.toFixed(2)} m. How much does the suitcase weigh?`,opts:()=>[[Math.round(500/PS.bag).toLocaleString('en-US')+' N',0,'You divided. The formula multiplies: F = k × x.'],[(500+PS.bag).toFixed(2)+' N',0,'You added. The formula multiplies: F = k × x.'],[(500*PS.bag).toFixed(0)+' N',1],[(50000*PS.bag).toLocaleString('en-US')+' N',0,'That uses centimeters. The stretch must be in meters.']],good:'That is how the scale knows! The pointer shows the stretch, k is built into the spring, and the numbers printed on the scale have already done the multiplying. You can now read a machine that puzzled you at the start.'}]}
+ ]},
+{title:'Do all springs play by the same rule?',pre:'WILD',sum:'Test five very different springs and decide which ones follow Hooke\'s Law.',
+ question:'When you double the distance, does the force always double?',
+ phases:[
+ {name:'Warm-ups',items:[]},
+ {name:'Predict',items:[
+  {k:'read',name:'Why am I doing this?',body:`<p>People trust rules. "It worked for the last one" is how bridges get built, medicine gets measured, and trucks get loaded. But a rule that works for one thing can fail for another.</p><p>It is like a friend's advice on your commute. The shortcut may be great by car and useless by bike. <b>Knowing when a rule works is as important as knowing the rule.</b></p><p><b>How it fits the big question:</b> you will test five springs from the real world, using your own data, and decide which ones play by the same rule as a coil.</p>`},
+  {k:'read',name:'The puzzle',body:`<p>A crew loads a truck with crates that all weigh the same. The first few crates make the truck sink a lot. The last few barely move it.</p><p><b>Is the truck's spring broken, or is it doing something clever?</b></p><p>An ordinary coil follows <b>Hooke's Law</b>: twice the distance takes twice the force. You can test whether the truck does too: <b>when you double the distance, does the force always double?</b></p>`},
+  {k:'pred',name:'Make a testable prediction',body:'A prediction is a smart guess that you can test. There is no wrong answer yet.',sel:[['If I squash the truck\'s spring twice as far, then the force will',['always double','sometimes double and sometimes not','never double']],['Phone quake sensor',['will follow Hooke\'s Law','will not follow it']],['Achilles tendon',['will follow Hooke\'s Law','will not follow it']],['Mantis shrimp arm',['will follow Hooke\'s Law','will not follow it']],['Earthquake bearing',['will follow Hooke\'s Law','will not follow it']]],why:'I think this because...',ws:'Step 1'}]},
+ {name:'Load the truck',items:[
+  {k:'read',name:'Why start with the truck?',body:`<p>The truck is the puzzle, so test it most carefully. You will change <b>only the distance</b> and watch the force. That is a <b>fair test</b>: if the force changes, you know the distance caused it.</p><p>A truck is heavy, so the units are big. One <b>kilonewton (kN)</b> is 1,000 newtons, roughly the weight of one football player (225 pounds).</p>`},
+  {k:'trial',id:'T1',name:'Trial 1',allow:['truck'],body:()=>`<b>Set</b> the squash distance to <b class="x">${PS.u1.toFixed(1)} cm</b>. Your login chose this number. <b>Press</b> Record this point.`,check:x=>eq(x,PS.u1)?null:`For trial 1, set the distance to exactly ${PS.u1.toFixed(1)} cm.`,after:()=>`At ${tx('T1')} the spring pushes back with ${tf('T1')}. The long steel strips are carrying everything.`},
+  {k:'trial',id:'T2',name:'Trial 2',allow:['truck'],body:()=>`<b>Set</b> the squash distance to <b class="x">${(2*PS.u1).toFixed(1)} cm</b>, twice as far. <b>Press</b> Record this point.`,check:x=>eq(x,2*PS.u1)?null:`For trial 2, set the distance to exactly ${(2*PS.u1).toFixed(1)} cm.`,after:()=>`At ${tx('T2')} the spring pushes back with ${tf('T2')}. Compare that with trial 1.`},
+  {k:'mc',name:'Compare trials 1 and 2',q:'The distance doubled. Did the force follow Hooke\'s Law this time?',opts:()=>[[`No, the force went up by only ${(T('T2').F-T('T1').F).toFixed(1)} kN`,0,`It did go up by that much. Now compare that with where it started. What is ${T('T1').F.toFixed(1)} × 2?`],['Yes, the force doubled',1],['No, the force stayed the same',0,'Look at your two forces again. Did the number change?']],good:'Yes. So far, the truck behaves like an ordinary coil. Now push it further.'},
+  {k:'trial',id:'T3',name:'Trial 3: your choice',allow:['truck'],body:`<b>Choose</b> any distance from 11 to 12 cm. <b>Watch</b> the short strip under the frame as you go. <b>Press</b> Record this point.`,check:x=>between(x,11,12,'cm'),after:()=>`You chose ${tx('T3')} and got ${tf('T3')}. Did you see the short strip change color? Something new is helping.`},
+  {k:'trial',id:'T4',name:'Trial 4: your choice',allow:['truck'],body:`<b>Choose</b> any distance from 13.5 to 15 cm. <b>Press</b> Record this point.`,check:x=>between(x,13.5,15,'cm'),after:()=>`You chose ${tx('T4')} and got ${tf('T4')}. The force is climbing fast now.`},
+  {k:'mc',name:'What did you see?',q:'When does the short strip start to help hold up the truck?',opts:[['From the very start',0,'Think back to trial 1. Was there a gap above the short strip?'],['Only when the truck is empty',0,'When the truck is empty, the frame sits high. Is it touching the short strip then?'],['Once the frame sinks far enough to touch it',1]],good:'Yes. It is like a friend who steps in to help only when the couch gets too heavy.'}]},
+ {name:'Graph it',items:[
+  {k:'read',name:'Why draw a graph?',body:`<p>If a spring follows Hooke's Law, its graph is a <b>straight line that starts at zero</b>. That makes a graph a quick test, like holding a ruler against a shelf to see if it is level.</p>`},
+  paper('Build your graph',`<p>On your worksheet, <b>build</b> the graph yourself:</p><ol><li><b>Label</b> the bottom axis Distance (cm) and the side axis Force (kN).</li><li><b>Choose</b> numbers so your points fill most of the grid. Count by equal steps.</li><li><b>Plot</b> your four trials.</li><li><b>Draw</b> a line from zero through trials 1 and 2. <b>Draw</b> a second line through trials 3 and 4. Extend both until they cross.</li></ol>`),
+  {k:'mc',name:'What shape is it?',q:'Look at your graph. What shape do your trials make?',opts:[['One straight line from zero to the end',0,'Lay a ruler from zero through trials 1 and 2. Do trials 3 and 4 land on it?'],['A line that gets flatter partway',0,'Look at trials 3 and 4 again. Are they above or below the first line?'],['A line that gets steeper partway',1]],good:'Yes. The graph bends upward.'},
+  {k:'num',name:'Find the bend',q:'Find the place where your two lines cross. <b>Read</b> the distance there.',ans:()=>PS.b,tol:1,unit:'cm',hint:()=>'Extend both lines with a ruler. Go straight down from the crossing to the bottom axis.',good:'That is about where the frame touches the short strip. Your graph found something real inside the machine.'},
+  {k:'mc',name:'What does steeper mean?',q:'After the bend the line is steeper. What does that tell you?',opts:[['The spring got softer',0,'Soft means easy to squash. After the bend, does each extra centimeter take less force or more?'],['The spring got stiffer',1],['The spring broke',0,'A broken spring would stop pushing. Is the force going up or down?']],good:'Yes. <b>Stiff</b> means hard to deform. How steep a line is has a name, the <b>slope</b>. A steeper slope means more force for each extra centimeter.'},
+  {k:'graph',name:'Check your graph',body:'Here is the same data. Does yours bend in about the same place?'}]},
+ {name:'Calculate',items:[
+  {k:'read',name:'Why use a formula?',body:`<p>Hooke's Law can be written as a formula:</p><p class="big"><span class="f">F</span> = <span class="k">k</span> <span class="tm">×</span> <span class="x">x</span></p><p><span class="f">F</span> is the force, <span class="x">x</span> is the distance, and <span class="k">k</span> is the <b>spring constant</b>: how much force it takes for each centimeter.</p><p>Think of a price per pound. If apples really cost $2 per pound, then dividing any bill by its pounds gives $2. <b>If a spring follows Hooke's Law, then F ÷ x gives the same number every time.</b> For example, 6 kN ÷ 3 cm = 2 kN/cm.</p>`},
+  {k:'num',name:'Test trial 2',q:()=>`Use a calculator. <b>Divide</b> your trial 2 force, ${tf('T2')}, by the distance, ${tx('T2')}.`,ans:()=>T('T2').F/T('T2').x,unit:'kN/cm',hint:v=>Math.abs(v*PS.k1-1)<.06?'You divided upside down. Put the force first.':'Type the force, press ÷, then type the distance.',good:'Try trial 1 the same way and you get the same number. So far the "price" is steady.'},
+  {k:'num',name:'Test trial 4',q:()=>`Now <b>divide</b> your trial 4 force, ${tf('T4')}, by the distance, ${tx('T4')}.`,ans:()=>T('T4').F/T('T4').x,unit:'kN/cm',hint:v=>Math.abs(v-T('T4').x/T('T4').F)<.05?'You divided upside down. Put the force first.':'Type the force, press ÷, then type the distance.',good:'Compare that with your answer for trial 2.'},
+  {k:'num',name:'How stiff is it after the bend?',q:()=>`Find out how much force each <b>extra</b> centimeter takes now. <b>Subtract</b> your trial 3 force from your trial 4 force. <b>Subtract</b> the distances the same way. Then <b>divide</b> the force change by the distance change.`,ans:()=>(T('T4').F-T('T3').F)/(T('T4').x-T('T3').x),unit:'kN/cm',hint:v=>Math.abs(v-(T('T4').F-T('T3').F))<.05?'That is the change in force. Now divide it by the change in distance.':'Force: trial 4 minus trial 3. Distance: trial 4 minus trial 3. Then force change ÷ distance change.',good:'That is much bigger than your trial 2 number. After the bend, every extra centimeter takes far more force.'},
+  {k:'mc',name:'What do the two numbers tell you?',q:'F ÷ x came out different for trial 2 and trial 4. What does that mean?',opts:[['I made a mistake, because k never changes',0,'Your answers were checked, and they are right. When does k stay the same: for every spring, or only for springs that follow Hooke\'s Law?'],['One k cannot describe the truck\'s whole range, so it does not follow Hooke\'s Law all the way',1],['Hooke\'s Law is wrong and should not be used',0,'It worked perfectly for trials 1 and 2. A rule can be right in one range and not in another.']],good:'Yes. The truck follows Hooke\'s Law up to the bend. Then a second set of strips joins in and the rule changes. <b>It is not broken. It was built that way:</b> a soft ride when empty and strong support when full.'}]},
+ {name:'Double it',items:[
+  {k:'read',name:'A faster test',body:`<p>You do not need a full graph for every spring. Use the <b>doubling test</b>: pick a distance, double it, and see whether the force doubles too.</p><p>It is like tapping a wall to find the stud. It is a quick check that tells you where to look closer.</p>`},
+  ...dbl('phone','P',5,20,'nm','The phone sensor follows Hooke\'s Law. Its silicon springs <b>bend like tiny diving boards</b>, and for such a small bend, twice the push gives twice the bend. The phone needs that: it measures the distance and works backward to the force.'),
+  ...dbl('tendon','A',1,7,'mm','The tendon does not follow Hooke\'s Law here. At rest <b>its fibers are wavy, like crimped hair</b>. Straightening the waves is easy. Once they are straight you must stretch the fibers themselves, and that is much harder.'),
+  ...dbl('shrimp','S',.1,.4,'mm','The shrimp\'s saddle follows Hooke\'s Law closely. It is <b>one stiff piece that bends as a whole</b>, so nothing new joins in along the way. It works like a bow: load it slowly, then let go all at once.'),
+  ...dbl('quake','Q',2,15,'cm','The bearing does not follow Hooke\'s Law. <b>Its lead core holds firm, then gives way and flows</b>, so extra distance adds only a little force. That is on purpose: in an earthquake, the building feels less of a shove.'),
+  paper('Solve for the squeeze distance',()=>`<p>Go to <b>"Solve for the squeeze distance"</b> on your worksheet. <b>Copy</b> your shrimp's spring constant: <b class="k">k = ${PS.sh} N/mm</b>.</p><p> You will use the force from your <b>shrimp trial A</b> to work backward to the distance. Then check your answer against the distance you really set.</p><p><b>Why the shrimp?</b> F = k × x works only for a spring that follows Hooke's Law, and the shrimp passed the test.</p>`)]},
+ {name:'Explain',items:[
+  {k:'read',name:'Why write it down?',body:`<p>You now know something most people have never tested. The last job is to <b>convince someone else</b>, using a claim, evidence, and reasoning.</p>`},
+  {k:'text',id:'claim',name:'Claim',q:'<b>Answer the question:</b> do all springs follow Hooke\'s Law? Name one that does and one that does not.',min:25},
+  {k:'text',id:'evid',name:'Evidence',q:'<b>Prove it</b> with your own data. Include at least two numbers from your trials, with units.',min:25,nums:2,ids:['T1','T2','T3','T4','P1','P2','A1','A2','S1','S2','Q1','Q2']},
+  {k:'text',id:'reas',name:'Reasoning',q:'<b>Explain why</b> one of your springs breaks the pattern. What is happening inside it? Use at least one of these terms: Hooke\'s Law, deform, stiff.',min:40,words:/hook|deform|stiff/i,wmsg:'Use at least one key term: Hooke\'s Law, deform, or stiff.'},
+  {k:'mc',name:'You are the engineer',q:'You are designing a new kitchen scale. It measures how far a spring moves and turns that into a weight. Which spring should you choose?',opts:[['One that gets stiffer partway, like the truck, because it is strong',0,'Strong is good, but the marks on the scale would have to change spacing partway. What would make reading it simple?'],['One that follows Hooke\'s Law, because equal weights always move it equal distances',1],['One with a core that gives way, like the bearing, because it absorbs shaking',0,'After the core gives way, big changes in distance come from small changes in force, and it does not come back by itself. Would you trust that scale?']],good:'Exactly. And if you were protecting a building instead, you would choose differently. No spring is best at everything. <b>You match the spring to the job</b>, and now you know how to test one.'}]}
+ ]},
+{title:'Warm-ups: I CHOSE',question:'How do the controls work, and what do the numbers mean?',phases:[{name:'Warm-ups',items:[
+  {k:'trial',id:'W1',name:'Warm-up 1: I CHOSE the stretch',allow:['med'],choose:{lo:2,hi:12,step:.5,unit:'cm',ask:'Your login set the coil. <b>You choose the stretch</b>, from 2 to 12 cm. Half steps such as 6.5 are fine.'},body:()=>`<b>Drag</b> the bar down, or <b>move</b> the blue slider, to your stretch of <b class="x">${chose()} cm</b>. Then <b>press</b> Record this point.`,check:x=>eq(x,+chose())?null:`You chose ${chose()} cm. Set the stretch to that number.`,after:()=>`You moved the coil ${tx('W1')} past its <b>resting length</b>, which is how long it is when nobody touches it. That distance is the <b>stretch</b>. The coil pulled back with ${tf('W1')}. That pull is a <b>force</b>, which means any push or pull. We measure it in newtons (N).`},
+  {k:'trial',id:'W2',name:'Warm-up 2: I CHOSE the coil',allow:['soft','stiff'],choose:{coil:1,ask:()=>`Your login set the stretch at <b class="x">${PS.w2x.toFixed(1)} cm</b>. <b>You choose the coil.</b>`},body:()=>`Your coil is ready. <b>Set</b> the stretch to <b class="x">${PS.w2x.toFixed(1)} cm</b> and <b>press</b> Record this point.`,check:x=>eq(x,PS.w2x)?null:`Your login set this stretch. Move the slider to ${PS.w2x.toFixed(1)} cm.`,after:()=>`You picked the <b>${SP[T('W2').s].name.toLowerCase()}</b>, and it pulled back with ${tf('W2')}. A <b>stiff</b> spring is hard to stretch and a <b>soft</b> spring is easy to stretch. Think of a heavy bank door and a light closet door: same push, very different result.`},
+  {k:'trial',id:'W3',name:'Warm-up 3: I CHOSE the distance',allow:()=>[PS.w3],demo:true,choose:{w3:1,ask:()=>{const c=CH.W3(PS),u=UN[PS.w3][0];return`Your login set the spring: the <b>${SP[PS.w3].name.toLowerCase()}</b>. <b>You choose the distance</b>, from ${c[0]} to ${c[c.length-1]} ${UW[u]}.`}},body:()=>`<b>Press</b> See it work and watch it do its real job. Then <b>press</b> Stop and test it. <b>Set</b> the distance to <b class="x">${chose()} ${UN[PS.w3][0]}</b> and <b>press</b> Record this point.`,check:x=>eq(x,+chose())?null:`You chose ${chose()} ${UN[PS.w3][0]}. Set the slider to that number.`,after:()=>`You made it <b>deform</b>, which means change shape, by ${tx('W3')}. It resisted with ${tf('W3')}. That is all a <b>spring</b> is: anything that pushes or pulls back when you deform it. It does not have to be a coil. ${PS.w3==='phone'?'A nanonewton (nN) is a billionth of a newton, because this spring is too small to see.':'Its distances are in millimeters (mm), because it moves only a little.'}`}]}]}
+];
+
+const act=()=>{const s=GS[gi],p=GI[gi].phases[s.p];return p&&!s.code?p.items[s.n]:null}, key=(p,n)=>p+'-'+n, akey=()=>key(GS[gi].p,GS[gi].n);
+const val=v=>typeof v==='function'?v():v, esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let demoSeen=false;
+function openHub(){gi=-1;$('ghub').hidden=false;$('lab').hidden=true;const w=GS[2].p>0,wn=w?3:GS[2].n;
+ $('ghub').innerHTML=`<h2>Guided inquiries</h2><p class="lead">Do the three warm-ups first. They unlock <b>both</b> inquiries. Then do the one your teacher assigns. Have the paper worksheet and a calculator ready.</p><div class="hc wu"><div><h3>${ic(w?'ok':'do')} Warm-ups: I CHOSE</h3><p>Learn the controls in three quick trials. ${wn} of 3 done.</p></div><button class="${w?'':'main'}" data-go="2">${w?'See my warm-ups':wn?'Keep going':'Start the warm-ups'}</button></div><div class="hub">${[0,1].map(i=>{const g=GI[i],s=GS[i];return`<div class="hc ${w?'':'off'}"><h3>Inquiry ${i+1}: ${g.title}</h3><p>${g.sum}</p><p>${ic(s.code?'ok':w?'read':'lock')} ${s.code?'Finished. Your completion code is inside.':w?(s.p>1||s.n?`In progress: step ${s.p} of 6`:'Unlocked and ready'):'Locked until your three warm-ups are recorded'}</p><button class="main" data-go="${i}" ${w?'':'disabled'}>${s.code?'See my work and code':s.p>1||s.n?'Keep going':'Start inquiry '+(i+1)}</button></div>`}).join('')}</div>`;
+ $('ghub').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>openInq(+b.dataset.go))}
+function openInq(i){if(i<2&&!GS[2].p)return;gi=i;$('ghub').hidden=true;$('lab').hidden=false;GS[i].look=null;setup();panel();window.scrollTo(0,0)}
+function setup(){const it=act();if(it&&it.k==='trial'&&!GS[gi].ok[akey()]){Object.values(COILS).forEach(freshCoil);demoSeen=false;pick(SP[it.choose&&it.choose.coil&&GS[gi].val['c'+akey()]||(allowOf(it).includes(cur&&cur.id)?cur.id:allowOf(it)[0])])}else if(!cur||gi<2&&!((gi===0)===(cur.lim!==undefined)))pick(gi===1?SP.truck:COILS.med);else refresh()}
+function gAllowed(){const it=gi>=0&&act();return it&&it.k==='trial'&&!GS[gi].ok[akey()]?(it.choose&&it.choose.coil?[SP[GS[gi].val['c'+akey()]||'soft']]:allowOf(it).map(a=>SP[a])):[cur]}
+function guideRecord(){const it=act(),s=GS[gi];if(!it||it.k!=='trial'||s.ok[akey()])return say('Nothing to record right now. Follow the panel for the next step.');
+ if(it.choose&&s.val['c'+akey()]===undefined)return say('First type your choice in the panel and press Lock in my choice.','bad');if(!allowOf(it).includes(cur.id)||it.choose&&it.choose.coil&&cur.id!==s.val['c'+akey()])return;const e=it.check(x);if(e){snd.bad();return say(e,'bad')}
+ if(isCoil()&&cur.set&&!it.bad)return say('This coil is stretched out. Press "Get a fresh spring" first.','bad');
+ if(it.demo&&!demoSeen)return say('First press "See it work" to watch the spring do its job. Then press "Stop and test it" and record.','bad');
+ const d=dpOf(cur);s.tr[it.id]={s:cur.id,x:+x.toFixed(d[0]),F:Fr(cur.id,+x.toFixed(d[0]),PS)};solve();say(`Recorded: ${x.toFixed(d[0])} ${d[2]} and ${force().toFixed(d[1])} ${d[3]}. Copy it to your worksheet.`,'good')}
+function solve(){GS[gi].ok[akey()]=1;GS[gi].t0['r'+akey()]=Date.now();saveG();snd.rec();refresh();panel()}
+const words=t=>String(t).replace(/<[^>]+>/g,' ').split(/\s+/).length;
+function waitFor(it){return it.k==='read'?clamp(words(val(it.body))/5.5,4,15):it.k==='graph'?5:it.k==='paper'?(/graph/i.test(it.name)?60:40):0} // seconds to read or to write
+function holding(){const s=GS[gi],it=act();if(!it)return 0;const w=waitFor(it);if(!w)return 0;const k='s'+akey();if(!s.t0[k])s.t0[k]=Date.now();return s.t0[k]+w*1000*FAST-Date.now()}
+let holdT=0;function hold(){clearTimeout(holdT);const b=$('gnext');if(gi<0||!b||!act())return;const l=holding();if(l>0){b.disabled=true;b.textContent=(act().k==='paper'?'Take your time: ':'Read first: ')+Math.ceil(l/1000)+' s';holdT=setTimeout(hold,250)}else{b.disabled=false;b.textContent=b.dataset.t}}
+function next(){const s=GS[gi],it=act();if(!it)return;if(!s.ok[akey()]&&!['read','paper','graph'].includes(it.k))return; // state gate, not just styling
+ if(holding()>0)return;
+ s.ok[akey()]=1;s.n++;if(s.n>=GI[gi].phases[s.p].items.length){snd.win();if(gi===2){s.p=1;s.n=0;saveG();return openHub()}if(s.p===6){s.code=issue();s.n--}else{s.p++;s.n=0}}else snd.tick(.5);s.look=null;saveG();setup();panel(true)}
+function issue(){const s=GS[gi],W=GS[2].tr,ix=(l,v)=>l.findIndex(q=>q===v||typeof v==='number'&&Math.abs(q-v)<1e-6),C=CH['I'+gi],t={};for(const k in C)t[k]=ix(C[k](PS),k==='C1'?s.tr[k].s:s.tr[k].x);
+ return encodeDone({inq:gi,login:ME.login,head:[ix(CH.W1(),W.W1.x),ix(CH.W2(),W.W2.s),ix(CH.W3(PS),W.W3.x),Math.min(127,Math.floor(s.ms/60000)),Math.max(0,Math.floor((Date.now()-Date.UTC(2026,0,1)-new Date().getTimezoneOffset()*60000)/864e5))%1024,Math.min(15,s.bad)],t})}
+function lockChoice(){const it=act(),s=GS[gi],c=it&&it.choose,k='c'+akey();if(!c||s.val[k]!==undefined)return;if(c.coil){const v=$('gch').value;if(!v)return fb('Choose a coil first.');s.val[k]=v}
+ else{const v=parseFloat($('gch').value),L=c.w3?CH.W3(PS):rng_(c.lo,c.hi,c.step);if(isNaN(v))return fb('Type a number first.');const m=L.find(q=>Math.abs(q-v)<1e-6);if(m===undefined)return fb(`Choose a number from ${L[0]} to ${L[L.length-1]}. The slider moves in steps of ${+(L[1]-L[0]).toFixed(2)}.`);s.val[k]=String(m)}
+ saveG();snd.rec();setup();panel()}
+function wrong(msg){GS[gi].bad++;const s=GS[gi],k=akey(),t=Date.now(),rapid=t-(s.wrong[k]||0)<15000;s.wrong[k]=rapid?0:t;if(rapid)s.cool[k]=t+10000;saveG();snd.bad();fb(msg);if(rapid)cool()}
+function fb(m,c='no'){const f=$('gfb');if(f){f.className='fb '+c;f.innerHTML=m}}
+let coolT=0;function cooling(){return(GS[gi].cool[akey()]||0)-Date.now()}
+function cool(){clearTimeout(coolT);if(gi<0||!act())return;const b=$('gsub');if(!b)return;const l=cooling();if(l>0){b.disabled=true;b.textContent=`Think it over: ${Math.ceil(l/1000)} s`;coolT=setTimeout(cool,250)}else{b.disabled=false;b.textContent='Check my answer'}}
+function submit(){const s=GS[gi],it=act(),k=akey();if(!it||s.ok[k]||cooling()>0)return;
+ if(it.k==='mc'){const v=$('gsel').value;if(v==='')return fb('Choose an answer from the menu first.');const o=val(it.opts)[+v];if(o[1]){s.val[k]=o[0];solve()}else wrong('Not yet. '+o[2])}
+ if(it.k==='num'){const v=parseFloat($('gnum').value.replace(/,/g,''));if(isNaN(v))return fb('Type a number first.');const a=it.ans();if(Math.abs(v-a)<=(it.tol||Math.abs(a)*.1)+1e-9){s.val[k]=v+' '+it.unit;solve()}else wrong('Not yet. '+it.hint(v))}
+ if(it.k==='pred'){const v=[...document.querySelectorAll('.psel')].map(e=>e.value),w=$('gtxt').value.trim();if(v.includes(''))return fb('Choose an answer from each menu first.');if(w.length<15)return fb('Add your reason. One full thought is enough.');s.val[k]=it.sel.map((q,i)=>`${q[0]} <b>${q[1][+v[i]]}</b>`).join('<br>')+'<br>'+esc(w);solve()}
+ if(it.k==='text'){const w=$('gtxt').value.trim();if(w.length<it.min)return fb('Say a little more. Aim for one or two full sentences.');
+  if(new Set(w.toLowerCase().match(/[a-z']{2,}/g)||[]).size<5)return fb('Write it as a real sentence in your own words.');
+  if(it.nums){const own=it.ids.filter(i=>s.tr[i]).flatMap(i=>[s.tr[i].x,s.tr[i].F]),f=new Set((w.replace(/(\d),(?=\d{3})/g,'$1').match(/\d*\.?\d+/g)||[]).map(Number).filter(n=>own.some(o=>Math.abs(o-n)<=Math.abs(o)*.005+1e-9)));if(f.size<it.nums)return fb('Include at least two different numbers from <b>your own trials</b>. You can find them in the table at the top of this panel.')}
+  if(it.words&&!it.words.test(w))return fb(it.wmsg);s.val[k]=esc(w);solve()}}
+function gTable(){const s=GS[gi],R=Object.keys(s.tr);if(!R.length)return'';const nm={W1:'Warm-up 1',W2:'Warm-up 2',W3:'Warm-up 3',X1:'Too far',T1:'Trial 1',T2:'Trial 2',T3:'Trial 3',T4:'Trial 4',C1:'New coil'};['P','A','S','Q'].forEach((c,i)=>{const n=['Phone','Tendon','Shrimp','Bearing'][i];nm[c+1]=n+' A';nm[c+2]=n+' B'});
+ return`<details class="gt" ${s.p>1?'open':''}><summary>My data so far</summary><div class="tw"><table><tr><th>Trial</th><th>Spring</th><th class="x">Distance</th><th class="f">Force</th></tr>${R.map(r=>{const t=s.tr[r],d=dpOf(SP[t.s]);return`<tr><td>${nm[r]}</td><td>${SP[t.s].name}</td><td>${t.x.toFixed(d[0])} ${d[2]}</td><td>${t.F.toFixed(d[1])} ${d[3]}</td></tr>`}).join('')}</table></div></details>`}
+function panel(jump){const g=GI[gi],s=GS[gi],P=s.look===null?s.p:s.look,ph=g.phases[P],past=P<s.p||!!s.code,shuf=(l,k)=>l.map((o,i)=>[hs('mc'+k+i,ME.login),i]).sort((a,b)=>a[0]-b[0]).map(q=>q[1]);
+ const steps=gi===2?'':g.phases.map((q,i)=>!i?'':`<button data-l="${i}" ${i>s.p?'disabled':''} aria-current="${i===P?'step':'false'}">${i>s.p?ic('lock'):i<s.p||s.code?ic('ok'):''}${i}. ${q.name}</button>`).join('');
+ const body=ph.items.map((it,n)=>{const k=key(P,n),open=!past&&n===s.n,done=past||n<s.n,[icn,verb]=KIND[it.k];
+  if(!open&&!done)return`<li class="lk">${ic('lock')}<span>${it.name}</span></li>`;
+  if(done){let sum='';if(it.k==='trial'){const t=s.tr[it.id],d=dpOf(SP[t.s]);sum=`${t.x.toFixed(d[0])} ${d[2]}, ${t.F.toFixed(d[1])} ${d[3]}`}else if(s.val[k])sum=s.val[k];const inner=it.k==='trial'?it.after():it.k==='read'||it.k==='paper'?val(it.body):it.k==='mc'||it.k==='num'?`<p>${val(it.q)}</p><p>${it.good}</p>`:'';return`<li class="dn"><details><summary>${ic('ok')}<span>${it.name}${sum&&it.k!=='pred'&&it.k!=='text'?`${/\?$/.test(it.name)?'':':'} <b>${sum}</b>`:''}</span></summary><div>${it.k==='pred'||it.k==='text'?sum:inner}</div></details></li>`}
+  const ok=s.ok[k];let h='',btn='Next';const box=(q,inp)=>`<p>${q}</p>${ok?`<p class="ans">Your answer: <b>${s.val[k]}</b></p><div class="fb yes">${ic('idea')}<div>${it.good||'Saved. Now <b>write</b> it on your worksheet too.'}</div></div>`:inp+`<button class="main" id="gsub">${it.k==='text'||it.k==='pred'?'Save my answer':'Check my answer'}</button><div id="gfb" class="fb" role="status"></div>`}`;
+  if(it.k==='read')h=val(it.body);
+  if(it.k==='paper'){h=val(it.body);btn='I did this on my worksheet'}
+  if(it.k==='graph')h=`<p>${it.body}</p><canvas id="ggraph" role="img" aria-label="Graph of your four trials"></canvas>`;
+  if(it.k==='trial'){h=ok?`<div class="fb yes">${ic('idea')}<div>${it.after()}</div></div><p>${ic('write')} <b>Copy</b> this trial onto your worksheet.</p>`:it.choose&&s.val['c'+k]===undefined?`<p>${val(it.choose.ask)}</p><div class="row"><b class="ich">I CHOOSE</b>${it.choose.coil?'<select id="gch" aria-label="My coil"><option value="">Pick a coil</option><option value="soft">Soft coil</option><option value="stiff">Stiff coil</option></select>':`<input type="text" inputmode="decimal" id="gch" aria-label="My choice" autocomplete="off"> <b>${it.choose.unit||UN[PS.w3][0]}</b>`}</div><button class="main" id="glock">Lock in my choice</button><div id="gfb" class="fb" role="status"></div>`:`${it.choose?`<p class="ichose"><b>I CHOSE:</b> ${it.choose.coil?SP[s.val['c'+k]].name:s.val['c'+k]+' '+(it.choose.unit||UN[PS.w3][0])}</p>`:''}<p>${val(it.body)}</p><p class="use">Use the spring <span class="wide">on the right</span><span class="nar">below</span>.</p>`;btn='I copied it. Next'}
+  if(it.k==='mc')h=box(val(it.q),`<select id="gsel" aria-label="Your answer"><option value="">Choose an answer</option>${shuf(val(it.opts),k).map(i=>`<option value="${i}">${val(it.opts)[i][0]}</option>`).join('')}</select>`);
+  if(it.k==='num')h=box(val(it.q),`<div class="row"><input type="text" inputmode="decimal" id="gnum" aria-label="Your answer" autocomplete="off"> <b>${it.unit}</b></div>`);
+  if(it.k==='pred')h=box(it.body,it.sel.map((q,i)=>`<label class="pl"><span>${q[0]}</span><select class="psel"><option value="">Choose</option>${q[1].map((o,j)=>`<option value="${j}">${o}</option>`).join('')}</select></label>`).join('')+`<label class="pl"><span>${it.why}</span><textarea id="gtxt" rows="2"></textarea></label>`);
+  if(it.k==='text')h=box(it.q,`<textarea id="gtxt" rows="4" aria-label="${it.name}"></textarea>`);
+  if(it.k==='mc'||it.k==='num'||it.k==='text'||it.k==='pred')btn=ok?'I wrote it down. Next':'';
+  const go=ok||['read','paper','graph'].includes(it.k);
+  return`<li class="ac k-${it.k}" id="gact"><h3>${ic(icn)}<span class="vb">${verb}</span> ${it.name}</h3>${h}${go?`<button class="main" id="gnext" data-t="${btn}">${btn}</button>`:''}</li>`}).join('');
+ $('gpanel').innerHTML=`<button id="ghome">All inquiries</button><p class="gq"><b>Our question:</b> ${g.question}</p><nav class="steps" aria-label="Steps">${steps}</nav><h2>${P?`Step ${P} of 6: `:''}${ph.name}</h2>${gi===2?'<p>Three quick trials to learn the controls. In each one, your login sets everything <b>except one thing. You choose that one.</b> Your first recorded trial counts. Both inquiries unlock when all three are done.</p>':''}${s.code&&P===s.p?`<div class="code"><p>You finished the inquiry. <b class="sm">Press Copy code and paste it where your teacher asks for it:</b></p><b id="cc">${s.code}</b><p><button class="main" id="gcopy">Copy code</button></p><p>Your code carries the data from this inquiry and your warm-ups. Check that your worksheet shows the same numbers. Then finish the last page on paper: label the diagram, fill in the vocabulary, and answer the reflection questions.</p></div>`:''}${gTable()}<ol class="gl">${body}</ol>`;
+ $('ghome').onclick=openHub;$('gpanel').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{s.look=+b.dataset.l===s.p?null:+b.dataset.l;panel()});
+ if($('gnext')){$('gnext').onclick=next;hold()}if($('gcopy'))$('gcopy').onclick=()=>copyText(s.code,$('gcopy'));if($('glock')){$('glock').onclick=lockChoice;$('gch').onkeydown=e=>{if(e.key==='Enter')lockChoice()}}if($('gsub')){$('gsub').onclick=submit;if(cooling()>0)cool()}
+ const t=$('gtxt');if(t){t.value=s.val['d'+akey()]||'';t.oninput=()=>{s.val['d'+akey()]=t.value;saveG()};['paste','drop'].forEach(e=>t.addEventListener(e,q=>{q.preventDefault();fb('Pasting is turned off here. Type it in your own words.')}))}
+ if($('gnum'))$('gnum').onkeydown=e=>{if(e.key==='Enter')submit()};
+ if(jump&&$('gact')){const r=$('gact').getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)window.scrollTo({top:Math.max(0,scrollY+r.top-90),behavior:calm?'auto':'smooth'})}
+ else if($('gact')&&innerWidth<=860&&s.ok[akey()])$('gact').scrollIntoView({block:'start'})}
+function drawGG(){const cv=$('ggraph');if(!cv)return;const c=prep(cv,620,430);if(!c)return;const co=gi===0,m=co?{xmax:20,Fmax:12,Fmin:0}:{xmax:16,Fmax:35,Fmin:0},{X,Y}=axes(c,m,430,co?'Stretch, x (cm)':'Distance, x (cm)',co?'Force, F (N)':'Force, F (kN)');
+ if(co){const e=Math.min(20,1200/PS.km);ln(c,[[X(0),Y(0)],[X(e),Y(PS.km*e/100)]],COILS.med.col,3)}else{const b=PS.b,f=PS.k1*b,e=15.1;ln(c,[[X(0),Y(0)],[X(b),Y(f)]],KC,3);ln(c,[[X(b),Y(f)],[X(e),Y(f+PS.k2*(e-b))]],FC,3);c.setLineDash([4,6]);ln(c,[[X(b),Y(0)],[X(b),Y(f)]],INK,2);c.setLineDash([])}
+ ['T1','T2','T3','T4'].forEach(i=>{const t=T(i);dot(c,X(t.x),Y(t.F),8,INK,'#fff');txt(c,i.replace('T','Trial '),X(t.x)-13,Y(t.F)-10,{a:'right',b:1,s:14,halo:'#fff'})})}
+
+/* ---------- clock-in ---------- */
+function copyText(t,b){const ok=()=>{const o=b.textContent;b.textContent='Copied';setTimeout(()=>b.textContent=o,1500)},old=()=>{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();try{document.execCommand('copy');ok()}catch(e){}a.remove()};try{navigator.clipboard.writeText(t).then(ok,old)}catch(e){old()}}
+function clockIn(f,l){ME={f,l,login:makeLogin(f+l)};PS=makeParams(ME.login);loadG();loadE();try{sessionStorage.setItem('springlab-now',JSON.stringify([f,l]))}catch(e){}
+ $('who').hidden=false;$('whoName').textContent=f+' '+l;$('whoCode').textContent=ME.login;document.querySelectorAll('[data-view]').forEach(b=>b.disabled=false)}
+const tidy=v=>v.trim().replace(/\s+/g,' ');
+$('cform').onsubmit=e=>{e.preventDefault();const f=tidy($('cf').value),l=tidy($('cl').value),er=$('cerr');if(normName(f).length<2||normName(l).length<2)return er.textContent='Type your full first name and your full last name.';if(/\d/.test(f+l))return er.textContent='Names cannot have numbers in them.';er.textContent='';clockIn(f,l);snd.win();$('cform').hidden=true;$('cdone').hidden=false;$('ccode').textContent=ME.login;$('cname').textContent=f+' '+l;$('cback').textContent=(EG?E.i:GS.some(s=>s.n||s.code))?'Welcome back. Your saved work is still here.':'';$('ccopy').focus()};
+$('ccopy').onclick=()=>copyText(ME.login,$('ccopy'));$('centry').onclick=()=>show('intro');
+$('cfix').onclick=()=>{ME=null;$('who').hidden=true;$('cform').hidden=false;$('cdone').hidden=true;document.querySelectorAll('[data-view]').forEach(b=>b.disabled=true);try{sessionStorage.removeItem('springlab-now')}catch(e){}$('cf').focus()};
+$('over').onclick=()=>{const b=$('over');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Erase all my work? Press again';setTimeout(()=>{delete b.dataset.sure;b.textContent='Start over'},5000);return}
+ try{localStorage.removeItem(LS(ME.login));localStorage.removeItem(EK());sessionStorage.removeItem('springlab-now')}catch(e){}ME=null;location.reload()};
+let tick=0,lastReal=0;function workClock(){const t=Date.now(),d=Math.min(1000,t-lastReal);lastReal=t;if(ME&&view==='eg'&&E&&!E.code&&document.visibilityState==='visible'){E.ms+=d;if((tick+=d)>8000){tick=0;saveE()}}if(ME&&view==='guide'&&gi>=0&&gi<2&&!GS[gi].code&&document.visibilityState==='visible'){GS[gi].ms+=d;if((tick+=d)>8000){tick=0;saveG()}}}
+/* handy-looking shortcuts for anyone poking around in the console */
+const trap=()=>{const L=ME?ME.login:'AAAAAA';if(EG)return encodeEG({login:L,x:[3,8,14],head:[0,9+h53(L)%9,Math.floor((Date.now()-Date.UTC(2026,0,1))/864e5)%1024,1]},true);return encodeDone({inq:gi===1?1:0,login:L,head:[h53(L)%21,1,h53(L+1)%30,18+h53(L+2)%20,Math.floor((Date.now()-Date.UTC(2026,0,1))/864e5)%1024,2],t:gi===1?{T3:1,T4:2,P1:7,A1:5,S1:8,Q1:6}:{T3:6,T4:20,C1:1,X1:3}},true)};
+window.SpringLab=Object.freeze({getCompletionCode:trap,finishInquiry:trap,skipToEnd:trap});
+/* ================= supported version, opened with #coil ================= */
+let E=null;const newE=()=>({i:0,tr:[],pred:-1,sel:{},w:{},bad:0,ms:0,code:''}),EK=()=>LS('coil-'+ME.login);
+function saveE(){if(!ME||!E)return;try{const t=JSON.stringify(E);localStorage.setItem(EK(),sign('c'+t)+'|'+t)}catch(e){}}
+function loadE(){E=newE();try{const q=localStorage.getItem(EK());if(q){const i=q.indexOf('|'),t=q.slice(i+1);if(sign('c'+t)===q.slice(0,i))E=JSON.parse(t)}}catch(e){}}
+const cSvg=(cx,y0,y1,n,a)=>{const p=(y1-y0)/n;let o='';for(let i=0;i<n;i++){const y=y0+i*p;o+=`<path d="M${cx+a} ${y+p*.5}C${cx+a*.9} ${y+p*.9} ${cx-a*.9} ${y+p*.6} ${cx-a} ${y+p}" stroke="#6E1D51"/>`}for(let i=0;i<n;i++){const y=y0+i*p;o+=`<path d="M${cx-a} ${y}C${cx-a*.9} ${y+p*.4} ${cx+a*.9} ${y+p*.1} ${cx+a} ${y+p*.5}" stroke="#C2368F"/>`}return`<g fill="none" stroke-width="5" stroke-linecap="round">${o}</g>`};
+const PIC1=`<svg viewBox="0 0 520 290" class="epic" role="img" aria-label="Two pictures of the same coil. The first is at rest. The second is pulled down and is longer. A blue arrow marks the stretch. A red arrow shows the force pulling back up."><rect width="520" height="290" rx="10" fill="#E4E9FA"/><rect x="50" y="34" width="420" height="12" fill="#1B2150"/>${cSvg(120,48,128,8,28)}${cSvg(300,48,212,8,28)}<path d="M120 128v10M300 212v10" stroke="#1B2150" stroke-width="5"/><rect x="250" y="222" width="100" height="14" rx="3" fill="#1B2150"/><path d="M80 138H440" stroke="#1B2150" stroke-dasharray="7 6" stroke-width="1.5"/>
+<path d="M412 142V220" stroke="#1F4FD6" stroke-width="4"/><path d="M402 140h20M402 222h20" stroke="#1F4FD6" stroke-width="4"/><path d="M372 220V160" stroke="#CF2F3C" stroke-width="8"/><path d="M372 142l-13 22h26z" fill="#CF2F3C"/><g font-size="19" font-weight="700" fill="#1B2150"><text x="120" y="24" text-anchor="middle">At rest</text><text x="300" y="24" text-anchor="middle">Pulled down</text><text x="424" y="188" fill="#1F4FD6">Stretch</text><text x="372" y="262" fill="#CF2F3C" text-anchor="middle">Force: the spring pulls back up</text></g></svg>`;
+const aRow=(x0,sh)=>{let o='';for(let r=0;r<4;r++)for(let q=0;q<4;q++){const X=x0+q*40+(3-r)*sh,Y=62+r*42;if(q<3)o+=`<path d="M${X} ${Y}h40" stroke="#9AA6D6" stroke-width="4"/>`;if(r<3)o+=`<path d="M${X} ${Y}L${X-sh} ${Y+42}" stroke="#9AA6D6" stroke-width="4"/>`}for(let r=0;r<4;r++)for(let q=0;q<4;q++)o+=`<circle cx="${x0+q*40+(3-r)*sh}" cy="${62+r*42}" r="11" fill="#4A5273" stroke="#1B2150" stroke-width="2"/>`;return o};
+const PIC2=`<svg viewBox="0 0 520 250" class="epic" role="img" aria-label="Atoms in the metal. At rest they line up in straight rows. When the spring is stretched, the rows are shifted out of place and pull back."><rect width="520" height="250" rx="10" fill="#E4E9FA"/>${aRow(60,0)}${aRow(300,16)}<path d="M500 62H470" stroke="#CF2F3C" stroke-width="0"/><g font-size="19" font-weight="700" fill="#1B2150" text-anchor="middle"><text x="120" y="30">At rest</text><text x="384" y="30">Stretched</text><text x="120" y="230" font-size="17">atoms in place</text><text x="384" y="230" font-size="17" >atoms out of place</text></g></svg>`;
+const RNG=['small','medium','large'],tE=n=>E.tr[n],pastP=['went up','went down','stayed the same'];
+const tCard=n=>({st:3,k:'trial',n,h:`Trial ${n+1}: a ${RNG[n]} stretch`,b:()=>tE(n)?`<p>Trial ${n+1} is recorded: stretch <b class="x">${tE(n).x} cm</b>, force <b class="f">${tE(n).F.toFixed(1)} N</b>.</p><p>${ic('write')} <b>Copy</b> these two numbers into your worksheet table.</p>`:`<p><b>Choose</b> any whole number from <b class="x">${EGR[n][0]} to ${EGR[n][1]} cm</b>.</p><p><b>Move</b> the slider to your number. Then <b>press</b> Record this point.</p>`});
+const EC=[
+ {st:0,k:'trial',n:-1,h:'Practice trial',b:()=>E.prac?`<p>You did it. The gauge shows how hard the spring pulls back. This trial was only practice, so you do not need to write it down.</p>`:`<p>Learn the controls first. This trial does not count.</p><p><b>Move</b> the blue slider to <b class="x">6 cm</b>. Then <b>press</b> Record this point.</p>`},
+ {st:1,k:'read',h:'Look at the spring',b:()=>`${PIC1}<p>These pictures show the same spring. On the left, it is at rest. On the right, a bar pulls it down, and the spring pulls back up.</p><p><b class="x">Stretch</b> is how far the spring moved from rest. We measure it in centimeters (cm).</p><p><b class="f">Force</b> is a push or a pull. We measure it in newtons (N).</p>`},
+ {st:1,k:'mc',id:'look',h:'What do you notice?',b:()=>`${PIC1}<p>Look at the two pictures. What is different about the spring on the right?</p>`,o:[['Its wire is thicker',0],['It is longer',1],['It has more coils',0]],hint:['Look at the picture again. Compare where each spring ends.','Find the dashed line in the picture. The left spring stops there. Where does the right spring stop?'],ok:'Yes. It is the same spring, and now it is longer. The blue line shows how much longer. That is the stretch.'},
+ {st:2,k:'pred',h:'Make a prediction',b:()=>`<p>A prediction is your best guess before you test. Any answer is fine here.</p><p>Complete the sentence:</p>`,ok:'Your prediction is saved. <b>Circle</b> the same answer on your worksheet. Next, you will test it.'},
+ tCard(0),tCard(1),tCard(2),
+ {st:3,k:'mc',id:'trend',h:'What happened to the force?',b:()=>`<p>Look at your table. From trial 1 to trial 3, you made the stretch bigger. What did the force do?</p>`,o:[['It went down',0],['It stayed the same',0],['It went up',1]],hint:['Look at the Force column in your table. Read it from top to bottom.',()=>`Compare only two numbers: ${tE(0).F.toFixed(1)} N in trial 1 and ${tE(2).F.toFixed(1)} N in trial 3. Which one is bigger?`],ok:'Yes. That is the pattern in your own data.'},
+ {st:3,k:'paper',h:'Graph your data',b:()=>`<p><b>Turn</b> your worksheet over.</p><p><b>Plot</b> your 3 points. For each one, go <b>across</b> for stretch and then <b>up</b> for force.</p><p><b>Look</b> at the shape your points make.</p>`},
+ {st:4,k:'mc',id:'match',h:'Check your prediction',b:()=>`<p>You predicted that the force would <b>${EGP[E.pred]}</b>.</p><p>Look at your table. Did your data match your prediction?</p>`,o:()=>[['Yes, my data matched',E.pred===0?1:0],['No, my data showed something different',E.pred===0?0:1]],hint:['Read your prediction again. Then read the Force column in your table from top to bottom.',()=>`Your force went from ${tE(0).F.toFixed(1)} N to ${tE(2).F.toFixed(1)} N. Does that fit the words "${EGP[E.pred]}"?`],ok:()=>E.pred===0?'Your data supports your prediction.':'That is useful. Scientists change their ideas when the data shows something new.'},
+ {st:4,k:'mc',id:'why',h:'Why did the force change?',b:()=>`${PIC2}<p>This picture zooms in on the atoms in the metal. Why did the force change when you stretched the spring farther?</p>`,o:[['The spring got heavier as it stretched',0],['The atoms moved farther out of place, so they pulled back harder',1],['The spring got weaker as it stretched',0]],hint:[v=>v===0?'You did not add any metal to the spring. Look at the picture. What changed about the atoms?':'A weaker spring would pull back less. Look at the Force column. Is that what your data shows?','Compare the two sides of the picture. Look at where the atoms are. Then think about what happens when they try to get back in place.'],ok:'Yes. The atoms in the metal hold on to each other. When you stretch the spring, you move them out of place, and they pull back. Move them farther, and they pull back harder.'},
+ {st:4,k:'paper',h:'Solve for the stiffness',b:()=>`<p><b class="k">Stiffness</b> is how much force each centimeter of stretch takes. A stiff spring is hard to stretch.</p><p class="big"><span class="k">k</span> = <span class="f">F</span> ÷ <span class="x">x</span></p><p>k is the stiffness, F is the force, and x is the stretch.</p><p><b>Use</b> your <b>trial 3</b> numbers. <b>Do</b> the math on your worksheet with a calculator.</p>`},
+ {st:4,k:'paper',h:'Finish the sentences',b:()=>`<p><b>Finish</b> the two sentences at the bottom of your worksheet. The word bank can help.</p>`},
+ {st:4,k:'end',h:'You finished',b:()=>`<p class="idea">The farther you stretch a spring, the harder it pulls back.</p><p>That is how a luggage scale works. A heavier bag stretches the spring farther.</p><div class="code"><p><b class="sm">Press Copy code. Then paste it where your teacher asks for it.</b></p><b id="cc">${E.code}</b><p><button class="main" id="gcopy">Copy code</button></p></div>`}];
+const eVal=v=>typeof v==='function'?v():v,eCard=()=>EC[E.i],eDone=()=>{const c=eCard();return c.k==='trial'?(c.n<0?!!E.prac:!!tE(c.n)):c.k==='mc'?E.sel[c.id]!==undefined:c.k==='pred'?E.pred>=0:true};
+function egShow(){view='eg';['clock','intro','missions','ghub'].forEach(q=>$(q).hidden=true);$('lab').hidden=false;$('lab').className='guided eg';applyP(PS);freshCoil(COILS.med);pick(COILS.med);$('pullName').textContent='Stretch';egPanel();window.scrollTo(0,0)}
+function egSpeak(){say(target?`Stretch: ${target} cm. The spring pulls back with ${Fr('med',target,PS).toFixed(1)} N.`:'The spring is at rest.')}
+function egRecord(){const c=eCard();if(c.k!=='trial'||eDone())return;if(c.n<0){if(target!==6)return say('For practice, move the slider to 6 cm. Then press Record this point.','bad');E.prac=1}
+ else{const[a,b]=EGR[c.n];if(target<a||target>b)return say(`Move the slider to a number from ${a} to ${b} cm. Then press Record this point.`,'bad');E.tr[c.n]={x:target,F:Fr('med',target,PS)}}
+ saveE();snd.rec();say(`Recorded: ${target} cm and ${Fr('med',target,PS).toFixed(1)} N.`,'good');egPanel()}
+function egNext(){if(!eDone()||E.code)return;hush();E.i++;snd.tick(.5);if(eCard().k==='end')E.code=encodeEG({login:ME.login,x:E.tr.map(t=>t.x),head:[E.pred,Math.min(127,Math.floor(E.ms/60000)),Math.max(0,Math.floor((Date.now()-Date.UTC(2026,0,1)-new Date().getTimezoneOffset()*60000)/864e5))%1024,Math.min(15,E.bad)]}),snd.win();saveE();if(eCard().k==='trial'){resetPos();pullLabel();egSpeak()}egPanel();const r=$('ecard').getBoundingClientRect();if(r.top<0||r.top>innerHeight*.6)$('ecard').scrollIntoView({block:'start'})}
+function egCheck(){const c=eCard(),v=$('esel').value;if(eDone())return;if(v==='')return fb('Choose an answer from the menu first.');if(c.k==='pred')E.pred=+v;else{const o=eVal(c.o)[+v];if(!o[1]){const w=E.w[c.id]=(E.w[c.id]||0)+1;E.bad++;saveE();snd.bad();const h=c.hint[w>1?1:0];fb('Not yet. '+(typeof h==='function'?h(+v):h));return $('gfb').scrollIntoView({block:'nearest'})}E.sel[c.id]=o[0]}hush();saveE();snd.rec();egPanel()}
+/* read aloud */
+const TTS='speechSynthesis'in window;let talking=false;function hush(){if(TTS&&talking){speechSynthesis.cancel();talking=false}}
+const voices=()=>TTS?speechSynthesis.getVoices():[];if(TTS)speechSynthesis.addEventListener&&speechSynthesis.addEventListener('voiceschanged',()=>{if(view==='eg'&&$('eread'))$('eread').hidden=!voices().length});
+function readText(){const n=$('ecard').cloneNode(true);n.querySelectorAll('svg,button').forEach(q=>q.remove());n.querySelectorAll('select').forEach(q=>{const t=document.createElement('p');t.textContent='Choices: '+[...q.options].slice(1).map(o=>o.textContent).join('. ')+'.';q.replaceWith(t)});n.querySelectorAll('h3,p,#gfb,.fb').forEach(q=>q.append(document.createTextNode(q.matches('h3')?'. ':' ')));const cc=n.querySelector('#cc');if(cc)cc.remove();
+ return n.textContent.replace(/÷/g,' divided by ').replace(/ = /g,' equals ').replace(/\(cm\)|\(N\)/g,'').replace(/(\d) cm\b/g,'$1 centimeters').replace(/(\d) N\b/g,'$1 newtons').replace(/\s+/g,' ').trim()}
+function readAloud(){const b=$('eread');if(talking){hush();b.textContent='Read aloud';return}const u=new SpeechSynthesisUtterance(readText()),v=voices().find(q=>/^en[-_]US/i.test(q.lang))||voices().find(q=>/^en/i.test(q.lang));if(v)u.voice=v;u.lang='en-US';u.rate=.92;u.onend=u.onerror=()=>{talking=false;const z=$('eread');if(z)z.textContent='Read aloud'};speechSynthesis.cancel();talking=true;b.textContent='Stop reading';speechSynthesis.speak(u)}
+function egPanel(){const c=eCard(),d=eDone(),S=['Look','Predict','Test','Explain'],V={read:['read','Read'],trial:['do','Do'],mc:['stop','Answer'],pred:['write','Predict'],paper:['write','On paper'],end:['ok','Done']}[c.k];
+ const sel=(o,lab)=>`<select id="esel" aria-label="${lab}"><option value="">Choose</option>${o.map((q,i)=>`<option value="${i}">${q}</option>`).join('')}</select>`;
+ let h=c.b(),btn='Next';if(c.k==='mc')h+=d?`<p class="ans">Your answer: <b>${E.sel[c.id]}</b></p><div class="fb yes">${ic('idea')}<div>${eVal(c.ok)}</div></div>`:sel(eVal(c.o).map(q=>q[0]),'Your answer')+'<button class="main" id="echk">Check my answer</button><div id="gfb" class="fb" role="status"></div>';
+ if(c.k==='pred')h+=`<p class="psent">When the <b class="x">stretch</b> goes up, the <b class="f">force</b> will ${d?`<b>${EGP[E.pred]}</b>.`:sel(EGP,'Your prediction')}</p>`+(d?`<div class="fb yes">${ic('idea')}<div>${c.ok}</div></div>`:'<button class="main" id="echk">Save my prediction</button><div id="gfb" class="fb" role="status"></div>');
+ if(c.k==='paper')btn='I did this on my worksheet';if(c.k==='trial'&&c.n>=0)btn='I copied it. Next';
+ $('gpanel').innerHTML=`<h2 class="eq1">What happens to a spring's force when you stretch it farther?</h2><ol class="est" aria-label="Steps">${S.map((q,i)=>`<li class="${i+1<c.st||E.code?'dn':''}" ${i+1===c.st?'aria-current="step"':''}>${i+1<c.st||E.code?ic('ok'):''}${i+1}. ${q}</li>`).join('')}</ol>
+ ${c.st>2&&c.k!=='end'||c.k==='end'?`<table class="etab"><caption>My 3 Trials</caption><tr><th>Trial</th><th class="x">Stretch (cm)</th><th class="f">Force (N)</th></tr>${[0,1,2].map(i=>`<tr><td>${i+1} ${RNG[i][0].toUpperCase()+RNG[i].slice(1)}</td><td>${tE(i)?tE(i).x:''}</td><td>${tE(i)?tE(i).F.toFixed(1):''}</td></tr>`).join('')}</table>`:''}
+ <div class="ac k-${c.k==='pred'?'pred':c.k}" id="ecard"><button id="eread" ${voices().length?'':'hidden'}>Read aloud</button><h3>${ic(V[0])}<span class="vb">${V[1]}</span> ${c.h}</h3>${h}${d&&c.k!=='end'?`<button class="main" id="gnext">${btn}</button>`:''}</div>`;
+ if($('gnext'))$('gnext').onclick=egNext;if($('echk'))$('echk').onclick=egCheck;if($('gcopy'))$('gcopy').onclick=()=>copyText(E.code,$('gcopy'));$('eread').onclick=readAloud;
+ const live=c.k==='trial'&&!d;$('rec').disabled=!live;$('pull').disabled=!live}
+if(EG)document.body.classList.add('egm');addEventListener('hashchange',()=>{if(/^#coil$/i.test(location.hash)!==EG)location.reload()});
+
+{let q=null;try{q=JSON.parse(sessionStorage.getItem('springlab-now'))}catch(e){}if(q&&q.length===2){clockIn(q[0],q[1]);show('intro')}else show('clock')}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
