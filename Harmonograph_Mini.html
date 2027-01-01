@@ -1,0 +1,2317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3-Pendulum Harmonograph Simulation</title>
+  <!-- Load Google Fonts: Inter for UI, JetBrains Mono for technical readouts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+
+  <style>
+    /* Subtle scientific drafting grid background */
+    .drafting-grid {
+      background-color: #f4f7fa;
+      background-image:
+        linear-gradient(to right, rgba(30, 58, 138, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 58, 138, 0.06) 1px, transparent 1px),
+        linear-gradient(to right, rgba(30, 58, 138, 0.12) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 58, 138, 0.12) 1px, transparent 1px);
+      background-size: 20px 20px, 20px 20px, 100px 100px, 100px 100px;
+    }
+
+    /* Warm drafting paper texture for the top-down output canvas */
+    .paper-surface {
+      background-color: #fffdf7;
+      background-image: radial-gradient(rgba(139, 97, 54, 0.08) 1px, transparent 0);
+      background-size: 16px 16px;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.05), 0 8px 24px -6px rgba(30, 41, 59, 0.12);
+    }
+
+    /* Explicit non-zero dimensions so canvases always render on mobile/portrait */
+    .canvas-stage {
+      position: relative;
+      width: 100%;
+      min-height: 290px;
+      height: 320px;
+    }
+    @media (min-width: 768px) {
+      .canvas-stage {
+        height: 360px;
+      }
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      min-height: 280px;
+    }
+
+    /* Custom sleek range sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 5px;
+      border-radius: 9999px;
+      background: #cbd5e1;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 15px;
+      width: 15px;
+      border-radius: 9999px;
+      background: #1e3a8a;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+      margin-top: -5px;
+      transition: transform 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    input[type="range"].accent-amber::-webkit-slider-thumb { background: #b45309; }
+    input[type="range"].accent-teal::-webkit-slider-thumb { background: #0f766e; }
+    input[type="range"].accent-indigo::-webkit-slider-thumb { background: #4338ca; }
+
+    /* Active tab pill & sequencer slot progress */
+    .app-tab-active {
+      background: #1e3a8a;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(30, 58, 138, 0.28);
+    }
+    .seq-slot-active {
+      border-color: #1e3a8a !important;
+      background-color: #eff6ff !important;
+      box-shadow: 0 0 0 2px rgba(30, 58, 138, 0.18), 0 6px 16px -4px rgba(30, 58, 138, 0.16);
+    }
+
+    /* Dark psychedelic surface for generative art modes */
+    .paper-surface-neon {
+      background-color: #000000;
+      background-image: radial-gradient(rgba(99, 102, 241, 0.14) 1px, transparent 0);
+      background-size: 20px 20px;
+      box-shadow: inset 0 2px 18px rgba(0, 0, 0, 0.8), 0 8px 24px -6px rgba(15, 23, 42, 0.4);
+    }
+    .art-btn-active {
+      background: #1e3a8a;
+      color: #ffffff;
+      border-color: #1e3a8a;
+      box-shadow: 0 1px 4px rgba(30, 58, 138, 0.28);
+    }
+.hl-lock{position:fixed;inset:0;z-index:100;background:#f4f7fa;overflow:auto;display:flex;padding:20px;font-family:Inter,system-ui,sans-serif;color:#0f172a}
+.hl-box{margin:auto;background:#fff;border:1px solid #cbd5e1;border-radius:14px;padding:26px 28px;width:100%;max-width:540px;box-shadow:0 10px 30px -12px rgba(15,23,42,.25)}
+.hl-box h2{font-size:23px;font-weight:700;line-height:1.2;margin:0 0 8px}.hl-box p{font-size:15.5px;line-height:1.5;margin:0 0 14px}
+.hl-box label{display:block;font-weight:600;font-size:14.5px;margin:0 0 12px}.hl-box input{display:block;width:100%;margin-top:4px}
+.hl-in{border:1.5px solid #64748b;border-radius:8px;padding:9px 11px;font-size:16px;background:#fff;color:#0f172a}
+.hl-in:focus-visible,.hl-btn:focus-visible,.hl-link:focus-visible{outline:3px solid #f59e0b;outline-offset:1px}
+.hl-note{background:#fff7e0;border-left:5px solid #b45309;padding:10px 13px;font-size:15px!important}
+.hl-btn{background:#1e3a8a;color:#fff;border:0;border-radius:8px;padding:10px 17px;font-weight:600;font-size:15px;cursor:pointer}.hl-btn:hover{background:#172e6e}
+.hl-btn:disabled{background:#cbd5e1;color:#475569;cursor:not-allowed}.hl-btn.alt{background:#fff;color:#1e3a8a;border:1.5px solid #1e3a8a}
+.hl-code{font:700 34px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.14em;text-align:center;background:#eef2ff;border:2px solid #1e3a8a;border-radius:10px;padding:14px 8px;margin:0 0 14px;user-select:all;overflow-wrap:anywhere}
+.hl-err{color:#b91c1c;font-weight:600;min-height:1.4em;font-size:14.5px!important;margin:0 0 8px!important}.hl-ok{color:#166534}
+.hl-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.hl-card{background:#fff;border:2px solid #1e3a8a;border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.45;color:#0f172a}
+.hl-card h3{font-size:16px;font-weight:700;margin:0}.hl-top{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;margin-bottom:9px}
+.hl-who{font-size:13px;color:#334155}.hl-link{background:none;border:0;color:#1e3a8a;text-decoration:underline;font-size:13px;cursor:pointer;padding:2px}
+.hl-steps{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:11px}.hl-steps span{padding:3px 11px;border-radius:7px;background:#f1f5f9;color:#475569;font-weight:600;font-size:13px}.hl-steps .on{background:#1e3a8a;color:#fff}.hl-steps .dn{background:#dcfce7;color:#14532d}
+.hl-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:10px 20px}
+.hl-get{background:#eef2ff;border-radius:8px;padding:8px 11px;margin-bottom:8px}.hl-get b{font-size:15px}
+.hl-chk{list-style:none;padding:0;margin:0}.hl-chk li{padding-left:22px;position:relative;margin:2px 0;color:#334155}.hl-chk li::before{content:"○";position:absolute;left:2px;color:#64748b}.hl-chk li.y{color:#14532d;font-weight:600}.hl-chk li.y::before{content:"✓";color:#166534}
+.hl-t{border-collapse:collapse;width:100%}.hl-t th{font-size:12.5px;text-align:left;padding:2px 5px;color:#334155}.hl-t td{padding:3px 4px}.hl-v{display:block;border:1.5px solid #cbd5e1;background:#f8fafc;border-radius:7px;padding:5px 8px;font-size:16px;min-width:62px;font-variant-numeric:tabular-nums}.hl-v.y{border-color:#166534;background:#f0fdf4;font-weight:700}.hl-past{margin-top:10px;border-top:1px solid #cbd5e1;padding-top:8px}.hl-past summary{cursor:pointer;color:#1e3a8a;font-weight:600}.hl-past p{margin:8px 0 2px}
+.hl-msg{min-height:1.5em;margin:6px 0 0;font-weight:600}
+body.hl-seq #sequencerLiveBar{order:0}body.hl-seq #hlCard{order:1}body.hl-seq #hlAudio{order:2}body.hl-seq #canvasGrid{order:3}
+/* Each stage sets its own height; the canvas fills it and never changes it. */
+.canvas-stage{flex:1 0 auto!important;min-height:290px}.canvas-stage>canvas{position:absolute;inset:0;min-height:0}
+#canvasGrid:not([class*="md:grid-cols-2"]) .canvas-stage{height:clamp(320px,78vh,620px)}
+body.hl-seq #paperStage,body.hl-emo #paperStage{height:clamp(320px,62vh,520px)!important}
+body.hl-emo #hlCard{order:0}body.hl-emo #emotionLiveBar{order:1}body.hl-emo #canvasGrid{order:2}body.hl-emo #hlAudio{order:3}
+@media(max-width:760px){.hl-cols{grid-template-columns:minmax(0,1fr)}.hl-v{min-width:0;padding:5px 4px;font-size:14px}.hl-t td{padding:3px 2px}.hl-t .hl-btn{padding:8px 9px;font-size:13px}}
+.app-tab-active,.app-tab-active:hover{color:#fff!important}
+  </style>
+  <!-- Tailwind styles, built into this file -->
+  <style>*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.19 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:Inter,sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:JetBrains Mono,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.\!container{width:100%!important}.container{width:100%}@media (min-width:640px){.\!container{max-width:640px!important}.container{max-width:640px}}@media (min-width:768px){.\!container{max-width:768px!important}.container{max-width:768px}}@media (min-width:1024px){.\!container{max-width:1024px!important}.container{max-width:1024px}}@media (min-width:1280px){.\!container{max-width:1280px!important}.container{max-width:1280px}}@media (min-width:1536px){.\!container{max-width:1536px!important}.container{max-width:1536px}}.pointer-events-none{pointer-events:none}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.bottom-2\.5{bottom:.625rem}.left-1\/2{left:50%}.top-0{top:0}.top-\[61px\]{top:61px}.z-10{z-index:10}.z-20{z-index:20}.mx-auto{margin-left:auto;margin-right:auto}.mb-0\.5{margin-bottom:.125rem}.mb-1{margin-bottom:.25rem}.mb-2{margin-bottom:.5rem}.ml-auto{margin-left:auto}.mt-1{margin-top:.25rem}.mt-1\.5{margin-top:.375rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.table{display:table}.grid{display:grid}.hidden{display:none}.h-1\.5{height:.375rem}.h-2{height:.5rem}.h-2\.5{height:.625rem}.h-3{height:.75rem}.h-3\.5{height:.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-8{height:2rem}.h-9{height:2.25rem}.h-full{height:100%}.min-h-screen{min-height:100vh}.w-16{width:4rem}.w-2{width:.5rem}.w-2\.5{width:.625rem}.w-20{width:5rem}.w-3{width:.75rem}.w-3\.5{width:.875rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-7{width:1.75rem}.w-8{width:2rem}.w-9{width:2.25rem}.w-full{width:100%}.min-w-0{min-width:0}.min-w-\[140px\]{min-width:140px}.max-w-\[1600px\]{max-width:1600px}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%}.-translate-x-1\/2,.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;-moz-user-select:none;user-select:none}.resize{resize:both}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-0\.5{gap:.125rem}.gap-1{gap:.25rem}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-2\.5{gap:.625rem}.gap-3{gap:.75rem}.gap-4{gap:1rem}.gap-5{gap:1.25rem}.gap-x-3{-moz-column-gap:.75rem;column-gap:.75rem}.gap-y-2{row-gap:.5rem}.space-y-1\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.375rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.375rem*var(--tw-space-y-reverse))}.space-y-2>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.5rem*var(--tw-space-y-reverse))}.space-y-2\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.625rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.625rem*var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.truncate{overflow:hidden;text-overflow:ellipsis}.truncate,.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-md{border-radius:.375rem}.rounded-xl{border-radius:.75rem}.border{border-width:1px}.border-y{border-top-width:1px}.border-b,.border-y{border-bottom-width:1px}.border-amber-200\/70{border-color:hsla(48,97%,77%,.7)}.border-amber-300{--tw-border-opacity:1;border-color:rgb(252 211 77/var(--tw-border-opacity,1))}.border-black\/10{border-color:rgba(0,0,0,.1)}.border-emerald-700{--tw-border-opacity:1;border-color:rgb(4 120 87/var(--tw-border-opacity,1))}.border-indigo-200\/70{border-color:rgba(199,210,254,.7)}.border-inkBlue{--tw-border-opacity:1;border-color:rgb(30 58 138/var(--tw-border-opacity,1))}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249/var(--tw-border-opacity,1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240/var(--tw-border-opacity,1))}.border-slate-200\/80{border-color:rgba(226,232,240,.8)}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225/var(--tw-border-opacity,1))}.border-teal-200\/70{border-color:rgba(153,246,228,.7)}.bg-\[\#0f766e\]{--tw-bg-opacity:1;background-color:rgb(15 118 110/var(--tw-bg-opacity,1))}.bg-\[\#1e293b\]{--tw-bg-opacity:1;background-color:rgb(30 41 59/var(--tw-bg-opacity,1))}.bg-\[\#1e3a8a\]{--tw-bg-opacity:1;background-color:rgb(30 58 138/var(--tw-bg-opacity,1))}.bg-\[\#991b1b\]{--tw-bg-opacity:1;background-color:rgb(153 27 27/var(--tw-bg-opacity,1))}.bg-\[\#b45309\]{--tw-bg-opacity:1;background-color:rgb(180 83 9/var(--tw-bg-opacity,1))}.bg-\[\#c2410c\]{--tw-bg-opacity:1;background-color:rgb(194 65 12/var(--tw-bg-opacity,1))}.bg-\[\#f59e0b\]{--tw-bg-opacity:1;background-color:rgb(245 158 11/var(--tw-bg-opacity,1))}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199/var(--tw-bg-opacity,1))}.bg-amber-200\/70{background-color:hsla(48,97%,77%,.7)}.bg-amber-50\/50{background-color:rgba(255,251,235,.5)}.bg-amber-50\/60{background-color:rgba(255,251,235,.6)}.bg-amber-50\/70{background-color:rgba(255,251,235,.7)}.bg-amber-600{--tw-bg-opacity:1;background-color:rgb(217 119 6/var(--tw-bg-opacity,1))}.bg-amber-700{--tw-bg-opacity:1;background-color:rgb(180 83 9/var(--tw-bg-opacity,1))}.bg-blue-50{--tw-bg-opacity:1;background-color:rgb(239 246 255/var(--tw-bg-opacity,1))}.bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129/var(--tw-bg-opacity,1))}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105/var(--tw-bg-opacity,1))}.bg-indigo-200\/70{background-color:rgba(199,210,254,.7)}.bg-indigo-50\/50{background-color:rgba(238,242,255,.5)}.bg-indigo-50\/60{background-color:rgba(238,242,255,.6)}.bg-indigo-50\/70{background-color:rgba(238,242,255,.7)}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229/var(--tw-bg-opacity,1))}.bg-indigo-700{--tw-bg-opacity:1;background-color:rgb(67 56 202/var(--tw-bg-opacity,1))}.bg-inkBlue{--tw-bg-opacity:1;background-color:rgb(30 58 138/var(--tw-bg-opacity,1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249/var(--tw-bg-opacity,1))}.bg-slate-200{--tw-bg-opacity:1;background-color:rgb(226 232 240/var(--tw-bg-opacity,1))}.bg-slate-300{--tw-bg-opacity:1;background-color:rgb(203 213 225/var(--tw-bg-opacity,1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252/var(--tw-bg-opacity,1))}.bg-slate-50\/90{background-color:rgba(248,250,252,.9)}.bg-slate-700{--tw-bg-opacity:1;background-color:rgb(51 65 85/var(--tw-bg-opacity,1))}.bg-teal-200\/70{background-color:rgba(153,246,228,.7)}.bg-teal-50\/50{background-color:rgba(240,253,250,.5)}.bg-teal-50\/60{background-color:rgba(240,253,250,.6)}.bg-teal-50\/70{background-color:rgba(240,253,250,.7)}.bg-teal-600{--tw-bg-opacity:1;background-color:rgb(13 148 136/var(--tw-bg-opacity,1))}.bg-teal-700{--tw-bg-opacity:1;background-color:rgb(15 118 110/var(--tw-bg-opacity,1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.bg-white\/90{background-color:hsla(0,0%,100%,.9)}.bg-white\/95{background-color:hsla(0,0%,100%,.95)}.bg-gradient-to-br{background-image:linear-gradient(to bottom right,var(--tw-gradient-stops))}.from-woodMid{--tw-gradient-from:#c69a67 var(--tw-gradient-from-position);--tw-gradient-to:hsla(32,45%,59%,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.to-woodDark{--tw-gradient-to:#8b6136 var(--tw-gradient-to-position)}.p-1{padding:.25rem}.p-2{padding:.5rem}.p-2\.5{padding:.625rem}.p-3{padding:.75rem}.p-3\.5{padding:.875rem}.p-4{padding:1rem}.px-1\.5{padding-left:.375rem;padding-right:.375rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-2\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-3\.5{padding-left:.875rem;padding-right:.875rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.pb-2{padding-bottom:.5rem}.pb-2\.5{padding-bottom:.625rem}.text-left{text-align:left}.text-right{text-align:right}.font-mono{font-family:JetBrains Mono,monospace}.font-sans{font-family:Inter,sans-serif}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xs{font-size:.75rem;line-height:1rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-normal{font-weight:400}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-.025em}.tracking-wider{letter-spacing:.05em}.text-amber-700{--tw-text-opacity:1;color:rgb(180 83 9/var(--tw-text-opacity,1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14/var(--tw-text-opacity,1))}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15/var(--tw-text-opacity,1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87/var(--tw-text-opacity,1))}.text-indigo-700{--tw-text-opacity:1;color:rgb(67 56 202/var(--tw-text-opacity,1))}.text-indigo-800{--tw-text-opacity:1;color:rgb(55 48 163/var(--tw-text-opacity,1))}.text-indigo-900{--tw-text-opacity:1;color:rgb(49 46 129/var(--tw-text-opacity,1))}.text-inkBlue{--tw-text-opacity:1;color:rgb(30 58 138/var(--tw-text-opacity,1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184/var(--tw-text-opacity,1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139/var(--tw-text-opacity,1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105/var(--tw-text-opacity,1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85/var(--tw-text-opacity,1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59/var(--tw-text-opacity,1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42/var(--tw-text-opacity,1))}.text-teal-700{--tw-text-opacity:1;color:rgb(15 118 110/var(--tw-text-opacity,1))}.text-teal-800{--tw-text-opacity:1;color:rgb(17 94 89/var(--tw-text-opacity,1))}.text-teal-900{--tw-text-opacity:1;color:rgb(19 78 74/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.accent-blue-900{accent-color:#1e3a8a}.shadow{--tw-shadow:0 1px 3px 0 rgba(0,0,0,.1),0 1px 2px -1px rgba(0,0,0,.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color),0 1px 2px -1px var(--tw-shadow-color)}.shadow,.shadow-md{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color),0 2px 4px -2px var(--tw-shadow-color)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgba(0,0,0,.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.ring{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color)}.ring,.ring-2{box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.ring-2{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color)}.ring-inkBlue{--tw-ring-opacity:1;--tw-ring-color:rgb(30 58 138/var(--tw-ring-opacity,1))}.ring-slate-200{--tw-ring-opacity:1;--tw-ring-color:rgb(226 232 240/var(--tw-ring-opacity,1))}.ring-slate-800{--tw-ring-opacity:1;--tw-ring-color:rgb(30 41 59/var(--tw-ring-opacity,1))}.ring-offset-1{--tw-ring-offset-width:1px}.backdrop-blur{--tw-backdrop-blur:blur(8px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-\[height\]{transition-property:height;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-\[width\]{transition-property:width;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.duration-75{transition-duration:75ms}.hover\:bg-amber-200:hover{--tw-bg-opacity:1;background-color:rgb(253 230 138/var(--tw-bg-opacity,1))}.hover\:bg-blue-900:hover{--tw-bg-opacity:1;background-color:rgb(30 58 138/var(--tw-bg-opacity,1))}.hover\:bg-emerald-700:hover{--tw-bg-opacity:1;background-color:rgb(4 120 87/var(--tw-bg-opacity,1))}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249/var(--tw-bg-opacity,1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240/var(--tw-bg-opacity,1))}.hover\:bg-slate-50:hover{--tw-bg-opacity:1;background-color:rgb(248 250 252/var(--tw-bg-opacity,1))}.hover\:text-blue-900:hover{--tw-text-opacity:1;color:rgb(30 58 138/var(--tw-text-opacity,1))}.hover\:text-slate-900:hover{--tw-text-opacity:1;color:rgb(15 23 42/var(--tw-text-opacity,1))}@media (min-width:640px){.sm\:inline-block{display:inline-block}.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.sm\:justify-start{justify-content:flex-start}.sm\:gap-4{gap:1rem}.sm\:p-4{padding:1rem}.sm\:p-5{padding:1.25rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:.875rem;line-height:1.25rem}}@media (min-width:768px){.md\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (min-width:1024px){.lg\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}}@media (min-width:1280px){.xl\:col-span-4{grid-column:span 4/span 4}.xl\:col-span-8{grid-column:span 8/span 8}.xl\:grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}.xl\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
+</head>
+<body class="drafting-grid text-slate-800 min-h-screen flex flex-col font-sans antialiased">
+
+  <!-- Top Header Bar -->
+  <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-20 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="w-9 h-9 shrink-0 rounded-lg bg-gradient-to-br from-woodMid to-woodDark flex items-center justify-center text-white shadow-sm">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="4" y1="4" x2="20" y2="4" />
+          <line x1="12" y1="4" x2="16" y2="16" />
+          <circle cx="16.5" cy="17.5" r="2.5" fill="currentColor" />
+          <path d="M8 18c2-2 4-2 6 0" stroke-opacity="0.6" />
+        </svg>
+      </div>
+      <div class="min-w-0">
+        <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 leading-tight truncate">3-Pendulum Harmonograph</h1>
+        <p class="text-[11px] font-mono text-slate-500 leading-snug">x(t) = A₁sin(f₁t+p₁)e⁻ᵈ¹ᵗ + A₂sin(f₂t+p₂)e⁻ᵈ²ᵗ &nbsp;|&nbsp; y(t) = A₃sin(f₃t+p₃)e⁻ᵈ³ᵗ + rotary P₁</p>
+      </div>
+    </div>
+
+    <!-- Primary Transport Controls -->
+    <div class="flex items-center gap-2 flex-wrap">
+      <button id="btnAudio" type="button" class="px-3.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-sm font-semibold shadow-sm transition flex items-center gap-1.5" title="Toggle Web Audio Synthesizer">
+        <span id="audioIcon">🔇</span> <span id="audioLabel">Sound Off</span>
+      </button>
+      <button id="btnPlayPause" type="button" class="px-4 py-1.5 rounded-lg bg-inkBlue hover:bg-blue-900 text-white text-sm font-medium shadow-sm transition flex items-center gap-1.5">
+        <span id="playIcon">❚❚</span> <span id="playLabel">Pause</span>
+      </button>
+      <button id="btnReset" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium border border-slate-300 transition">
+        Clear &amp; Reset
+      </button>
+      <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-lg px-3 py-1">
+        <span class="text-xs font-medium text-slate-600">Speed</span>
+        <input id="speedSlider" type="range" min="0.2" max="4" step="0.1" value="1.4" class="w-20" />
+        <span id="speedVal" class="text-xs font-mono w-7 text-right text-slate-700">1.4x</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Primary App Navigation Tabs -->
+  <nav class="bg-white/90 backdrop-blur border-b border-slate-200 px-4 sm:px-6 py-2 flex items-center justify-center sm:justify-start gap-2 sticky top-[61px] z-10 overflow-x-auto">
+    <button id="tabHarmonograph" type="button" data-apptab="harmonograph" class="app-tab app-tab-active px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-2 whitespace-nowrap">
+      <span>⚙</span> Harmonograph
+    </button>
+    <button id="tabSequencer" type="button" data-apptab="sequencer" class="app-tab px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition flex items-center gap-2 whitespace-nowrap">
+      <span>♪</span> 4-Chord Sequencer
+    </button>
+    <button id="tabEmotion" type="button" data-apptab="emotion" class="app-tab px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition flex items-center gap-2 whitespace-nowrap">
+      <span>🎨</span> Emotion Studio
+    </button>
+    <span id="activeModeHint" class="hidden sm:inline-block ml-auto text-[11px] font-mono text-slate-500 whitespace-nowrap">
+      Original 3-pendulum physics &amp; live audio
+    </span>
+  </nav>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto p-4 sm:p-5 grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+    <!-- Left / Center Stage: Synchronized Canvases (8 cols on XL) -->
+    <section class="xl:col-span-8 flex flex-col gap-4 w-full min-w-0">
+
+      <!-- View Mode Toggle & Live Telemetry (Harmonograph Tab) -->
+      <div id="harmonographToolbar" class="flex flex-wrap items-center justify-between gap-2 bg-white/90 backdrop-blur px-3.5 py-2 rounded-xl border border-slate-200 shadow-sm">
+        <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-lg">
+          <button type="button" data-view="split" class="view-tab px-3 py-1 text-xs font-semibold rounded-md bg-white text-slate-900 shadow-sm transition">Split View</button>
+          <button type="button" data-view="device" class="view-tab px-3 py-1 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 transition">3D Schematic</button>
+          <button type="button" data-view="paper" class="view-tab px-3 py-1 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 transition">Paper Output</button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 sm:gap-4 text-xs font-mono text-slate-600">
+          <span>t = <strong id="readoutTime" class="text-slate-900">0.00</strong>s</span>
+          <span>pts = <strong id="readoutPts" class="text-slate-900">0</strong></span>
+          <span>x = <strong id="readoutX" class="text-slate-900">0.0</strong></span>
+          <span>y = <strong id="readoutY" class="text-slate-900">0.0</strong></span>
+        </div>
+      </div>
+
+      <!-- Compact Live Sequencer Readout (Sequencer Tab) -->
+      <div id="sequencerLiveBar" class="hidden bg-white/95 backdrop-blur px-4 py-2.5 rounded-xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span id="seqActiveSwatch" class="w-3 h-3 rounded-full bg-[#c2410c] shrink-0"></span>
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Active Chord</div>
+            <div class="text-sm font-bold text-slate-900 leading-tight" id="seqActiveChordName">C Major</div>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-4 text-xs font-mono text-slate-600">
+          <span>Ratio: <strong id="seqActiveRatio" class="text-slate-900">4 : 5 : 6</strong></span>
+          <span>Tuning: <strong id="seqActiveTuning" class="text-inkBlue">Just Intonation</strong></span>
+          <span>Beat: <strong id="seqActiveBeat" class="text-slate-900">1 / 4</strong></span>
+        </div>
+      </div>
+
+      <!-- Live Emotion Readout (Emotion Studio Tab) -->
+      <div id="emotionLiveBar" class="hidden bg-white/95 backdrop-blur px-4 py-2.5 rounded-xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span id="emoActiveSwatch" class="w-4 h-4 rounded-full bg-[#f59e0b] shrink-0 ring-2 ring-offset-1 ring-slate-200"></span>
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Active Mood</div>
+            <div class="text-sm font-bold text-slate-900 leading-tight" id="emoActiveName">Radiant Joy</div>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-4 text-xs font-mono text-slate-600">
+          <span>Chord: <strong id="emoActiveChord" class="text-slate-900">C Major</strong></span>
+          <span>Ratio: <strong id="emoActiveRatio" class="text-slate-900">4 : 5 : 6</strong></span>
+          <span>Beat: <strong id="emoActiveBeat" class="text-slate-900">1 / 4</strong></span>
+        </div>
+      </div>
+
+      <!-- Synchronized Canvas Grid -->
+      <div id="canvasGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Isometric Apparatus Schematic Card -->
+        <div id="deviceCard" class="bg-white/95 rounded-2xl border border-slate-200 shadow-md overflow-hidden flex flex-col">
+          <div class="px-4 py-2.5 border-b border-slate-100 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-600 shrink-0"></span>
+              <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700 truncate">Isometric Apparatus Schematic</h2>
+            </div>
+            <span class="text-[10px] font-mono text-slate-500 whitespace-nowrap">P1 Platform • P2/P3 Arms</span>
+          </div>
+          <div class="canvas-stage drafting-grid flex-1">
+            <canvas id="deviceCanvas"></canvas>
+            <div class="pointer-events-none absolute bottom-2.5 left-1/2 -translate-x-1/2 bg-white/90 backdrop-blur px-3 py-1 rounded-full border border-slate-200 shadow-sm flex items-center gap-3 text-[10px] font-medium text-slate-600 whitespace-nowrap">
+              <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-amber-700 inline-block"></i> P1 Platform</span>
+              <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-teal-700 inline-block"></i> P2 X-Arm</span>
+              <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-indigo-700 inline-block"></i> P3 Y-Arm</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Top-Down Paper Output Card -->
+        <div id="paperCard" class="bg-white/95 rounded-2xl border border-slate-200 shadow-md overflow-hidden flex flex-col">
+          <div class="px-3.5 py-2 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full bg-inkBlue shrink-0"></span>
+              <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700 truncate">Top-Down Paper Output</h2>
+              <span id="paperBadge" class="hidden sm:inline-block text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">Major Triad (4:5:6)</span>
+            </div>
+            <button id="btnDownload" type="button" class="text-xs font-semibold text-inkBlue hover:text-blue-900 transition">Save PNG</button>
+          </div>
+
+          <!-- Generative Art Toolbar -->
+          <div class="px-3 py-1.5 bg-slate-50/90 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <div class="flex items-center gap-1">
+              <button type="button" data-art="classic" class="art-btn art-btn-active px-2 py-0.5 rounded-md border border-slate-300 font-semibold transition">Classic</button>
+              <button type="button" data-art="kaleidoscope" class="art-btn px-2 py-0.5 rounded-md border border-slate-300 bg-white text-slate-700 font-semibold transition">Kaleidoscope</button>
+              <button type="button" data-art="prism" class="art-btn px-2 py-0.5 rounded-md border border-slate-300 bg-white text-slate-700 font-semibold transition">Prism</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <div class="flex items-center gap-1.5">
+                <span class="font-semibold text-slate-600">Brush</span>
+                <input id="brushSlider" type="range" min="1" max="36" step="0.5" value="2.5" class="w-16" />
+                <span id="brushVal" class="font-mono w-7 text-right text-slate-700">2.5</span>
+              </div>
+              <label class="flex items-center gap-1 cursor-pointer select-none font-semibold text-slate-600">
+                <input id="toggleErase3s" type="checkbox" checked class="w-3.5 h-3.5 accent-blue-900 rounded" />
+                <span>3s Trail</span>
+              </label>
+              <label class="flex items-center gap-1 cursor-pointer select-none font-semibold text-slate-600">
+                <input id="toggleSlide" type="checkbox" class="w-3.5 h-3.5 accent-blue-900 rounded" />
+                <span>Slide</span>
+              </label>
+            </div>
+          </div>
+
+          <div id="paperStage" class="canvas-stage paper-surface flex-1">
+            <canvas id="paperCanvas"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Simple Component Pendulum Motions Strip (Harmonograph Tab) -->
+      <div id="componentPendulumsCard" class="bg-white/95 rounded-2xl border border-slate-200 shadow-sm p-3.5 sm:p-4 flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-slate-700"></span>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Component Pendulum Motions (X &amp; Y)</h3>
+          </div>
+          <span class="text-[11px] font-mono text-slate-500">All curves &amp; harmony derive from simple back-and-forth swings</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="bg-amber-50/50 border border-amber-200/70 rounded-xl p-2.5 flex flex-col items-center">
+            <div class="w-full flex items-center justify-between text-[10px] font-bold uppercase text-amber-900 mb-1">
+              <span>P1 Platform</span>
+              <span class="font-mono text-amber-700">X &amp; Y 2D</span>
+            </div>
+            <canvas id="pendCanvas1" class="w-full" style="height: 110px; min-height: 110px;"></canvas>
+            <div id="pendReadout1" class="text-[10px] font-mono text-slate-600 mt-1">x: 0.0 | y: 0.0</div>
+          </div>
+          <div class="bg-teal-50/50 border border-teal-200/70 rounded-xl p-2.5 flex flex-col items-center">
+            <div class="w-full flex items-center justify-between text-[10px] font-bold uppercase text-teal-900 mb-1">
+              <span>P2 X-Arm</span>
+              <span class="font-mono text-teal-700">X-Axis</span>
+            </div>
+            <canvas id="pendCanvas2" class="w-full" style="height: 110px; min-height: 110px;"></canvas>
+            <div id="pendReadout2" class="text-[10px] font-mono text-slate-600 mt-1">x: 0.0</div>
+          </div>
+          <div class="bg-indigo-50/50 border border-indigo-200/70 rounded-xl p-2.5 flex flex-col items-center">
+            <div class="w-full flex items-center justify-between text-[10px] font-bold uppercase text-indigo-900 mb-1">
+              <span>P3 Y-Arm</span>
+              <span class="font-mono text-indigo-700">Y-Axis</span>
+            </div>
+            <canvas id="pendCanvas3" class="w-full" style="height: 110px; min-height: 110px;"></canvas>
+            <div id="pendReadout3" class="text-[10px] font-mono text-slate-600 mt-1">y: 0.0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Musical Harmony & Audio Controls Strip -->
+      <div class="bg-white/95 rounded-2xl border border-slate-200 shadow-sm p-3.5 sm:p-4 flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+          <div class="flex items-center gap-2">
+            <span id="audioStatusDot" class="w-2.5 h-2.5 rounded-full bg-slate-300 transition"></span>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Musical Harmony &amp; Web Audio Synth</h3>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <select id="basePitchSelect" class="bg-slate-50 border border-slate-300 rounded-md px-2 py-1 font-mono text-[11px] font-semibold text-slate-700">
+              <option value="130.81">Root C3 (131 Hz)</option>
+              <option value="164.81">Root E3 (165 Hz)</option>
+              <option value="196.00">Root G3 (196 Hz)</option>
+              <option value="220.00" selected>Root A3 (220 Hz)</option>
+              <option value="261.63">Root C4 (262 Hz)</option>
+            </select>
+            <select id="waveformSelect" class="bg-slate-50 border border-slate-300 rounded-md px-2 py-1 text-[11px] font-semibold text-slate-700">
+              <option value="sine" selected>Pure Sine</option>
+              <option value="organ">Warm Organ</option>
+              <option value="strings">Warm Strings</option>
+              <option value="pad">Glass Pad</option>
+              <option value="cello">Deep Cello</option>
+            </select>
+            <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-md px-2 py-1">
+              <span class="text-[11px] font-semibold text-slate-600">Vol</span>
+              <input id="volumeSlider" type="range" min="0" max="1" step="0.01" value="0.35" class="w-16" />
+              <span id="volumeVal" class="font-mono text-[11px] w-8 text-right text-slate-700">35%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+          <div class="bg-amber-50/70 border border-amber-200/70 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-[10px] font-bold uppercase text-amber-800">P1 Voice (Center)</div>
+              <div class="font-mono font-bold text-slate-900"><span id="note1">--</span> <span id="hz1" class="font-normal text-slate-500">0 Hz</span></div>
+            </div>
+            <div class="w-2.5 h-8 bg-amber-200/70 rounded-full overflow-hidden flex items-end">
+              <div id="meter1" class="w-full bg-amber-600 rounded-full transition-[height] duration-75" style="height:0%"></div>
+            </div>
+          </div>
+          <div class="bg-teal-50/70 border border-teal-200/70 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-[10px] font-bold uppercase text-teal-800">P2 Voice (Left)</div>
+              <div class="font-mono font-bold text-slate-900"><span id="note2">--</span> <span id="hz2" class="font-normal text-slate-500">0 Hz</span></div>
+            </div>
+            <div class="w-2.5 h-8 bg-teal-200/70 rounded-full overflow-hidden flex items-end">
+              <div id="meter2" class="w-full bg-teal-600 rounded-full transition-[height] duration-75" style="height:0%"></div>
+            </div>
+          </div>
+          <div class="bg-indigo-50/70 border border-indigo-200/70 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-[10px] font-bold uppercase text-indigo-800">P3 Voice (Right)</div>
+              <div class="font-mono font-bold text-slate-900"><span id="note3">--</span> <span id="hz3" class="font-normal text-slate-500">0 Hz</span></div>
+            </div>
+            <div class="w-2.5 h-8 bg-indigo-200/70 rounded-full overflow-hidden flex items-end">
+              <div id="meter3" class="w-full bg-indigo-600 rounded-full transition-[height] duration-75" style="height:0%"></div>
+            </div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 flex flex-col justify-center gap-0.5 text-[11px] font-mono">
+            <div class="flex justify-between"><span class="text-slate-500">P1–P2:</span><strong id="int12" class="text-slate-800">--</strong></div>
+            <div class="flex justify-between"><span class="text-slate-500">P1–P3:</span><strong id="int13" class="text-slate-800">--</strong></div>
+            <div class="flex justify-between"><span class="text-slate-500">P2–P3:</span><strong id="int23" class="text-slate-800">--</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Sidebar: Controls & Parameters (4 cols on XL) -->
+    <aside id="harmonographSidebar" class="xl:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-md p-4 sm:p-5 flex flex-col gap-4 w-full min-w-0">
+
+      <!-- Presets -->
+      <div>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Musical Ratio Presets</h3>
+        <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-2 gap-2">
+          <button type="button" data-preset="triad" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-inkBlue bg-blue-50 text-inkBlue transition text-left">Major Triad (4:5:6)</button>
+          <button type="button" data-preset="unison" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition text-left">Unison (1:1:1)</button>
+          <button type="button" data-preset="octave" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition text-left">Octave (2:1:1)</button>
+          <button type="button" data-preset="fifth" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition text-left">Perfect Fifth (3:2:2)</button>
+          <button type="button" data-preset="fourth" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition text-left">Perfect Fourth (4:3:3)</button>
+          <button type="button" data-preset="detuned" class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition text-left">Detuned Fifth (3.01:2:2)</button>
+        </div>
+      </div>
+
+      <!-- Trace & Ink Options -->
+      <div class="flex flex-wrap items-center justify-between gap-3 py-2.5 border-y border-slate-100">
+        <label class="flex items-center gap-2 cursor-pointer select-none">
+          <input id="toggleTrace" type="checkbox" checked class="w-4 h-4 accent-blue-900 rounded" />
+          <span class="text-xs font-semibold text-slate-700">Show Trace</span>
+        </label>
+
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-semibold text-slate-600">Ink:</span>
+          <button type="button" data-color="#1e3a8a" class="ink-swatch w-5 h-5 rounded-full bg-[#1e3a8a] ring-2 ring-offset-1 ring-slate-800" title="Blueprint Navy"></button>
+          <button type="button" data-color="#991b1b" class="ink-swatch w-5 h-5 rounded-full bg-[#991b1b]" title="Crimson"></button>
+          <button type="button" data-color="#0f766e" class="ink-swatch w-5 h-5 rounded-full bg-[#0f766e]" title="Drafting Teal"></button>
+          <button type="button" data-color="#1e293b" class="ink-swatch w-5 h-5 rounded-full bg-[#1e293b]" title="Archival Black"></button>
+          <button type="button" data-color="#b45309" class="ink-swatch w-5 h-5 rounded-full bg-[#b45309]" title="Sepia Copper"></button>
+        </div>
+      </div>
+
+      <!-- Pendulum 1 Controls (Platform 2D) -->
+      <div class="bg-amber-50/60 border border-amber-200/70 rounded-xl p-3 space-y-2">
+        <div class="flex items-center justify-between">
+          <h4 class="text-xs font-bold text-amber-900 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-amber-700"></span> Pendulum 1 (Paper Platform)
+          </h4>
+          <span class="text-[10px] font-mono text-amber-800">2D Base</span>
+        </div>
+        <div class="grid grid-cols-2 gap-x-3 gap-y-2 text-[11px]">
+          <div>
+            <div class="flex justify-between mb-0.5"><span class="text-slate-600">Freq f₁</span><span id="val-f1" class="font-mono font-medium">2.00</span></div>
+            <input id="f1" type="range" min="0.5" max="6" step="0.01" value="2.00" class="w-full accent-amber" />
+          </div>
+          <div>
+            <div class="flex justify-between mb-0.5"><span class="text-slate-600">Amp A₁</span><span id="val-a1" class="font-mono font-medium">75</span></div>
+            <input id="a1" type="range" min="0" max="140" step="1" value="75" class="w-full accent-amber" />
+          </div>
+          <div>
+            <div class="flex justify-between mb-0.5"><span class="text-slate-600">Phase p₁</span><span id="val-p1" class="font-mono font-medium">0.00</span></div>
+            <input id="p1" type="range" min="0" max="6.28" step="0.01" value="0.00" class="w-full accent-amber" />
+          </div>
+          <div>
+            <div class="flex justify-between mb-0.5"><span class="text-slate-600">Damp d₁</span><span id="val-d1" class="font-mono font-medium">0.011</span></div>
+            <input id="d1" type="range" min="0" max="0.08" step="0.001" value="0.011" class="w-full accent-amber" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Pendulum 2 Controls (X-Axis Arm) -->
+      <div class="bg-teal-50/60 border border-teal-200/70 rounded-xl p-3 space-y-2">
+        <div class="flex items-center justify-between">
+          <h4 class="text-xs font-bold text-teal-900 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-teal-700"></span> Pendulum 2 (X-Linkage Arm)
+          </h4>
+          <span class="text-[10px] font-mono text-teal-800">Left Gimbal</span>
+        </div>
+        <div class="grid grid-cols-2 gap-x-3 gap-y-2 text-[11px]">
+          <div>
+            <div class="flex justify-between mb-0.5"><span class="text-slate-600">Freq f₂</span><span id="val-f2" class="font-mono font-medium">2.50</span></div>
+            <input id="f2" type="range" min="0.5" max="6" step="0.01" value="2.50" class="w-full accent-teal" />
+          </div>
+          <div>
+            <div class="flex justify-between mb-0.5"><span class="text-slate-600">Amp A₂</span><span id="val-a2" class="font-mono font-medium">95</span></div>
+            <input id="a2" type="range" min="0" max="140" step="1" value="95" class="w-full accent-teal" />
+          </div>
+          <div>
+            <div class="flex justify-between mb-0.5"><span class="text-slate-600">Phase p₂</span><span id="val-p2" class="font-mono font-medium">1.57</span></div>
+            <input id="p2" type="range" min="0" max="6.28" step="0.01" value="1.57" class="w-full accent-teal" />
+          </div>
+          <div>
+            <div class="flex justify-between mb-0.5"><span class="text-slate-600">Damp d₂</span><span id="val-d2" class="font-mono font-medium">0.012</span></div>
+            <input id="d2" type="range" min="0" max="0.08" step="0.001" value="0.012" class="w-full accent-teal" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Pendulum 3 Controls (Y-Axis Arm) -->
+      <div class="bg-indigo-50/60 border border-indigo-200/70 rounded-xl p-3 space-y-2">
+        <div class="flex items-center justify-between">
+          <h4 class="text-xs font-bold text-indigo-900 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-indigo-700"></span> Pendulum 3 (Y-Linkage Arm)
+          </h4>
+          <span class="text-[10px] font-mono text-indigo-800">Rear Gimbal</span>
+        </div>
+        <div class="grid grid-cols-2 gap-x-3 gap-y-2 text-[11px]">
+          <div>
+            <div class="flex justify-between mb-0.5"><span class="text-slate-600">Freq f₃</span><span id="val-f3" class="font-mono font-medium">3.00</span></div>
+            <input id="f3" type="range" min="0.5" max="6" step="0.01" value="3.00" class="w-full accent-indigo" />
+          </div>
+          <div>
+            <div class="flex justify-between mb-0.5"><span class="text-slate-600">Amp A₃</span><span id="val-a3" class="font-mono font-medium">105</span></div>
+            <input id="a3" type="range" min="0" max="140" step="1" value="105" class="w-full accent-indigo" />
+          </div>
+          <div>
+            <div class="flex justify-between mb-0.5"><span class="text-slate-600">Phase p₃</span><span id="val-p3" class="font-mono font-medium">0.50</span></div>
+            <input id="p3" type="range" min="0" max="6.28" step="0.01" value="0.50" class="w-full accent-indigo" />
+          </div>
+          <div>
+            <div class="flex justify-between mb-0.5"><span class="text-slate-600">Damp d₃</span><span id="val-d3" class="font-mono font-medium">0.010</span></div>
+            <input id="d3" type="range" min="0" max="0.08" step="0.001" value="0.010" class="w-full accent-indigo" />
+          </div>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- Right Sidebar: 4-Chord Sequencer Panel (4 cols on XL, hidden until Tab 2 selected) -->
+    <aside id="sequencerSidebar" class="hidden xl:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-md p-4 sm:p-5 flex flex-col gap-4 w-full min-w-0">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">4-Chord Progression Sequencer</h3>
+          <p class="text-[11px] text-slate-500">Play a pleasing musical passage on the pendulums</p>
+        </div>
+        <button id="btnSeqClear" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold border border-slate-300 transition">Clear Canvas</button>
+      </div>
+
+      <!-- Sequencer Transport Controls -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnSeqPlay" type="button" class="flex-1 min-w-[140px] px-3.5 py-2 rounded-lg bg-inkBlue hover:bg-blue-900 text-white text-xs font-semibold shadow-sm transition flex items-center justify-center gap-1.5">
+          <span id="seqPlayIcon">▶</span> <span id="seqPlayLabel">Play Progression</span>
+        </button>
+        <button id="btnSeqStop" type="button" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-300 transition">
+          ■ Stop &amp; Reset
+        </button>
+      </div>
+
+      <!-- Tempo & Beats per Chord -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 border border-slate-200/80 rounded-xl p-3 text-xs">
+        <div>
+          <div class="flex justify-between mb-1">
+            <span class="font-semibold text-slate-600">Tempo (BPM)</span>
+            <span id="seqBpmVal" class="font-mono font-bold text-slate-800">84 BPM</span>
+          </div>
+          <input id="seqBpmSlider" type="range" min="40" max="160" step="2" value="84" class="w-full" />
+        </div>
+        <div>
+          <div class="flex justify-between mb-1">
+            <span class="font-semibold text-slate-600">Beats / Chord</span>
+            <span id="seqBeatsLabel" class="font-mono font-bold text-slate-800">4 beats</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1">
+            <button type="button" data-beats="2" class="seq-beats-btn px-2 py-1 rounded-md text-[11px] font-mono font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition">2</button>
+            <button type="button" data-beats="4" class="seq-beats-btn px-2 py-1 rounded-md text-[11px] font-mono font-semibold border border-inkBlue bg-blue-50 text-inkBlue transition">4</button>
+            <button type="button" data-beats="8" class="seq-beats-btn px-2 py-1 rounded-md text-[11px] font-mono font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition">8</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Classic Progression Presets -->
+      <div>
+        <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">Progression Presets</h4>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+          <button type="button" data-prog="classic" class="prog-preset-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border border-inkBlue bg-blue-50 text-inkBlue transition text-left">I – IV – V – I (Classic)</button>
+          <button type="button" data-prog="pop" class="prog-preset-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition text-left">I – V – vi – IV (Pop)</button>
+          <button type="button" data-prog="jazz" class="prog-preset-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition text-left">ii – V – I – I (Jazz)</button>
+          <button type="button" data-prog="canon" class="prog-preset-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition text-left">Canon (I – V – vi – iii)</button>
+        </div>
+      </div>
+
+      <!-- 4-Slot Chord Timeline -->
+      <div>
+        <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">4-Slot Chord Timeline</h4>
+        <div id="seqSlotsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <!-- Slots rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Tuning System Toggle -->
+      <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 space-y-2">
+        <div class="flex items-center justify-between">
+          <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-600">Tuning System</h4>
+          <span id="tuningDesc" class="text-[10px] font-mono text-emerald-700">Pure closed curves</span>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button type="button" data-tuning="just" class="tuning-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border border-inkBlue bg-blue-50 text-inkBlue transition">Just Intonation</button>
+          <button type="button" data-tuning="tet" class="tuning-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition">12-TET (Piano)</button>
+        </div>
+      </div>
+
+      <!-- Transition & Ink Modes -->
+      <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 space-y-2.5 text-xs">
+        <div class="flex items-center justify-between">
+          <span class="font-semibold text-slate-700">Transition</span>
+          <div class="flex gap-1">
+            <button type="button" data-trans="glide" class="trans-btn px-2.5 py-1 rounded-md text-[11px] font-semibold border border-inkBlue bg-blue-50 text-inkBlue transition">Smooth Glide</button>
+            <button type="button" data-trans="instant" class="trans-btn px-2.5 py-1 rounded-md text-[11px] font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition">Instant Switch</button>
+          </div>
+        </div>
+        <label class="flex items-center justify-between cursor-pointer select-none">
+          <span class="font-semibold text-slate-700">Auto Re-Strike (Pump Energy)</span>
+          <input id="toggleRestrike" type="checkbox" checked class="w-4 h-4 accent-blue-900 rounded" />
+        </label>
+        <label class="flex items-center justify-between cursor-pointer select-none">
+          <span class="font-semibold text-slate-700">Color Shift per Chord</span>
+          <input id="toggleColorShift" type="checkbox" checked class="w-4 h-4 accent-blue-900 rounded" />
+        </label>
+      </div>
+    </aside>
+
+    <!-- Right Sidebar: Emotion Studio Panel (4 cols on XL, hidden until Tab 3 selected) -->
+    <aside id="emotionSidebar" class="hidden xl:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-md p-4 sm:p-5 flex flex-col gap-4 w-full min-w-0">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Emotion Studio</h3>
+          <p class="text-[11px] text-slate-500">Compose a 4-mood story linking music, color &amp; physics</p>
+        </div>
+        <button id="btnEmoClear" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold border border-slate-300 transition">Clear Canvas</button>
+      </div>
+
+      <!-- Emotion Transport -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnEmoPlay" type="button" class="flex-1 min-w-[140px] px-3.5 py-2 rounded-lg bg-inkBlue hover:bg-blue-900 text-white text-xs font-semibold shadow-sm transition flex items-center justify-center gap-1.5">
+          <span id="emoPlayIcon">▶</span> <span id="emoPlayLabel">Play Emotional Story</span>
+        </button>
+        <button id="btnEmoStop" type="button" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-300 transition">
+          ■ Stop
+        </button>
+      </div>
+
+      <!-- Story Arc Presets -->
+      <div>
+        <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">Emotional Story Arcs</h4>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button type="button" data-arc="sunrise" class="emo-arc-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border border-inkBlue bg-blue-50 text-inkBlue transition text-left">Sunrise (Joy → Wonder)</button>
+          <button type="button" data-arc="bittersweet" class="emo-arc-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition text-left">Bittersweet Cinema</button>
+          <button type="button" data-arc="suspense" class="emo-arc-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition text-left">Tension → Release</button>
+          <button type="button" data-arc="heroic" class="emo-arc-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition text-left">Hero's Journey</button>
+        </div>
+      </div>
+
+      <!-- 4-Slot Emotional Timeline -->
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Your 4-Mood Story</h4>
+          <span class="text-[10px] font-mono text-slate-400">Tap a slot, then pick a mood</span>
+        </div>
+        <div id="emoSlotsContainer" class="grid grid-cols-2 gap-2">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Mood Palette -->
+      <div>
+        <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">Paint With Moods</h4>
+        <div id="emoPaletteContainer" class="grid grid-cols-2 gap-2">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Science Connection Card -->
+      <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 text-[11px] text-slate-600 leading-relaxed">
+        <div class="font-bold text-slate-800 mb-1">Why does it feel that way?</div>
+        <p id="emoScienceNote">Simple whole-number ratios like <strong>4:5:6</strong> line up cleanly with almost no acoustic beating, creating warmth, stability, and joy.</p>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    /**
+     * 3-Pendulum Harmonograph Simulation
+     * Synchronizes an isometric schematic apparatus canvas, a top-down paper output canvas,
+     * and a Web Audio API 3-voice synthesizer.
+     */
+    (function () {
+      'use strict';
+
+      // Preset configurations modeled on musical intervals & 3-pendulum interference
+      const PRESETS = {
+        triad:   { label: 'Major Triad (4:5:6)',      f1: 2.00, a1: 75,  p1: 0.00, d1: 0.011, f2: 2.50, a2: 95,  p2: 1.57, d2: 0.012, f3: 3.00, a3: 105, p3: 0.50, d3: 0.010 },
+        unison:  { label: 'Unison (1:1:1)',           f1: 1.00, a1: 45,  p1: 0.00, d1: 0.010, f2: 1.00, a2: 105, p2: 1.57, d2: 0.010, f3: 1.00, a3: 115, p3: 0.00, d3: 0.010 },
+        octave:  { label: 'Octave (2:1:1)',           f1: 1.00, a1: 55,  p1: 0.00, d1: 0.009, f2: 2.00, a2: 110, p2: 1.57, d2: 0.011, f3: 1.00, a3: 115, p3: 0.30, d3: 0.010 },
+        fifth:   { label: 'Perfect Fifth (3:2:2)',    f1: 2.00, a1: 50,  p1: 0.20, d1: 0.009, f2: 3.00, a2: 105, p2: 1.57, d2: 0.012, f3: 2.00, a3: 115, p3: 0.00, d3: 0.010 },
+        fourth:  { label: 'Perfect Fourth (4:3:3)',   f1: 3.00, a1: 60,  p1: 0.40, d1: 0.011, f2: 4.00, a2: 95,  p2: 1.57, d2: 0.011, f3: 3.00, a3: 110, p3: 0.00, d3: 0.010 },
+        detuned: { label: 'Detuned Fifth (3.01:2:2)', f1: 2.00, a1: 55,  p1: 0.00, d1: 0.008, f2: 3.01, a2: 105, p2: 1.57, d2: 0.010, f3: 2.00, a3: 110, p3: 0.78, d3: 0.009 },
+      };
+
+      // Simulation State
+      const state = {
+        running: true,
+        t: 0,
+        speed: 1.4,
+        showTrace: true,
+        artMode: 'classic', // 'classic' | 'kaleidoscope' | 'prism'
+        brushWidth: 2.5,
+        autoErase3s: true,
+        lateralSlide: false,
+        slideOffset: 0,
+        inkColor: '#1e3a8a',
+        points: [],
+        maxPoints: 9000,
+        params: { ...PRESETS.triad },
+        // Audio State
+        audioEnabled: false,
+        basePitch: 220.0,
+        waveform: 'sine',
+        volume: 0.35,
+        // Active app tab & 4-Chord Sequencer State
+        appTab: 'harmonograph', // 'harmonograph' | 'sequencer' | 'emotion'
+        seq: {
+          playing: false,
+          bpm: 84,
+          beatsPerChord: 4,
+          currentSlot: 0,
+          slotElapsed: 0,
+          tuning: 'just', // 'just' | 'tet'
+          transition: 'glide', // 'glide' | 'instant'
+          autoRestrike: true,
+          colorShift: true,
+          chordEnvT: 0,
+          preset: 'classic',
+          slots: [
+            { root: 'C', quality: 'Major' },
+            { root: 'F', quality: 'Major' },
+            { root: 'G', quality: 'Major' },
+            { root: 'C', quality: 'Major' },
+          ],
+          targetFreqs: [2.0, 2.5, 3.0],
+        },
+        // Emotion Studio State (synesthetic mood -> chord + color + physics)
+        emo: {
+          playing: false,
+          bpm: 78,
+          beatsPerMood: 4,
+          selectedSlot: 0,
+          currentSlot: 0,
+          slotElapsed: 0,
+          chordEnvT: 0,
+          slots: ['joy', 'wonder', 'bittersweet', 'joy'],
+          targetFreqs: [2.0, 2.5, 3.0],
+        },
+      };
+
+      const EMOTIONS = {
+        joy: {
+          label: 'Radiant Joy',
+          emoji: '☀️',
+          color: '#f59e0b',
+          root: 'C',
+          quality: 'Major',
+          ratioText: '4 : 5 : 6',
+          science: 'Simple whole-number ratios like 4:5:6 line up cleanly with almost no acoustic beating, creating warmth, openness, and joy.',
+        },
+        bittersweet: {
+          label: 'Bittersweet',
+          emoji: '🌧️',
+          color: '#6366f1',
+          root: 'A',
+          quality: 'Minor',
+          ratioText: '10 : 12 : 15',
+          science: 'Lowering the middle note by a half-step shifts the ratio to 10:12:15, adding subtle acoustic complexity that feels shadowed and reflective.',
+        },
+        wonder: {
+          label: 'Floating Wonder',
+          emoji: '🌌',
+          color: '#06b6d4',
+          root: 'F',
+          quality: 'Suspended 4th',
+          ratioText: '6 : 8 : 9',
+          science: 'Replacing the third with a fourth suspends the chord between Major and Minor—creating an airy, unresolved feeling of curiosity.',
+        },
+        epic: {
+          label: 'Bold & Epic',
+          emoji: '🔥',
+          color: '#ef4444',
+          root: 'G',
+          quality: 'Open Fifth',
+          ratioText: '2 : 3 : 4',
+          science: 'With no third at all, open fifths ring with huge, hollow resonance—powerful, ancient, and intensely stable.',
+        },
+        stillness: {
+          label: 'Pure Stillness',
+          emoji: '🕊️',
+          color: '#e2e8f0',
+          root: 'C',
+          quality: 'Octave/Unison',
+          ratioText: '1 : 1 : 2',
+          science: 'The simplest mathematical relationship in music (1:1:2). Waves lock together almost instantaneously for calm, crystal clarity.',
+        },
+        tense: {
+          label: 'Tense / Eerie',
+          emoji: '⚡',
+          color: '#a855f7',
+          root: 'E',
+          quality: 'Minor',
+          ratioText: 'Detuned ≈ 10:12:15',
+          detune: 0.035,
+          science: 'A slight detuning forces the sound waves to drift in and out of phase, creating audible beating and restless, eerie curves.',
+        },
+      };
+
+      const EMO_ARCS = {
+        sunrise: ['joy', 'wonder', 'bittersweet', 'joy'],
+        bittersweet: ['bittersweet', 'wonder', 'epic', 'stillness'],
+        suspense: ['tense', 'bittersweet', 'wonder', 'joy'],
+        heroic: ['epic', 'bittersweet', 'wonder', 'epic'],
+      };
+
+      // Chord theory tables for Just Intonation (pure whole-number ratios) & 12-TET (piano)
+      const CHORD_ROOTS = {
+        C: { just: 1.0,    semi: 0  },
+        D: { just: 9 / 8,  semi: 2  },
+        E: { just: 5 / 4,  semi: 4  },
+        F: { just: 4 / 3,  semi: 5  },
+        G: { just: 3 / 2,  semi: 7  },
+        A: { just: 5 / 3,  semi: 9  },
+        B: { just: 15 / 8, semi: 11 },
+      };
+
+      const CHORD_QUALITIES = {
+        'Major':          { just: [1, 5 / 4, 3 / 2], semi: [0, 4, 7],  ratioText: '4 : 5 : 6' },
+        'Minor':          { just: [1, 6 / 5, 3 / 2], semi: [0, 3, 7],  ratioText: '10 : 12 : 15' },
+        'Suspended 4th':  { just: [1, 4 / 3, 3 / 2], semi: [0, 5, 7],  ratioText: '6 : 8 : 9' },
+        'Open Fifth':     { just: [1, 3 / 2, 2],     semi: [0, 7, 12], ratioText: '2 : 3 : 4' },
+        'Octave/Unison':  { just: [1, 1, 2],         semi: [0, 0, 12], ratioText: '1 : 1 : 2' },
+      };
+
+      const PROGRESSION_PRESETS = {
+        classic: [
+          { root: 'C', quality: 'Major' },
+          { root: 'F', quality: 'Major' },
+          { root: 'G', quality: 'Major' },
+          { root: 'C', quality: 'Major' },
+        ],
+        pop: [
+          { root: 'C', quality: 'Major' },
+          { root: 'G', quality: 'Major' },
+          { root: 'A', quality: 'Minor' },
+          { root: 'F', quality: 'Major' },
+        ],
+        jazz: [
+          { root: 'D', quality: 'Minor' },
+          { root: 'G', quality: 'Major' },
+          { root: 'C', quality: 'Major' },
+          { root: 'C', quality: 'Major' },
+        ],
+        canon: [
+          { root: 'C', quality: 'Major' },
+          { root: 'G', quality: 'Major' },
+          { root: 'A', quality: 'Minor' },
+          { root: 'E', quality: 'Minor' },
+        ],
+      };
+
+      // Harmonious ink colors for each chord slot (Terracotta, Teal, Indigo, Ochre)
+      const SLOT_COLORS = ['#c2410c', '#0f766e', '#4338ca', '#b45309'];
+
+      /**
+       * Computes the 3 pendulum frequency multipliers for a given chord slot.
+       */
+      function computeChordFreqs(slot, tuning) {
+        const r = CHORD_ROOTS[slot.root] || CHORD_ROOTS.C;
+        const q = CHORD_QUALITIES[slot.quality] || CHORD_QUALITIES.Major;
+        const anchor = 2.0; // Keeps frequencies centered comfortably in the harmonograph range
+        if (tuning === 'tet') {
+          return q.semi.map(s => anchor * Math.pow(2, (r.semi + s) / 12));
+        }
+        return q.just.map(j => anchor * r.just * j);
+      }
+
+      // Web Audio API nodes (initialized lazily on user gesture)
+      let audioCtx = null;
+      let masterGain = null;
+      let voices = [];
+
+      // DOM References
+      const canvasGrid = document.getElementById('canvasGrid');
+      const deviceCard = document.getElementById('deviceCard');
+      const paperCard = document.getElementById('paperCard');
+      const deviceCanvas = document.getElementById('deviceCanvas');
+      const paperCanvas = document.getElementById('paperCanvas');
+      const dCtx = deviceCanvas.getContext('2d');
+      const pCtx = paperCanvas.getContext('2d');
+      const pendCanvases = [
+        document.getElementById('pendCanvas1'),
+        document.getElementById('pendCanvas2'),
+        document.getElementById('pendCanvas3'),
+      ];
+      const pendReadouts = [
+        document.getElementById('pendReadout1'),
+        document.getElementById('pendReadout2'),
+        document.getElementById('pendReadout3'),
+      ];
+      const componentPendulumsCard = document.getElementById('componentPendulumsCard');
+
+      const btnAudio = document.getElementById('btnAudio');
+      const audioIcon = document.getElementById('audioIcon');
+      const audioLabel = document.getElementById('audioLabel');
+      const audioStatusDot = document.getElementById('audioStatusDot');
+      const basePitchSelect = document.getElementById('basePitchSelect');
+      const waveformSelect = document.getElementById('waveformSelect');
+      const volumeSlider = document.getElementById('volumeSlider');
+      const volumeVal = document.getElementById('volumeVal');
+
+      const noteEls = [document.getElementById('note1'), document.getElementById('note2'), document.getElementById('note3')];
+      const hzEls = [document.getElementById('hz1'), document.getElementById('hz2'), document.getElementById('hz3')];
+      const meterEls = [document.getElementById('meter1'), document.getElementById('meter2'), document.getElementById('meter3')];
+      const int12El = document.getElementById('int12');
+      const int13El = document.getElementById('int13');
+      const int23El = document.getElementById('int23');
+
+      const btnPlayPause = document.getElementById('btnPlayPause');
+      const playIcon = document.getElementById('playIcon');
+      const playLabel = document.getElementById('playLabel');
+      const btnReset = document.getElementById('btnReset');
+      const btnDownload = document.getElementById('btnDownload');
+      const speedSlider = document.getElementById('speedSlider');
+      const speedVal = document.getElementById('speedVal');
+      const brushSlider = document.getElementById('brushSlider');
+      const brushVal = document.getElementById('brushVal');
+      const toggleErase3s = document.getElementById('toggleErase3s');
+      const toggleSlide = document.getElementById('toggleSlide');
+      const toggleTrace = document.getElementById('toggleTrace');
+      const paperBadge = document.getElementById('paperBadge');
+
+      const readoutTime = document.getElementById('readoutTime');
+      const readoutPts = document.getElementById('readoutPts');
+      const readoutX = document.getElementById('readoutX');
+      const readoutY = document.getElementById('readoutY');
+
+      const paramKeys = ['f1', 'a1', 'p1', 'd1', 'f2', 'a2', 'p2', 'd2', 'f3', 'a3', 'p3', 'd3'];
+
+      /**
+       * Resets the simulation time, clears the trail, and refreshes the canvases.
+       */
+      function resetSimulation() {
+        state.t = 0;
+        state.points = [];
+        state.slideOffset = 0;
+        if (state.seq) {
+          state.seq.chordEnvT = 0;
+          state.seq.slotElapsed = 0;
+        }
+        if (state.emo) {
+          state.emo.chordEnvT = 0;
+          state.emo.slotElapsed = 0;
+        }
+        const k = evaluateHarmonograph(0);
+        if (state.appTab === 'harmonograph') {
+          renderDevice(k);
+          renderComponentPendulums(k);
+        }
+        renderPaper(k);
+      }
+
+      /**
+       * Syncs the parameter range sliders and their numeric labels from state.params.
+       */
+      function syncSlidersFromState() {
+        paramKeys.forEach(k => {
+          const el = document.getElementById(k);
+          const valEl = document.getElementById(`val-${k}`);
+          if (el) el.value = state.params[k];
+          if (valEl) {
+            const v = state.params[k];
+            valEl.textContent = k.startsWith('d') ? v.toFixed(3) : (k.startsWith('a') ? Math.round(v) : v.toFixed(2));
+          }
+        });
+      }
+
+      /**
+       * Wire up parameter sliders and musical ratio presets on the Harmonograph tab.
+       */
+      paramKeys.forEach(k => {
+        const el = document.getElementById(k);
+        const valEl = document.getElementById(`val-${k}`);
+        if (!el) return;
+        el.addEventListener('input', () => {
+          const v = parseFloat(el.value);
+          state.params[k] = v;
+          if (valEl) {
+            valEl.textContent = k.startsWith('d') ? v.toFixed(3) : (k.startsWith('a') ? Math.round(v) : v.toFixed(2));
+          }
+          if (paperBadge) paperBadge.textContent = 'Custom Ratio';
+        });
+      });
+
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = PRESETS[btn.dataset.preset];
+          if (!p) return;
+          state.params = { ...p };
+          syncSlidersFromState();
+          document.querySelectorAll('.preset-btn').forEach(b => {
+            b.classList.remove('border-inkBlue', 'bg-blue-50', 'text-inkBlue');
+            b.classList.add('border-slate-200', 'bg-slate-50', 'text-slate-700');
+          });
+          btn.classList.add('border-inkBlue', 'bg-blue-50', 'text-inkBlue');
+          btn.classList.remove('border-slate-200', 'bg-slate-50', 'text-slate-700');
+          if (paperBadge) paperBadge.textContent = p.label;
+          resetSimulation();
+        });
+      });
+
+      /**
+       * Evaluates the 3-pendulum harmonograph equations at time t.
+       */
+      function evaluateHarmonograph(t) {
+        const p = state.params;
+        const envT = (state.appTab === 'sequencer' && state.seq.autoRestrike)
+          ? state.seq.chordEnvT
+          : (state.appTab === 'emotion' ? state.emo.chordEnvT : t);
+
+        const e1 = Math.exp(-p.d1 * envT);
+        const e2 = Math.exp(-p.d2 * envT);
+        const e3 = Math.exp(-p.d3 * envT);
+
+        const p1x = p.a1 * Math.sin(p.f1 * t + p.p1) * e1;
+        const p1y = p.a1 * Math.cos(p.f1 * t + p.p1) * e1 * 0.72;
+        const p2x = p.a2 * Math.sin(p.f2 * t + p.p2) * e2;
+        const p3y = p.a3 * Math.sin(p.f3 * t + p.p3) * e3;
+
+        return {
+          p1x, p1y, p2x, p3y,
+          x: p1x + p2x,
+          y: p1y + p3y,
+          e1, e2, e3,
+        };
+      }
+
+      /**
+       * Ensures a canvas matches its container's CSS pixel size with DPR scaling.
+       */
+      function resizeCanvasToParent(canvas, ctx) {
+        const parent = canvas.parentElement;
+        const rect = parent ? parent.getBoundingClientRect() : canvas.getBoundingClientRect();
+        const w = Math.max(240, Math.floor(rect.width || 320));
+        const h = Math.max(240, Math.floor(rect.height || 300));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const targetW = Math.floor(w * dpr);
+        const targetH = Math.floor(h * dpr);
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { w, h };
+      }
+
+      /**
+       * Renders the isometric wooden 3-pendulum apparatus schematic.
+       */
+      function renderDevice(kin) {
+        if (!deviceCanvas || deviceCard.classList.contains('hidden')) return;
+        const { w, h } = resizeCanvasToParent(deviceCanvas, dCtx);
+        dCtx.clearRect(0, 0, w, h);
+
+        const cx = w * 0.5;
+        const cy = h * 0.44;
+        const s = Math.min(w / 395, h / 340); // keeps the whole table in view
+        const iso = (x, y, z) => ({
+          x: cx + (x - y) * 0.866 * s,
+          y: cy + (x + y) * 0.42 * s - z * s,
+        });
+
+        // Subtle table shadow
+        dCtx.fillStyle = 'rgba(30, 41, 59, 0.08)';
+        dCtx.beginPath();
+        const sh1 = iso(-115, -100, -110);
+        const sh2 = iso(115, -100, -110);
+        const sh3 = iso(115, 100, -110);
+        const sh4 = iso(-115, 100, -110);
+        dCtx.moveTo(sh1.x, sh1.y);
+        dCtx.lineTo(sh2.x, sh2.y);
+        dCtx.lineTo(sh3.x, sh3.y);
+        dCtx.lineTo(sh4.x, sh4.y);
+        dCtx.closePath();
+        dCtx.fill();
+
+        // Wooden legs
+        const legs = [[-105, -90], [105, -90], [105, 90], [-105, 90]];
+        dCtx.strokeStyle = '#8b6136';
+        dCtx.lineWidth = 5 * s;
+        dCtx.lineCap = 'round';
+        legs.forEach(([lx, ly]) => {
+          const top = iso(lx, ly, 0);
+          const bot = iso(lx, ly, -105);
+          dCtx.beginPath();
+          dCtx.moveTo(top.x, top.y);
+          dCtx.lineTo(bot.x, bot.y);
+          dCtx.stroke();
+        });
+
+        // Draw hanging pendulum rods & weighted bobs beneath the tabletop
+        const drawPendulumBelow = (px, py, dx, dy, color) => {
+          const pivot = iso(px, py, 0);
+          const bob = iso(px + dx * 0.35, py + dy * 0.35, -96);
+          dCtx.strokeStyle = '#94a3b8';
+          dCtx.lineWidth = 2.5 * s;
+          dCtx.beginPath();
+          dCtx.moveTo(pivot.x, pivot.y);
+          dCtx.lineTo(bob.x, bob.y);
+          dCtx.stroke();
+          dCtx.fillStyle = color;
+          dCtx.beginPath();
+          dCtx.ellipse(bob.x, bob.y, 10 * s, 6 * s, 0, 0, Math.PI * 2);
+          dCtx.fill();
+          dCtx.strokeStyle = '#ffffff';
+          dCtx.lineWidth = 1.2;
+          dCtx.stroke();
+        };
+
+        drawPendulumBelow(-95, 10, kin.p2x, 0, '#0f766e');
+        drawPendulumBelow(0, -85, 0, kin.p3y, '#4338ca');
+        drawPendulumBelow(15, 25, kin.p1x, kin.p1y, '#b45309');
+
+        // Tabletop deck
+        const t1 = iso(-115, -100, 0);
+        const t2 = iso(115, -100, 0);
+        const t3 = iso(115, 100, 0);
+        const t4 = iso(-115, 100, 0);
+        dCtx.fillStyle = 'rgba(227, 199, 161, 0.92)';
+        dCtx.strokeStyle = '#8b6136';
+        dCtx.lineWidth = 1.8 * s;
+        dCtx.beginPath();
+        dCtx.moveTo(t1.x, t1.y);
+        dCtx.lineTo(t2.x, t2.y);
+        dCtx.lineTo(t3.x, t3.y);
+        dCtx.lineTo(t4.x, t4.y);
+        dCtx.closePath();
+        dCtx.fill();
+        dCtx.stroke();
+
+        // Gimbal pivot rings
+        [[-95, 10, '#0f766e'], [0, -85, '#4338ca'], [15, 25, '#b45309']].forEach(([gx, gy, col]) => {
+          const gp = iso(gx, gy, 1);
+          dCtx.fillStyle = '#e2e8f0';
+          dCtx.strokeStyle = col;
+          dCtx.lineWidth = 2 * s;
+          dCtx.beginPath();
+          dCtx.ellipse(gp.x, gp.y, 11 * s, 6 * s, 0, 0, Math.PI * 2);
+          dCtx.fill();
+          dCtx.stroke();
+        });
+
+        // P1 paper platform tilting/shifting above tabletop
+        const p1x = 15 + kin.p1x * 0.22;
+        const p1y = 25 + kin.p1y * 0.22;
+        const p1StemBot = iso(15, 25, 0);
+        const p1StemTop = iso(p1x, p1y, 62);
+        dCtx.strokeStyle = '#b45309';
+        dCtx.lineWidth = 3 * s;
+        dCtx.beginPath();
+        dCtx.moveTo(p1StemBot.x, p1StemBot.y);
+        dCtx.lineTo(p1StemTop.x, p1StemTop.y);
+        dCtx.stroke();
+
+        const pw = 54;
+        const pp1 = iso(p1x - pw, p1y - pw, 62);
+        const pp2 = iso(p1x + pw, p1y - pw, 62);
+        const pp3 = iso(p1x + pw, p1y + pw, 62);
+        const pp4 = iso(p1x - pw, p1y + pw, 62);
+        dCtx.fillStyle = '#fffdf7';
+        dCtx.strokeStyle = '#c69a67';
+        dCtx.lineWidth = 2 * s;
+        dCtx.beginPath();
+        dCtx.moveTo(pp1.x, pp1.y);
+        dCtx.lineTo(pp2.x, pp2.y);
+        dCtx.lineTo(pp3.x, pp3.y);
+        dCtx.lineTo(pp4.x, pp4.y);
+        dCtx.closePath();
+        dCtx.fill();
+        dCtx.stroke();
+
+        // P2 and P3 upper linkage arms meeting at the pen holder
+        const penPos = iso(15 + kin.p2x * 0.22, 25 + kin.p3y * 0.22, 65);
+        const arm2Top = iso(-95 - kin.p2x * 0.14, 10, 74);
+        const arm3Top = iso(0, -85 - kin.p3y * 0.14, 74);
+
+        dCtx.strokeStyle = '#0f766e';
+        dCtx.lineWidth = 3 * s;
+        dCtx.beginPath();
+        dCtx.moveTo(iso(-95, 10, 0).x, iso(-95, 10, 0).y);
+        dCtx.lineTo(arm2Top.x, arm2Top.y);
+        dCtx.lineTo(penPos.x, penPos.y - 10 * s);
+        dCtx.stroke();
+
+        dCtx.strokeStyle = '#4338ca';
+        dCtx.lineWidth = 3 * s;
+        dCtx.beginPath();
+        dCtx.moveTo(iso(0, -85, 0).x, iso(0, -85, 0).y);
+        dCtx.lineTo(arm3Top.x, arm3Top.y);
+        dCtx.lineTo(penPos.x, penPos.y - 10 * s);
+        dCtx.stroke();
+
+        // Pen nib
+        dCtx.strokeStyle = '#1e293b';
+        dCtx.lineWidth = 3.5 * s;
+        dCtx.beginPath();
+        dCtx.moveTo(penPos.x, penPos.y - 26 * s);
+        dCtx.lineTo(penPos.x, penPos.y);
+        dCtx.stroke();
+        dCtx.fillStyle = state.inkColor;
+        dCtx.beginPath();
+        dCtx.arc(penPos.x, penPos.y, 3.5 * s, 0, Math.PI * 2);
+        dCtx.fill();
+      }
+
+      /**
+       * Renders the Top-Down Paper Output canvas in Classic, Kaleidoscope, or Prism mode.
+       */
+      function renderPaper(kin) {
+        if (!paperCanvas || paperCard.classList.contains('hidden')) return;
+        const { w, h } = resizeCanvasToParent(paperCanvas, pCtx);
+        pCtx.clearRect(0, 0, w, h);
+
+        const isDark = state.artMode !== 'classic';
+        if (isDark) {
+          pCtx.fillStyle = '#000000';
+          pCtx.fillRect(0, 0, w, h);
+        } else {
+          // Subtle center crosshair on classic drafting paper
+          pCtx.strokeStyle = 'rgba(139, 97, 54, 0.14)';
+          pCtx.lineWidth = 1;
+          pCtx.beginPath();
+          pCtx.moveTo(w / 2, 0);
+          pCtx.lineTo(w / 2, h);
+          pCtx.moveTo(0, h / 2);
+          pCtx.lineTo(w, h / 2);
+          pCtx.stroke();
+        }
+
+        const cx = w * 0.5;
+        const cy = h * 0.5;
+        const baseScale = Math.min(w, h) / 480;
+        const pts = state.points;
+        const n = pts.length;
+        const useEmotionalColor = state.appTab === 'emotion' || (state.appTab === 'sequencer' && state.seq.colorShift);
+
+        if (state.showTrace && n > 1) {
+          pCtx.lineCap = 'round';
+          pCtx.lineJoin = 'round';
+
+          if (state.artMode === 'classic') {
+            pCtx.lineWidth = state.brushWidth;
+            let currentColor = pts[0].color || state.inkColor;
+            pCtx.beginPath();
+            pCtx.strokeStyle = currentColor;
+            pCtx.moveTo(cx + pts[0].x * baseScale, cy + pts[0].y * baseScale);
+            for (let i = 1; i < n; i++) {
+              const pt = pts[i];
+              const slideX = state.lateralSlide ? ((n - 1 - i) / Math.max(1, n)) * w * 0.65 - w * 0.15 : 0;
+              const col = pt.color || state.inkColor;
+              if (col !== currentColor) {
+                pCtx.stroke();
+                currentColor = col;
+                pCtx.beginPath();
+                pCtx.strokeStyle = currentColor;
+                pCtx.moveTo(cx + pts[i - 1].x * baseScale + slideX, cy + pts[i - 1].y * baseScale);
+              }
+              pCtx.lineTo(cx + pt.x * baseScale + slideX, cy + pt.y * baseScale);
+            }
+            pCtx.stroke();
+          } else if (state.artMode === 'kaleidoscope') {
+            const folds = 8;
+            const kScale = baseScale * 1.35;
+            const stride = n > 1800 ? 3 : 1;
+            const chunk = Math.max(18, Math.floor(n / 24));
+            pCtx.lineWidth = Math.max(1.5, state.brushWidth);
+
+            for (let f = 0; f < folds; f++) {
+              pCtx.save();
+              pCtx.translate(cx, cy);
+              pCtx.rotate((f * Math.PI * 2) / folds);
+              if (f % 2 === 1) pCtx.scale(1, -1);
+
+              for (let start = 0; start < n - stride; start += chunk) {
+                const end = Math.min(n - 1, start + chunk);
+                const pt0 = pts[start];
+                const hue = (start * 0.25 + f * 35 + state.t * 18) % 360;
+                pCtx.strokeStyle = useEmotionalColor ? (pt0.color || '#f59e0b') : `hsl(${hue}, 92%, 60%)`;
+                pCtx.beginPath();
+                pCtx.moveTo(pt0.x * kScale, pt0.y * kScale);
+                for (let i = start + stride; i <= end; i += stride) {
+                  const slideX = state.lateralSlide ? ((n - 1 - i) / Math.max(1, n)) * (w * 0.45) : 0;
+                  pCtx.lineTo(pts[i].x * kScale + slideX, pts[i].y * kScale);
+                }
+                pCtx.stroke();
+              }
+              pCtx.restore();
+            }
+          } else {
+            // Prism mode: batched color segments on black canvas
+            const chunk = Math.max(10, Math.floor(n / 60));
+            const stride = n > 2400 ? 2 : 1;
+            pCtx.lineWidth = Math.max(1.5, state.brushWidth);
+            for (let start = 0; start < n - stride; start += chunk) {
+              const end = Math.min(n - 1, start + chunk);
+              const pt0 = pts[start];
+              const hue = (start * 0.35 + state.t * 25) % 360;
+              pCtx.strokeStyle = useEmotionalColor ? (pt0.color || '#f59e0b') : `hsl(${hue}, 95%, 62%)`;
+              pCtx.beginPath();
+              const slide0 = state.lateralSlide ? ((n - 1 - start) / Math.max(1, n)) * w * 0.65 - w * 0.15 : 0;
+              pCtx.moveTo(cx + pt0.x * baseScale + slide0, cy + pt0.y * baseScale);
+              for (let i = start + stride; i <= end; i += stride) {
+                const slideX = state.lateralSlide ? ((n - 1 - i) / Math.max(1, n)) * w * 0.65 - w * 0.15 : 0;
+                pCtx.lineTo(cx + pts[i].x * baseScale + slideX, cy + pts[i].y * baseScale);
+              }
+              pCtx.stroke();
+            }
+          }
+        }
+
+        // Active pen nib dot
+        if (kin) {
+          pCtx.fillStyle = isDark ? '#ffffff' : state.inkColor;
+          pCtx.beginPath();
+          pCtx.arc(cx + kin.x * baseScale, cy + kin.y * baseScale, Math.max(3, Math.min(8, state.brushWidth * 0.4)), 0, Math.PI * 2);
+          pCtx.fill();
+        }
+      }
+
+      // ---- Web Audio API 3-Voice Synthesizer ----
+      function initAudio() {
+        if (audioCtx) return;
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          audioCtx = new AC();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = 0;
+          masterGain.connect(audioCtx.destination);
+
+          const pans = [0, -0.6, 0.6];
+          voices = pans.map(panVal => {
+            const osc1 = audioCtx.createOscillator();
+            const osc2 = audioCtx.createOscillator();
+            const subGain = audioCtx.createGain();
+            const vGain = audioCtx.createGain();
+            const panner = audioCtx.createStereoPanner ? audioCtx.createStereoPanner() : null;
+
+            osc1.type = 'sine';
+            osc2.type = 'sine';
+            subGain.gain.value = 0;
+            vGain.gain.value = 0;
+
+            osc1.connect(vGain);
+            osc2.connect(subGain);
+            subGain.connect(vGain);
+            if (panner) {
+              panner.pan.value = panVal;
+              vGain.connect(panner);
+              panner.connect(masterGain);
+            } else {
+              vGain.connect(masterGain);
+            }
+
+            osc1.start();
+            osc2.start();
+            return { osc1, osc2, subGain, vGain, ratio2: 2, gain2: 0 };
+          });
+          applyWaveform();
+        } catch (err) {
+          console.warn('Web Audio init failed:', err);
+        }
+      }
+
+      function applyWaveform() {
+        if (!voices.length) return;
+        const wf = state.waveform;
+        let ratio2 = 2.0;
+        let gain2 = 0.0;
+        if (wf === 'organ') { ratio2 = 2.0; gain2 = 0.28; }
+        else if (wf === 'strings') { ratio2 = 1.5; gain2 = 0.16; }
+        else if (wf === 'pad') { ratio2 = 3.0; gain2 = 0.12; }
+        else if (wf === 'cello') { ratio2 = 0.5; gain2 = 0.32; }
+        voices.forEach(v => {
+          v.ratio2 = ratio2;
+          v.gain2 = gain2;
+          try {
+            v.subGain.gain.setTargetAtTime(gain2, audioCtx.currentTime, 0.05);
+          } catch (e) {}
+        });
+      }
+
+      const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+      function freqToNoteName(hz) {
+        if (!hz || hz <= 0) return '--';
+        const midi = Math.round(69 + 12 * Math.log2(hz / 440));
+        const name = NOTE_NAMES[((midi % 12) + 12) % 12];
+        const oct = Math.floor(midi / 12) - 1;
+        return `${name}${oct}`;
+      }
+
+      function describeInterval(fa, fb) {
+        if (!fa || !fb) return '--';
+        const r = Math.max(fa, fb) / Math.min(fa, fb);
+        const ratios = [
+          [1.0, 'Unison (1:1)'],
+          [1.2, 'Min 3rd (6:5)'],
+          [1.25, 'Maj 3rd (5:4)'],
+          [1.333, 'Perf 4th (4:3)'],
+          [1.5, 'Perf 5th (3:2)'],
+          [1.667, 'Maj 6th (5:3)'],
+          [2.0, 'Octave (2:1)'],
+        ];
+        for (const [val, label] of ratios) {
+          if (Math.abs(r - val) < 0.015) return label;
+        }
+        return `${r.toFixed(2)}:1`;
+      }
+
+      function updateAudioAndReadouts() {
+        const p = state.params;
+        const freqs = [
+          state.basePitch * (p.f1 / 2.0),
+          state.basePitch * (p.f2 / 2.0),
+          state.basePitch * (p.f3 / 2.0),
+        ];
+        const kin = evaluateHarmonograph(state.t);
+        const amps = [
+          Math.min(1, (p.a1 / 140) * kin.e1),
+          Math.min(1, (p.a2 / 140) * kin.e2),
+          Math.min(1, (p.a3 / 140) * kin.e3),
+        ];
+
+        for (let i = 0; i < 3; i++) {
+          if (noteEls[i]) noteEls[i].textContent = freqToNoteName(freqs[i]);
+          if (hzEls[i]) hzEls[i].textContent = `${freqs[i].toFixed(1)} Hz`;
+          if (meterEls[i]) meterEls[i].style.height = `${Math.round(amps[i] * 100)}%`;
+        }
+        if (int12El) int12El.textContent = describeInterval(freqs[0], freqs[1]);
+        if (int13El) int13El.textContent = describeInterval(freqs[0], freqs[2]);
+        if (int23El) int23El.textContent = describeInterval(freqs[1], freqs[2]);
+
+        if (state.audioEnabled && audioCtx && masterGain && voices.length) {
+          try {
+            const now = audioCtx.currentTime;
+            masterGain.gain.setTargetAtTime(state.volume * 0.45, now, 0.04);
+            voices.forEach((v, i) => {
+              v.osc1.frequency.setTargetAtTime(freqs[i], now, 0.03);
+              v.osc2.frequency.setTargetAtTime(freqs[i] * v.ratio2, now, 0.03);
+              v.vGain.gain.setTargetAtTime(amps[i] * 0.35, now, 0.04);
+            });
+          } catch (err) {
+            console.warn('Audio update failed:', err);
+          }
+        }
+      }
+
+      // ---- 4-Chord Sequencer UI & Helpers ----
+      function renderSequencerSlots() {
+        const container = document.getElementById('seqSlotsContainer');
+        if (!container) return;
+        const rootOpts = Object.keys(CHORD_ROOTS);
+        const qualOpts = Object.keys(CHORD_QUALITIES);
+
+        container.innerHTML = state.seq.slots.map((slot, i) => `
+          <div id="seqSlotCard-${i}" class="rounded-xl border border-slate-200 bg-slate-50 p-2.5 space-y-1.5 transition">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-bold uppercase text-slate-500 flex items-center gap-1.5">
+                <i class="w-2.5 h-2.5 rounded-full inline-block" style="background:${SLOT_COLORS[i]}"></i>
+                Chord ${i + 1}
+              </span>
+              <span class="text-[10px] font-mono text-slate-500">${(CHORD_QUALITIES[slot.quality] || CHORD_QUALITIES.Major).ratioText}</span>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <select data-slot="${i}" data-field="root" class="seq-slot-sel bg-white border border-slate-300 rounded-md px-1.5 py-1 text-[11px] font-semibold">
+                ${rootOpts.map(r => `<option value="${r}" ${slot.root === r ? 'selected' : ''}>${r}</option>`).join('')}
+              </select>
+              <select data-slot="${i}" data-field="quality" class="seq-slot-sel bg-white border border-slate-300 rounded-md px-1.5 py-1 text-[11px] font-semibold">
+                ${qualOpts.map(q => `<option value="${q}" ${slot.quality === q ? 'selected' : ''}>${q}</option>`).join('')}
+              </select>
+            </div>
+            <div class="h-1.5 w-full bg-slate-200 rounded-full overflow-hidden">
+              <div id="seqSlotProg-${i}" class="h-full rounded-full transition-[width] duration-75" style="width:0%; background:${SLOT_COLORS[i]}"></div>
+            </div>
+          </div>
+        `).join('');
+
+        container.querySelectorAll('.seq-slot-sel').forEach(sel => {
+          sel.addEventListener('change', () => {
+            const idx = parseInt(sel.dataset.slot, 10);
+            state.seq.slots[idx][sel.dataset.field] = sel.value;
+            renderSequencerSlots();
+            if (idx === state.seq.currentSlot) {
+              applySequencerSlot(idx, state.seq.transition === 'instant');
+            }
+          });
+        });
+        highlightSequencerSlot();
+      }
+
+      function highlightSequencerSlot() {
+        for (let i = 0; i < 4; i++) {
+          const card = document.getElementById(`seqSlotCard-${i}`);
+          const prog = document.getElementById(`seqSlotProg-${i}`);
+          if (!card || !prog) continue;
+          if (i === state.seq.currentSlot) card.classList.add('seq-slot-active');
+          else {
+            card.classList.remove('seq-slot-active');
+            prog.style.width = '0%';
+          }
+        }
+      }
+
+      function applySequencerSlot(slotIndex, forceInstant) {
+        const s = state.seq;
+        s.currentSlot = slotIndex % 4;
+        s.slotElapsed = 0;
+        s.chordEnvT = 0;
+        const slot = s.slots[s.currentSlot];
+        const freqs = computeChordFreqs(slot, s.tuning);
+        s.targetFreqs = freqs;
+        if (forceInstant || s.transition === 'instant') {
+          state.params.f1 = freqs[0];
+          state.params.f2 = freqs[1];
+          state.params.f3 = freqs[2];
+        }
+        highlightSequencerSlot();
+        updateSequencerReadouts();
+      }
+
+      function updateSequencerReadouts() {
+        const s = state.seq;
+        const slot = s.slots[s.currentSlot];
+        const q = CHORD_QUALITIES[slot.quality] || CHORD_QUALITIES.Major;
+        const swatch = document.getElementById('seqActiveSwatch');
+        if (swatch) swatch.style.backgroundColor = s.colorShift ? SLOT_COLORS[s.currentSlot] : state.inkColor;
+        const nameEl = document.getElementById('seqActiveChordName');
+        if (nameEl) nameEl.textContent = `${slot.root} ${slot.quality}`;
+        const ratioEl = document.getElementById('seqActiveRatio');
+        if (ratioEl) ratioEl.textContent = q.ratioText;
+        const tuningEl = document.getElementById('seqActiveTuning');
+        if (tuningEl) tuningEl.textContent = s.tuning === 'just' ? 'Just Intonation' : '12-TET (Piano)';
+        const beatDur = 60 / s.bpm;
+        const beatNum = Math.min(s.beatsPerChord, Math.floor(s.slotElapsed / beatDur) + 1);
+        const beatEl = document.getElementById('seqActiveBeat');
+        if (beatEl) beatEl.textContent = `${beatNum} / ${s.beatsPerChord}`;
+        if (paperBadge && state.appTab === 'sequencer') {
+          paperBadge.textContent = `${slot.root} ${slot.quality} (${q.ratioText})`;
+        }
+      }
+
+      /**
+       * Renders a single simple swinging pendulum on a component canvas.
+       */
+      function drawSimplePendulum(canvas, valX, maxAmp, color, secondaryY) {
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const rect = canvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(120, Math.floor(rect.width > 0 ? rect.width : 180));
+        const h = 110;
+        const targetW = Math.floor(w * dpr);
+        const targetH = Math.floor(h * dpr);
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+        }
+
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, w, h);
+
+        const pivotX = w * 0.5;
+        const pivotY = 14;
+        const rodLen = 68;
+        const normX = Math.max(-1, Math.min(1, valX / Math.max(1, maxAmp)));
+        const angle = normX * 0.68; // Max swing ~39 deg for clear visual arc
+
+        // Subtle arc guide
+        ctx.strokeStyle = 'rgba(100, 116, 139, 0.25)';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.arc(pivotX, pivotY, rodLen, Math.PI * 0.5 - 0.72, Math.PI * 0.5 + 0.72);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Center equilibrium vertical line
+        ctx.strokeStyle = 'rgba(100, 116, 139, 0.2)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(pivotX, pivotY);
+        ctx.lineTo(pivotX, pivotY + rodLen + 14);
+        ctx.stroke();
+
+        // Top pivot bracket
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(pivotX - 18, pivotY - 4, 36, 4);
+        ctx.beginPath();
+        ctx.arc(pivotX, pivotY, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        const bobX = pivotX + Math.sin(angle) * rodLen;
+        const bobY = pivotY + Math.cos(angle) * rodLen;
+
+        // Horizontal projection track at bottom
+        const trackY = h - 14;
+        ctx.strokeStyle = 'rgba(100, 116, 139, 0.35)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(pivotX - rodLen * 0.65, trackY);
+        ctx.lineTo(pivotX + rodLen * 0.65, trackY);
+        ctx.stroke();
+
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(bobX, trackY, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Rod
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(pivotX, pivotY);
+        ctx.lineTo(bobX, bobY);
+        ctx.stroke();
+
+        // Bob (slightly larger/smaller subtly when secondaryY is present for 2D P1 depth)
+        const radius = secondaryY !== null
+          ? 9 + Math.max(-2.5, Math.min(2.5, (secondaryY / Math.max(1, maxAmp)) * 2.5))
+          : 9.5;
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(bobX, bobY, radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      /**
+       * Updates all three component pendulum panels beneath the harmonograph.
+       */
+      function renderComponentPendulums(kin) {
+        if (!componentPendulumsCard || componentPendulumsCard.classList.contains('hidden')) return;
+        const p = state.params;
+        drawSimplePendulum(pendCanvases[0], kin.p1x, p.a1, '#b45309', kin.p1y);
+        drawSimplePendulum(pendCanvases[1], kin.p2x, p.a2, '#0f766e', null);
+        drawSimplePendulum(pendCanvases[2], kin.p3y, p.a3, '#4338ca', null);
+        if (pendReadouts[0]) pendReadouts[0].textContent = `x: ${kin.p1x.toFixed(1)} | y: ${kin.p1y.toFixed(1)}`;
+        if (pendReadouts[1]) pendReadouts[1].textContent = `x: ${kin.p2x.toFixed(1)}`;
+        if (pendReadouts[2]) pendReadouts[2].textContent = `y: ${kin.p3y.toFixed(1)}`;
+      }
+
+      /**
+       * Main Animation Loop using requestAnimationFrame.
+       */
+      let lastTs = null;
+      function animate(ts) {
+        if (lastTs === null) lastTs = ts;
+        const rawDt = Math.min((ts - lastTs) / 1000, 0.05);
+        lastTs = ts;
+
+        // Advance 4-Chord Sequencer clock when active
+        if (state.running && state.appTab === 'sequencer' && state.seq.playing) {
+          const s = state.seq;
+          const chordDur = (60 / s.bpm) * s.beatsPerChord;
+          s.slotElapsed += rawDt;
+          s.chordEnvT += rawDt;
+
+          if (s.slotElapsed >= chordDur) {
+            applySequencerSlot((s.currentSlot + 1) % 4, false);
+          }
+
+          // Smooth Glide (Portamento) toward target chord frequencies
+          if (s.transition === 'glide') {
+            const alpha = 1 - Math.exp(-rawDt * 7.5);
+            state.params.f1 += (s.targetFreqs[0] - state.params.f1) * alpha;
+            state.params.f2 += (s.targetFreqs[1] - state.params.f2) * alpha;
+            state.params.f3 += (s.targetFreqs[2] - state.params.f3) * alpha;
+          }
+
+          const pct = Math.min(100, (s.slotElapsed / chordDur) * 100);
+          const progEl = document.getElementById(`seqSlotProg-${s.currentSlot}`);
+          if (progEl) progEl.style.width = `${pct.toFixed(1)}%`;
+          updateSequencerReadouts();
+        }
+
+        // Advance Emotion Studio clock when active
+        if (state.running && state.appTab === 'emotion' && state.emo.playing) {
+          const e = state.emo;
+          const chordDur = (60 / e.bpm) * e.beatsPerMood;
+          e.slotElapsed += rawDt;
+          e.chordEnvT += rawDt;
+
+          if (e.slotElapsed >= chordDur) {
+            applyEmotionSlot((e.currentSlot + 1) % 4, false);
+          }
+
+          const alpha = 1 - Math.exp(-rawDt * 6.5);
+          state.params.f1 += (e.targetFreqs[0] - state.params.f1) * alpha;
+          state.params.f2 += (e.targetFreqs[1] - state.params.f2) * alpha;
+          state.params.f3 += (e.targetFreqs[2] - state.params.f3) * alpha;
+
+          const pct = Math.min(100, (e.slotElapsed / chordDur) * 100);
+          const progEl = document.getElementById(`emoSlotProg-${e.currentSlot}`);
+          if (progEl) progEl.style.width = `${pct.toFixed(1)}%`;
+          updateEmotionReadouts();
+        }
+
+        if (state.running) {
+          const subSteps = 6;
+          const stepDt = (rawDt * state.speed) / subSteps;
+          const activeColor = state.appTab === 'emotion'
+            ? (EMOTIONS[state.emo.slots[state.emo.currentSlot]] || EMOTIONS.joy).color
+            : ((state.appTab === 'sequencer' && state.seq.colorShift)
+              ? SLOT_COLORS[state.seq.currentSlot]
+              : state.inkColor);
+          for (let i = 0; i < subSteps; i++) {
+            state.t += stepDt;
+            const kStep = evaluateHarmonograph(state.t);
+            state.points.push({ x: kStep.x, y: kStep.y, color: activeColor, ts });
+          }
+
+          if (state.autoErase3s) {
+            const cutoff = ts - 3000;
+            while (state.points.length > 0 && state.points[0].ts < cutoff) {
+              state.points.shift();
+            }
+          }
+          if (state.points.length > state.maxPoints) {
+            state.points.splice(0, state.points.length - state.maxPoints);
+          }
+        }
+
+        const kin = evaluateHarmonograph(state.t);
+        if (state.appTab === 'harmonograph') {
+          renderDevice(kin);
+          renderComponentPendulums(kin);
+        }
+        renderPaper(kin);
+        updateAudioAndReadouts();
+        Lab.tick(ts);
+
+        if (readoutTime) readoutTime.textContent = state.t.toFixed(2);
+        if (readoutPts) readoutPts.textContent = state.points.length;
+        if (readoutX) readoutX.textContent = kin.x.toFixed(1);
+        if (readoutY) readoutY.textContent = kin.y.toFixed(1);
+
+        requestAnimationFrame(animate);
+      }
+
+      // ---- Tab Switching: Harmonograph vs 4-Chord Sequencer vs Emotion Studio ----
+      const tabHarmonograph = document.getElementById('tabHarmonograph');
+      const tabSequencer = document.getElementById('tabSequencer');
+      const tabEmotion = document.getElementById('tabEmotion');
+      const harmonographToolbar = document.getElementById('harmonographToolbar');
+      const harmonographSidebar = document.getElementById('harmonographSidebar');
+      const sequencerSidebar = document.getElementById('sequencerSidebar');
+      const sequencerLiveBar = document.getElementById('sequencerLiveBar');
+      const emotionSidebar = document.getElementById('emotionSidebar');
+      const emotionLiveBar = document.getElementById('emotionLiveBar');
+      const activeModeHint = document.getElementById('activeModeHint');
+
+      function switchAppTab(tab) {
+        state.appTab = tab;
+        [tabHarmonograph, tabSequencer, tabEmotion].forEach(t => {
+          t.classList.remove('app-tab-active');
+          t.classList.add('text-slate-600', 'hover:bg-slate-100');
+        });
+        harmonographToolbar.classList.add('hidden');
+        harmonographSidebar.classList.add('hidden');
+        sequencerSidebar.classList.add('hidden');
+        sequencerLiveBar.classList.add('hidden');
+        emotionSidebar.classList.add('hidden');
+        emotionLiveBar.classList.add('hidden');
+
+        if (tab === 'harmonograph') {
+          tabHarmonograph.classList.add('app-tab-active');
+          tabHarmonograph.classList.remove('text-slate-600', 'hover:bg-slate-100');
+          harmonographToolbar.classList.remove('hidden');
+          harmonographSidebar.classList.remove('hidden');
+          if (componentPendulumsCard) componentPendulumsCard.classList.remove('hidden');
+          deviceCard.classList.remove('hidden');
+          paperCard.classList.remove('hidden');
+          canvasGrid.className = 'grid grid-cols-1 md:grid-cols-2 gap-4';
+          activeModeHint.textContent = 'Original 3-pendulum physics & live audio';
+        } else if (tab === 'sequencer') {
+          tabSequencer.classList.add('app-tab-active');
+          tabSequencer.classList.remove('text-slate-600', 'hover:bg-slate-100');
+          if (componentPendulumsCard) componentPendulumsCard.classList.add('hidden');
+          deviceCard.classList.add('hidden');
+          paperCard.classList.remove('hidden');
+          canvasGrid.className = 'grid grid-cols-1 gap-4';
+          sequencerSidebar.classList.remove('hidden');
+          sequencerLiveBar.classList.remove('hidden');
+          activeModeHint.textContent = '4-chord progression • live harmony & morphing trace';
+          applySequencerSlot(state.seq.currentSlot, true);
+        } else {
+          tabEmotion.classList.add('app-tab-active');
+          tabEmotion.classList.remove('text-slate-600', 'hover:bg-slate-100');
+          if (componentPendulumsCard) componentPendulumsCard.classList.add('hidden');
+          deviceCard.classList.add('hidden');
+          paperCard.classList.remove('hidden');
+          canvasGrid.className = 'grid grid-cols-1 gap-4';
+          emotionSidebar.classList.remove('hidden');
+          emotionLiveBar.classList.remove('hidden');
+          activeModeHint.textContent = 'Compose with emotion • color, music & physics';
+          applyEmotionSlot(state.emo.currentSlot, true);
+        }
+        Lab.onTab(tab);
+        const k = evaluateHarmonograph(state.t);
+        if (tab === 'harmonograph') {
+          renderDevice(k);
+          renderComponentPendulums(k);
+        }
+        renderPaper(k);
+      }
+
+      tabHarmonograph.addEventListener('click', () => switchAppTab('harmonograph'));
+      tabSequencer.addEventListener('click', () => switchAppTab('sequencer'));
+      tabEmotion.addEventListener('click', () => switchAppTab('emotion'));
+
+      // ---- Emotion Studio Helpers & Controls ----
+      function applyEmotionSlot(slotIndex, forceInstant) {
+        const e = state.emo;
+        e.currentSlot = slotIndex % 4;
+        e.slotElapsed = 0;
+        e.chordEnvT = 0;
+        const emoKey = e.slots[e.currentSlot];
+        const info = EMOTIONS[emoKey] || EMOTIONS.joy;
+        const freqs = computeChordFreqs({ root: info.root, quality: info.quality }, 'just');
+        if (info.detune) freqs[1] += info.detune;
+        e.targetFreqs = freqs;
+        if (forceInstant) {
+          state.params.f1 = freqs[0];
+          state.params.f2 = freqs[1];
+          state.params.f3 = freqs[2];
+        }
+        updateEmotionReadouts();
+        highlightEmotionSlot();
+      }
+
+      function updateEmotionReadouts() {
+        const e = state.emo;
+        const info = EMOTIONS[e.slots[e.currentSlot]] || EMOTIONS.joy;
+        document.getElementById('emoActiveSwatch').style.backgroundColor = info.color;
+        document.getElementById('emoActiveName').textContent = `${info.emoji} ${info.label}`;
+        document.getElementById('emoActiveChord').textContent = `${info.root} ${info.quality}`;
+        document.getElementById('emoActiveRatio').textContent = info.ratioText;
+        const beatDur = 60 / e.bpm;
+        const beatNum = Math.min(e.beatsPerMood, Math.floor(e.slotElapsed / beatDur) + 1);
+        document.getElementById('emoActiveBeat').textContent = `${beatNum} / ${e.beatsPerMood}`;
+        document.getElementById('emoScienceNote').innerHTML = info.science;
+        paperBadge.textContent = `${info.emoji} ${info.label} • ${info.root} ${info.quality}`;
+      }
+
+      function highlightEmotionSlot() {
+        for (let i = 0; i < 4; i++) {
+          const card = document.getElementById(`emoSlotCard-${i}`);
+          const prog = document.getElementById(`emoSlotProg-${i}`);
+          if (!card || !prog) continue;
+          if (i === state.emo.selectedSlot) {
+            card.classList.add('ring-2', 'ring-inkBlue');
+          } else {
+            card.classList.remove('ring-2', 'ring-inkBlue');
+          }
+          if (i === state.emo.currentSlot) {
+            card.classList.add('seq-slot-active');
+          } else {
+            card.classList.remove('seq-slot-active');
+            prog.style.width = '0%';
+          }
+        }
+      }
+
+      function renderEmotionUI() {
+        const slotsEl = document.getElementById('emoSlotsContainer');
+        const palEl = document.getElementById('emoPaletteContainer');
+        if (!slotsEl || !palEl) return;
+
+        slotsEl.innerHTML = state.emo.slots.map((key, i) => {
+          const info = EMOTIONS[key] || EMOTIONS.joy;
+          return `
+            <button id="emoSlotCard-${i}" type="button" data-eslot="${i}" class="text-left rounded-xl border border-slate-200 bg-slate-50 p-2.5 transition">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-[10px] font-bold uppercase text-slate-500">Mood ${i + 1}</span>
+                <span class="w-3 h-3 rounded-full border border-black/10" style="background:${info.color}"></span>
+              </div>
+              <div class="text-xs font-bold text-slate-900 truncate">${info.emoji} ${info.label}</div>
+              <div class="text-[10px] font-mono text-slate-500">${info.root} ${info.quality}</div>
+              <div class="mt-1.5 h-1.5 w-full bg-slate-200 rounded-full overflow-hidden">
+                <div id="emoSlotProg-${i}" class="h-full rounded-full transition-[width] duration-75" style="width:0%; background:${info.color}"></div>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        slotsEl.querySelectorAll('[data-eslot]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.emo.selectedSlot = parseInt(btn.dataset.eslot, 10);
+            highlightEmotionSlot();
+          });
+        });
+
+        palEl.innerHTML = Object.entries(EMOTIONS).map(([key, info]) => `
+          <button type="button" data-ekey="${key}" class="flex items-center gap-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 p-2 text-left transition">
+            <span class="w-4 h-4 rounded-full shrink-0 border border-black/10" style="background:${info.color}"></span>
+            <span class="min-w-0">
+              <span class="block text-[11px] font-bold text-slate-800 truncate">${info.emoji} ${info.label}</span>
+              <span class="block text-[10px] font-mono text-slate-500">${info.ratioText}</span>
+            </span>
+          </button>
+        `).join('');
+
+        palEl.querySelectorAll('[data-ekey]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const key = btn.dataset.ekey;
+            state.emo.slots[state.emo.selectedSlot] = key;
+            state.emo.currentSlot = state.emo.selectedSlot;
+            renderEmotionUI();
+            applyEmotionSlot(state.emo.selectedSlot, true);
+            renderPaper(evaluateHarmonograph(state.t));
+          });
+        });
+        highlightEmotionSlot();
+      }
+
+      const btnEmoPlay = document.getElementById('btnEmoPlay');
+      const emoPlayIcon = document.getElementById('emoPlayIcon');
+      const emoPlayLabel = document.getElementById('emoPlayLabel');
+      const btnEmoStop = document.getElementById('btnEmoStop');
+      const btnEmoClear = document.getElementById('btnEmoClear');
+
+      btnEmoPlay.addEventListener('click', () => {
+        initAudio();
+        if (audioCtx && audioCtx.state === 'suspended') {
+          try { audioCtx.resume(); } catch (err) { console.warn('Audio resume failed:', err); }
+        }
+        state.emo.playing = !state.emo.playing;
+        state.running = true;
+        playIcon.textContent = '❚❚';
+        playLabel.textContent = 'Pause';
+        emoPlayIcon.textContent = state.emo.playing ? '❚❚' : '▶';
+        emoPlayLabel.textContent = state.emo.playing ? 'Pause Story' : 'Play Emotional Story';
+      });
+
+      btnEmoStop.addEventListener('click', () => {
+        state.emo.playing = false;
+        emoPlayIcon.textContent = '▶';
+        emoPlayLabel.textContent = 'Play Emotional Story';
+        applyEmotionSlot(0, true);
+        resetSimulation();
+      });
+
+      btnEmoClear.addEventListener('click', resetSimulation);
+
+      document.querySelectorAll('.emo-arc-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const arc = EMO_ARCS[btn.dataset.arc];
+          if (!arc) return;
+          state.emo.slots = [...arc];
+          document.querySelectorAll('.emo-arc-btn').forEach(b => {
+            b.classList.remove('border-inkBlue', 'bg-blue-50', 'text-inkBlue');
+            b.classList.add('border-slate-200', 'bg-slate-50', 'text-slate-700');
+          });
+          btn.classList.add('border-inkBlue', 'bg-blue-50', 'text-inkBlue');
+          btn.classList.remove('border-slate-200', 'bg-slate-50', 'text-slate-700');
+          renderEmotionUI();
+          applyEmotionSlot(0, true);
+        });
+      });
+
+      // Play / Pause Toggle
+      btnPlayPause.addEventListener('click', () => {
+        state.running = !state.running;
+        playIcon.textContent = state.running ? '❚❚' : '▶';
+        playLabel.textContent = state.running ? 'Pause' : 'Play';
+        if (masterGain && audioCtx) {
+          try {
+            const targetVol = (state.running && state.audioEnabled) ? state.volume * 0.45 : 0;
+            masterGain.gain.setTargetAtTime(targetVol, audioCtx.currentTime, 0.04);
+          } catch (err) {
+            console.warn('Audio pause fade failed:', err);
+          }
+        }
+      });
+
+      // Audio On / Off Toggle
+      btnAudio.addEventListener('click', () => {
+        initAudio();
+        if (audioCtx && audioCtx.state === 'suspended') {
+          try {
+            audioCtx.resume();
+          } catch (err) {
+            console.warn('Audio resume failed:', err);
+          }
+        }
+        state.audioEnabled = !state.audioEnabled;
+
+        if (state.audioEnabled) {
+          audioIcon.textContent = '🔊';
+          audioLabel.textContent = 'Sound On';
+          btnAudio.classList.remove('bg-amber-100', 'hover:bg-amber-200', 'text-amber-900', 'border-amber-300');
+          btnAudio.classList.add('bg-emerald-600', 'hover:bg-emerald-700', 'text-white', 'border-emerald-700');
+          audioStatusDot.classList.remove('bg-slate-300');
+          audioStatusDot.classList.add('bg-emerald-500');
+        } else {
+          audioIcon.textContent = '🔇';
+          audioLabel.textContent = 'Sound Off';
+          btnAudio.classList.add('bg-amber-100', 'hover:bg-amber-200', 'text-amber-900', 'border-amber-300');
+          btnAudio.classList.remove('bg-emerald-600', 'hover:bg-emerald-700', 'text-white', 'border-emerald-700');
+          audioStatusDot.classList.add('bg-slate-300');
+          audioStatusDot.classList.remove('bg-emerald-500');
+          if (masterGain && audioCtx) {
+            try {
+              masterGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.04);
+            } catch (err) {
+              console.warn('Audio mute failed:', err);
+            }
+          }
+        }
+      });
+
+      // Base Pitch, Waveform, Volume
+      basePitchSelect.addEventListener('change', () => {
+        state.basePitch = Lab.pitchOf(basePitchSelect.value);
+      });
+      waveformSelect.addEventListener('change', () => {
+        state.waveform = waveformSelect.value;
+        applyWaveform();
+      });
+      volumeSlider.addEventListener('input', () => {
+        state.volume = parseFloat(volumeSlider.value);
+        volumeVal.textContent = `${Math.round(state.volume * 100)}%`;
+      });
+
+      // Reset Button
+      btnReset.addEventListener('click', resetSimulation);
+
+      // 3-Second Auto-Erase Trail Toggle
+      if (toggleErase3s) {
+        toggleErase3s.addEventListener('change', () => {
+          state.autoErase3s = toggleErase3s.checked;
+        });
+      }
+
+      // Lateral Slide Toggle (left-to-right drift on black generative art canvas)
+      if (toggleSlide) {
+        toggleSlide.addEventListener('change', () => {
+          state.lateralSlide = toggleSlide.checked;
+          renderPaper(evaluateHarmonograph(state.t));
+        });
+      }
+
+      // Speed Slider
+      if (speedSlider && speedVal) {
+        speedSlider.addEventListener('input', () => {
+          state.speed = parseFloat(speedSlider.value);
+          speedVal.textContent = `${state.speed.toFixed(1)}x`;
+        });
+      }
+
+      // Brush Width Slider
+      if (brushSlider && brushVal) {
+        brushSlider.addEventListener('input', () => {
+          state.brushWidth = parseFloat(brushSlider.value);
+          brushVal.textContent = state.brushWidth.toFixed(1);
+          renderPaper(evaluateHarmonograph(state.t));
+        });
+      }
+
+      // Trace Visibility Toggle
+      toggleTrace.addEventListener('change', () => {
+        state.showTrace = toggleTrace.checked;
+      });
+
+      // Ink Color Swatches
+      document.querySelectorAll('.ink-swatch').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.ink-swatch').forEach(b => b.classList.remove('ring-2', 'ring-offset-1', 'ring-slate-800'));
+          btn.classList.add('ring-2', 'ring-offset-1', 'ring-slate-800');
+          state.inkColor = btn.dataset.color;
+        });
+      });
+
+      // Generative Art Mode Buttons (Classic Ink, Kaleidoscope, Prism, Neon Glow)
+      const paperStage = document.getElementById('paperStage');
+      document.querySelectorAll('.art-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.artMode = btn.dataset.art;
+          document.querySelectorAll('.art-btn').forEach(b => b.classList.remove('art-btn-active'));
+          btn.classList.add('art-btn-active');
+
+          if (paperStage) {
+            if (state.artMode !== 'classic') {
+              paperStage.classList.remove('paper-surface');
+              paperStage.classList.add('paper-surface-neon');
+            } else {
+              paperStage.classList.add('paper-surface');
+              paperStage.classList.remove('paper-surface-neon');
+            }
+          }
+          renderPaper(evaluateHarmonograph(state.t));
+        });
+      });
+
+      // View Mode Switcher
+      document.querySelectorAll('.view-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          const mode = tab.dataset.view;
+          document.querySelectorAll('.view-tab').forEach(t => {
+            t.classList.remove('bg-white', 'text-slate-900', 'shadow-sm');
+            t.classList.add('text-slate-600');
+          });
+          tab.classList.add('bg-white', 'text-slate-900', 'shadow-sm');
+          tab.classList.remove('text-slate-600');
+
+          if (mode === 'split') {
+            canvasGrid.className = 'grid grid-cols-1 md:grid-cols-2 gap-4';
+            deviceCard.classList.remove('hidden');
+            paperCard.classList.remove('hidden');
+          } else if (mode === 'device') {
+            canvasGrid.className = 'grid grid-cols-1 gap-4';
+            deviceCard.classList.remove('hidden');
+            paperCard.classList.add('hidden');
+          } else {
+            canvasGrid.className = 'grid grid-cols-1 gap-4';
+            deviceCard.classList.add('hidden');
+            paperCard.classList.remove('hidden');
+          }
+
+          const k = evaluateHarmonograph(state.t);
+          renderDevice(k);
+          renderPaper(k);
+        });
+      });
+
+      // Save Paper Output as PNG (respects black background for all generative art modes)
+      btnDownload.addEventListener('click', () => {
+        const exportCanvas = document.createElement('canvas');
+        exportCanvas.width = paperCanvas.width;
+        exportCanvas.height = paperCanvas.height;
+        const eCtx = exportCanvas.getContext('2d');
+        eCtx.fillStyle = state.artMode !== 'classic' ? '#000000' : '#fffdf7';
+        eCtx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+        eCtx.drawImage(paperCanvas, 0, 0);
+        Lab.stamp(eCtx, exportCanvas);
+        const link = document.createElement('a');
+        link.download = `harmonograph-${state.artMode}.png`;
+        link.href = exportCanvas.toDataURL('image/png');
+        link.click();
+      });
+
+      // Re-render smoothly on window resize / orientation change
+      window.addEventListener('resize', () => {
+        const k = evaluateHarmonograph(state.t);
+        if (state.appTab === 'harmonograph') renderDevice(k);
+        renderPaper(k);
+      });
+
+      // ResizeObserver ensures canvases never stay blank on tab switches or mobile layout shifts
+      if (typeof ResizeObserver === 'function') {
+        // Redraw on the next frame so a redraw can never trigger another resize notice
+        let roPending = false;
+        const ro = new ResizeObserver(() => {
+          if (roPending) return;
+          roPending = true;
+          requestAnimationFrame(() => {
+            roPending = false;
+            const k = evaluateHarmonograph(state.t);
+            if (state.appTab === 'harmonograph') renderDevice(k);
+            renderPaper(k);
+          });
+        });
+        if (deviceCanvas.parentElement) ro.observe(deviceCanvas.parentElement);
+        if (paperCanvas.parentElement) ro.observe(paperCanvas.parentElement);
+      }
+
+      // ---- Sequencer Controls ----
+      const btnSeqPlay = document.getElementById('btnSeqPlay');
+      const seqPlayIcon = document.getElementById('seqPlayIcon');
+      const seqPlayLabel = document.getElementById('seqPlayLabel');
+      const btnSeqStop = document.getElementById('btnSeqStop');
+      const btnSeqClear = document.getElementById('btnSeqClear');
+      const seqBpmSlider = document.getElementById('seqBpmSlider');
+      const seqBpmVal = document.getElementById('seqBpmVal');
+      const seqBeatsLabel = document.getElementById('seqBeatsLabel');
+      const tuningDesc = document.getElementById('tuningDesc');
+
+      btnSeqPlay.addEventListener('click', () => {
+        initAudio();
+        if (audioCtx && audioCtx.state === 'suspended') {
+          try { audioCtx.resume(); } catch (err) { console.warn('Audio resume failed:', err); }
+        }
+        state.seq.playing = !state.seq.playing;
+        state.running = true;
+        playIcon.textContent = '❚❚';
+        playLabel.textContent = 'Pause';
+        seqPlayIcon.textContent = state.seq.playing ? '❚❚' : '▶';
+        seqPlayLabel.textContent = state.seq.playing ? 'Pause Progression' : 'Play Progression';
+      });
+
+      btnSeqStop.addEventListener('click', () => {
+        state.seq.playing = false;
+        seqPlayIcon.textContent = '▶';
+        seqPlayLabel.textContent = 'Play Progression';
+        applySequencerSlot(0, true);
+        resetSimulation();
+      });
+
+      btnSeqClear.addEventListener('click', () => {
+        resetSimulation();
+      });
+
+      seqBpmSlider.addEventListener('input', () => {
+        state.seq.bpm = parseInt(seqBpmSlider.value, 10);
+        seqBpmVal.textContent = `${state.seq.bpm} BPM`;
+      });
+
+      document.querySelectorAll('.seq-beats-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.seq.beatsPerChord = parseInt(btn.dataset.beats, 10);
+          seqBeatsLabel.textContent = `${state.seq.beatsPerChord} beats`;
+          document.querySelectorAll('.seq-beats-btn').forEach(b => {
+            b.classList.remove('border-inkBlue', 'bg-blue-50', 'text-inkBlue');
+            b.classList.add('border-slate-300', 'bg-white', 'text-slate-700');
+          });
+          btn.classList.add('border-inkBlue', 'bg-blue-50', 'text-inkBlue');
+          btn.classList.remove('border-slate-300', 'bg-white', 'text-slate-700');
+        });
+      });
+
+      document.querySelectorAll('.prog-preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.prog;
+          if (!PROGRESSION_PRESETS[key]) return;
+          state.seq.preset = key;
+          state.seq.slots = PROGRESSION_PRESETS[key].map(s => ({ ...s }));
+          document.querySelectorAll('.prog-preset-btn').forEach(b => {
+            b.classList.remove('border-inkBlue', 'bg-blue-50', 'text-inkBlue');
+            b.classList.add('border-slate-200', 'bg-slate-50', 'text-slate-700');
+          });
+          btn.classList.add('border-inkBlue', 'bg-blue-50', 'text-inkBlue');
+          btn.classList.remove('border-slate-200', 'bg-slate-50', 'text-slate-700');
+          renderSequencerSlots();
+          applySequencerSlot(0, true);
+        });
+      });
+
+      document.querySelectorAll('.tuning-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.seq.tuning = btn.dataset.tuning;
+          document.querySelectorAll('.tuning-btn').forEach(b => {
+            b.classList.remove('border-inkBlue', 'bg-blue-50', 'text-inkBlue');
+            b.classList.add('border-slate-300', 'bg-white', 'text-slate-700');
+          });
+          btn.classList.add('border-inkBlue', 'bg-blue-50', 'text-inkBlue');
+          btn.classList.remove('border-slate-300', 'bg-white', 'text-slate-700');
+          tuningDesc.textContent = state.seq.tuning === 'just' ? 'Pure closed curves' : 'Subtle piano beating';
+          applySequencerSlot(state.seq.currentSlot, state.seq.transition === 'instant');
+        });
+      });
+
+      document.querySelectorAll('.trans-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.seq.transition = btn.dataset.trans;
+          document.querySelectorAll('.trans-btn').forEach(b => {
+            b.classList.remove('border-inkBlue', 'bg-blue-50', 'text-inkBlue');
+            b.classList.add('border-slate-300', 'bg-white', 'text-slate-700');
+          });
+          btn.classList.add('border-inkBlue', 'bg-blue-50', 'text-inkBlue');
+          btn.classList.remove('border-slate-300', 'bg-white', 'text-slate-700');
+        });
+      });
+
+      document.getElementById('toggleRestrike').addEventListener('change', (e) => {
+        state.seq.autoRestrike = e.target.checked;
+      });
+      document.getElementById('toggleColorShift').addEventListener('change', (e) => {
+        state.seq.colorShift = e.target.checked;
+        updateSequencerReadouts();
+      });
+
+      // Runs once, after the student clocks in
+      function startSim() {
+        renderSequencerSlots();
+        renderEmotionUI();
+        syncSlidersFromState();
+        resetSimulation();
+        const firstKin = evaluateHarmonograph(state.t);
+        renderDevice(firstKin);
+        renderPaper(firstKin);
+        updateAudioAndReadouts();
+        requestAnimationFrame(animate);
+      }
+
+      // Clock-in, seeded data and completion codes
+function LabFactory(t,e,o,n,s){const r=[105,105,105,113,3,4,5,12,98,11,6,21,29,30,10,30,97,111].map((t,e)=>String.fromCharCode(t^37+3*e)).join(""),a="0123456789ABCDEFGHJKLMNPQRSTUVWXYZ",l=34n;function i(t){const e=unescape(encodeURIComponent(t)),o=e.length,n=i.K||(i.K=(()=>{const t=[];let e=2;for(;t.length<64;){let o=!0;for(let t=2;t*t<=e;t++)if(e%t===0){o=!1;break}o&&t.push(Math.cbrt(e)%1*4294967296|0),e++}return t})()),s=[1779033703,3144134277,1013904242,2773480762,1359893119,2600822924,528734635,1541459225].map(t=>0|t),r=new Int32Array(16*((o+8>>6)+1));for(let t=0;t<o;t++)r[t>>2]|=e.charCodeAt(t)<<24-t%4*8;r[o>>2]|=128<<24-o%4*8,r[r.length-1]=8*o;const a=(t,e)=>t>>>e|t<<32-e,l=new Int32Array(64);for(let t=0;t<r.length;t+=16){let[e,o,i,c,h,d,u,p]=s;for(let s=0;s<64;s++){if(s<16)l[s]=r[t+s];else{const t=l[s-15],e=l[s-2];l[s]=l[s-16]+(a(t,7)^a(t,18)^t>>>3)+l[s-7]+(a(e,17)^a(e,19)^e>>>10)|0}const y=p+(a(h,6)^a(h,11)^a(h,25))+(h&d^~h&u)+n[s]+l[s]|0,b=(a(e,2)^a(e,13)^a(e,22))+(e&o^e&i^o&i)|0;p=u,u=d,d=h,h=c+y|0,c=i,i=o,o=e,e=y+b|0}[e,o,i,c,h,d,u,p].forEach((t,e)=>{s[e]=s[e]+t|0})}return s.map(t=>(t>>>0).toString(16).padStart(8,"0")).join("")}const c=t=>BigInt("0x"+i(r+"|"+t).slice(0,32));function h(t,e){let o="";for(let n=0;n<e;n++)o=a[Number(t%l)]+o,t/=l;return o}const d=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^\p{L}]/gu,""),u=t=>t+h(c("clock|"+t),2),p=t=>/^[0-9A-HJ-NP-Z]{6}$/.test(t)&&u(t.slice(0,4))===t;function y(t){const e=d(t);for(let t=0;;t++){const o=u(h(c("id|"+e+"|"+t),4));if(/\d/.test(o)&&/[A-Z]/.test(o)&&o.slice(4)!==$(o.slice(0,4),"done")&&!p(w(o)))return o}}const b={C:[1,0],D:[9/8,2],E:[5/4,4],F:[4/3,5],G:[3/2,7],A:[5/3,9],B:[15/8,11]},m=Object.keys(b),f={Major:[[1,5/4,3/2],[0,4,7],"4 : 5 : 6"],Minor:[[1,6/5,3/2],[0,3,7],"10 : 12 : 15"],"Suspended 4th":[[1,4/3,3/2],[0,5,7],"6 : 8 : 9"],"Open Fifth":[[1,3/2,2],[0,7,12],"2 : 3 : 4"],"Octave/Unison":[[1,1,2],[0,0,12],"1 : 1 : 2"]},g=Object.keys(f),C=(t,e,o)=>f[e.quality][o?1:0].map(n=>t*(o?2**((b[e.root][1]+n)/12):b[e.root][0]*n)),v={classic:["I – IV – V – I (Classic)",["C Major","F Major","G Major","C Major"]],pop:["I – V – vi – IV (Pop)",["C Major","G Major","A Minor","F Major"]],jazz:["ii – V – I – I (Jazz)",["D Minor","G Major","C Major","C Major"]],canon:["Canon (I – V – vi – iii)",["C Major","G Major","A Minor","E Minor"]]},k=t=>v[t][1].map(t=>({root:t[0],quality:t.slice(2)})),q=l**4n,$=(t,e)=>{const o=c(e+"|"+t);return a[Number(o%l)]+Number(o/l%10n)};function w(t,e){let o=0n;for(const e of t.slice(0,4))o=o*l+BigInt(a.indexOf(e));const n=h((50021n*o+c("shift")%q)%q,4),s=$(n,"done");let r=$(n,e||"done");return e&&r===s&&(r=a[(a.indexOf(r[0])+1)%34]+r[1]),n+r}return(()=>{const a=t=>document.getElementById(t),l=t=>t.replace(/[&<>"]/g,t=>"&#"+t.charCodeAt(0)+";"),h=[document.querySelector("header"),document.querySelector("nav"),document.querySelector("main")];let u=null,p=null,b="",f="",q=!1,$={q:0,seen:{},n:0,sig:"",last:-1,pass:0,bad:0},S=0,M=0;const P=(t,e)=>{try{if(void 0===e)return localStorage.getItem(t);null===e?localStorage.removeItem(t):localStorage.setItem(t,e)}catch(t){return null}},T=t=>{try{if(void 0===t)return sessionStorage.getItem("hlab");null===t?sessionStorage.removeItem("hlab"):sessionStorage.setItem("hlab",t)}catch(t){return null}},j=t=>i(r+"|save|"+b+"|"+t).slice(0,24),I=()=>{if(!u)return;const t=JSON.stringify(u);P("hlab2:"+b,j(t)+t)},x=t=>t.root+" "+t.quality,E=document.createElement("div");E.className="hl-lock",E.setAttribute("role","dialog"),E.setAttribute("aria-modal","true"),E.setAttribute("aria-label","Clock in");const N=t=>{h.forEach(e=>{e&&(e.inert=t)}),t?document.body.appendChild(E):E.remove()};async function L(t,e){try{return await navigator.clipboard.writeText(t),!0}catch(t){}const o=document.createRange();o.selectNodeContents(e);const n=getSelection();n.removeAllRanges(),n.addRange(o);try{return document.execCommand("copy")}catch(t){return!1}}function O(){N(!0),E.innerHTML=`<form class="hl-box"><h2>Clock in to start the lab</h2><p>Your name gives you your own starting data, so your numbers will differ from your classmates’ numbers.</p>\n      <p class="hl-note">Check your version of the “Clock-in and Completion CODES” Google Sheet on Google Classroom to make sure you are using the formal version of your name.</p>\n      <label>First name<input class="hl-in" id="hlF" autocomplete="off" spellcheck="false" maxlength="40"></label><label>Last name<input class="hl-in" id="hlL" autocomplete="off" spellcheck="false" maxlength="40"></label>\n      <p class="hl-err" id="hlE" role="alert"></p><button class="hl-btn">Clock in</button></form>`,a("hlF").focus(),E.firstChild.addEventListener("submit",t=>{t.preventDefault();const e=a("hlF").value.trim().replace(/\s+/g," "),o=a("hlL").value.trim().replace(/\s+/g," ");d(e)&&d(o)?/\d/.test(e+o)?a("hlE").textContent="Use letters only. Names do not have numbers.":(f=e+" "+o,b=y(f),E.innerHTML=`<div class="hl-box"><h2>${l(f)}, this is your clock-in code</h2><div class="hl-code" id="hlC">${b}</div>\n      <p class="hl-note"><b>Please copy and paste this code into your version of the “Clock-in and Completion Codes” form NOW.</b></p>\n      <p>Write it in the boxes on page 1 of your worksheet too.</p><div class="hl-row"><button class="hl-btn" id="hlCopy">Copy Code</button><button class="hl-btn" id="hlGo" disabled>Enter the lab</button><button class="hl-link" id="hlBack">That is not my name</button></div><p class="hl-err hl-ok" id="hlE" role="status"></p></div>`,a("hlCopy").focus(),a("hlCopy").onclick=async()=>{const t=await L(b,a("hlC"));a("hlE").textContent=t?"Copied. Paste it into your form, then come back and enter the lab.":"Press Ctrl+C (or Cmd+C) to copy the highlighted code.",a("hlGo").disabled=!1},a("hlGo").onclick=R,a("hlBack").onclick=O):a("hlE").textContent="Type both your first name and your last name."})}function R(){u=(()=>{const t=P("hlab2:"+b);if(t&&j(t.slice(24))===t.slice(0,24))try{return JSON.parse(t.slice(24))}catch(t){}return{step:8,r:{},code:""}})(),p=function(t){let e=0;const o=o=>Number(c("seed|"+t.slice(0,4)+"|"+e++)%BigInt(o)),n=()=>(1800+o(1200))/10,s={pitch:n(),chord:{root:m[o(7)],quality:g[o(4)]}},r={pitch:n(),prog:Object.keys(v)[o(4)]},a={pitch:n()};do{a.chord={root:m[o(7)],quality:g[o(2)]}}while(Math.abs(C(a.pitch,a.chord)[1]-C(a.pitch,a.chord,!0)[1])<1.5);return{q8:s,q9:r,q10:a,q11:{pitch:n(),chord:{root:"DEFGA"[o(5)],quality:g[o(2)]}}}}(b),T(JSON.stringify([f,b])),N(!1);for(let t=8;t<12;t++){let o=e.querySelector(`[value=q${t}]`);o||(o=new Option("My Pitch Q"+t,"q"+t),e.add(o))}t.basePitch=A(e.value),H(),nt(),I(),q||(q=!0,s())}const A=t=>"q"===t[0]?p["q"+t.slice(1)].pitch:parseFloat(t),F=()=>{I(),T(null),location.reload()},Q=document.createElement("div");Q.id="hlCard",Q.className="hl-card hidden";const G=o.closest(".rounded-2xl");G.id="hlAudio",G.parentElement.appendChild(Q);const H=()=>{$={q:0,t:0,seen:[],sig:"",last:-1,pass:0}},J=(e,o)=>t.seq.slots[e].root===o.root&&t.seq.slots[e].quality===o.quality,V=()=>[t.params.f1,t.params.f2,t.params.f3].map(e=>t.basePitch*e/2),W=t=>{const e=V();return t.every((t,o)=>Math.abs(t-e[o])<.02)},z=t=>e.value==="q"+t,Y={8:15,10:20},B=t=>`<td><span class="hl-v${t?" y":""}">${t||"&nbsp;"}</span></td>`,D=(t,e)=>e?'<b class="hl-ok">✓ Recorded</b>':`<button class="hl-btn" data-rec="${t}" disabled>Record</button>`,K=(t,e,o)=>`<tr><td><b>${e}</b></td>${[0,1,2].map(t=>B(o&&o[t])).join("")}<td>${D(t,o)}</td></tr>`,U=t=>`<tr><th>${t}</th><th>P1 Voice (Hz)</th><th>P2 Voice (Hz)</th><th>P3 Voice (Hz)</th><th></th></tr>`,Z={8:"Question 8",9:"Question 9",10:"Question 10",11:"Question 11"},X=t=>8===t?!!u.r.a8:10===t?!!u.r.b10:[0,1,2,3].every(e=>(u.r["a"+t]||[])[e]);function _(t){if(8===t)return`<table class="hl-t">${U("")}${K(0,x(p.q8.chord),u.r.a8)}</table>`;if(9===t)return`<table class="hl-t">${U("Chord")}${k(p.q9.prog).map((t,e)=>K(e,e+1+". "+x(t),(u.r.a9||[])[e])).join("")}</table>`;if(10===t)return`<table class="hl-t">${U("Tuning")}${K(0,"Just",u.r.a10)}${K(1,"12-TET",u.r.b10)}</table>`;const e=u.r.a11||[];return`<table class="hl-t"><tr><th>Chord</th><th>Name</th><th>P1 Voice (Hz)</th><th></th></tr>${[0,1,2,3].map(t=>`<tr><td><b>${t+1}</b></td><td>${e[t]?e[t][0]:""}</td>${B(e[t]&&e[t][1])}<td>${D(t,e[t])}</td></tr>`).join("")}</table>`}const tt=t=>{const e=[8,9,10,11].filter(e=>e<t);return e.length?`<details class="hl-past"><summary>See my recorded data from earlier questions</summary>${e.map(t=>`<p><b>${Z[t]}</b></p>${_(t)}`).join("")}</details>`:""},et={8:"One chord",9:"Chords that travel",10:"Two ways to tune",11:"Compose a progression",12:"Tell a four-mood story",13:"Lab complete"};function ot(){const e=u.step,o=t.seq,s=t.emo,r="instant"===o.transition;if(8===e){const t=p.q8.chord;return[["Root pitch menu set to My Pitch Q8",z(8)],["Chord 1 set to "+x(t),J(0,t)],["Transition set to Instant Switch",r],["Chord 1 playing by itself (press Stop & Reset if needed)",!o.playing&&0===o.currentSlot],["Tuning set to Just Intonation","just"===o.tuning]]}if(9===e){const t=k(p.q9.prog);return[["Root pitch menu set to My Pitch Q9",z(9)],["Preset set to "+v[p.q9.prog][0],t.every((t,e)=>J(e,t))],["Tuning set to Just Intonation","just"===o.tuning]]}if(10===e){const t=p.q10.chord;return[["Root pitch menu set to My Pitch Q10",z(10)],["Chord 1 set to "+x(t),J(0,t)],["Transition set to Instant Switch",r],["Chord 1 playing by itself (press Stop & Reset if needed)",!o.playing&&0===o.currentSlot],["Tuning set to "+(u.r.a10?"12-TET (Piano)":"Just Intonation"),o.tuning===(u.r.a10?"tet":"just")]]}if(11===e){const t=o.slots.map(x);return[["Root pitch menu set to My Pitch Q11",z(11)],["Chord 1 set to "+x(p.q11.chord),J(0,p.q11.chord)],["At least 3 different chords in your four",new Set(t).size>=3],["Tuning set to Just Intonation","just"===o.tuning]]}return 12===e?[["Four moods you chose yourself (not a ready-made arc)",!Object.values(n).some(t=>t.join()===s.slots.join())],["Story playing",s.playing&&t.running]]:[]}function nt(){const e=u.step;let o="",n="";const s='<ul class="hl-chk" id="hlK"></ul>',r=(t,o)=>`<div class="hl-get">${t}<br>My pitch: <b>My Pitch Q${e}</b></div><p>${o}</p>${s}`,i="Copy these onto your worksheet. Then make each setting below.";e<12?(o=8===e?r(`My chord: <b>${x(p.q8.chord)}</b>`,i):9===e?r(`My progression: <b>${v[p.q9.prog][0]}</b>`,i):10===e?r(`My chord: <b>${x(p.q10.chord)}</b>`,i):r(`My Chord 1: <b>${x(p.q11.chord)}</b>`,"You choose Chords 2, 3 and 4, the tempo and the beats per chord."),n=`<p>${X(e)?"<b>"+{8:"Write these readings on your worksheet.",9:"Write these readings on your worksheet.",10:"Write these readings on your worksheet. Use your two P2 readings there to solve for the beat rate.",11:"Write these readings on your worksheet. Use one of them there to solve for My Pitch."}[e]+"</b>":{8:"Listen and watch the drawing for 15 seconds. Then click Record to copy your three voice readings into the row.",9:"Press Play Progression. Record opens for the chord you are hearing once it stops sliding. Press Pause Progression if you need more time.",10:"Click Clear Canvas and watch for 20 seconds in each tuning. Then click Record.",11:"Press Play Progression. Record opens for the chord you are hearing once it stops sliding. Record all four chords."}[e]}</p>${_(e)}${X(e)?'<p style="margin-top:9px"><button class="hl-btn" id="hlNext">I wrote my data down. Next question</button></p>':""}`):12===e?(o=`<p>Open the <b>Emotion Studio</b> tab. Choose your four moods, then press Play Emotional Story.</p>${s}`,n=`<p>Let your story play all the way through once. Your completion code comes next.</p><p id="hlPass"></p>`):(o=`<p>You finished every step in the simulation. This is your completion code.</p><div class="hl-code" id="hlC">${u.code}</div><button class="hl-btn" id="hlCopy">Copy Code</button>`,n=`<p class="hl-note"><b>Please copy and paste this code into your version of the “Clock-in and Completion Codes” form NOW.</b></p><p>Write it at the end of your worksheet and finish your written answers.</p>`),Q.innerHTML=`<div class="hl-top"><h3>My Lab Data: ${e<13?"Question "+e+", ":""}${et[e]}</h3><div class="hl-who" id="hlW"><b>${l(f)}</b> · ${b} <button class="hl-link" id="hlOut">Clock out</button> <button class="hl-link" id="hlOver">Start Over</button></div></div>\n      <div class="hl-steps">${[8,9,10,11,12,13].map(t=>`<span class="${t<e?"dn":t===e?"on":""}">${t<e?"✓ ":""}${t<13?"Question "+t:"Code"}</span>`).join("")}</div><div class="hl-cols"><div>${o}</div><div>${n}<p class="hl-msg" id="hlM" role="status"></p></div></div>${tt(e)}`,a("hlOut").onclick=F,a("hlOver").onclick=()=>{a("hlW").innerHTML='Erase your recorded lab data and start again? <button class="hl-link" id="hlY">Yes, erase it</button> <button class="hl-link" id="hlN">No, keep it</button>',a("hlN").onclick=nt,a("hlY").onclick=()=>{P("hlab2:"+b,null),u=null,T(null),location.reload()}},a("hlCopy")&&(a("hlCopy").onclick=async()=>st(await L(u.code,a("hlC"))?"Copied. Paste it into your form now.":"Press Ctrl+C (or Cmd+C) to copy the highlighted code.",!0)),Q.querySelectorAll("[data-rec]").forEach(e=>{e.onclick=()=>function(e){const o=u.step,n=rt(e);if(!n)return void st("That chord has moved on. Press Pause Progression on the chord you want, then click Record.");if(8===o)u.r.a8=n;else if(10===o)u.r[e?"b10":"a10"]=n,H();else{const s="a"+o;u.r[s]=u.r[s]||[],u.r[s][e]=9===o?n:[x(t.seq.slots[e]),n[0]]}I(),nt(),st(10!==o||e?X(o)?"All recorded.":8===o?"Recorded.":"Chord "+(e+1)+" recorded.":"Just Intonation recorded. Now switch to 12-TET (Piano) and click Clear Canvas.",!0);const s=a("hlNext");s&&s.focus({preventScroll:!0})}(+e.dataset.rec)}),a("hlNext")&&(a("hlNext").onclick=()=>{u.step++,H(),I(),nt(),st(u.step<12?"Here is your data for Question "+u.step+".":"Now open the Emotion Studio tab for Question 12.",!0)}),at=""}const st=(t,e)=>{const o=a("hlM");o.textContent=t,o.style.color=e?"#166534":"#b91c1c"};function rt(e){const o=u.step,n=t.seq;if("sequencer"!==t.appTab||!ot().every(t=>t[1]))return null;let s=null;return 8===o?s=$.t>=Y[8]&&C(p.q8.pitch,p.q8.chord):10===o?s=$.t>=Y[10]&&e===(u.r.a10?1:0)&&C(p.q10.pitch,p.q10.chord,1===e):9!==o&&11!==o||(s=(n.playing||$.heard===e)&&n.currentSlot===e&&C(p["q"+o].pitch,n.slots[e])),s&&W(s)?V().map(t=>t.toFixed(1)):null}let at="";return window.addEventListener("hashchange",()=>{"#teacher"===location.hash.toLowerCase()&&location.reload()}),window.addEventListener("pagehide",I),window.getCompletionCode=()=>b?w(b,"decoy"):"Clock in first.",{tick:function(e){if(!u)return;const o=Math.min((e-(S||e))/1e3,1);S=e,(M+=o)>10&&(M=0,I());const n=u.step;if(n>12)return;const s=ot(),r=s.every(t=>t[1]),i=t.seq,c=t.appTab;let h="";if(8!==n&&10!==n||X(n)){if(9===n||11===n){if(i.playing&&t.running?$.heard=i.currentSlot:$.heard!==i.currentSlot&&($.heard=-1),11===n&&u.r.a11&&u.r.a11.some((t,e)=>t&&t[0]!==x(i.slots[e]))&&i.playing)return u.r.a11=u.r.a11.map((t,e)=>t&&t[0]===x(i.slots[e])?t:null),I(),nt(),void st("You changed a chord, so record that chord again.");!r||X(n)||$.heard!==i.currentSlot||i.playing||rt(i.currentSlot)||(h="This chord was still sliding. Let it play a little longer, or slow the tempo.")}else if(12===n){const e=t.emo,o=e.slots.join();if(o!==$.sig&&($.sig=o,$.pass=0,$.last=e.currentSlot),"emotion"===c&&s[0][1]&&e.playing&&t.running?e.currentSlot!==$.last&&($.pass=e.currentSlot===($.last+1)%4?$.pass+1:0,$.last=e.currentSlot):e.currentSlot!==$.last&&($.last=e.currentSlot,$.pass=0),$.pass>=4)return u.step=13,u.code=w(b),I(),nt(),void Q.scrollIntoView({block:"nearest"});const n=`Moods played in a row: ${$.pass} of 4`;a("hlPass").textContent!==n&&(a("hlPass").textContent=n)}}else{const e=8===n?C(p.q8.pitch,p.q8.chord):C(p.q10.pitch,p.q10.chord,!!u.r.a10);"sequencer"===c&&r&&W(e)?t.running&&($.t+=o):$.t=0;const s=Math.ceil(Y[n]-$.t);h=r?s<=0?"Record is open.":t.running?`Keep watching and listening: ${s} s`:"The drawing is paused. Press Play.":""}n<12&&Q.querySelectorAll("[data-rec]").forEach(t=>{const e=!rt(+t.dataset.rec);t.disabled!==e&&(t.disabled=e)});const d=s.map(t=>+t[1]).join("")+h;d!==at&&a("hlK")&&(at=d,a("hlK").innerHTML=s.map(t=>`<li class="${t[1]?"y":""}">${l(t[0])}</li>`).join("")+(h?`<li><b>${h}</b></li>`:""))},onTab:function(t){document.body.classList.toggle("hl-seq","sequencer"===t),document.body.classList.toggle("hl-emo","emotion"===t),Q.classList.toggle("hidden","harmonograph"===t)},stamp:function(e,o){const n=Math.max(12,.03*o.height);e.font=`600 ${n}px sans-serif`,e.fillStyle="classic"===t.artMode?"#1e293b":"#fff",e.fillText(`${f}  ${b}`,.7*n,o.height-.7*n)},boot:function t(){if("#teacher"===location.hash.toLowerCase())return N(!0),E.innerHTML='<div class="hl-box"><h2>Teacher view</h2><p>The Teacher Checker is a separate file kept on your teacher’s computer. This page holds no answers.</p><button class="hl-btn">Go to the student clock-in</button></div>',void(E.querySelector("button").onclick=()=>{history.replaceState(null,"",location.pathname+location.search),t()});let e=null;try{e=JSON.parse(T())}catch(t){}e&&e[0]&&y(e[0])===e[1]?(f=e[0],b=e[1],R()):O()},pitchOf:A}})()}
+      const Lab = LabFactory(state, basePitchSelect, volumeSlider, EMO_ARCS, startSim);
+      Lab.boot();
+    })();
+  </script>
+</body>
+</html>
