@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Power Quest</title><meta name="description" content="A guided physics lab about work, time and power.">
+<style>
+:root{color-scheme:dark;--bg:#0b1221;--panel:#131f31;--line:#2c3b50;--muted:#a9bad0;--ink:#f4f7fb;--accent:#a9f85d;--blue:#58c9ff;--gold:#ffcd73;--red:#ff9a93}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{background:#0b1221}body{margin:0;background:radial-gradient(ellipse at 45% 0,#1c3047 0,#0b1221 59%) no-repeat;font:17px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);min-height:100dvh}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:disabled{cursor:not-allowed;opacity:.45}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+main{max-width:1180px;margin:auto;padding:18px 20px 40px}
+svg.i{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;background:#07101c;border-bottom:1px solid var(--line);font-size:14px;padding:8px 20px;color:var(--muted)}
+.bar b{color:var(--ink);font-variant-numeric:tabular-nums}.bar .lc{font-family:ui-monospace,monospace;color:var(--gold);letter-spacing:.1em;font-size:16px}.bar .sp{flex:1}
+.primary{border:0;border-radius:11px;padding:12px 22px;background:var(--accent);color:#122213;font-weight:850;box-shadow:0 4px 0 #6cae3b}.primary:active:not(:disabled){transform:translateY(2px);box-shadow:0 2px 0 #6cae3b}
+.secondary{border:1px solid #4b627c;background:#192941;padding:9px 14px;border-radius:9px;font-weight:650;font-size:15px}.small{font-size:13px;padding:5px 10px}.armed{background:#8a2532;border-color:#ff7a87}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:14px}.logo{width:42px;height:42px;background:var(--accent);color:#151f24;border-radius:12px;display:grid;place-items:center;font-size:26px;font-weight:900}h1{font-size:26px;letter-spacing:-.8px;margin:0;line-height:1.1}.sub{font-size:14px;color:var(--muted)}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}.tab{display:flex;gap:9px;align-items:center;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 13px;line-height:1.25;font-weight:750;font-size:16px}.tab small{display:block;font-weight:500;color:var(--muted);font-size:13px}.tab[aria-current=true]{border-color:var(--accent);background:#233b2c}.tab.ok svg{color:var(--accent)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:20px 22px;margin-bottom:14px}
+.card h2{font-size:25px;letter-spacing:-.5px;line-height:1.2;margin:0}
+.dq{font-size:18px;color:#dce8f2;margin:5px 0 14px}.dq b{color:var(--gold)}
+.rail{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px;padding:0;list-style:none}.rail li{flex:1 1 120px}.rail button{width:100%;height:100%;display:flex;gap:7px;align-items:center;border:1px solid #344b60;background:#0e1a29;border-radius:9px;padding:7px 10px;font-size:14px;text-align:left;line-height:1.25}.rail button.cur{border-color:var(--accent);background:#2a422e;font-weight:750}.rail button.dn svg{color:var(--accent)}
+.step-h{font-size:21px;margin:0 0 2px}.phase{font-size:13px;color:var(--accent);font-weight:800;letter-spacing:.06em}
+.item{border:1px solid #344b60;border-radius:13px;padding:15px 18px;margin-top:12px;background:#0f1a2a}.item,.rail{scroll-margin-top:60px}.item.now{border:2px solid var(--accent);background:#121f30}.item.lock{opacity:.45;border-style:dashed;padding:10px 18px;color:var(--muted);user-select:none}.item.stopcard.now{border-color:#ff8d82}
+.verb{display:inline-flex;gap:7px;align-items:center;font-weight:850;font-size:14px;border-radius:7px;padding:3px 10px;margin-bottom:8px;background:#27405a;color:#cfeaff}.v-do{background:#284d2b;color:#c9ff9a}.v-rec{background:#55431d;color:#ffe2a6}.v-calc{background:#40366a;color:#ddd3ff}.v-stop{background:#7a2b2b;color:#ffe0dc}.v-pred{background:#1f4f58;color:#bff4ff}.v-exp{background:#5a3152;color:#ffd6f3}
+.item p{margin:7px 0;max-width:76ch}.item h3{margin:0 0 4px;font-size:18px}.item ul,.item ol{margin:6px 0;padding-left:22px;max-width:74ch}
+.term{color:var(--gold)}.why{border-left:4px solid var(--blue);background:#12293c;border-radius:0 10px 10px 0;padding:11px 15px;margin:11px 0;max-width:80ch}.why b.h{display:flex;gap:7px;align-items:center;color:var(--blue);margin-bottom:2px}.why.world{border-color:#c79bff;background:#241e3b}.why.world b.h{color:#d9bbff}
+.fx{font-size:25px;font-weight:800;text-align:center;color:var(--blue);margin:12px 0;letter-spacing:.02em}.fx small{display:block;font-size:15px;font-weight:500;color:var(--muted);letter-spacing:0}
+.fb{border-radius:10px;padding:10px 14px;margin-top:10px;max-width:80ch}.fb.bad{background:#3a2227;border:1px solid #8a4a50}.fb.good{background:#17301f;border:1px solid #4b7c4f}.fb.hint{background:#3a3118;border:1px solid #8c7433}.fb.wait{background:#26324a;border:1px solid #51658a;font-weight:700}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}.row input[type=text],.row select,.cer textarea,.pr textarea{background:#1b2d43;border:1px solid #5a7089;border-radius:9px;padding:10px 12px}.row select{flex:1 1 320px;max-width:100%;min-width:0}.row input[type=text]{width:140px;font-size:19px;font-weight:700}
+.cer label,.pr label{display:block;font-weight:750;margin-top:12px}.cer textarea,.pr textarea{width:100%;min-height:74px;resize:vertical;display:block;margin-top:4px;font-weight:400}.chk{list-style:none;padding:0!important;font-size:15px;color:var(--muted)}.chk li:before{content:"○ "}.chk li.y{color:var(--accent)}.chk li.y:before{content:"✓ "}
+.slider{background:#0a1422;border:1px solid var(--gold);border-radius:12px;padding:12px 16px;margin-top:12px;max-width:640px}.slider .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-weight:800}.slider output{font-size:25px;color:var(--gold);font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:var(--gold);height:30px}.slider .ends{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.set{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.set span{border:1px solid #3c5470;background:#0a1422;border-radius:9px;padding:5px 11px;font-size:15px}.set span b{color:var(--blue)}.set span.me{border-color:var(--gold)}.set span.me b{color:var(--gold)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}th,td{text-align:right;padding:8px 9px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-weight:650;line-height:1.3}td.me{color:var(--gold);font-weight:750}td.q{color:var(--gold)}tr.new td{background:#2a3a1e}.scroll{overflow-x:auto}
+.sim{scroll-margin-top:52px;padding:0;overflow:hidden}.sim-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,360px)}.game{min-width:0}.game-head{padding:11px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px}.kicker{font-size:13px;color:var(--accent);font-weight:800}.game-head h3{margin:0;font-size:20px;line-height:1.2}.target{font-size:16px;font-weight:800;color:var(--accent);text-align:right;line-height:1.3}
+.scene{position:relative;background:#253e50;overflow:hidden}canvas{display:block;width:100%;height:auto}.overlay{position:absolute;inset:0;display:grid;place-items:center;background:#06101ab8;padding:12px;text-align:center;overflow:auto}#transition{background:#06101a55}.overlay h3{font-size:clamp(20px,3.4vw,32px);line-height:1.1;margin:0 0 8px}.overlay p{margin:0 auto 12px;max-width:430px;color:#e3edf4;line-height:1.4}#toast{font-weight:850;color:var(--accent);font-size:clamp(20px,4vw,34px)}
+.foot{padding:12px 18px 16px}.lane{display:grid;grid-template-columns:auto 1fr auto;gap:5px 10px;align-items:center;font-size:14px;color:var(--muted)}.track{position:relative;height:16px;background:#08121e;border-radius:8px}.fill{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,#60cb75,#a9f85d);border-radius:8px}.ghost{position:absolute;top:-4px;width:5px;height:24px;margin-left:-2px;border-radius:3px;background:var(--gold);box-shadow:0 0 0 2px #07101c}.lane .st{min-width:86px;text-align:right;font-weight:800}
+.effort{width:100%;margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:60px;font-size:19px;user-select:none;-webkit-user-select:none}.effort .key{font-size:13px;border:1px solid #3c6938;padding:4px 10px;border-radius:6px}.effort.rest{background:#ffcd73;box-shadow:0 4px 0 #a97c29;opacity:1}.tip{font-size:14px;color:var(--muted);margin:9px 0 0;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.stats{border-left:1px solid var(--line);padding:12px;display:flex;flex-direction:column;gap:9px}.clockrow{display:flex;justify-content:space-between;align-items:baseline;font-weight:750;font-size:15px}.clockrow strong{font-size:23px;font-variant-numeric:tabular-nums}.gc{background:#0d1828;border:1px solid #2b3d52;border-radius:11px;padding:8px 10px 4px}.gh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px;color:var(--muted);font-weight:700}.gh strong{font-size:21px;font-variant-numeric:tabular-nums;white-space:nowrap}.gh strong span{font-size:13px;color:var(--muted)}.gc.work strong{color:var(--blue)}.gc.avg strong{color:var(--accent)}.gc.peak strong{color:var(--gold)}.masked{font-size:14px;color:var(--gold);padding:8px 0 10px}.legend{font-size:13px;color:var(--muted)}.eq{text-align:center;color:var(--blue);font-weight:800;font-size:20px}.eq small{display:block;font-weight:500;color:var(--muted);font-size:14px;line-height:1.4}
+.gate{position:fixed;inset:0;z-index:50;background:#07101cf2;display:grid;place-items:center;padding:16px;overflow:auto}.gatebox{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px 28px;max-width:560px;width:100%;display:grid;gap:13px}.gatebox h2{margin:0;line-height:1.2}.gatebox p{margin:0}.gatebox label.f{display:grid;gap:4px;font-weight:700}.gatebox input[type=text]{font-size:18px;padding:11px;border:1px solid #5a7089;border-radius:9px;background:#1b2d43;width:100%}.note{border-left:4px solid var(--gold);background:#352c18;padding:11px 14px;border-radius:0 9px 9px 0;line-height:1.45}.err{color:var(--red);margin:0;font-weight:650}
+.code{font-family:ui-monospace,Consolas,monospace;font-weight:800;color:var(--gold);background:#08121e;border:2px solid var(--gold);border-radius:12px;text-align:center;padding:14px;letter-spacing:.2em;font-size:40px;line-height:1.3}.code.long{font-size:clamp(15px,2.2vw,20px);letter-spacing:.05em;overflow-wrap:anywhere;user-select:all}
+label.tick{display:flex;gap:10px;align-items:flex-start;cursor:pointer}label.tick input{margin-top:5px;width:18px;height:18px;flex:none;accent-color:var(--accent)}
+.free{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:6px 22px;margin-top:10px}.free label{font-size:15px;font-weight:650}.free output{float:right;color:var(--gold);font-weight:800}details summary{cursor:pointer;font-weight:750}
+.footer{font-size:14px;color:var(--muted);max-width:90ch}
+@media(max-width:820px){.sim-in{grid-template-columns:1fr}.stats{border-left:0;border-top:1px solid var(--line)}.tabs{grid-template-columns:1fr 1fr}main{padding:12px 10px 30px}.card{padding:15px 14px}.sim{padding:0}.code{font-size:32px}.item{padding:13px 13px}.bar{padding:7px 10px}.rail li{flex-basis:44%}.tip{flex-wrap:wrap}}
+@media(prefers-reduced-motion:no-preference){.effort.armed{animation:ap 1s ease-in-out infinite}@keyframes ap{50%{box-shadow:0 4px 0 #6cae3b,0 0 0 6px #a9f85d55}}}
+</style></head>
+<body>
+<div class="gate" id="gate" hidden>
+ <form class="gatebox" id="gateForm" autocomplete="off">
+  <div class="kicker">Power Quest</div><h2>Clock in to unlock the lab</h2>
+  <p class="note">Check your version of the “Clock-in and Completion CODES” Google Sheet on Google Classroom to make sure you are using the formal version of your name.</p>
+  <label class="f">First name<input type="text" id="gFirst" maxlength="40" autocapitalize="words" spellcheck="false"></label>
+  <label class="f">Last name<input type="text" id="gLast" maxlength="40" autocapitalize="words" spellcheck="false"></label>
+  <p class="sub">Your name sets your own forces, masses and times. A different spelling gives different numbers.</p>
+  <button class="primary" type="submit">Clock in</button><p class="err" id="gErr" role="alert"></p>
+ </form>
+</div>
+<div class="gate" id="codeGate" hidden>
+ <div class="gatebox">
+  <div class="kicker" id="cgWho"></div><h2>Your clock-in code</h2>
+  <div class="code" id="cgCode"></div>
+  <button class="primary" type="button" id="cgCopy"></button>
+  <p class="note"><b>1.</b> Record this code on your paper worksheet.<br><b>2.</b> Please copy and paste this code into your version of the “Clock-in and Completion Codes” Google Sheet on Google Classroom <b>NOW</b>.</p>
+  <label class="tick"><input type="checkbox" id="cgOk" disabled><span id="cgOkT">Press Copy Code first.</span></label>
+  <button class="secondary" type="button" id="cgGo" disabled>Start the warm-up</button>
+ </div>
+</div>
+<div class="bar" id="bar" hidden><span id="who"></span><span>Clock-in code <b class="lc" id="barCode"></b></span><button class="secondary small" id="barCopy" type="button">Copy Code</button><span class="sp"></span><span>Work time <b id="clock">0:00</b></span><button class="secondary small" id="startOver" type="button">Start Over</button></div>
+<main id="app" hidden>
+ <header class="brand"><div class="logo" aria-hidden="true">ϟ</div><div><h1>Power Quest</h1><div class="sub">Football training camp: a lab about work, time and power</div></div></header>
+ <nav class="tabs" id="tabs" aria-label="Activities"></nav>
+ <section class="card" id="guide" aria-live="polite"></section>
+ <section class="card" id="freeCtl" hidden><h2>Free play</h2><p class="dq">Change anything and race. Nothing here is graded.</p>
+  <div class="row"><label>Rounds <select id="fRounds" style="flex:none"><option>1</option><option>2</option><option>3</option></select></label></div>
+  <details style="margin-top:12px"><summary>Change the course</summary><div class="free" id="fSliders"></div></details></section>
+ <section class="card sim" id="sim" hidden><div class="sim-in">
+  <div class="game"><div class="game-head"><div><div class="kicker" id="stNum"></div><h3 id="stName"></h3></div><div class="target" id="stWork"></div></div>
+   <div class="scene"><canvas id="scene" width="900" height="460" role="img" aria-label="Football player completing a training station"></canvas>
+    <div class="overlay" id="ovIntro"><div><h3 id="inT"></h3><p id="inP"></p><button class="primary" id="start" type="button">Get set</button></div></div>
+    <div class="overlay" id="transition" hidden><div><div id="toast"></div><p id="trP"></p></div></div>
+    <div class="overlay" id="ovEnd" hidden><div><h3 id="enT"></h3><p id="enP"></p><button class="primary" id="enGo" type="button"></button></div></div></div>
+   <div class="foot"><div class="lane"><span>You</span><div class="track"><div class="fill" id="fill"></div><div class="ghost" id="ghost"></div></div><span class="st" id="paceSt"></span></div>
+    <button class="primary effort" id="effort" type="button" disabled><span id="effLbl"></span><span class="key">SPACE</span></button>
+    <div class="tip"><span id="tip"></span><button class="secondary small" id="reset" type="button" hidden>Stop this race</button></div></div></div>
+  <aside class="stats"><div class="clockrow"><span>Race clock</span><strong id="time">0.00 s</strong></div>
+   <div class="gc work" id="gcW"><div class="gh"><span>Work done</span><strong id="vW"></strong></div><canvas id="cW" width="440" height="150"></canvas></div>
+   <div class="gc avg" id="gcA"><div class="gh"><span>Average power</span><strong id="vA"></strong></div><div class="masked">Hidden. You will calculate this one.</div><canvas id="cA" width="440" height="150"></canvas></div>
+   <div class="gc peak" id="gcK"><div class="gh"><span>Peak power (best 2 s)</span><strong id="vK"></strong></div><div class="masked">Hidden. You will calculate this one.</div><canvas id="cK" width="440" height="150"></canvas><div class="legend">Solid: best so far. Dashed: last 2 seconds.</div></div>
+   <div class="eq" id="eq"></div></aside></div></section>
+ <section class="card" id="data" hidden></section>
+ <p class="footer">Each tap does 1/20 of a station's work. The race clock starts on your first tap and pauses while the scene changes. This models the work done on the objects. It does not measure your body's real power. Uses g = 9.8 m/s².</p>
+</main>
+<script>
+(()=>{'use strict';
+/* ---------- shared engine ---------- */
+const SALT='LAB_2027_SLED_WATTS_7Q';
+const G=9.8,TAPS=20,AB='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function sha(str){
+ const K=sha.K||(sha.K=(()=>{const k=[];let n=2;const pr=x=>{for(let i=2;i*i<=x;i++)if(x%i===0)return false;return true};while(k.length<64){if(pr(n))k.push((Math.cbrt(n)%1*4294967296)>>>0);n++}return k})());
+ const b=Array.from(new TextEncoder().encode(str)),L=b.length*8;b.push(128);while(b.length%64!==56)b.push(0);
+ for(let i=7;i>=0;i--)b.push(i>3?0:(L>>>(i*8))&255);
+ let h=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];const r=(x,n)=>x>>>n|x<<(32-n);
+ for(let o=0;o<b.length;o+=64){const w=[];for(let i=0;i<16;i++)w[i]=b[o+i*4]<<24|b[o+i*4+1]<<16|b[o+i*4+2]<<8|b[o+i*4+3];
+  for(let i=16;i<64;i++){const s0=r(w[i-15],7)^r(w[i-15],18)^w[i-15]>>>3,s1=r(w[i-2],17)^r(w[i-2],19)^w[i-2]>>>10;w[i]=w[i-16]+s0+w[i-7]+s1|0}
+  let [a,B,c,d,e,f,g,H]=h;for(let i=0;i<64;i++){const t1=H+(r(e,6)^r(e,11)^r(e,25))+(e&f^~e&g)+K[i]+w[i]|0,t2=(r(a,2)^r(a,13)^r(a,22))+(a&B^a&c^B&c)|0;H=g;g=f;f=e;e=d+t1|0;d=c;c=B;B=a;a=t1+t2|0}
+  h=[a,B,c,d,e,f,g,H].map((v,i)=>v+h[i]|0)}
+ return h.map(v=>v>>>0)}
+const hbits=(s,n)=>{let o='',k=0;while(o.length<n)o+=sha(SALT+'|'+s+'|'+k++).map(v=>v.toString(2).padStart(32,'0')).join('');return o.slice(0,n)};
+const toB=(v,n)=>{v=Math.max(0,Math.min(2**n-1,Math.round(v)));return v.toString(2).padStart(n,'0')};
+const b2c=b=>b.match(/.{5}/g).map(x=>AB[parseInt(x,2)]).join(''),c2b=c=>[...c].map(x=>toB(AB.indexOf(x),5)).join('');
+const cleanName=s=>String(s||'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+const idOf=(f,l)=>parseInt(hbits('id|'+cleanName(f)+cleanName(l),24),2);
+const loginOf=id=>b2c(toB(id,24)+hbits('lc|'+id,6));
+function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function paramsOf(id){const r=rng(parseInt(hbits('seed|'+id,32),2)),n=(a,b)=>a+Math.floor(r()*(b-a+1));
+ const p={wuT1:n(8,12),wuM:n(5,15),wuF:n(30,60),wuT3:n(13,16),mL:n(3,8),fP:n(30,60),mH:n(6,14),fU:n(20,40),half:n(16,18),F2:n(26,45),T2:n(27,30)};
+ p.T1=2*p.half;if(p.wuM===p.mH)p.mH=p.mH===14?6:p.mH+1;return p}
+const REST2=2,r1=x=>Math.round(x*10+1e-7)/10,r2=x=>Math.round(x*100)/100;
+const KIND=[{name:'The Lift',short:'Lift'},{name:'The Pull',short:'Pull'},{name:'The Hoist',short:'Hoist'},{name:'The Push',short:'Push'}];
+function station(k,v){const work=r1([5*v*G,v*5,v*G*2,v*10][k]),u=k%2?'N':'kg';return{k,v,work,...KIND[k],label:v+' '+u}}
+const course=p=>[station(0,p.mL),station(1,p.fP),station(2,p.mH),station(3,p.fU)];
+const sumW=S=>r1(S.reduce((a,s)=>a+s.work,0));
+/* derived values, always from the recorded (rounded) data */
+const avgP=(W,t)=>r1(W/t),peakP=(n,wTap)=>r1(n*wTap/2);
+function derive(p,wu,k,d){const o={};
+ if(wu){o.w1={W:station(3,wu.c1).work};o.w2={W:station(2,p.wuM).work};o.w2.P=avgP(o.w2.W,wu.t2);const s=station(1,p.wuF);o.w3={W:s.work,P:avgP(s.work,wu.t3),K:peakP(wu.n3,s.work/TAPS)}}
+ if(k===1){const S=course(p);o.S=S;o.W=sumW(S);if(d){o.P=d.t.map(t=>avgP(o.W,t));o.hW=S[2].work;o.hP=avgP(o.hW,d.h);o.m=o.hP*d.h/(G*2)}}
+ if(k===2){const W=p.F2*40;o.W=W;if(d){o.P=d.t.map(t=>avgP(W,t));o.K=d.n.map(n=>peakP(n,p.F2/2));o.B=d.n.map(n=>r1(n*p.F2/2));o.F=o.P[2]*d.t[2]/40}}
+ return o}
+const DAY0=Date.UTC(2026,8,1);
+
+function seal(k,id,wu,d,m,mode){let b=toB(k-1,1)+toB(id,24)+toB(wu.c1-20,6)+toB((wu.c2-5)*2,5)+toB((wu.c3-1)*2,4)+[wu.t1,wu.t2,wu.t3].map(t=>toB(t*100,13)).join('')+toB(wu.n3,5)+toB(m.ws/15,8)+toB(m.is/15,8)+toB(m.wrong,6)+toB(m.rev,3)+toB((Date.UTC(...(x=>[x.getFullYear(),x.getMonth(),x.getDate()])(new Date()))-DAY0)/864e5,11)+toB(m.pred,2);
+ if(k===1)b+=d.c.map(c=>toB((c-14)*2,6)).join('')+d.t.map(t=>toB(t*100,13)).join('')+toB(d.h*100,13);
+ else b+=d.c.map(c=>toB(c*2,3)).join('')+d.t.map(t=>toB(t*100,13)).join('')+d.n.map(n=>toB(n,6)).join('');
+ b=b.padEnd(205,'0');const c=hbits('chk'+(mode||'')+'|'+b,35),s=hbits('ks|'+c,205);
+ return(k===1?'SAME-':'PEAK-')+b2c([...b].map((x,i)=>x^s[i]).join('')+c).match(/.{6}/g).join('-')}
+
+const ICON={read:'<path d="M12 6c-2-1.6-5-2-9-2v14c4 0 7 .4 9 2 2-1.6 5-2 9-2V4c-4 0-7 .4-9 2zM12 6v14"/>',do:'<path d="M6 4l14 8-14 8z"/>',rec:'<path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/>',calc:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>',stop:'<path d="M8 2.5h8L21.5 8v8L16 21.5H8L2.5 16V8z"/><path d="M12 7v6M12 16.5h.01"/>',pred:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.500c.8.8 1 1.500 1 2.500h6c0-1 .2-1.700 1-2.500A6 6 0 0 0 12 3z"/>',exp:'<path d="M4 4h16v12H10l-5 4v-4H4z"/><path d="M8 8h8M8 12h5"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',check:'<path d="M4 12.500l5 5L20 6.500"/>',graph:'<path d="M4 3v17h17M7 8c1 6 5 8 12 9"/>',why:'<circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.600 2.600 0 1 1 3.500 2.400c-.7.3-1 .8-1 1.600M12 17h.01"/>',world:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4V4h11v1"/>'};
+const ic=n=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+ICON[n]+'</svg>';
+
+/* ---------- lesson content ---------- */
+const n0=x=>Number(x).toLocaleString('en-US'),f2=x=>Number(x).toFixed(2),f1=x=>Number(x).toFixed(1),T=w=>'<b class="term">'+w+'</b>';
+const why=(h,t,w)=>'<div class="why'+(w?' world':'')+'"><b class="h">'+ic(w?'world':'why')+h+'</b>'+t+'</div>';
+const setRow=a=>'<div class="set">'+a.map(([k,v,me])=>'<span'+(me?' class="me"':'')+'>'+k+' <b>'+v+'</b></span>').join('')+'</div>';
+const VERB={read:['read','Read'],do:['do','Do'],rec:['rec','Record'],calc:['calc','Calculate'],stop:['stop','Stop and check'],pred:['pred','Predict'],exp:['exp','Explain'],graph:['graph','Graph']};
+const near=(x,a,tol)=>Math.abs(x-a)/a<=tol;
+
+/* an inquiry race must land close to its target time to be recorded */
+function onTime(r,T,tol){if(r.t<T*(1-tol))return'You finished in '+f2(r.t)+' s. That is too early for a '+T+' s target. Ease off and stay beside the yellow marker.';if(r.t>T*(1+tol))return'You finished in '+f2(r.t)+' s. That is too late for a '+T+' s target. Tap a little faster and stay beside the yellow marker.';return''}
+
+const FLOWS={
+wu:{tab:'Warm-up',sub:'3 short races',title:'Warm-up: learn the controls',dq:'Three short races. Each one teaches one control and one idea. <b>Your first race counts</b>, so get set before you tap.',page:'page 1',steps:[
+ {t:'Force',phase:'Warm-up 1 of 3',items:[
+  {id:'w1',type:'trial',v:'do',h:'Push the sled',
+   body:p=>'<p>In this lab, a '+T('force')+' is how hard you push or pull. It is measured in newtons (N). Lifting a small apple takes about 1 N.</p><ol><li><b>Slide</b> the yellow control to choose how much force the sled needs.</li><li><b>Lock in</b> your choice, then press <b>Get set</b>.</li><li><b>Tap</b> the green button (or the Space bar) 20 times. Keep your green bar beside the yellow pace marker.</li></ol>'+setRow([['Distance','10 m'],['Target time',p.wuT1+' s']]),
+   ch:{name:'Push force',min:20,max:60,step:1,u:'N'},
+   cfg:(p,c)=>({S:[station(3,c)],T:p.wuT1,show:['W'],eq:'Work = force × distance'}),
+   mean:(p,r,x)=>'<b>What it means:</b> You pushed with '+r.c+' N for 10 m, so you did '+r.c+' × 10 = <b>'+n0(x.w1.W)+' joules (J)</b> of '+T('work')+'. Work is the energy you give something by pushing it through a distance. Push harder or push farther, and you do more work.'},
+  {id:'q1',type:'mc',v:'stop',q:'Your friend pushes with the same force as you, but for 20 m. How much work does your friend do?',o:[['Twice as much as me'],['The same as me','The force is the same, but the distance is not. Work = force × distance. What happens when distance doubles?'],['Half as much as me','Going farther takes more energy, not less. Think of carrying a box down one hall, then down two halls.']],why:'Twice the distance at the same force means twice the work.'}]},
+ {t:'Time',phase:'Warm-up 2 of 3',items:[
+  {id:'w2',type:'trial',v:'do',h:'Raise the weight',
+   body:p=>'<p>Now the weight is set and <b>you choose the time</b>. Pulling the rope lifts the weight 2 m.</p><ol><li><b>Slide</b> to choose your target time.</li><li><b>Lock in</b>, press <b>Get set</b>, then <b>tap</b> beside the yellow marker.</li><li><b>Watch</b> the green number. It shows your power.</li></ol>'+setRow([['Mass',p.wuM+' kg'],['Height','2 m']]),
+   ch:{name:'Target time',min:5,max:15,step:.5,u:'s'},
+   cfg:(p,c)=>({S:[station(2,p.wuM)],T:c,show:['W','A'],eq:'Power = work ÷ time'}),
+   mean:(p,r,x)=>'<b>What it means:</b> You did '+n0(x.w2.W)+' J of work in '+f2(r.t)+' s, which is <b>'+f1(x.w2.P)+' watts (W)</b>. '+T('Power')+' is how fast work gets done. One watt is one joule every second. Work is like the size of a pizza, and power is how fast you eat it.'},
+  {id:'q2',type:'mc',v:'stop',q:'What does a power of 30 watts mean?',o:[['30 joules of work get done every second'],['30 joules of work get done in total','That would be an amount of work. Power is about how fast the work happens.'],['The job takes 30 seconds','Seconds measure time. Watts tell you how many joules are done in each second.']],why:'Watts count joules per second, like miles per hour counts miles in each hour.'}]},
+ {t:'Rest',phase:'Warm-up 3 of 3',items:[
+  {id:'w3',type:'trial',v:'do',h:'Pull, rest, pull again',
+   body:p=>'<p>This time <b>you choose a rest</b>. You will tap 10 times, rest, then tap 10 more. The button turns yellow and stops working while you rest.</p><ol><li><b>Slide</b> to choose your rest time, then <b>lock in</b>.</li><li><b>Tap</b> beside the marker. After the rest, go again.</li><li><b>Watch</b> the blue graph. See what the line does while you rest.</li></ol>'+setRow([['Pull force',p.wuF+' N'],['Distance','5 m'],['Target time',p.wuT3+' s']]),
+   ch:{name:'Rest time',min:1,max:6,step:.5,u:'s'},
+   cfg:(p,c)=>({S:[station(1,p.wuF)],T:p.wuT3,rest:c,show:['W','A','K'],eq:'Steeper blue line = more power'}),
+   mean:(p,r,x)=>'<b>What it means:</b> The blue line went flat while you rested, because no work was being done. Your '+T('average power')+' for the whole race was <b>'+f1(x.w3.P)+' W</b>, rest included. Your '+T('peak power')+', from your best 2 seconds, was <b>'+f1(x.w3.K)+' W</b>. Average is your whole trip. Peak is your fastest moment.'},
+  {id:'q3',type:'mc',v:'stop',q:'On the blue work graph, what does a flat part tell you?',o:[['No work is being done right then'],['The player is working at top speed','Look again: a flat line means the total is not going up. What were you doing when it went flat?'],['The player lost some work','The line never goes down. Work that is done stays done. It just stopped adding up for a moment.']],why:'Flat means no joules are being added. Steep means joules are piling up fast, and that is high power.'}]}
+]},
+
+i1:{tab:'Inquiry 1',sub:'Same work, different time',title:'Inquiry 1: Same Work, Different Time',dq:'<b>Driving question:</b> If the work stays the same, what happens to your power when you finish in less time?',steps:[
+ {t:'Predict',phase:'Step 1 of 6',items:[
+  {id:'r1',type:'read',v:'read',h:'The puzzle',body:()=>'<p>Two players run the <b>same</b> training course. They move the same weights the same distances. Player A finishes in 40 seconds. Player B finishes in 20 seconds.</p><p>The coach says, “You both did the same work.” Player B says, “Then why do I feel like I did something bigger?”</p>'
+   +why('Why am I doing this?','Almost every machine you buy has a number in watts on it: phone chargers, microwaves, hair dryers, e-bikes. That number tells you how <i>fast</i> it works. By the end of this inquiry you will be able to read that number and know what it does for you.')
+   +'<p><b>Two words you already practiced:</b> '+T('work')+' is the energy you give something by moving it (joules, J). '+T('power')+' is how fast that work gets done (watts, W).</p>'},
+  {id:'m1',type:'mc',v:'stop',q:'What is the same for Player A and Player B?',o:[['The amount of work they did'],['The time they took','Read the puzzle again. One took 40 seconds and one took 20.'],['Their power','Careful. Power depends on how fast the work gets done, and they did not take the same time.']],why:'Same weights and same distances means the same work. Only the time changed.'},
+  {id:'pr',type:'predict',v:'pred',page:'page 1',lead:'A testable prediction is one that a race could prove right or wrong. Finish this one, then write it on your worksheet.',stem:'If I do the same work in half the time, then my power will',o:['stay the same','go down by half','double'],because:'because…'}]},
+ {t:'Find the work',phase:'Step 2 of 6',items:[
+  {id:'r2',type:'read',v:'read',h:'How much work is in a lift?',body:p=>'<p>To lift something, you push up against its weight. Weight is mass × gravity. On Earth, gravity ('+T('g')+') pulls with 9.8 newtons on every kilogram.</p><div class="fx">W = m × g × h<small>work (J) = mass (kg) × 9.8 × height (m)</small></div><p>It is the same idea as the sled: force × distance. Here the force is the weight (m × g) and the distance is the height (h).</p>'+why('Why am I doing this?','To be a fair test, every race must have the same work. First you need to know how much work that is.')+'<p><b>Your starting data</b> (only yours). <b>Copy</b> it onto your worksheet, page 2.</p>'+setRow([['Lift: 5 objects, each',p.mL+' kg, up 1 m'],['Pull',p.fP+' N, 5 m'],['Hoist',p.mH+' kg, up 2 m'],['Push',p.fU+' N, 10 m']])},
+  {id:'c1',type:'calc',v:'calc',page:'page 2',q:p=>'<b>Use your calculator.</b> How much work does your <b>Hoist</b> take? Your mass is '+p.mH+' kg and the height is 2 m.',val:p=>p.mH*G*2,u:'J',traps:p=>[[p.mH*2,'You multiplied mass × height. What about gravity (9.8)?'],[p.mH*G,'You found the weight. Now multiply by the height, 2 m.']],hint:p=>'Start with '+p.mH+' × 9.8. That is the weight in newtons. Then multiply your answer by the 2 m it goes up.',ex:p=>p.mH+' kg × 9.8 × 2 m = <b>'+n0(r1(p.mH*G*2))+' J</b>'},
+  {id:'m2',type:'mc',v:'stop',q:p=>'Ana raises that '+p.mH+' kg weight in 3 seconds. Ben raises the same weight in 6 seconds. Who did more work?',o:[['Neither. They did the same work'],['Ana, because she was faster','Look at the formula W = m × g × h. Is there a time in it?'],['Ben, because he worked for longer','It may feel that way! But check the formula W = m × g × h. Time is not in it.']],why:p=>'There is no time in W = mgh. The sim adds up your four stations for you: <b>your course always takes '+n0(sumW(course(p)))+' J</b>.'}]},
+ {t:'Race 1 and 2',phase:'Step 3 of 6',items:[
+  {id:'t1',type:'trial',v:'do',h:'Trial 1: the slow race',body:p=>'<p><b>Run</b> all four stations at a slow, steady pace. Stay beside the yellow marker the whole way. The sim sets this target.</p>'+setRow([['Work',n0(sumW(course(p)))+' J'],['Target time',p.T1+' s']]),cfg:p=>({S:course(p),T:p.T1,show:['W','A'],eq:'P = W ÷ t'}),ok:(r,T,e)=>onTime(r,T,e?.5:.2),mean:(p,r,x)=>'You spread '+n0(x.W)+' J over '+f2(r.t)+' s. That gave an average power of '+f1(x.P[0])+' W.'},
+  {id:'t2',type:'trial',v:'do',h:'Trial 2: half the time',body:p=>'<p><b>Run</b> the same course in <b>half</b> the time. Same work, so this is a fair test: we change only one thing.</p>'+setRow([['Work',n0(sumW(course(p)))+' J'],['Target time',p.half+' s']]),cfg:p=>({S:course(p),T:p.half,show:['W','A'],mask:['A'],eq:'P = W ÷ t'}),ok:(r,T,e)=>onTime(r,T,e?.5:.2),mean:(p,r)=>'You did the same work in '+f2(r.t)+' s. Now find the power yourself.'},
+  {id:'c2',type:'calc',v:'calc',page:'page 2',q:(p,x,d)=>'<b>Use your calculator.</b> Find your average power in Trial 2.<div class="fx">P = W ÷ t<small>power (W) = work (J) ÷ time (s)</small></div>Your work is '+n0(x.W)+' J. Your time is '+f2(d.t2.t)+' s.',val:(p,x,d)=>x.W/d.t2.t,u:'W',traps:(p,x,d)=>[[x.W*d.t2.t,'You multiplied. Power is work <b>shared out</b> over the seconds. Which operation shares things out?'],[d.t2.t/x.W,'You divided the wrong way around. Put work on top.']],hint:(p,x,d)=>'You have '+n0(x.W)+' joules to share among '+f2(d.t2.t)+' seconds. How many joules go into each second? Type '+x.W+' ÷ '+f2(d.t2.t)+' into your calculator.',ex:(p,x,d)=>n0(x.W)+' J ÷ '+f2(d.t2.t)+' s = <b>'+f1(x.P[1])+' W</b>'},
+  {id:'m3',type:'mc',v:'stop',q:(p,x,d)=>'Your time went from '+f2(d.t1.t)+' s to '+f2(d.t2.t)+' s. Your power went from '+f1(x.P[0])+' W to '+f1(x.P[1])+' W. What is the pattern?',o:[['Less time, more power'],['Less time, less power','Compare the two power numbers again. Which one is bigger?'],['Less time, same power','The <i>work</i> stayed the same. Look at the two <i>power</i> numbers.']],why:(p,x)=>'Your power became '+f1(x.P[1]/x.P[0])+' times as big. The same joules had to fit into fewer seconds, so each second had to carry more of them. It is like filling one bucket in half the time: the water has to pour twice as fast.'}]},
+ {t:'Your races',phase:'Step 4 of 6',items:[
+  {id:'t3',type:'trial',v:'do',h:'Trial 3: you choose the time',body:p=>'<p>You are in charge now. <b>Choose</b> any target time you have not tried. Before you run, <b>ask yourself</b>: will the power be above or below Trial 1?</p>'+setRow([['Work',n0(sumW(course(p)))+' J']])+why('Why am I doing this?','Two points can fool you. More times let you see the whole pattern.'),ch:{name:'Target time',min:14,max:45,step:.5,u:'s',gap:2,taken:(p,d)=>[p.T1,p.half]},cfg:(p,c)=>({S:course(p),T:c,show:['W','A'],mask:['A'],eq:'P = W ÷ t'}),ok:(r,T,e)=>onTime(r,T,e?.5:.2),mean:(p,r,x)=>'You did '+n0(x.W)+' J in '+f2(r.t)+' s. The sim also timed your <b>Hoist</b> by itself: <b>'+f2(r.h)+' s at '+f1(avgP(x.hW,r.h))+' W</b>. Copy both. You need them to solve for an unknown on page 3.'},
+  {id:'c3',type:'calc',v:'calc',page:'page 2',q:(p,x,d)=>'<b>Use your calculator.</b> Find your average power for the whole of Trial 3. Your work is '+n0(x.W)+' J. Your time is '+f2(d.t3.t)+' s.',val:(p,x,d)=>x.W/d.t3.t,u:'W',traps:(p,x,d)=>[[x.W*d.t3.t,'You multiplied. Share the work out over the seconds instead.'],[d.t3.t/x.W,'You divided the wrong way around. Put work on top.']],hint:(p,x,d)=>'Use P = W ÷ t, just like Trial 2. Work goes on top: '+x.W+' ÷ '+f2(d.t3.t)+'.',ex:(p,x,d)=>n0(x.W)+' J ÷ '+f2(d.t3.t)+' s = <b>'+f1(x.P[2])+' W</b>'},
+  {id:'t4',type:'trial',v:'do',h:'Trial 4: fill a gap',body:p=>'<p><b>Look</b> at your times so far. <b>Choose</b> a new time that fills a gap or goes past your slowest or fastest race. This makes your graph more useful.</p>'+setRow([['Work',n0(sumW(course(p)))+' J']]),ch:{name:'Target time',min:14,max:45,step:.5,u:'s',gap:2,taken:(p,d)=>[p.T1,p.half,d.t3.c]},cfg:(p,c)=>({S:course(p),T:c,show:['W','A'],eq:'P = W ÷ t'}),ok:(r,T,e)=>onTime(r,T,e?.5:.2),mean:(p,r,x)=>'Same '+n0(x.W)+' J, this time in '+f2(r.t)+' s, for '+f1(x.P[3])+' W.'},
+  {id:'m4',type:'pick',v:'stop',q:'Look at all four of your trials. Which one had the <b>highest</b> power?',win:x=>x.P,bad:'Check the Average power column in your data table. Look for the biggest number.',why:(p,x,d,w)=>'Trial '+w+' had the highest power, and it also had the shortest time. That is no accident.'}]},
+ {t:'Graph it',phase:'Step 5 of 6',items:[
+  {id:'g1',type:'copy',v:'graph',h:'Build your own graph',body:()=>'<p>On <b>page 3</b> of your worksheet, <b>make a graph</b> from your four trials. You decide how to set it up.</p><ul><li>Time (s) goes along the bottom. Average power (W) goes up the side.</li><li><b>Choose</b> a scale that fits all four of your points.</li><li><b>Plot</b> four points, then <b>draw</b> one smooth line through the pattern.</li></ul>'+why('Why am I doing this?','A table gives you four facts. A graph lets you predict races you never ran.'),tick:'I plotted all four points and drew a smooth line.'},
+  {id:'m5',type:'mc',v:'stop',q:'What shape is the pattern on your graph?',o:[['A curve that starts high and drops, then levels out'],['A straight line going up','That would mean more time gives more power. Check your fastest race: is its point high or low?'],['A flat line','A flat line would mean power never changed. Which quantity never changed in your races: work or power?'],['A straight line going down','Close: it does go down. But look at the steepness. Does it drop the same amount each time, or less and less?']],why:(p,x,d)=>chart1(x,d)+'<p><b>Check yours against this.</b> It should have the same four points.</p><p><b>Why does it curve?</b> The joules are fixed, like one pizza shared by more and more people. Going from 1 person to 2 cuts each share a lot. Going from 10 people to 11 barely changes it. Seconds are the people, and power is the size of each share. Scientists call this an '+T('inverse relationship')+': when one goes up, the other goes down, and twice the time gives half the power.</p>'},
+  {id:'m6',type:'mc',v:'stop',q:'A 20 W charger fills a phone in 2 hours. About how long would a 40 W charger take to put in the same energy?',o:[['1 hour'],['2 hours','The energy is the same, but the power is not. A bigger number of watts means more joules every second.'],['4 hours','That charger would be slower. Does 40 W deliver energy faster or slower than 20 W?']],why:'Twice the power does the same job in half the time.'+why('Use this in real life','This works for anything with watts on the label. A 1,200 W microwave heats the same soup faster than a 700 W one. Now you can look at the label and estimate how long you will wait. (Real chargers slow down near the end to protect the battery.)',1)}]},
+ {t:'Explain',phase:'Step 6 of 6',items:[
+  {id:'cer',type:'cer',v:'exp',page:'page 4',lead:'Answer the driving question: <b>If the work stays the same, what happens to your power when you finish in less time?</b>',c:['My claim','When the work stays the same, finishing in less time makes power…','power'],e:['My evidence','In Trial __, my time was __ s and my power was __ W. In Trial __, …'],r:['My reasoning','This happens because the same work…',['work','time|second']],need:['the word power. It says which way power changes, and it matches my data','a word about work and a word about time or seconds']},
+  {id:'fin',type:'mc',v:'stop',q:'A friend says, “The fastest player did the most work.” What is the best reply?',o:[['“No. The work was the same. The fastest player had the most power.”'],['“Yes. Going faster always means more work.”','Look at the Work column in your table. Did it change when you went faster?'],['“No. The fastest player did less work because it was over sooner.”','Look at the Work column in your table. Did it shrink in your fastest race?']],why:'You can now tell apart two ideas that many adults mix up: how much gets done, and how fast.'},
+  {id:'code',type:'code',k:1}]}
+]},
+
+i2:{tab:'Inquiry 2',sub:'Steady or explosive?',title:'Inquiry 2: Steady or Explosive?',dq:'<b>Driving question:</b> If the work and the total time stay the same, what happens to your peak power when you rest longer?',steps:[
+ {t:'Predict',phase:'Step 1 of 6',items:[
+  {id:'r1',type:'read',v:'read',h:'The puzzle',body:()=>'<p>Two players push the <b>same</b> sled the <b>same</b> distance. They cross the line at the <b>same</b> moment. Player A never stopped. Player B took rests, then exploded into each push.</p><p>The stopwatch says it is a tie. Was it really?</p>'
+   +why('Why am I doing this?','Engines, batteries, generators and your own legs all have two numbers: what they can do <i>all day</i> and what they can do <i>in a burst</i>. If you know only one of them, you can buy the wrong machine or run out of energy halfway through a race.')
+   +'<p><b>Three words you already practiced:</b> '+T('work')+' is the energy you give something by moving it (joules, J). '+T('power')+' is how fast work gets done (watts, W). '+T('peak power')+' is the power in your best 2 seconds.</p>'},
+  {id:'m1',type:'mc',v:'stop',q:'What is the same for Player A and Player B?',o:[['The work and the total time'],['The way they spread out their effort','Read the puzzle again. One never stopped, and one rested between bursts.'],['Only the sled','The sled is the same, but so is the distance, and they finished at the same moment.']],why:'Same sled and same distance means the same work. They also finished together. Only the pattern of effort changed.'},
+  {id:'pr',type:'predict',v:'pred',page:'page 1',lead:'A testable prediction is one that a race could prove right or wrong. Finish this one, then write it on your worksheet.',stem:'If I rest longer but still finish in the same total time, then my peak power will',o:['stay the same','go down','go up'],because:'because…'}]},
+ {t:'Two kinds of power',phase:'Step 2 of 6',items:[
+  {id:'r2',type:'read',v:'read',h:'First, the work',body:p=>'<p>You will push your sled along <b>4 lengths of 10 m</b>. That is 40 m in total.</p><div class="fx">W = F × d<small>work (J) = force (N) × distance (m)</small></div>'+why('Why am I doing this?','To be a fair test, every race must have the same work. First you need to know how much that is.')+'<p><b>Your starting data</b> (only yours). <b>Copy</b> it onto your worksheet, page 2.</p>'+setRow([['Push force',p.F2+' N'],['Total distance','40 m'],['Target time, every race',p.T2+' s']])},
+  {id:'c1',type:'calc',v:'calc',page:'page 2',q:p=>'<b>Use your calculator.</b> How much work does one full race take? Your force is '+p.F2+' N and the distance is 40 m.',val:p=>p.F2*40,u:'J',traps:p=>[[p.F2*10,'That is one length. You will push 4 lengths, 40 m in total.'],[p.F2/40,'You divided. Work is force <b>times</b> distance.']],hint:p=>'Every metre takes '+p.F2+' J. You go 40 metres. So multiply '+p.F2+' × 40.',ex:p=>p.F2+' N × 40 m = <b>'+n0(p.F2*40)+' J</b>'},
+  {id:'r3',type:'read',v:'read',h:'Average and peak',body:()=>'<p>Think of a car trip. You drive 60 miles in 2 hours, so your average speed is 30 miles per hour. But you stopped at lights and went 65 on the highway. Both numbers are true. They answer different questions.</p><ul><li>'+T('Average power')+' = all the work ÷ all the time, rests included.</li><li>'+T('Peak power')+' = the most work in any 2 seconds ÷ 2 s.</li></ul>'},
+  {id:'m2',type:'mc',v:'stop',q:'A runner rests for 5 seconds in the middle of a race. Which one still counts those 5 seconds?',o:[['Average power'],['Peak power','Peak power looks only at the best 2 seconds. Would anyone’s best 2 seconds be while resting?'],['Both of them','One of these looks only at the best 2 seconds. Would a rest be in there?']],why:'Average power uses all the time, so rests count. Peak power looks only at your best 2 seconds.'}]},
+ {t:'Race 1 and 2',phase:'Step 3 of 6',items:[
+  {id:'t1',type:'trial',v:'do',h:'Trial 1: steady',body:p=>'<p><b>Push</b> all 4 lengths at one even pace, with no rests. Stay beside the yellow marker.</p>'+setRow([['Work',n0(p.F2*40)+' J'],['Target time',p.T2+' s'],['Rest','none']]),cfg:p=>({S:sled4(p),T:p.T2,rest:0,show:['W','A','K'],eq:'P = W ÷ t'}),ok:(r,T,e)=>onTime(r,T,e?.5:.15)||(!e&&r.n>Math.ceil(160/T*1.45)?'The time was good, but this race had a fast burst in it. Trial 1 is the steady one. Keep your taps even, like a ticking clock.':''),mean:(p,r,x)=>'With an even pace, your peak ('+f1(x.K[0])+' W) was not far above your average ('+f1(x.P[0])+' W). No moment was much harder than the rest.'},
+  {id:'t2',type:'trial',v:'do',h:'Trial 2: bursts and rests',body:p=>'<p>Same sled, same distance, same target time. But now the sim makes you <b>rest 2 seconds</b> in the middle of each length. That is 4 rests, or 8 seconds. We change only one thing.</p>'+setRow([['Work',n0(p.F2*40)+' J'],['Target time',p.T2+' s'],['Rest per length','2 s']]),cfg:p=>({S:sled4(p),T:p.T2,rest:REST2,show:['W','A','K'],mask:['A'],eq:'P = W ÷ t'}),ok:(r,T,e,d)=>onTime(r,T,e?.5:.15)||(r.n<=d.t1.n?'Your bursts were no faster than your steady race. Use the rests, then tap quickly to catch the yellow marker.':''),mean:(p,r)=>'You finished in '+f2(r.t)+' s even though you rested for 8 s. Now find your average power yourself.'},
+  {id:'c2',type:'calc',v:'calc',page:'page 2',q:(p,x,d)=>'<b>Use your calculator.</b> Find your average power in Trial 2.<div class="fx">P = W ÷ t<small>power (W) = work (J) ÷ time (s)</small></div>Your work is '+n0(x.W)+' J. Your time is '+f2(d.t2.t)+' s, rests included.',val:(p,x,d)=>x.W/d.t2.t,u:'W',traps:(p,x,d)=>[[x.W*d.t2.t,'You multiplied. Average power is work <b>shared out</b> over the seconds. Which operation shares things out?'],[x.W/(d.t2.t-8),'You took out the rests. Average power counts <b>all</b> the time.'],[d.t2.t/x.W,'You divided the wrong way around. Put work on top.']],hint:(p,x,d)=>'You have '+n0(x.W)+' joules to share among '+f2(d.t2.t)+' seconds. How many go into each second? Type '+x.W+' ÷ '+f2(d.t2.t)+' into your calculator.',ex:(p,x,d)=>n0(x.W)+' J ÷ '+f2(d.t2.t)+' s = <b>'+f1(x.P[1])+' W</b>'},
+  {id:'m3',type:'mc',v:'stop',q:(p,x,d)=>'Average power: '+f1(x.P[0])+' W in Trial 1, '+f1(x.P[1])+' W in Trial 2. Peak power: '+f1(x.K[0])+' W in Trial 1, '+f1(x.K[1])+' W in Trial 2. What did the rests do?',o:[['They raised the peak. The average stayed about the same'],['They raised the average. The peak stayed about the same','Compare the pairs again. Which pair of numbers moved apart more?'],['They lowered both','Compare the two peak numbers. Did the peak go down?']],why:'The work and total time barely changed, so the average barely changed. But resting used up 8 seconds, so you had to squeeze all the work into the seconds that were left. It is like leaving late for school and still arriving on time: you have to run.'}]},
+ {t:'Your races',phase:'Step 4 of 6',items:[
+  {id:'t3',type:'trial',v:'do',h:'Trial 3: you choose the rest',body:p=>'<p>You are in charge now. <b>Choose</b> a rest time you have not tried. Before you run, <b>ask yourself</b>: will the peak be above or below Trial 2?</p>'+setRow([['Work',n0(p.F2*40)+' J'],['Target time',p.T2+' s']])+why('Why am I doing this?','Two points can fool you. More rest times let you see the whole pattern.'),ch:{name:'Rest per length',min:.5,max:3,step:.5,u:'s',gap:.5,taken:()=>[2]},cfg:(p,c)=>({S:sled4(p),T:p.T2,rest:c,show:['W','A','K'],mask:['K'],eq:'Peak = best 2 s of work ÷ 2 s'}),ok:(r,T,e)=>onTime(r,T,e?.5:.15),mean:(p,r,x)=>'You rested '+f1(r.c*4)+' s in total and finished in '+f2(r.t)+' s. Your average power was '+f1(x.P[2])+' W. In your best 2 seconds you did <b>'+f1(x.B[2])+' J</b> of work.'},
+  {id:'c3',type:'calc',v:'calc',page:'page 2',q:(p,x)=>'<b>Use your calculator.</b> Find your <b>peak</b> power in Trial 3. In your best 2 seconds you did '+f1(x.B[2])+' J of work.<div class="fx">Peak power = best work ÷ 2 s</div>',val:(p,x)=>x.B[2]/2,u:'W',traps:(p,x,d)=>[[x.B[2],'That is the work in joules. How much is that in <b>each</b> of the 2 seconds?'],[x.B[2]*2,'You multiplied. Share the joules between the 2 seconds.'],[x.B[2]/d.t3.t,'You divided by the whole race. Peak power uses only the best 2 seconds.']],hint:(p,x)=>'You did '+f1(x.B[2])+' J in 2 seconds. How many joules is that in one second? Split '+f1(x.B[2])+' into 2 equal parts.',ex:(p,x)=>f1(x.B[2])+' J ÷ 2 s = <b>'+f1(x.K[2])+' W</b>'},
+  {id:'t4',type:'trial',v:'do',h:'Trial 4: fill a gap',body:p=>'<p><b>Look</b> at your rest times so far. <b>Choose</b> a new one that fills a gap or goes past the others. This makes your graph more useful.</p>'+setRow([['Work',n0(p.F2*40)+' J'],['Target time',p.T2+' s']]),ch:{name:'Rest per length',min:.5,max:3,step:.5,u:'s',gap:.5,taken:(p,d)=>[2,d.t3.c]},cfg:(p,c)=>({S:sled4(p),T:p.T2,rest:c,show:['W','A','K'],eq:'Steeper blue line = more power'}),ok:(r,T,e)=>onTime(r,T,e?.5:.15),mean:(p,r,x)=>'You rested '+f1(r.c*4)+' s in total. Average: '+f1(x.P[3])+' W. Peak: '+f1(x.K[3])+' W.'},
+  {id:'m4',type:'pick',v:'stop',q:'Look at all four of your trials. Which one had the <b>highest peak</b> power?',win:x=>x.K,bad:'Check the Peak power column in your data table. Look for the biggest number.',why:(p,x,d,w)=>'Trial '+w+' had the highest peak. Compare its rest time with the others. Your average power hardly moved.'}]},
+ {t:'Graph it',phase:'Step 5 of 6',items:[
+  {id:'g1',type:'copy',v:'graph',h:'Build your own graph',body:()=>'<p>On <b>page 3</b> of your worksheet, <b>make a graph</b> from your four trials. You decide how to set it up.</p><ul><li>Total rest (s) goes along the bottom. Power (W) goes up the side.</li><li><b>Plot</b> peak power with dots (●). <b>Plot</b> average power with crosses (×). That makes eight marks.</li><li><b>Draw</b> one line through the dots and one through the crosses.</li></ul>'+why('Why am I doing this?','Putting both on one graph shows you which one depends on rest and which one does not.'),tick:'I plotted four dots and four crosses and drew two lines.'},
+  {id:'m5',type:'mc',v:'stop',q:'What do your two lines do as the rest gets longer?',o:[['Peak goes up. Average stays nearly flat'],['Both go up','Check your crosses. Do they climb, or stay at about the same height?'],['Peak stays flat. Average goes down','Check your dots. Is the dot for your longest rest higher or lower than the dot for no rest?'],['Both stay flat','Your crosses may be flat. Now check the dots, from no rest to your longest rest.']],why:(p,x,d)=>chart2(x,d)+'<p><b>Check yours against this.</b> Your dots may wobble a little because people do not tap perfectly evenly.</p><p><b>Why does this happen?</b> Average power is all the work ÷ all the time. Neither one changed, so the average cannot change. But every second you rest is a second with no work, and the other seconds have to make up for it. Less working time means each working second carries more joules, so the peak climbs.</p>'},
+  {id:'m6',type:'mc',v:'stop',q:'A family wants a small generator to run a fridge in a storm. The fridge uses about 150 W on average, but needs about 1,000 W for a moment each time its motor starts. What must the generator be able to do?',o:[['Supply at least 1,000 W for a moment'],['Supply 150 W and no more','That covers the average. What happens at the moment the motor starts?'],['Supply 850 W, the difference','The motor needs the full 1,000 W at the moment it starts, not the difference.']],why:'The average tells you how much fuel you will use. The peak tells you how strong the machine must be.'+why('Use this in real life','Generators and power tools often list two numbers, such as “running watts” and “starting watts”. Your body has both too. If you pace yourself on a long hike, you keep your peak low and save your legs.',1)}]},
+ {t:'Explain',phase:'Step 6 of 6',items:[
+  {id:'cer',type:'cer',v:'exp',page:'page 4',lead:'Answer the driving question: <b>If the work and the total time stay the same, what happens to your peak power when you rest longer?</b>',c:['My claim','When I rest longer but finish in the same time, my peak power…','peak'],e:['My evidence','In Trial __, I rested __ s and my peak was __ W. In Trial __, …'],r:['My reasoning','This happens because the same work…',['work','time|second']],need:['the word peak. It says which way the peak changes, and it matches my data','a word about work and a word about time or seconds']},
+  {id:'fin',type:'mc',v:'stop',q:'Two players do the same work in the same time. One is steady and one is explosive. What is true?',o:[['Same average power, but the explosive player has a higher peak'],['The explosive player has a higher average power','Average power = work ÷ time. Both of those are the same for the two players.'],['They are equal in every way','Their averages match. What about their best 2 seconds?']],why:'You can now look past the finish time and ask how the power was used.'},
+  {id:'code',type:'code',k:2}]}
+]}
+};
+const sled4=p=>[0,1,2,3].map(()=>station(3,p.F2));
+for(const k in FLOWS){const F=FLOWS[k];F.flat=[];F.steps.forEach((s,i)=>{s.a=F.flat.length;s.items.forEach(x=>{x.s=i;F.flat.push(x)});s.b=F.flat.length})}
+
+
+function plot(o){const W=520,H=300,L=58,B=46,R=14,T0=12,nice=m=>{const e=10**Math.floor(Math.log10(m));return[1,1.5,2,2.5,3,4,5,6,8,10].map(x=>x*e).find(x=>x>=m)},xm=nice(o.xm),ym=nice(o.ym),X=x=>L+(W-L-R)*x/xm,Y=y=>H-B-(H-B-T0)*y/ym;
+ let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+o.alt+'" style="display:block;width:100%;max-width:560px;margin:10px 0;background:#fff;border-radius:10px" font-family="system-ui,sans-serif" font-size="13" fill="#22303f">';
+ for(let i=0;i<=5;i++){const x=xm*i/5,y=ym*i/5;s+='<path d="M'+X(x)+' '+T0+'V'+(H-B)+'M'+L+' '+Y(y)+'H'+(W-R)+'" stroke="#d5dee6"/><text x="'+X(x)+'" y="'+(H-B+17)+'" text-anchor="middle">'+r2(x)+'</text><text x="'+(L-7)+'" y="'+(Y(y)+4)+'" text-anchor="end">'+r2(y)+'</text>'}
+ s+='<path d="M'+L+' '+T0+'V'+(H-B)+'H'+(W-R)+'" stroke="#22303f" stroke-width="2" fill="none"/><text x="'+((L+W-R)/2)+'" y="'+(H-8)+'" text-anchor="middle" font-weight="700">'+o.xl+'</text><text transform="translate(15 '+((H-B)/2)+') rotate(-90)" text-anchor="middle" font-weight="700">'+o.yl+'</text>';
+ for(const l of o.lines||[])s+='<polyline fill="none" stroke="'+l.c+'" stroke-width="2.500" points="'+l.p.filter(([x,y])=>y<=ym&&x<=xm).map(([x,y])=>X(x).toFixed(1)+','+Y(y).toFixed(1)).join(' ')+'"/>';
+ for(const q of o.pts){const x=X(q.x),y=Y(q.y);s+=q.m==='x'?'<path d="M'+(x-5)+' '+(y-5)+'l10 10m0-10l-10 10" stroke="'+q.c+'" stroke-width="3"/>':'<circle cx="'+x+'" cy="'+y+'" r="5.500" fill="'+q.c+'"/>';if(q.l)s+='<text x="'+(x+8)+'" y="'+(y-8)+'" font-weight="700">'+q.l+'</text>'}
+ return s+'</svg>'}
+function chart1(x,d){const t=[1,2,3,4].map(i=>d['t'+i].t),xm=Math.max(...t)*1.08,ym=Math.max(...x.P)*1.15,c=[];for(let a=x.W/ym;a<=xm*1.3;a+=.25)c.push([a,x.W/a]);return plot({alt:'Average power against time, a falling curve',xm,ym,xl:'Time (s)',yl:'Average power (W)',lines:[{c:'#7fb7dc',p:c}],pts:t.map((a,i)=>({x:a,y:x.P[i],c:'#0b5c93',l:'T'+(i+1)}))})}
+function fit(a){const n=a.length,mx=a.reduce((s,q)=>s+q[0],0)/n,my=a.reduce((s,q)=>s+q[1],0)/n,b=a.reduce((s,q)=>s+(q[0]-mx)*(q[1]-my),0)/a.reduce((s,q)=>s+(q[0]-mx)**2,0);return z=>my+b*(z-mx)}
+function chart2(x,d){const R=[0,8,d.t3.c*4,d.t4.c*4],ymx=Math.max(...x.K)*1.15,hi=Math.max(...R),k=fit(R.map((r,i)=>[r,x.K[i]])),a=fit(R.map((r,i)=>[r,x.P[i]]));return plot({alt:'Peak power rises with rest while average power stays flat',xm:hi*1.1,ym:ymx,xl:'Total rest (s)',yl:'Power (W)',lines:[{c:'#e0b25a',p:[[0,k(0)],[hi,k(hi)]]},{c:'#8fb58f',p:[[0,a(0)],[hi,a(hi)]]}],pts:R.flatMap((r,i)=>[{x:r,y:x.K[i],c:'#a66a00',l:'T'+(i+1)},{x:r,y:x.P[i],c:'#2f6b2f',m:'x'}])})+'<p class="sub">● peak power &nbsp; × average power</p>'}
+/* ---------- state ---------- */
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='power-quest-v2';let ST=null,P=null,view={},tab='wu',WIPE=false;
+const blank=()=>({pos:0,d:{},ans:{},t:{},sec:0,wrong:0,rev:0,miss:{}});
+const sigOf=j=>hbits('st|'+j,60);
+function save(){if(!ST||WIPE)return;try{const j=JSON.stringify(ST);localStorage.setItem(KEY,JSON.stringify({j,s:sigOf(j)}))}catch(e){}}
+function load(){try{const o=JSON.parse(localStorage.getItem(KEY));if(!o)return;ST=JSON.parse(o.j);if(sigOf(o.j)!==o.s)ST.x=1;P=paramsOf(ST.id)}catch(e){ST=null}}
+const pr=k=>ST.p[k],done=k=>pr(k).pos>=FLOWS[k].flat.length-(k==='wu'?0:1),open=k=>k==='wu'||done('wu');
+function X(k){const d=pr(k).d;if(k==='wu'){const o={};if(d.w1)o.w1={W:r1(d.w1.c*10)};if(d.w2){const W=station(2,P.wuM).work;o.w2={W,P:avgP(W,d.w2.t)}}if(d.w3){const W=station(1,P.wuF).work;o.w3={W,P:avgP(W,d.w3.t),K:peakP(d.w3.n,W/TAPS)}}return o}
+ const W=k==='i1'?sumW(course(P)):P.F2*40,ts=[1,2,3,4].map(i=>d['t'+i]),o={W,P:ts.map(r=>r&&avgP(W,r.t))};
+ if(k==='i1')o.hW=course(P)[2].work;else{o.K=ts.map(r=>r&&peakP(r.n,P.F2/2));o.B=ts.map(r=>r&&r1(r.n*P.F2/2))}return o}
+
+/* ---------- race engine ---------- */
+const cvs=$('scene'),c=cvs.getContext('2d'),cap=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
+let S=[station(3,30)],R={S,T:0,rest:0,show:['W','A','K']},si=0,taps=0,mode='ready',started=0,elapsed=0,split=[],visual=0,rafLast=performance.now(),lastEffort=0,trTimer=0,events=[],samples=[],peak=null,lastSample=-1,win=false,waiting=false,restTill=-1,odd=0;
+const curLabel=()=>S[si].label,N=()=>S.length*TAPS,cnt=()=>si*TAPS+taps;
+const wdone=()=>S.slice(0,si).reduce((a,s)=>a+s.work,0)+S[si].work*taps/TAPS;
+const secs=(now=performance.now())=>elapsed+(mode==='running'&&!waiting?Math.max(0,(now-started)/1000):0);
+function workAt(t){let lo=0,hi=events.length;while(lo<hi){const m=lo+hi>>1;if(events[m].t<=t+1e-9)lo=m+1;else hi=m}return lo?events[lo-1].w:0}
+const rolling=t=>t>=2?Math.max(0,(workAt(t)-workAt(t-2))/2):null;
+function record(t,force){if(t>=2&&!win){win=true;peak=rolling(2);if(t>2){samples.push({t:2,w:workAt(2),avg:workAt(2)/2,rolling:peak,peak});lastSample=2}}
+ const r=rolling(t);if(r!==null)peak=Math.max(peak??0,r);if(force||t-lastSample>=.1){const w=workAt(t);samples.push({t,w,avg:t>0?w/t:null,rolling:r,peak});lastSample=t}return r}
+/* pace plan: when tap number k is due */
+const rests=k=>R.rest?Math.floor((k-1+TAPS/2)/TAPS):0;
+const due=k=>(k-1)/(N()-1)*(R.T-R.rest*S.length)+rests(k)*R.rest;
+function paceAt(t){let k=0;while(k<N()&&due(k+1)<=t)k++;return k}
+function setRace(cfg){clearTimeout(trTimer);R={rest:0,...cfg};S=cfg.S;si=taps=elapsed=visual=lastEffort=0;split=S.map(()=>0);events=[];samples=[];peak=null;lastSample=-1;win=false;waiting=false;restTill=-1;odd=0;
+ ['W','A','K'].forEach(g=>{const el=$('gc'+g),on=cfg.show.includes(g),mk=(cfg.mask||[]).includes(g);el.hidden=!on;el.querySelectorAll('canvas,.legend').forEach(x=>x.hidden=mk);const m=el.querySelector('.masked');if(m)m.hidden=!mk});
+ $('eq').textContent=cfg.eq||'P = W ÷ t';setMode('ready');stationUI();record(0,true);metrics()}
+function setMode(m){mode=m;$('ovIntro').hidden=m!=='ready'||!!R.hold;$('transition').hidden=m!=='switching';$('ovEnd').hidden=m!=='ended';$('effort').disabled=m!=='running';$('reset').hidden=m!=='running'&&m!=='switching';effUI();lockUI()}
+const busy=()=>mode==='running'||mode==='switching';
+function lockUI(){const b=busy();document.querySelectorAll('#tabs button,#freeCtl input,#freeCtl select').forEach(x=>{if(x.dataset.l!=='1')x.disabled=b})}
+function stationUI(){const s=S[si],n=S.length;$('stNum').textContent=R.sled?'Length '+(si+1)+' of '+n:n>4?'Round '+(Math.floor(si/4)+1)+', station '+(si%4+1)+' of 4':n>1?'Station '+(si+1)+' of '+n:'One station';$('stName').textContent=s.name;$('stWork').innerHTML=(R.hideW?'':n0(s.work)+' J<br>')+'<span class="sub">'+s.label+'</span>';laneUI()}
+function laneUI(){const t=secs(),tot=N();$('fill').style.width=cnt()/tot*100+'%';const g=$('ghost');g.hidden=!R.T;if(!R.T){$('paceSt').textContent=cnt()+' / '+tot;return}
+ const pa=mode==='running'&&!waiting||mode==='switching'||mode==='ended'?paceAt(t):0;g.style.left=pa/tot*100+'%';const df=cnt()-pa;let s='',col='';if(mode==='running'&&!waiting){if(t<restTill){s='Rest';col='var(--gold)'}else if(df>3){s='Ease off';col='var(--gold)'}else if(df<-3){s='Speed up';col='var(--red)'}else{s='On pace';col='var(--accent)'}}$('paceSt').textContent=s;$('paceSt').style.color=col}
+function effUI(){const t=secs(),e=$('effort'),rs=mode==='running'&&t<restTill;e.classList.toggle('armed',waiting&&mode==='running');e.classList.toggle('rest',rs);
+ const l=rs?'REST  '+(restTill-t).toFixed(1)+' s':waiting?'READY: YOUR FIRST TAP STARTS THE CLOCK':'TAP';if($('effLbl').textContent!==l)$('effLbl').textContent=l;
+ $('tip').textContent=mode==='running'&&R.cap?'Helper on: taps that run too far ahead are ignored.':'Tap again and again. Holding the key does not count.'}
+function go(){setMode('running');waiting=true;started=performance.now();effUI();$('sim').scrollIntoView({block:'start',behavior:'auto'});$('effort').focus({preventScroll:true})}
+function tap(ev){if(mode!=='running')return;const now=performance.now();if(ev&&ev.isTrusted===false)odd++;
+ if(waiting){waiting=false;started=now}const t=secs(now);if(t<restTill||now-lastEffort<45)return;if(R.cap&&R.T&&cnt()+1>paceAt(t)+3)return;
+ taps++;lastEffort=now;events.push({t,w:wdone()});record(t,true);if(R.rest&&taps===TAPS/2)restTill=t+R.rest;laneUI();
+ if(taps===TAPS){const du=(now-started)/1000;elapsed+=du;split[si]+=du;
+  if(si===S.length-1){const res={t:r2(elapsed),sp:split.map(r2),n:peak===null?0:Math.round(peak*2/(S[0].work/TAPS)),raw:elapsed,peak};if(odd)ST.x=2;setMode('ended');metrics(now);laneUI();R.end(res);return}
+  const next=()=>{si++;taps=visual=0;lastEffort=0;stationUI();setMode('running');started=performance.now();$('effort').focus({preventScroll:true})};
+  if(R.sled){si++;taps=visual=0;stationUI();started=now;metrics(now);return}
+  setMode('switching');$('toast').textContent=S[si].short+' done!';$('trP').textContent='Next: '+S[si+1].name;trTimer=setTimeout(next,900);return}
+ metrics(now)}
+function metrics(now=performance.now()){const t=secs(now),w=wdone();if(mode==='running')record(t);$('time').textContent=t.toFixed(2)+' s';const mk=R.mask||[];
+ $('vW').innerHTML=n0(r1(w))+' <span>J</span>';$('vA').innerHTML=mk.includes('A')?'?':(t>0&&w>0?f1(w/t):'0.0')+' <span>W</span>';$('vK').innerHTML=mk.includes('K')?'?':(peak!==null?f1(peak):'0.0')+' <span>W</span>';
+ if(R.show.includes('W'))chart('cW',t,['w'],['#58c9ff'],'J',sumW(S));if(R.show.includes('A')&&!mk.includes('A'))chart('cA',t,['avg'],['#a9f85d'],'W');if(R.show.includes('K')&&!mk.includes('K'))chart('cK',t,['peak','rolling'],['#ffcd73','#e7e7ef'],'W')}
+function niceMax(v){if(v<=0)return 100;const p=10**Math.floor(Math.log10(v));return[1,1.2,1.6,2,2.5,3,4,5,6,8,10].map(n=>n*p).find(n=>n>=v)||10*p}
+function chart(id,t,keys,cols,unit,mx){const cv=$(id),g=cv.getContext('2d'),W=cv.width,H=cv.height,L=50,Rr=12,Tt=18,B=36,gw=W-L-Rr,gh=H-Tt-B,xm=niceMax(Math.max(10,R.T||0,t));let max=0;for(const p of samples)for(const k of keys)if(p[k]!=null&&!(k==='avg'&&p.t<.6))max=Math.max(max,p[k]);const ym=mx??niceMax(Math.max(25,max*1.06)),xx=x=>L+gw*x/xm,yy=y=>Tt+gh*(1-Math.min(y,ym)/ym);
+ g.clearRect(0,0,W,H);g.font='14px system-ui,sans-serif';g.fillStyle='#a9bad0';g.textAlign='right';g.textBaseline='middle';for(let i=0;i<=2;i++){const v=ym*i/2,y=yy(v);g.strokeStyle='#293c50';g.lineWidth=1;g.beginPath();g.moveTo(L,y);g.lineTo(W-Rr,y);g.stroke();g.fillText(n0(Math.round(v)),L-6,y)}
+ g.textAlign='center';g.textBaseline='top';for(let i=0;i<=4;i++)g.fillText(String(r1(xm*i/4)),xx(xm*i/4),H-B+4);g.fillText('time (s)',L+gw/2,H-15);g.textAlign='left';g.fillText(unit,2,0);
+ keys.forEach((k,ix)=>{g.strokeStyle=cols[ix];g.lineWidth=ix?2:3;g.setLineDash(ix?[5,4]:[]);g.beginPath();let pv=null;for(const p of samples){const v=p[k];if(v==null||(k==='avg'&&p.t<.6)){pv=null;continue}const x=xx(p.t),y=yy(v);if(!pv)g.moveTo(x,y);else{if(k!=='avg'&&k!=='rolling')g.lineTo(x,yy(pv[k]));g.lineTo(x,y)}pv=p}g.stroke();g.setLineDash([])})}
+function draw(now){const dt=Math.min(40,now-rafLast);rafLast=now;visual+=(taps-visual)*(1-Math.exp(-dt/75));if(Math.abs(visual-taps)<.003)visual=taps;if(!$('sim').hidden){const p=cap(visual/TAPS,0,1),floor=374,K=S[si].k,lab=S[si].label;field();
+ if(K===0){const dn=Math.min(5,Math.floor(visual/4)),f=dn===5?0:visual/4-dn;ellipse(638,375,184,7,'#0c282e55');rect(467,255,340,14,'#e6ad37',4);rect(482,269,14,105,'#31485c');rect(780,269,14,105,'#31485c');rect(471,269,335,9,'#142b3f');line(833,255,833,374,'#e7f7fc',2);line(824,255,842,255,'#e7f7fc',2);line(824,374,842,374,'#e7f7fc',2);txt('1 m',840,320,18);
+  for(let i=0;i<5;i++){if(i<dn)block(485+i*61,217);else if(i>dn)block(85+(i-dn-1)*47,336,38,38)}const bx=dn===5?412:lerp(352,485+dn*61,f),by=dn===5?330:lerp(330,217,Math.sin(f*Math.PI/2));if(dn<5){athlete(bx-78,floor,'lift',bx-7,by+18);block(bx,by)}else athlete(275,floor,'lift',338,310);rect(554,165,162,37,'#102a40e6',8);txt(dn+' / 5 lifted',635,191,24,'#a9f85d','center')
+ }else if(K===1){const x=lerp(90,460,p),ax=x+242;sled(x,floor);line(x+125,286,ax-35,296,'#ecd1a2',5);athlete(ax,floor,'pull',ax-35,296,p*6);arrow(x+60,262,x+155,262,'#a9f85d','Pull '+lab);scale(90,460,408,5,p)
+ }else if(K===2){rect(235,83,17,291,'#93aebb',5);rect(200,82,370,16,'#93aebb',5);rect(221,368,51,7,'#d6e1e4',4);circle(400,126,28,'#1a2b3b');circle(400,126,22,'#7d9cac');circle(400,126,9,'#253d4b');const by=lerp(320,142,p);line(372,126,372,by,'#f3d7a6',5);c.strokeStyle='#f3d7a6';c.lineWidth=5;c.beginPath();c.arc(400,126,28,Math.PI,2*Math.PI);c.stroke();const hy=lerp(157,335,p);line(428,126,428,hy,'#f3d7a6',5);block(335,by,74,50,lab);athlete(510,floor,'hoist',428,hy);arrow(304,318,304,142,'#a9f85d','');line(266,142,266,320,'#e1edf2',2);line(257,142,275,142,'#e1edf2',2);line(257,320,275,320,'#e1edf2',2);txt('2 m',228,237,18,'#fff','right');rect(568,151,186,38,'#102a40e6',8);txt((p*2).toFixed(2)+' m raised',661,177,20,'#a9f85d','center')
+ }else{const x=lerp(230,675,p),ax=x-100;sled(x,floor);athlete(ax,floor,'push',x+12,281,p*9);arrow(x+20,262,x+115,262,'#a9f85d','Push '+lab);scale(230,675,408,10,p)}
+ const gl=cap(1-(now-lastEffort)/180,0,1);if(gl>0&&mode==='running'&&lastEffort){c.globalAlpha=gl;for(let i=0;i<5;i++){const x=38+i*10,y=342-i*4;line(x,y,x-9,y-13,'#a9f85d',3)}c.globalAlpha=1}}
+ requestAnimationFrame(draw)}
+$('start').onclick=()=>{if(mode==='ready'&&!R.hold)go()};
+$('effort').onclick=tap;$('effort').addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault()});
+document.addEventListener('keydown',e=>{if(e.code!=='Space'||!busy())return;e.preventDefault();if(!e.repeat)tap(e)});
+document.addEventListener('keyup',e=>{if(e.code==='Space'&&(busy()||mode==='ended'&&performance.now()-lastEffort<700))e.preventDefault()});
+$('reset').onclick=()=>{if(busy())setRace(R)};
+setInterval(()=>{if(mode==='running'){if(R.max&&secs()>R.max){setRace(R);$('inT').textContent='The race ran out of time';$('inP').textContent='Nothing was recorded. Get set and try again.';return}metrics();laneUI();effUI()}},80);
+
+/* ---------- field art ---------- */
+function line(x1,y1,x2,y2,color,width=4){c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke()}
+function rect(x,y,w,h,color,r=0){c.fillStyle=color;c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h);c.fill()}
+function circle(x,y,r,color){c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()}
+function ellipse(x,y,rx,ry,color){c.fillStyle=color;c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fill()}
+function txt(t,x,y,size=18,color='#e6f2f8',align='left',weight=750){c.fillStyle=color;c.font=weight+' '+size+'px system-ui, sans-serif';c.textAlign=align;c.fillText(t,x,y)}
+function arrow(x1,y1,x2,y2,col,label){line(x1,y1,x2,y2,col,5);let a=Math.atan2(y2-y1,x2-x1);c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-14*Math.cos(a-.55),y2-14*Math.sin(a-.55));c.lineTo(x2-14*Math.cos(a+.55),y2-14*Math.sin(a+.55));c.closePath();c.fillStyle=col;c.fill();if(label)txt(label,(x1+x2)/2,(y1+y2)/2-13,17,col,'center')}
+function poly(points,color){c.fillStyle=color;c.beginPath();c.moveTo(points[0][0],points[0][1]);for(let i=1;i<points.length;i++)c.lineTo(points[i][0],points[i][1]);c.closePath();c.fill()}
+function shade(x1,y1,x2,y2,stops){let g=c.createLinearGradient(x1,y1,x2,y2);stops.forEach(([t,color])=>g.addColorStop(t,color));return g}
+let fieldArt=null;
+function field(){
+ if(fieldArt){c.drawImage(fieldArt,0,0);return}
+ c.fillStyle=shade(0,0,0,230,[[0,'#287abb'],[.6,'#7eb9dd'],[1,'#c0e1ef']]);c.fillRect(0,0,900,460);
+ // Far-off clouds and daylight above the stadium.
+ c.save();c.globalAlpha=.35;
+ for(const [x,y,s] of [[90,44,1],[300,65,.65],[672,25,.95],[790,83,.7]]){
+   ellipse(x,y,66*s,13*s,'#fff');ellipse(x-22*s,y-8*s,25*s,15*s,'#fff');ellipse(x+11*s,y-12*s,35*s,18*s,'#fff');
+ }c.restore();
+ // Stands, aisles, facing panels and a dark rail.
+ poly([[0,91],[112,92],[240,110],[660,110],[787,87],[900,92],[900,236],[0,236]],'#213b57');
+ poly([[0,107],[900,107],[900,222],[0,222]],shade(0,107,0,222,[[0,'#56728b'],[1,'#253d55']]));
+ for(let r=0;r<9;r++){
+   let yy=117+r*11;line(0,yy,900,yy,r%2?'#6f8798':'#435e73',2);
+   for(let j=0;j<75;j++){let xx=j*12+((r%2)*6),v=(j*19+r*37)%17;if(v<4)continue;let col=['#d8e4e5','#415d78','#edf0e3','#d6a343','#86aec9','#ad7563','#253d55'][v%7];circle(xx,yy+4,2.4,col);rect(xx-2,yy+6,4,3,col,1)}
+ }
+ for(let x of [146,354,546,754]){
+   poly([[x-7,107],[x+7,107],[x+16,220],[x-16,220]],'#a8b6bc');
+   for(let y=118;y<220;y+=12)line(x-10,y,x+10,y,'#6e8797',1)
+ }
+ rect(0,204,900,8,'#18314b');rect(0,216,900,24,'#31556a');
+ line(0,216,900,216,'#bccbd2',3);
+ for(let x=0;x<900;x+=150){rect(x+8,221,134,14,x%300===0?'#20456d':'#385e75',2)}
+ // Stadium light racks.
+ for(let x of [67,828]){
+   line(x,18,x,157,'#4e6878',5);line(x-12,64,x+12,64,'#4e6878',3);
+   rect(x-27,12,54,27,'#294659',4);
+   for(let i=0;i<5;i++)for(let j=0;j<2;j++){rect(x-23+i*9,15+j*10,8,8,'#f7f8e9',2)}
+ }
+ // A distant regulation-style goalpost; background only.
+ c.save();c.globalAlpha=.92;line(117,242,117,167,'#f4cf52',6);
+ line(79,167,155,167,'#f4cf52',6);line(79,167,79,103,'#f4cf52',5);line(155,167,155,103,'#f4cf52',5);rect(110,218,14,28,'#e6c451',3);c.restore();
+ // Perspective turf, alternating mower stripes, sideline and field markings.
+ c.fillStyle=shade(0,239,0,460,[[0,'#397c46'],[.5,'#276b3f'],[1,'#194d31']]);c.fillRect(0,240,900,220);
+ const horizon=240,near=460,project=(x,t)=>450+(x-450)*(.42+.58*t);
+ for(let i=-8;i<10;i++){
+   let x0=i*147,x1=x0+147;if(i%2===0)poly([[project(x0,0),horizon],[project(x1,0),horizon],[x1,near],[x0,near]],'#7bc56a18');
+   line(project(x0,0),horizon,x0,near,'#e4f5df42',2);
+ }
+ // Yard line hashes and delicate turf texture.
+ for(let y of [276,323,440]){
+   let t=(y-horizon)/(near-horizon);
+   for(let i=-2;i<10;i++){let x=project(i*110,t);line(x-8-5*t,y,x+8+5*t,y,'#e4f1d675',2)}
+ }
+ for(let i=0;i<2100;i++){let xx=(i*173.27)%900,yy=241+(i*59.37)%219,alpha=(i%5===0?'#c4edb329':'#002e1b18');line(xx,yy,xx+1.8,yy-1.2,alpha,1)}
+ line(0,242,900,242,'#f2f4e5',3);line(0,452,900,452,'#e9f6de70',3);
+ // Cache the background so the moving player remains smooth on mobile.
+ fieldArt=document.createElement('canvas');fieldArt.width=900;fieldArt.height=460;fieldArt.getContext('2d').drawImage(cvs,0,0)
+}
+function athlete(x,y,pose,handX,handY,step=0){
+ const face=handX<x?-1:1;
+ const crouch=pose==='lift'?cap((handY-(y-162))/142,0,1):pose==='hoist'?cap((handY-(y-180))/180,0,.7):.18;
+ const hipY=y-105+34*crouch, shoulderX=x+(pose==='push'?33:pose==='pull'?-29:face*(8+12*crouch)), shoulderY=hipY-71+12*crouch;
+ const stride=(pose==='push'||pose==='pull')?Math.sin(step*Math.PI*2)*26:0;
+ ellipse(x,y+4,61,11,'#071c1a66');ellipse(x,y+3,40,5,'#071c1a55');
+ // Rear and front legs: padded football pants, striped knee pads, socks and cleats.
+ for(let i=0;i<2;i++){
+   let front=i===1,fx=x+(i?26:-26)+(i?stride:-stride),fy=y-5;
+   let kx=lerp(x,fx,.52)+face*(i?13:-6)+face*12*crouch,ky=lerp(hipY,fy,.52);
+   if(pose==='push'||pose==='pull'){ky-=Math.max(0,(i?stride:-stride))*0.16}
+   let ankleX=lerp(kx,fx,.84),ankleY=fy-10;
+   line(x+(i?7:-7),hipY+2,kx,ky,'#152335',26);
+   line(x+(i?7:-7),hipY+1,kx,ky,front?'#d9dde4':'#979eaa',21);
+   line(x+(i?8:-6),hipY+4,kx,ky,front?'#e8b847':'#a98237',5);
+   line(kx,ky,ankleX,ankleY,'#162536',22);
+   line(kx,ky,ankleX,ankleY,front?'#e2e6ee':'#969faa',17);
+   line(kx,ky,lerp(kx,ankleX,.4),lerp(ky,ankleY,.4),front?'#bbc7d3':'#75899e',13);
+   line(lerp(kx,ankleX,.55),lerp(ky,ankleY,.55),fx,fy-4,front?'#244a78':'#16325a',13);
+   line(fx-face*10,fy,fx+face*19,fy,'#0c1c2e',13);
+   line(fx-face*10,fy-3,fx+face*16,fy-3,front?'#315c8e':'#244369',7);
+   line(fx+face*1,fy-6,fx+face*11,fy-6,'#e8b847',2);
+   for(let j=0;j<3;j++)rect(fx-face*5+j*7,fy+5,3,3,'#101c27',1)
+ }
+ // The far arm is partly occluded by the pads and body.
+ const elbowX=lerp(shoulderX,handX,.46),elbowY=lerp(shoulderY,handY,.52)+(pose==='hoist'&&handY<shoulderY?-8:18);
+ line(shoulderX-face*11,shoulderY+8,elbowX-face*9,elbowY+8,'#14283a',21);
+ line(shoulderX-face*11,shoulderY+8,elbowX-face*9,elbowY+8,'#563b2a',16);
+ line(elbowX-face*9,elbowY+8,handX-face*5,handY+6,'#614532',13);circle(handX-face*5,handY+6,8,'#e5e8ec');
+ // A wide, tapered jersey over broad shoulder pads.
+ let tx=shoulderX-x,ty=shoulderY-hipY,len=Math.hypot(tx,ty),nx=-ty/len,ny=tx/len;
+ const at=(cx,cy,d)=>[cx+nx*d,cy+ny*d];
+ poly([at(shoulderX,shoulderY-5,-31),at(shoulderX,shoulderY-5,31),at(shoulderX,shoulderY+22,24),at(x,hipY+7,19),at(x,hipY+7,-19),at(shoulderX,shoulderY+22,-24)],'#0f2237');
+ poly([at(shoulderX,shoulderY-4,-27),at(shoulderX,shoulderY-4,27),at(shoulderX,shoulderY+22,21),at(x,hipY+3,17),at(x,hipY+3,-17),at(shoulderX,shoulderY+22,-21)],shade(shoulderX-32,shoulderY,shoulderX+32,hipY,[[0,'#3769af'],[.5,'#204f91'],[1,'#152d58']]));
+ // Broad padded caps, jersey sleeve bands and stitched waist.
+ for(let side of [-1,1]){
+   let [sx,sy]=at(shoulderX,shoulderY,side*24);
+   ellipse(sx,sy+3,18,18,'#102b50');ellipse(sx,sy,16,15,side===face?'#3c72b6':'#27558b');
+   line(sx-9,sy+9,sx+9,sy+9,'#f2c147',4);line(sx-9,sy+14,sx+9,sy+14,'#e5e9eb',2)
+ }
+ line(x-16,hipY+1,x+16,hipY+1,'#e1b84f',4);
+ // Jersey number follows the lean of the torso.
+ c.save();c.translate(lerp(shoulderX,x,.44),lerp(shoulderY,hipY,.44)+8);c.rotate(Math.atan2(-tx,-ty));txt('24',0,0,28,'#fff2d0','center',900);c.restore();
+ // Neck and detailed, directional football helmet.
+ const hx=shoulderX+face*5,hy=shoulderY-33;
+ line(shoulderX,shoulderY-3,hx,hy+15,'#492f21',17);
+ c.save();c.translate(hx,hy);c.scale(face,1);
+ // Profile based on the supplied football helmet sketch: rounded dome, deep rear shell,
+ // cutaway brow and cheek opening, and cage that projects beyond the chin.
+ // Visible face behind the shell, nestled in the open face aperture.
+ c.beginPath();c.moveTo(8,-15);c.bezierCurveTo(21,-17,26,-9,26,-3);c.lineTo(30,3);c.lineTo(26,6);c.lineTo(27,10);c.bezierCurveTo(30,18,19,23,8,19);c.lineTo(1,8);c.closePath();
+ c.fillStyle='#6e513e';c.fill();c.strokeStyle='#152335';c.lineWidth=2;c.stroke();
+ line(19,-6,25,-5,'#251f1c',2);circle(23,-3,1.6,'#111a23');line(25,10,28,10,'#37271f',1.5);
+ // Sculpted gold shell, with an angled opening instead of a solid circular helmet.
+ c.beginPath();c.moveTo(-24,17);c.bezierCurveTo(-34,0,-29,-19,-15,-27);c.bezierCurveTo(0,-36,20,-26,27,-12);c.quadraticCurveTo(30,-8,25,-6);
+ c.bezierCurveTo(21,-6,15,-3,11,1);c.bezierCurveTo(8,5,5,10,3,16);c.quadraticCurveTo(10,20,17,20);c.bezierCurveTo(13,29,3,31,-7,28);c.bezierCurveTo(-14,26,-17,19,-24,20);c.closePath();
+ c.fillStyle=shade(-23,-26,19,28,[[0,'#fff2a8'],[.25,'#f2d05f'],[.68,'#e4b638'],[1,'#ac7821']]);c.fill();c.lineWidth=2.6;c.strokeStyle='#13263a';c.lineJoin='round';c.stroke();
+ // Shell highlights, recessed ear hole and rear bumper.
+ c.beginPath();c.moveTo(-22,-12);c.bezierCurveTo(-17,-23,-6,-28,5,-26);c.strokeStyle='#fff3b3';c.lineWidth=2.8;c.stroke();
+ c.beginPath();c.moveTo(-24,17);c.lineTo(-19,15);c.quadraticCurveTo(-14,17,-13,22);c.lineTo(-21,23);c.closePath();c.fillStyle='#c18f2a';c.fill();c.strokeStyle='#182c3e';c.lineWidth=1.8;c.stroke();
+ circle(-1,11,5.1,'#203346');circle(-1,11,3.1,'#b78a2d');circle(-1,11,1.3,'#1a2a3a');
+ // Face mask: swept brow attachment, diagonal cheek brace, double horizontal bars
+ // and rounded extended chin cage, outlined in dark metal with a silver highlight.
+ function cagePath(draw){for(const [color,width] of [['#102335',5.6],['#d0d9de',2.6]]){c.beginPath();draw();c.strokeStyle=color;c.lineWidth=width;c.lineJoin='round';c.lineCap='round';c.stroke()}}
+ cagePath(()=>{c.moveTo(26,-8);c.quadraticCurveTo(17,-6,12,-2);c.lineTo(3,15);c.quadraticCurveTo(10,19,16,19);c.lineTo(37,17)});
+ cagePath(()=>{c.moveTo(15,-4);c.lineTo(21,11);c.lineTo(37,10);c.quadraticCurveTo(42,9,42,14);c.quadraticCurveTo(43,24,40,30);c.quadraticCurveTo(39,32,35,31);c.quadraticCurveTo(25,31,23,24);c.lineTo(21,18)});
+ cagePath(()=>{c.moveTo(8,8);c.quadraticCurveTo(13,10,16,15);c.quadraticCurveTo(18,17,23,17);c.lineTo(39,16)});
+ c.restore();
+ // Foreground arm: muscular upper arm, forearm, wrist tape and gloved hand.
+ const sx=shoulderX+face*18,sy=shoulderY+11,ex=elbowX+face*3,ey=elbowY;
+ line(sx,sy,ex,ey,'#132b44',22);line(sx,sy,ex,ey,'#6a4d39',17);line(lerp(sx,ex,.13),lerp(sy,ey,.13),lerp(sx,ex,.55),lerp(sy,ey,.55),'#785d47',9);
+ line(ex,ey,handX,handY,'#5b402d',15);line(ex,ey,handX,handY,'#715742',11);line(lerp(ex,handX,.78),lerp(ey,handY,.78),handX,handY,'#f3f5f1',12);
+ circle(handX,handY,9,'#e9edf3');circle(handX+face*3,handY-2,6,'#bdcbd9');line(handX-face*3,handY+3,handX+face*4,handY+3,'#254d77',2)
+}
+function block(x,y,w=38,h=38,label=curLabel()){rect(x,y,w,h,'#e8ab38',7);rect(x+4,y+4,w-8,7,'#ffcf63',3);rect(x+4,y+h-9,w-8,5,'#b77a22',2);if(label)txt(label,x+w/2,y+h/2+5,13,'#352a19','center',850)}
+function sled(x,y){ellipse(x+59,y+8,76,8,'#0005');line(x,y,x+130,y,'#213a4d',10);line(x+3,y-6,x+135,y-6,'#db5061',13);line(x+12,y-14,x+12,y-93,'#c4d6df',9);line(x+122,y-14,x+122,y-93,'#c4d6df',9);line(x+12,y-93,x+122,y-93,'#e3edf3',7);for(let i=0;i<3;i++){ellipse(x+70,y-16-i*14,40,11,'#111c2a');ellipse(x+70,y-20-i*14,40,10,'#26394a');ellipse(x+70,y-21-i*14,12,4,'#b0c1c6')}}
+function scale(x1,x2,y,n,p){rect(x1-22,y-12,x2-x1+44,47,'#0b292bc9',8);line(x1,y,x2,y,'#b9d7ce',3);for(let i=0;i<=n;i++){let x=lerp(x1,x2,i/n);line(x,y-7,x,y+7,'#d4e8df',2);txt(i+' m',x,y+26,13,'#f5fff5','center')}line(x1,y,lerp(x1,x2,p),y,'#a9f85d',5)}
+
+/* ---------- lesson engine ---------- */
+const cur=k=>FLOWS[k].flat[pr(k).pos];
+function adv(k,it){if(cur(k)!==it)return;pr(k).pos++;if(k==='wu'&&done('wu'))tabs();save();render();const n=cur(k);if(n&&n.s===view[k])focusItem(n.id);else{const b=$('nextStep');b&&b.scrollIntoView({block:'center',behavior:'smooth'})}}
+function focusItem(id){const e=$('it-'+id);if(e)e.scrollIntoView({block:'start',behavior:'smooth'})}
+const A=(f,k)=>typeof f==='function'?f(P,X(k),pr(k).d):f;
+const verb=v=>'<div class="verb v-'+v+'">'+ic(VERB[v][0])+VERB[v][1]+'</div>';
+const fb=(c,t)=>t?'<div class="fb '+c+'" role="status">'+t+'</div>':'';
+const tk=(k,id)=>pr(k).t[id]||(pr(k).t[id]={n:0});
+function order(k,it){const r=rng(parseInt(hbits('o|'+ST.id+k+it.id,32),2)),a=it.o.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function tabs(){$('tabs').innerHTML=['wu','i1','i2','free'].map(k=>{const L=!open(k),dn=k!=='free'&&done(k),F=FLOWS[k]||{tab:'Free play',sub:'Try anything'};return'<button type="button" class="tab'+(dn?' ok':'')+'" data-k="'+k+'" aria-current="'+(k===tab)+'"'+(L?' disabled data-l="1"':'')+'>'+(L?ic('lock'):dn?ic('check'):'')+'<span>'+F.tab+'<small>'+(L?'Finish the warm-up first':F.sub)+'</small></span></button>'}).join('');
+ $('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(busy()||!open(b.dataset.k))return;tab=ST.tab=b.dataset.k;save();render();window.scrollTo({top:0})})}
+function render(){if(busy())return;tabs();const fr=tab==='free';$('guide').hidden=fr;$('freeCtl').hidden=!fr;$('sim').hidden=!fr;$('data').hidden=true;if(fr){freeRace();freeTable();return}
+ const k=tab,F=FLOWS[k],q=pr(k),now=cur(k);if(view[k]==null)view[k]=Math.min(now?now.s:F.steps.length-1,F.steps.length-1);const v=view[k],st=F.steps[v],top=Math.min(q.pos,F.flat.length-1);
+ let h='<h2>'+F.title+'</h2><p class="dq">'+F.dq+'</p><ol class="rail">'+F.steps.map((s,i)=>{const L=s.a>q.pos,dn=q.pos>=s.b;return'<li><button type="button" data-s="'+i+'" class="'+(i===v?'cur ':'')+(dn?'dn':'')+'"'+(L?' disabled':'')+(i===v?' aria-current="step"':'')+'>'+(L?ic('lock'):dn?ic('check'):'')+'<span>'+(i+1)+'. '+s.t+'</span></button></li>'}).join('')+'</ol><div class="phase">'+st.phase+'</div><h3 class="step-h">'+st.t+'</h3>';
+ for(let i=st.a;i<st.b;i++)h+=item(k,F.flat[i],i<q.pos?'done':i===q.pos?'now':'lock');
+ if(q.pos>=st.b){if(v<F.steps.length-1)h+='<div class="row"><button class="primary" type="button" id="nextStep">Go to '+(k==='wu'?'Warm-up ':'Step ')+(v+2)+': '+F.steps[v+1].t+'</button></div>';else if(k==='wu')h+='<div class="fb good" id="nextStep"><b>Warm-up complete. Both inquiries are now unlocked.</b><br>Your teacher will tell you which one to do.</div><div class="row"><button class="primary" type="button" data-go="i1">Inquiry 1: Same work, different time</button><button class="primary" type="button" data-go="i2">Inquiry 2: Steady or explosive?</button></div>'}
+ $('guide').innerHTML=h;
+ $('guide').querySelectorAll('.rail button').forEach(b=>b.onclick=()=>{if(busy())return;const s=+b.dataset.s;if(F.steps[s].a>q.pos)return;view[k]=s;render()});
+ $('guide').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{tab=ST.tab=b.dataset.go;save();render();window.scrollTo({top:0})});
+ const nb=$('nextStep');if(nb&&nb.tagName==='BUTTON')nb.onclick=()=>{view[k]=v+1;render();document.querySelector('.rail').scrollIntoView({block:'start',behavior:'smooth'})};
+ if(now&&now.s===v)bind(k,now);table(k)}
+function item(k,it,s){const id=' id="it-'+it.id+'"';if(s==='lock')return'<div class="item lock" aria-disabled="true">'+ic('lock')+' '+VERB[it.v||'rec'][1]+': unlocks when you finish the part above</div>';
+ const on=s==='now',q=pr(k),t=q.t[it.id]||{n:0};let h='<div class="item '+s+(it.v==='stop'?' stopcard':'')+'"'+id+'>'+(it.v?verb(it.v):'')+(it.h?'<h3>'+it.h+'</h3>':'');
+ const pg=it.page?'<p class="sub">'+ic('rec')+' <b>Write</b> this on your worksheet too, '+it.page+'.</p>':'';
+ if(it.type==='read'){h+=A(it.body,k)+(on?'<div class="row"><button class="primary" type="button" data-a="ok">I read this</button></div>':'')}
+ if(it.type==='copy'){h+=A(it.body,k)+(on?'<label class="tick row"><input type="checkbox" data-a="tk"><span>'+it.tick+'</span></label><div class="row"><button class="primary" type="button" data-a="ok" disabled>Check my graph</button></div>':'')}
+ if(it.type==='mc'||it.type==='pick'){h+='<p><b>'+A(it.q,k)+'</b></p>';if(on){const o=it.type==='pick'?[1,2,3,4].map(i=>[i-1,'Trial '+i]):order(k,it).map(i=>[i,it.o[i][0]]);h+='<div class="row"><select data-a="sel" aria-label="Choose your answer"><option value="">Choose your answer…</option>'+o.map(([i,x])=>'<option value="'+i+'">'+x.replace(/<[^>]+>/g,'')+'</option>').join('')+'</select><button class="primary" type="button" data-a="ok">Check</button></div>'+fb('bad',t.f)+'<div data-w></div>'}
+  else{const w=q.ans[it.id];h+=fb('good','<b>'+ic('check')+' '+(it.type==='pick'?'Trial '+(w+1):it.o[0][0])+'</b><br>'+(typeof it.why==='function'?it.why(P,X(k),q.d,w+1):it.why))}}
+ if(it.type==='predict'){const a=q.ans[it.id];h+='<p>'+it.lead+'</p>';if(on)h+='<div class="pr"><div class="row"><b>'+it.stem+'</b><select data-a="sel" aria-label="Your prediction" style="flex:0 1 220px"><option value="">choose…</option>'+it.o.map((x,i)=>'<option value="'+i+'">'+x+'</option>').join('')+'</select></div><label>'+it.because+'<textarea data-a="tx" maxlength="400"></textarea></label></div><p class="sub">A prediction does not have to be right. It has to be yours.</p>'+pg+'<div class="row"><button class="primary" type="button" data-a="ok">Lock in my prediction</button></div><div data-w></div>';
+  else h+='<p>'+it.stem+' <b class="term">'+it.o[a.i]+'</b> because '+esc(a.w)+'</p>'}
+ if(it.type==='calc'){h+='<div>'+A(it.q,k)+'</div>';if(on){const rv=t.n>=6;h+=(rv?'':'<div class="row"><input type="text" inputmode="decimal" data-a="num" aria-label="Your answer"> <b>'+it.u+'</b><button class="primary" type="button" data-a="ok">Check</button></div>')+fb('bad',!rv&&t.f)+(t.n>=3&&!rv?fb('hint','<b>Hint:</b> '+A(it.hint,k)):'')+'<div data-w></div>'+(rv?'<div data-r hidden>'+fb('hint','<b>Here is how it works.</b><br>'+A(it.ex,k)+'<br>Read each step, then copy it onto your worksheet.')+'<div class="row"><button class="primary" type="button" data-a="ok">I copied the steps</button></div></div>':'')}
+  else h+=fb('good',ic('check')+' '+A(it.ex,k)+pg)}
+ if(it.type==='trial'){const d=q.d[it.id];h+=(on&&(!d)?A(it.body,k):'');
+  if(on&&!d){const cc=q.ans['ch-'+it.id];if(it.ch){const C=it.ch;if(cc==null)h+='<div class="slider"><div class="top"><span>I choose: '+C.name+'</span><output data-o>?</output></div><input type="range" data-a="rng" min="'+C.min+'" max="'+C.max+'" step="'+C.step+'" aria-label="'+C.name+'"><div class="ends"><span>'+C.min+' '+C.u+'</span><span>'+C.max+' '+C.u+'</span></div><div class="row"><button class="primary" type="button" data-a="lock" disabled>Lock in my choice</button><span class="err" data-e></span></div></div>';else h+=setRow([['I CHOSE: '+C.name,cc+' '+C.u,1]])}
+   h+=(it.ch&&cc==null?'':'<p>'+ic('do')+' <b>Scroll down</b> to the field and press <b>Get set</b>.</p>')+(t.f?fb('bad',t.f):'')}
+  if(d)h+=(it.ch?setRow([['I CHOSE: '+it.ch.name,d.c+' '+it.ch.u,1]]):'')+fb('good',it.mean(P,d,X(k)));
+  if(on&&d)h+='<p>'+ic('rec')+' <b>Record:</b> your numbers are in the data table below. <b>Copy</b> the new row onto your worksheet, '+(k==='wu'?'page 1':'page 2')+'.</p><label class="tick row"><input type="checkbox" data-a="tk"><span>I copied this row onto my paper worksheet.</span></label><div class="row"><button class="primary" type="button" data-a="ok" disabled>Continue</button></div>'}
+ if(it.type==='cer')h+=cer(k,it,on);
+ if(it.type==='code')h+=on?codeCard(k):'';
+ return h+'</div>'}
+const words=s=>(s.toLowerCase().match(/[\p{L}'’]+/gu)||[]),real=(s,n)=>{const w=words(s);return w.length>=n&&new Set(w).size>=Math.min(n,Math.ceil(w.length*.5))&&w.filter(x=>/[aeiouy]/.test(x)&&x.length<16).length>=w.length*.7&&!/(.)\1{3}/i.test(s)};
+function nums(k){const d=pr(k).d,x=X(k),a=[];[1,2,3,4].forEach((i,j)=>{a.push(d['t'+i].t,x.P[j]);if(x.K)a.push(x.K[j])});return a}
+function cerOK(k,it,c0,e,r){const hit=new Set();for(const m of e.replace(/,(?=\d{3})/g,'').match(/\d+(\.\d+)?/g)||[]){const v=+m;nums(k).forEach((a,i)=>{if(v>4&&near(v,a,.02)&&![...hit].some(z=>z.i===i||z.v===v))hit.add({i,v})})}
+ const has=(s,w)=>new RegExp(w,'i').test(s);return[real(c0,4)&&has(c0,it.c[2])&&has(c0,'\\b(up|ris|increas|high|more|great|big|larg|doubl|grow|climb|strong)'),hit.size>=2&&real(e,4),real(r,10),it.r[2].every(w=>has(r,w))]}
+function cer(k,it,on){const a=pr(k).ans[it.id];if(!on)return'<p><b>Claim:</b> '+esc(a[0])+'</p><p><b>Evidence:</b> '+esc(a[1])+'</p><p><b>Reasoning:</b> '+esc(a[2])+'</p>';
+ const dr=pr(k).ans.draft||['','',''];return'<p>'+it.lead+'</p><p>Write like a scientist: say it ('+T('claim')+'), prove it ('+T('evidence')+'), explain it ('+T('reasoning')+').</p><div class="cer">'+[it.c,it.e,it.r].map((q,i)=>'<label>'+q[0]+' <span class="sub">Starter: '+q[1]+'</span><textarea data-c="'+i+'" maxlength="700" spellcheck="true">'+esc(dr[i])+'</textarea></label>').join('')+'</div><ul class="chk"><li>My claim is a full sentence and has '+it.need[0]+'</li><li>My evidence has at least two of my own times or powers from the table</li><li>My reasoning is at least 10 words long</li><li>My reasoning has '+it.need[1]+'</li></ul><p class="sub">'+ic('rec')+' <b>Write</b> your final answer on your worksheet too, page 4. Pasting is turned off.</p><div class="row"><button class="primary" type="button" data-a="ok" disabled>Submit my explanation</button></div>'}
+function bind(k,it){const el=$('it-'+it.id);if(!el)return;const g=a=>el.querySelector('[data-a="'+a+'"]'),ok=g('ok'),q=pr(k),t=tk(k,it.id),w=el.querySelector('[data-w]');
+ const isNow=()=>cur(k)===it;
+ const wait=(txt,then)=>{const ctl=[...el.querySelectorAll('select,input,button')];const step=()=>{const l=Math.ceil(((t.u||0)-Date.now())/1000);if(l<=0||!el.isConnected){if(el.isConnected){w.innerHTML='';ctl.forEach(x=>x.disabled=false);then&&then()}return}ctl.forEach(x=>x.disabled=true);w.innerHTML=fb('wait',txt+' '+l+' s');setTimeout(step,200)};step()};
+ if(it.type==='read')ok.onclick=()=>adv(k,it);
+ if(it.type==='copy'||(it.type==='trial'&&q.d[it.id])){const b=g('tk');b.onchange=()=>ok.disabled=!b.checked;ok.onclick=()=>{if(b.checked)adv(k,it)};if(it.type==='copy')return}
+ if(it.type==='mc'||it.type==='pick'){if(t.u>Date.now())wait('Two quick misses. Read the question again. You can answer in');
+  ok.onclick=()=>{if(!isNow()||t.u>Date.now())return;const s=g('sel').value;if(s==='')return;const i=+s;let good=i===0,msg=it.o&&it.o[i][1];if(it.type==='pick'){const a=it.win(X(k));good=a[i]===Math.max(...a);msg=it.bad}
+   if(good){q.ans[it.id]=i;delete t.f;if(it.id==='fin')finish(k);adv(k,it);return}
+   const n=Date.now();q.wrong++;t.n++;t.f='<b>Not yet.</b> '+msg;if(t.l&&n-t.l<15000){t.u=n+10000;t.l=0}else t.l=n;save();render()}}
+ if(it.type==='predict')ok.onclick=()=>{const i=g('sel').value,tx=g('tx').value.trim();if(i===''||!real(tx,5)){w.innerHTML=fb('bad',i===''?'Choose how the power will change.':'Give your reason in at least 5 words.');return}q.ans[it.id]={i:+i,w:tx};adv(k,it)};
+ if(it.type==='calc'){if(t.n>=6){wait('Take a breath. The steps will appear in',()=>{el.querySelector('[data-r]').hidden=false});ok.onclick=()=>{if(t.u>Date.now())return;q.ans[it.id]=1;adv(k,it)};return}
+  if(t.u>Date.now())wait('Read the hint. You can answer again in');const inp=g('num');
+  ok.onclick=()=>{if(!isNow()||t.u>Date.now())return;const s=inp.value.replace(/[,\s]/g,'').replace(/(J|W|watts?|joules?)$/i,'');if(s==='')return;const v=Number(s);if(!Number.isFinite(v)){w.innerHTML=fb('bad','Type a number, such as 52.4.');return}const a=A(it.val,k);
+   if(near(v,a,.1)){q.ans[it.id]=v;adv(k,it);return}
+   t.n++;q.wrong++;const tr=A(it.traps,k).find(z=>near(v,z[0],.02));t.f='<b>'+esc(s)+' is not it yet.</b> '+(tr?tr[1]:v>a*1.1?'Your answer is too big.':'Your answer is too small.')+' Check each number and try again.';if(t.n===3||t.n===6)t.u=Date.now()+5000;if(t.n===6)q.rev++;save();render()};
+  inp.onkeydown=e=>{if(e.key==='Enter')ok.onclick()}}
+ if(it.type==='cer'){const a=[...el.querySelectorAll('textarea')],li=[...el.querySelectorAll('.chk li')];const ch=()=>{const v=a.map(x=>x.value.trim()),r=cerOK(k,it,...v);li.forEach((l,i)=>l.classList.toggle('y',r[i]));ok.disabled=!r.every(Boolean);q.ans.draft=v};a.forEach(x=>{x.oninput=()=>{ch();save()}});ch();ok.onclick=()=>{ch();if(ok.disabled)return;q.ans[it.id]=q.ans.draft;delete q.ans.draft;adv(k,it)}}
+ if(it.type==='trial'&&!q.d[it.id])bindTrial(k,it,el,g,q,t);
+ if(it.type==='code'){el.querySelector('#ccCopy').onclick=e=>copy(ST.code[k],e.currentTarget)}}
+function bindTrial(k,it,el,g,q,t){let val=q.ans['ch-'+it.id];const C=it.ch,mk=(v,hold)=>{const e=t.miss>=2,cf=it.cfg(P,v);return{...cf,sled:k==='i2',hold,cap:e,max:80,end:res=>ended(k,it,res,v,cf.T,e)}};
+ const show=(v,hold)=>{setRace(mk(v,hold));$('inT').textContent=it.h;$('inP').textContent='Target: '+R.T+' s. The clock starts on your first tap.'};
+ $('sim').hidden=false;show(C?val??(C.min+C.max)/2:undefined,!!C&&val==null);
+ if(C&&val==null){const r=g('rng'),lk=g('lock'),er=el.querySelector('[data-e]');r.oninput=()=>{const v=+r.value;el.querySelector('[data-o]').textContent=v+' '+C.u;show(v,true);const bad=(C.taken?C.taken(P,q.d):[]).some(a=>Math.abs(a-v)<C.gap);er.textContent=bad?'Too close to a race you already ran.':'';lk.disabled=bad;val=v};
+  lk.onclick=()=>{if(lk.disabled||cur(k)!==it||val==null)return;q.ans['ch-'+it.id]=val;save();render();$('sim').scrollIntoView({block:'start',behavior:'smooth'})}}}
+function ended(k,it,res,v,Tt,e){if(cur(k)!==it||pr(k).d[it.id])return;const q=pr(k),t=tk(k,it.id),r={t:res.t,n:res.n};if(it.ch)r.c=v;if(k==='i1')r.h=res.sp[2];
+ const bad=it.ok?it.ok(r,Tt,e,q.d):'';const mk=R.mask||[];
+ if(bad){t.miss=(t.miss||0)+1;t.f=bad+(t.miss===2?' <b>The helper is now on</b>: it ignores taps that run too far ahead.':'');save();$('enT').textContent='Almost! Run it again';$('enP').innerHTML=bad;$('enGo').textContent='Try again';$('enGo').onclick=()=>{render();$('sim').scrollIntoView({block:'start'})};return}
+ delete t.f;q.d[it.id]=r;save();const x=X(k),i=+it.id[1]-1,W=sumW(S);$('enT').textContent='Race complete';$('enP').innerHTML='Time <b>'+f2(r.t)+' s</b><br>Work <b>'+n0(W)+' J</b>'+(R.show.includes('A')&&!mk.includes('A')?'<br>Average power <b>'+f1(avgP(W,r.t))+' W</b>':'')+(R.show.includes('K')&&!mk.includes('K')?'<br>Peak power <b>'+f1(peakP(r.n,S[0].work/TAPS))+' W</b>':'');
+ $('enGo').textContent='Record this trial';$('enGo').onclick=()=>{mode='ready';render();focusItem(it.id)}}
+/* ---------- data tables ---------- */
+function table(k){const q=pr(k),d=q.d,x=X(k),on=Object.keys(d).length,el=$('data');el.hidden=!on;if(!on)return;const nw=cur(k)&&cur(k).type==='trial'&&d[cur(k).id]?cur(k).id:'',row=(id,a)=>'<tr'+(id===nw?' class="new"':'')+'>'+a.join('')+'</tr>',td=(v,c)=>'<td'+(c?' class="'+c+'"':'')+'>'+v+'</td>';let h='<h3 style="margin:0 0 8px">My data</h3><div class="scroll"><table>';
+ if(k==='wu'){h+='<tr><th>Warm-up</th><th>Set for me</th><th>I CHOSE</th><th>Time (s)</th><th>Work (J)</th><th>Average power (W)</th><th>Peak power (W)</th></tr>';
+  if(d.w1)h+=row('w1',[td('1. Push'),td('10 m, '+P.wuT1+' s'),td(d.w1.c+' N','me'),td(f2(d.w1.t)),td(n0(x.w1.W)),td('–'),td('–')]);if(d.w2)h+=row('w2',[td('2. Hoist'),td(P.wuM+' kg, 2 m'),td(d.w2.c+' s','me'),td(f2(d.w2.t)),td(n0(x.w2.W)),td(f1(x.w2.P)),td('–')]);if(d.w3)h+=row('w3',[td('3. Pull'),td(P.wuF+' N, 5 m, '+P.wuT3+' s'),td(d.w3.c+' s rest','me'),td(f2(d.w3.t)),td(n0(x.w3.W)),td(f1(x.w3.P)),td(f1(x.w3.K))])}
+ else{const two=k==='i2',hid=(i,w)=>two?(i===1&&w==='P'&&q.ans.c2==null)||(i===2&&w==='K'&&q.ans.c3==null):(i===1&&q.ans.c2==null)||(i===2&&q.ans.c3==null),qm='<td class="q">calculate</td>';
+  h+=two?'<tr><th>Trial</th><th>Rest per length (s)</th><th>Total rest (s)</th><th>Time (s)</th><th>Work (J)</th><th>Average power (W)</th><th>Peak power (W)</th></tr>':'<tr><th>Trial</th><th>Target time (s)</th><th>Actual time (s)</th><th>Work (J)</th><th>Average power (W)</th></tr>';
+  [0,1,2,3].forEach(i=>{const r=d['t'+(i+1)];if(!r)return;const ch=i>1,me=ch?'me':'';if(two){const c0=[0,REST2][i]??r.c;h+=row('t'+(i+1),[td((i+1)+(ch?' (I CHOSE)':' (set for me)')),td(c0,me),td(c0*4),td(f2(r.t)),td(n0(x.W)),hid(i,'P')?qm:td(f1(x.P[i])),hid(i,'K')?qm:td(f1(x.K[i]))])}else h+=row('t'+(i+1),[td((i+1)+(ch?' (I CHOSE)':' (set for me)')),td([P.T1,P.half][i]??r.c,me),td(f2(r.t)),td(n0(x.W)),hid(i)?qm:td(f1(x.P[i]))])});
+  if(!two&&d.t3)h+='</table><table style="margin-top:14px"><tr><th>Trial 3, Hoist only</th><th>Hoist time (s)</th><th>Hoist power (W)</th></tr>'+'<tr'+(nw==='t3'?' class="new"':'')+'><td>Use for “Solve for the mass”</td><td>'+f2(d.t3.h)+'</td><td>'+f1(avgP(x.hW,d.t3.h))+'</td></tr>'}
+ el.innerHTML=h+'</table></div>'}
+/* ---------- finish ---------- */
+function finish(k){if(ST.code[k])return;const w=pr('wu'),q=pr(k),d=q.d;if(!done('wu')||!q.ans.cer||![1,2,3,4].every(i=>d['t'+i]))return;const a=w.d,wu={c1:a.w1.c,c2:a.w2.c,c3:a.w3.c,t1:a.w1.t,t2:a.w2.t,t3:a.w3.t,n3:a.w3.n},o={c:[d.t3.c,d.t4.c],t:[1,2,3,4].map(i=>d['t'+i].t)};if(k==='i1')o.h=d.t3.h;else o.n=[1,2,3,4].map(i=>d['t'+i].n);
+ ST.code[k]=seal(k==='i1'?1:2,ST.id,wu,o,{ws:w.sec,is:q.sec,wrong:w.wrong+q.wrong,rev:q.rev,pred:q.ans.pr.i+1},ST.x?'D'+ST.x:'')}
+function codeCard(k){return'<h3>You finished. This is your completion code.</h3><div class="code long" id="cc">'+ST.code[k]+'</div><div class="row"><button class="primary" type="button" id="ccCopy">'+ic('copy')+' Copy Code</button></div><p class="note" style="margin-top:14px">Please copy and paste this code into your version of the “Clock-in and Completion Codes” Google Sheet on Google Classroom <b>NOW</b>. You do not need to write it on your worksheet.</p><p>'+ic('rec')+' <b>Finish on paper:</b></p><ul><li>Page 3: '+(k==='i1'?'solve for the mass':'solve for the push force')+', using your Trial 3 data.</li><li>Page 4: label the diagram, fill in the vocabulary and answer the reflection questions.</li></ul>'}
+async function copy(t,b,cb){let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch(e){}a.remove()}const o=b.innerHTML;b.textContent=ok?'Copied!':'Select the code and copy it';setTimeout(()=>b.innerHTML=o,1800);cb&&cb()}
+/* ---------- free play ---------- */
+let FP={r:1,v:[5,40,10,30],T:0,rest:0},FH=[];
+function freeRace(){const base=FP.v.map((v,i)=>station(i,v)),s=Array.from({length:FP.r},()=>base).flat();setRace({S:s,T:FP.T*FP.r,rest:FP.T?Math.min(FP.rest,FP.T/8):0,show:['W','A','K'],max:600,end:r=>{const W=sumW(s);FH.push([FP.r,n0(W),FP.T?FP.T*FP.r:'–',f2(r.t),f1(W/r.raw),r.peak===null?'–':f1(r.peak)]);$('enT').textContent='Race complete';$('enP').innerHTML=n0(W)+' J in '+f2(r.t)+' s<br>Average power <b>'+f1(W/r.raw)+' W</b>';$('enGo').textContent='Race again';$('enGo').onclick=()=>{freeRace()};freeTable()}});$('inT').textContent='Race the clock';$('inP').textContent=n0(sumW(s))+' J of work. The clock starts on your first tap.'}
+function freeTable(){const el=$('data');el.hidden=!FH.length;if(FH.length)el.innerHTML='<h3 style="margin:0 0 8px">Free play races</h3><div class="scroll"><table><tr><th>Race</th><th>Rounds</th><th>Work (J)</th><th>Target (s)</th><th>Time (s)</th><th>Average power (W)</th><th>Peak power (W)</th></tr>'+FH.map((r,i)=>'<tr><td>'+(i+1)+'</td>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</table></div>'}
+[['Lift mass (each)',3,8,1,'kg',0],['Pull force',30,60,1,'N',1],['Hoist mass',6,14,1,'kg',2],['Push force',20,60,1,'N',3],['Target time per round (0 = off)',0,45,1,'s','T'],['Rest per station (needs a target)',0,3,.5,'s','rest']].forEach(([n,a,b,s,u,key])=>{const l=document.createElement('label'),v0=typeof key==='number'?FP.v[key]:FP[key];l.innerHTML=n+' <output>'+v0+' '+u+'</output><input type="range" min="'+a+'" max="'+b+'" step="'+s+'" value="'+v0+'">';l.querySelector('input').oninput=e=>{if(busy())return;let v=+e.target.value;if(key==='T'&&v&&v<12)v=12;typeof key==='number'?FP.v[key]=v:FP[key]=v;l.querySelector('output').textContent=v+' '+u;freeRace()};$('fSliders').append(l)});
+$('fRounds').onchange=e=>{if(!busy()){FP.r=+e.target.value;freeRace()}};
+/* ---------- clock in, clock, start over ---------- */
+const noPaste=e=>{if(e.target.matches&&e.target.matches('textarea,input[type=text]')){if(e.type!=='beforeinput'||/Paste|Drop/.test(e.inputType||''))e.preventDefault()}};['paste','drop','beforeinput'].forEach(t=>document.addEventListener(t,noPaste,true));
+$('gateForm').onsubmit=e=>{e.preventDefault();const f=$('gFirst').value.trim().replace(/\s+/g,' '),l=$('gLast').value.trim().replace(/\s+/g,' ');if(!/\p{L}/u.test(f)||!/\p{L}/u.test(l)){$('gErr').textContent='Please type both your first and last name.';return}
+ const id=idOf(f,l);ST={f,l,id,login:loginOf(id),ok:0,tab:'wu',p:{wu:blank(),i1:blank(),i2:blank()},code:{},x:0};P=paramsOf(id);save();enter()};
+$('cgCopy').innerHTML=ic('copy')+' Copy Code';
+$('cgCopy').onclick=e=>copy(ST.login,e.currentTarget,()=>{$('cgOk').disabled=false;$('cgOkT').textContent='I wrote the code on my worksheet and pasted it into my Google Sheet.'});
+$('cgOk').onchange=()=>$('cgGo').disabled=!$('cgOk').checked;$('cgGo').onclick=()=>{if(!$('cgOk').checked)return;ST.ok=1;save();enter()};
+$('barCopy').onclick=e=>copy(ST.login,e.currentTarget);
+function enter(){$('gate').hidden=!!ST;$('codeGate').hidden=!ST||!!ST.ok;const on=!!ST&&!!ST.ok;$('bar').hidden=$('app').hidden=!on;if(!ST){$('gFirst').focus();return}$('cgWho').textContent=ST.f+' '+ST.l;$('cgCode').textContent=ST.login;if(!on)return;$('who').innerHTML='<b>'+esc(ST.f)+' '+esc(ST.l)+'</b>';$('barCode').textContent=ST.login;tab=open(ST.tab)||ST.tab==='free'&&done('wu')?ST.tab:'wu';render();clk()}
+function clk(){const s=pr('wu').sec+pr('i1').sec+pr('i2').sec;$('clock').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+setInterval(()=>{if(!ST||!ST.ok||document.hidden||tab==='free'||done(tab))return;pr(tab).sec++;clk();if(pr(tab).sec%5===0)save()},1000);
+let arm=0;$('startOver').onclick=()=>{const b=$('startOver');if(!arm){b.classList.add('armed');b.textContent='Erase ALL my work? Press again';arm=setTimeout(()=>{arm=0;b.classList.remove('armed');b.textContent='Start Over'},5000);return}clearTimeout(arm);WIPE=true;try{localStorage.removeItem(KEY)}catch(e){}location.reload()};
+window.addEventListener('pagehide',save);
+load();enter();requestAnimationFrame(draw);
+})();
+</script></body></html>
