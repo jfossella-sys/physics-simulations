@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roller Cart Push-Off</title>
+<meta name="description" content="An interactive high school physics simulation of conservation of momentum. Students set the mass of two roller carts in a school hallway, predict which moves faster, push off, and watch momentum stay balanced at zero. Includes slow motion, a momentum-time graph, a trial table with graphing, and a live explanation of the momentum formula.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap">
+<style>
+/* Red and blue always mean Cart 1 and Cart 2. Ink means the total. Yellow is the hallway. */
+:root{color-scheme:light;--ink:#1c2033;--soft:#565c72;--line:#d5d9e3;--red:#c81e2b;--red-d:#9d121e;--blue:#1d4dbf;--blue-d:#143a95;--yel:#f6b92c;--yel-d:#d4920c;--floor:#e6e9f0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 Archivo,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(24px,2.3vw,32px);line-height:1.05;font-weight:850;font-stretch:118%;letter-spacing:-.01em}
+h2{font-size:clamp(22px,2.1vw,27px);line-height:1.1;font-weight:800;font-stretch:112%}
+h3{font-size:18px;font-weight:750}
+.in{max-width:1240px;margin:auto;padding-inline:20px}
+.band{padding-block:26px}
+.num{font-variant-numeric:tabular-nums}
+.r{color:var(--red)}.b{color:var(--blue)}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:6px;border:2px solid var(--ink);background:#fff;font-weight:700;padding:6px 16px}
+button:hover:not(:disabled){background:var(--floor)}
+button:disabled{opacity:.45;cursor:not-allowed}
+select,input[type=number]{min-height:44px;border:2px solid var(--ink);border-radius:6px;background:#fff;padding:6px 10px;width:100%}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+input[type=range]{width:100%;height:32px;accent-color:var(--ink);cursor:pointer;margin:0}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--ink);margin:0;flex:none}
+.chk{display:flex;gap:9px;align-items:center;min-height:44px;cursor:pointer;font-weight:600}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+/* ---------- lab: clock-in, guide, tabs ---------- */
+[hidden]{display:none!important}
+.bar{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding-block:2px 8px}
+.bar .tabs{display:flex;flex-wrap:wrap;gap:6px;flex:1}
+.bar button{min-height:40px;padding:4px 14px;font-size:15px}
+.tabs button{border-color:var(--line);display:inline-flex;gap:7px;align-items:center}
+.tabs button[aria-current=page]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.who{font-size:14px;color:var(--soft)}.who b{color:var(--ink);font-variant-numeric:slashed-zero;letter-spacing:.06em}
+.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#gate{min-height:calc(100svh - 64px);background:var(--yel);padding:36px 20px}
+.door{max-width:560px;margin:auto;background:#fff;border-radius:8px;padding:28px 30px;display:grid;gap:16px}
+.door label{font-weight:700;display:grid;gap:4px}
+.door input[type=text]{min-height:48px;border:2px solid var(--ink);border-radius:6px;padding:6px 12px;font-size:18px;width:100%}
+.code{font-weight:850;font-size:clamp(38px,9vw,60px);letter-spacing:.14em;font-variant-numeric:slashed-zero;line-height:1;text-align:center;background:var(--floor);border-radius:6px;padding:18px 6px 18px 16px;user-select:all}
+.code.long{font-size:clamp(17px,4.4vw,25px);letter-spacing:.05em;padding:16px 8px;line-height:1.3;overflow-wrap:anywhere}
+button.pri{background:var(--ink);color:#fff}button.pri:hover:not(:disabled){background:#343a55}
+.now{border-left:0;background:#fff3cf;border-radius:6px;padding:12px 14px}
+main.lab{display:grid;grid-template-columns:minmax(0,1fr);background:#fff}
+main.lab.run{grid-template-columns:minmax(360px,440px) minmax(0,1fr);align-items:start}
+#guide{padding:18px 22px 40px;max-width:800px;width:100%;margin:auto}
+.run #guide{margin:0;max-width:none}
+.run #stage{position:sticky;top:0}
+.pills{display:flex;gap:4px;list-style:none;padding:0;margin:10px 0 16px}
+.pills li{flex:1;font-size:13px;font-weight:700;border-top:5px solid var(--line);padding-top:5px;color:var(--soft);display:flex;gap:4px;align-items:center;white-space:nowrap}
+.pills li.on{border-color:var(--ink);color:var(--ink)}.pills li.ok{border-color:var(--yel-d);color:var(--ink)}
+.pills .ic{width:14px;height:14px}
+.old{border-bottom:1px solid var(--line)}
+.old summary{cursor:pointer;padding:9px 0;font-weight:650;font-size:15px;display:flex;gap:9px;align-items:center;list-style:none}
+.old summary::-webkit-details-marker{display:none}
+.old summary::after{content:"Review";margin-left:auto;font-weight:500;font-size:13px;color:var(--soft);text-decoration:underline}
+.old .in3{padding-left:20px}.in3 .old:last-child{border:0}
+.run .pills .ic{display:none}
+.old .in2{padding:0 0 14px 29px;font-size:15px}
+.card{padding:16px 0 18px;display:grid;gap:12px}
+.card h2{display:flex;gap:10px;align-items:center;font-size:22px;line-height:1.15}
+.card h2 .ic{width:38px;height:38px;padding:7px;background:var(--ink);color:#fff;border-radius:8px}
+.card.stop h2 .ic{background:#b3261e;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);border-radius:0}
+.card ul,.card ol{margin:0;padding-left:22px;display:grid;gap:7px}
+.do{list-style:none;padding:0!important}
+.do li{display:flex;gap:10px;align-items:flex-start}.do .ic{margin-top:2px}
+.key{font-weight:800;background:#ffe9ad;padding:0 4px;border-radius:3px}
+.f1{font-size:clamp(20px,2.4vw,27px);font-weight:850;text-align:center;padding:12px;background:var(--floor);border-radius:6px}
+.sets{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.sets div{background:var(--floor);border-radius:6px;padding:8px 10px;font-size:13px;line-height:1.3}
+.sets b{display:block;font-size:18px}
+.sets .me{background:var(--yel)}
+.fb{border-radius:6px;padding:11px 14px;background:var(--floor);font-size:15.5px}
+.fb.no{background:#fde7e4}.fb.yes{background:#e2f1e4}
+.nextup{display:grid;gap:6px;margin-top:10px}
+.nextup div{display:flex;gap:9px;align-items:center;color:var(--soft);opacity:.65;border:1.5px dashed var(--line);border-radius:6px;padding:8px 12px;font-size:14px;font-weight:600}
+.pen{display:flex;gap:10px;background:#fff3cf;border-radius:6px;padding:10px 14px;font-size:15.5px}
+.q{font-weight:700;font-size:17px}
+.ansrow{display:flex;gap:8px;flex-wrap:wrap}.ansrow>select,.ansrow>input{flex:1 1 200px}
+.ansrow label{flex:1 1 100%;font-weight:700}
+.unit{align-self:center;font-weight:700}
+textarea{width:100%;min-height:120px;border:2px solid var(--ink);border-radius:6px;padding:10px 12px;font:inherit;line-height:1.5}
+.mine{width:100%;font-size:15px}
+.mine caption{text-align:left;font-weight:700;font-size:15px;padding-bottom:4px}
+.mine th,.mine td{padding:5px 7px;text-align:center!important}
+.mine tr.hot td{background:#fff3cf}
+#pad{display:block;width:100%;aspect-ratio:1.35;background:#fff;touch-action:manipulation;cursor:crosshair}
+.lab .desk{grid-template-columns:1fr 1fr}.lab .set{grid-column:1/-1;order:3}
+.lab .cart,.lab #c1,.lab #c2{padding:12px 16px}
+.lab .cart .line{flex-wrap:wrap}.lab .cart .lab{margin-left:0}
+.lab #scene{height:clamp(200px,min(30vw,100svh - 400px),360px)}
+.lab .live{grid-template-columns:1fr 1.3fr;padding-inline:18px}.lab .tell{grid-column:1/-1;order:3}
+.lab .mine1{outline:4px solid var(--yel);outline-offset:-4px}
+.cart input:disabled{opacity:1;background:transparent;color:#fff;border-color:transparent}
+.set input:disabled{opacity:.5}
+.cart .tagx{font-size:13px;font-weight:700;background:var(--yel);color:var(--ink);border-radius:4px;padding:1px 8px;margin-left:auto}
+#cue{font-weight:700;font-size:16px;background:#fff3cf;padding:9px 20px;min-height:42px;border-bottom:1px solid #f0deae}
+.sets.four{grid-template-columns:repeat(4,1fr)}.lab #mu{display:none}.lab .two{grid-template-columns:1fr}.zoom .desk{display:none}.zoom #scene{height:clamp(190px,min(28vw,100svh - 470px),320px)}
+dialog{border:0;border-radius:8px;padding:24px;max-width:440px;color:var(--ink)}dialog::backdrop{background:rgba(28,32,51,.6)}
+dialog h2{margin-bottom:8px}
+@media(max-width:1100px){.run #stage{order:0}.lab .live{grid-template-columns:1fr}}
+@media(max-width:900px){.bar .tabs{flex:1 0 100%}.bar .who{flex:1}.tabs button{padding-inline:10px;white-space:nowrap}.top p{font-size:15px}main.lab.run{grid-template-columns:minmax(0,1fr)}.run #stage{position:static}.run .nextup{display:none}.run #guide{padding-bottom:14px}.pills li{font-size:12px}.door{padding:22px 18px}}
+@media(max-width:480px){.pills li .ic{display:none}.sets,.sets.four{grid-template-columns:1fr 1fr}.time .chk{flex:1}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:4px 28px;align-items:baseline;padding-block:7px 6px}
+.top p{color:var(--soft)}
+#scene{display:block;width:100%;height:clamp(210px,min(26.5vw,100svh - 434px),400px);background:var(--yel)}
+.time{background:var(--ink);color:#fff}
+.time .in{display:flex;gap:6px 18px;align-items:center;padding-block:5px}
+.time output{font-weight:750;font-size:19px;width:4.2em;flex:none}
+.time input[type=range]{flex:1;accent-color:var(--yel)}
+.time input:disabled{opacity:.35}
+.time :focus-visible,.cart :focus-visible{outline-color:#fff}
+.time .chk{flex:none}.time .chk input{accent-color:var(--yel)}
+.go{display:flex;gap:8px;flex:none}
+.go button{min-height:42px;padding:4px 14px;background:transparent;color:#fff;border-color:#fff}
+.go button:hover:not(:disabled){background:rgba(255,255,255,.16)}
+.go #push{background:var(--yel);border-color:var(--yel);color:var(--ink);font-size:18px;font-weight:850;width:9.2em}
+.go #push:hover:not(:disabled){background:#ffcb50}
+.go #push:active:not(:disabled){transform:translateY(2px)}
+#rec{width:8em}
+main{display:flex;flex-direction:column}
+.desk{display:grid;grid-template-columns:1fr 1.35fr 1fr}
+.desk button,.desk select,.desk input[type=number]{min-height:38px;padding-block:3px}
+.cart{color:#fff;padding:10px 24px;display:grid;gap:8px;align-content:center}
+#c1{background:var(--red);padding-left:max(20px,calc((100vw - 1240px)/2 + 20px))}
+#c2{background:var(--blue);padding-right:max(20px,calc((100vw - 1240px)/2 + 20px))}
+.cart h2{font-size:20px;white-space:nowrap}
+.line{display:flex;align-items:center;justify-content:space-between;gap:8px 14px}
+.line .lab{font-weight:600;font-size:15px;margin-left:auto}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;padding-inline:4px}
+.cart .seg{flex:0 1 150px}
+.cart .seg button{background:transparent;border-color:#fff;color:#fff}
+.cart .seg button:hover{background:rgba(255,255,255,.16)}
+.cart .seg button[aria-pressed=true]{background:#fff;color:var(--ink)}
+.cart .chk{min-height:38px;font-size:15px;white-space:nowrap}.cart .chk input{accent-color:#fff}
+.mass{display:flex;align-items:center;gap:7px;font-weight:600;font-size:15px;white-space:nowrap}
+.mass input{color:var(--ink);border-color:#fff;width:82px;font-size:18px;font-weight:750}
+.set{padding:10px 24px;display:grid;gap:8px;align-content:center;border-bottom:1px solid var(--line)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center}
+.two label{font-weight:650;font-size:15px;line-height:1.3}
+.two label span{float:right}
+.two input[type=range]{height:22px;display:block}
+.ask{font-weight:750;white-space:nowrap}
+.set .seg{flex:1}
+.set .seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+#stage{display:flex;flex-direction:column;min-width:0}
+@media(max-width:1100px){.live{order:1}.desk{order:2}.cart .lab{margin-left:0}.set .line{flex-wrap:wrap}.set .seg{flex:1 0 260px}.cart .line{flex-wrap:wrap}}
+@media(max-width:860px){
+ .desk{grid-template-columns:1fr 1fr}
+ .mass{flex-wrap:wrap}.mass input{flex:none;width:84px}.set{grid-column:1/-1;order:3}
+ .cart,#c1,#c2{padding:14px 16px}
+ .desk button,.desk select,.desk input[type=number]{min-height:44px}
+ .time .in{flex-wrap:wrap}.go{flex:1 0 100%}.go button{flex:1}
+}
+</style>
+<header class="in top">
+  <h1>Roller cart push-off</h1>
+  <p>Two carts start at rest, and the riders push once. Where does the momentum go?</p>
+</header>
+<div class="in bar" id="bar" hidden><nav class="tabs" id="tabs" aria-label="Lab sections"><button data-go="w">Warm-up</button><button data-go="i1">Inquiry 1</button><button data-go="i2">Inquiry 2</button><button data-go="free">Free play</button></nav><span class="who" id="whon"></span><button id="over">Start Over</button></div>
+<div id="gate"></div>
+<dialog id="sure" aria-labelledby="sh"><h2 id="sh">Start over?</h2><p>This erases all of your trials, answers and codes on this device and returns you to the clock-in screen. You can’t undo it.</p><div class="acts"><button id="yes" class="pri">Erase and start over</button><button id="no">Keep my work</button></div></dialog>
+
+<main hidden>
+<section id="guide" aria-label="Lab guide" hidden></section>
+<div id="stage">
+<svg id="scene" role="img" aria-label="Two roller carts facing each other in a school hallway, with a metre tape on the floor"></svg>
+<div class="time"><div class="in">
+  <div class="go"><button id="push">Push off</button><button id="rec" disabled>Record trial</button><button id="reset">Reset</button></div>
+  <output id="clock" class="num" for="scrub">0.00 s</output>
+  <input type="range" id="scrub" min="0" max="1" step="0.005" value="0" disabled aria-label="Move through the run">
+  <label class="chk"><input type="checkbox" id="slow"> Slow motion</label>
+</div></div>
+
+<p id="cue" aria-live="polite" hidden></p>
+<section class="desk" aria-label="Set up and run">
+  <div class="cart" id="c1"></div>
+  <div class="set">
+    <div class="two">
+      <label for="imp">Push strength <span class="num" id="impv"></span><input type="range" id="imp" min="40" max="180" step="5" value="120"></label>
+      <select id="mu" aria-label="Floor friction"><option value="0">No friction</option><option value="0.02">Low friction</option><option value="0.08">High friction</option></select>
+    </div>
+    <div class="line">
+      <p class="ask" id="askq">Predict the faster cart</p>
+      <div class="seg" id="pred" role="group" aria-labelledby="askq">
+        <button data-p="1" aria-pressed="false">Cart 1</button><button data-p="0" aria-pressed="false">Same</button><button data-p="2" aria-pressed="false">Cart 2</button>
+      </div>
+    </div>
+  </div>
+  <div class="cart" id="c2"></div>
+</section>
+
+<style>
+.live{display:grid;grid-template-columns:1fr .95fr 1.35fr;gap:8px 30px;padding-block:10px 12px;width:100%}
+.eq{display:flex;gap:10px;align-items:baseline;padding:5px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+.eq b{font-weight:750;width:3.4em;flex:none}
+.eq span{font-size:17px;font-weight:600}
+.eq small{font-size:13px;font-weight:500;color:var(--soft)}
+.tug{position:relative;height:38px;background:var(--floor);margin-bottom:3px;overflow:hidden}
+.tug i{position:absolute;top:0;bottom:0;width:0}
+#t1{right:50%;background:var(--red)}#t2{left:50%;background:var(--blue)}
+.tug::after{content:"";position:absolute;left:calc(50% - 1.5px);width:3px;top:0;bottom:0;background:var(--ink)}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--soft)}
+.tell{font-size:15px;line-height:1.38}
+.tell h2{font-size:17px;font-stretch:100%;margin-bottom:3px}
+#said:not(:empty){font-weight:650;margin-bottom:5px}
+.cap{font-weight:700;font-size:14px;line-height:1.2}
+#pt{display:block;width:100%;height:184px}
+svg text{font-family:Archivo,"Segoe UI",system-ui,sans-serif}
+@media(max-width:1100px) and (min-width:861px){.live{grid-template-columns:1fr 1.2fr}.tell{grid-column:1/-1;order:3}}
+@media(max-width:860px){.live{grid-template-columns:1fr}.live .plot{order:-1}}
+</style>
+<section class="in live" aria-label="Live momentum">
+  <div>
+    <div class="tug" aria-hidden="true"><i id="t1"></i><i id="t2"></i></div>
+    <div class="ends"><span>Momentum left (−)</span><span>right (+)</span></div>
+    <div class="eq"><b class="r">Cart 1</b><span class="num" id="e1"></span></div>
+    <div class="eq"><b class="b">Cart 2</b><span class="num" id="e2"></span></div>
+    <div class="eq"><b>Total</b><span class="num" id="et"></span></div>
+  </div>
+  <div class="tell">
+    <h2 id="mh">Equal momentum, opposite directions</h2>
+    <p id="said" aria-live="polite"></p>
+    <p id="why"></p>
+  </div>
+  <div class="plot">
+    <p class="cap">Momentum over time (kg·m/s)</p>
+    <svg id="pt" role="img" aria-label="Graph of momentum against time for each cart and the total"></svg>
+  </div>
+</section>
+</div>
+
+<style>
+#math{background:var(--yel)}
+.law{display:grid;grid-template-columns:1fr 2.1fr;gap:18px 48px;align-items:start}
+.big{font-size:clamp(44px,5vw,64px);font-weight:850;font-stretch:112%;line-height:1;margin:12px 0 8px;white-space:nowrap}
+.words{font-weight:700;margin-bottom:10px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);background:#fff;border-radius:4px}
+.steps>div{padding:14px 18px 16px;display:grid;grid-template-rows:subgrid;grid-row:span 4;row-gap:6px}
+.steps>div+div{border-left:1px solid var(--line)}
+.steps p{font-size:15px;line-height:1.4}
+.steps .f{font-size:19px;font-weight:800;white-space:nowrap}
+.steps .mine{font-weight:600}
+.so{margin-top:14px}
+.so b{font-weight:800}
+@media(max-width:1000px){.law{grid-template-columns:1fr}}
+@media(max-width:640px){.steps{grid-template-columns:1fr}.steps>div{display:block}.steps>div>*{margin-bottom:5px}.steps>div+div{border-left:0;border-top:1px solid var(--line)}}
+</style>
+<p id="mathlock" class="in" style="padding-block:14px;color:var(--soft)" hidden>The full math explanation unlocks here after you finish an inquiry.</p>
+<section id="math" class="band"><div class="in">
+  <div class="law">
+    <div>
+      <h2>The math behind the push</h2>
+      <p class="big">p = m × v</p>
+      <p class="words">momentum (kg·m/s) = mass (kg) × velocity (m/s)</p>
+      <p>Momentum tells you how much motion a cart has and which way it’s going. A heavy cart moving slowly can have as much as a light cart moving fast. Here, right is positive and left is negative.</p>
+    </div>
+    <div>
+      <div class="steps">
+        <div><h3>Before the push</h3><p>You sit still with your palms against your partner’s. Nobody is moving, so nobody has momentum.</p><p class="f">m₁ × 0 + m₂ × 0 = 0</p><p class="mine num" id="f0"></p></div>
+        <div><h3>During the push</h3><p>You push your partner, and you feel your partner push you back. The two forces are equal and last the same time.</p><p class="f">F × Δt = change in p</p><p class="mine num" id="f1"></p></div>
+        <div><h3>After the push</h3><p>You roll one way and your partner rolls the other. The lighter cart needs more speed to have the same momentum.</p><p class="f">m₁v₁ + m₂v₂ = 0</p><p class="mine num" id="f2"></p></div>
+      </div>
+      <p class="so" id="so"></p>
+    </div>
+  </div>
+</div></section>
+
+<style>
+#lab{background:var(--floor)}
+#goals{list-style:none;padding:0;margin:10px 0 14px;font-size:15px;line-height:1.4;display:grid;grid-template-columns:repeat(3,1fr);gap:12px 32px}
+#goals li{padding-left:34px;position:relative}
+#goals li::before{content:"";position:absolute;left:0;top:2px;width:18px;height:18px;border:2px solid var(--ink);border-radius:4px;background:#fff}
+#goals li.ok::before{background:var(--ink)}
+#goals li.ok::after{content:"";position:absolute;left:8px;top:5px;width:6px;height:11px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(42deg)}
+.data{display:grid;grid-template-columns:1.1fr 1fr;gap:20px 36px;align-items:start}
+table{width:100%;border-collapse:collapse;background:#fff}
+th,td{padding:5px 8px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+th{font-weight:700;border-bottom:2px solid var(--ink);font-size:15px}
+th:first-child,td:first-child{text-align:left;font-weight:700;padding-left:14px}
+td.none{text-align:left;white-space:normal;font-weight:400;padding:14px}
+td button{border:0;background:none;padding:0 10px;min-height:32px;font-weight:600;font-size:14px;text-decoration:underline}
+.note{font-size:14px;color:var(--soft);margin-top:10px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.axes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.axes label{font-weight:650;font-size:15px}
+#gr{display:block;width:100%;height:262px;background:#fff}
+@media(max-width:860px){.data{grid-template-columns:1fr}#goals{grid-template-columns:1fr}}
+</style>
+<section id="lab" class="band"><div class="in">
+  <h2>Record trials and find the pattern</h2>
+  <ul id="goals">
+    <li>Get both carts to leave at the same speed.</li>
+    <li>Get Cart 1 to leave about twice as fast as Cart 2.</li>
+    <li>Keep the same masses, change only the push strength, and record both trials. Does the speed ratio change?</li>
+  </ul>
+  <div class="data">
+    <div>
+      <div class="scroll"><table class="num"><thead><tr><th>Trial</th><th>m₁ (kg)</th><th>m₂ (kg)</th><th>v₁ (m/s)</th><th>v₂ (m/s)</th><th>m₂ ÷ m₁</th><th>v₁ ÷ v₂</th><th><span hidden>Remove</span></th></tr></thead><tbody id="rows"></tbody></table></div>
+      <p class="note">v₁ and v₂ are speeds just after the push. Recorded speeds include up to 2% random measurement error, so repeats won't match exactly.</p>
+      <div class="acts"><button id="copy">Copy table</button><button id="csv">Download CSV</button><button id="clear">Clear trials</button></div>
+    </div>
+    <div>
+      <div class="axes">
+        <label for="ya">Vertical axis<select id="ya"><option value="vr">Speed ratio v₁ ÷ v₂</option><option value="v1">Cart 1 speed (m/s)</option><option value="v2">Cart 2 speed (m/s)</option><option value="p">Cart 1 momentum (kg·m/s)</option></select></label>
+        <label for="xa">Horizontal axis<select id="xa"><option value="mr">Mass ratio m₂ ÷ m₁</option><option value="m1">Cart 1 mass (kg)</option><option value="im">1 ÷ m₁ (1/kg)</option><option value="J">Push strength (N·s)</option></select></label>
+      </div>
+      <svg id="gr" role="img" aria-label="Scatter graph of recorded trials"></svg>
+    </div>
+  </div>
+</div></section>
+
+</main>
+<script>
+{
+/* ---------- shared lab core: names, codes, seeded values, measurements ---------- */
+const SALT='LAB_2027_ROLLERCART_TUMBLEWEED';
+const AB='0123456789ABCDEFGHJKLMNPQRSTUVWXYZ'; // no letter O, no letter I
+function h53(s){let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}
+  a=Math.imul(a^a>>>16,2246822507)^Math.imul(b^b>>>13,3266489909);b=Math.imul(b^b>>>16,2246822507)^Math.imul(a^a>>>13,3266489909);return 4294967296*(2097151&b)+(a>>>0)}
+const HS=(...x)=>h53(x.join('|')+'|'+SALT);
+const b34=(n,len)=>{let s='';n=BigInt(n);for(let i=0;i<len;i++){s=AB[Number(n%34n)]+s;n/=34n}return s};
+const un34=s=>[...s].reduce((n,c)=>n*34n+BigInt(AB.indexOf(c)),0n);
+const nameKey=s=>s.normalize('NFD').toLowerCase().replace(/[^\p{L}]/gu,'');
+const checkChar=five=>AB[HS('chk',five)%34];
+function loginOf(name){const k=nameKey(name);for(let i=0;;i++){const f=b34(HS('login',k,i)%45435424,5);const c=f+checkChar(f);if(/\d/.test(f)&&/[A-Z]/.test(f))return c}}
+function rngOf(login){let a=HS('seed',login)>>>0;return ()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+/* every student's starting values come from the login code */
+function planOf(login){
+  const r=rngOf(login),int=(a,b,s=1)=>a+s*Math.floor(r()*((b-a)/s+1));
+  const W1={m2:int(70,150),J:int(80,150,5)}, W2={m1:int(50,110),m2:int(125,200)}, W3={m1:int(50,100),m2:int(120,200),J:int(80,180,10)};
+  const a=int(50,75), I1={m2:int(80,140),J:int(100,160,5),m1:[a,2*a]};
+  const b=int(50,90), j=int(50,80,5), I2={m1:b,m2:b+int(30,90),J:[j,2*j]};
+  return {W1,W2,W3,I1,I2};
+}
+const LABERR=.02, PUSHT=.35; // speed sensor error: up to 2%
+const wob=(login,tag,c,m1,m2,J)=>1+((HS(login,tag,c,m1,m2,J)%100001)/50000-1)*LABERR;
+function measure(login,tag,m1,m2,J){const v1=+(J/m1*wob(login,tag,1,m1,m2,J)).toFixed(2),v2=+(J/m2*wob(login,tag,2,m1,m2,J)).toFixed(2);return {m1,m2,J,v1,v2,p1:Math.round(m1*v1),p2:Math.round(m2*v2)}}
+const freeze=(J,t)=>Math.round(J*t/PUSHT); // momentum part-way through the push
+const apart={i1:15,i2:10};
+function trialsOf(login,inq,c3,c4){const P=planOf(login);
+  return inq==='i1'?[...P.I1.m1,c3,c4].map((m,i)=>m==null?null:measure(login,'i1T'+(i+1),m,P.I1.m2,P.I1.J)):[...P.I2.J,c3,c4].map((J,i)=>J==null?null:measure(login,'i2T'+(i+1),P.I2.m1,P.I2.m2,J))}
+/* completion code = packed record + salted checksum, then scrambled */
+const FIELDS=[['id',26],['inq',1],['w1',8],['w2',5],['w3',5],['c3',8],['c4',8],['min',7],['calc',3],['mc',4],['pa',2],['pb',2],['day',10]];
+const DAY0=Date.UTC(2026,7,1);
+const sumOf=(n,kind)=>BigInt(HS(kind,n.toString())%45435424);
+const mask=k=>{let m=0n;for(let i=0;i<3;i++)m=(m<<32n)|BigInt(HS('mask',k.toString(),i)>>>0);return m&((1n<<89n)-1n)};
+const group=s=>s.replace(/(.{6})(.{6})(.{6})(.{5})/,'$1-$2-$3-$4');
+function encode(o,kind){let n=0n;for(const [k,b] of FIELDS)n=(n<<BigInt(b))|BigInt(o[k]);const s=sumOf(n,kind);return group(b34(n^mask(s),18)+b34(s,5))}
+const BANKX={"i1a":{"q":"You want a fair test of how mass changes speed. What should change from trial to trial?","ws":"Stop check 1","h":1991980129740848,"o":[["Nothing. Every trial should be identical","HiQyOlNEW1k4cjskKWUhIiw3dCsmPCwubCI+MyA3bDUqOhJDU1o6cj0pPzA+N21yJzB0LCI3rsXOIWUqKTcnLRJDV1J/JSctOGU/IjIhdDs7MD5s"],["The mass of Cart 1 and the push strength","BSdiPV1EWhc8Oi4iKyByIi82dCs8MG0xPCAyIWUnJCAsOFdDEkMwPWNsNSonYyIzOr3UzDliOCA7KWUzJCghNxJfXFJ/NiYobCwmbWERPD46MihiIysyZTEsJS8lf1NEElZ/JiYhKWs="],["Only the push strength","GCkjKxJHXUIzNm84KTYmYzU6MX8kID4qYmUFIDchLSViJl1FQBcuJyo/OCw9LXtyPSt0ND4pP2U2JyoxOGEvPkFDHA=="],["Only the mass of Cart 1","FSQxcRJ5VBcwPCM1bCo8JmEmPDY6Mm0hJCQ5IiA3YGE7MEcQWVkwJW8pNCQxNy0rdCg8NDliLyQiNiAgbDUqOhJCV0QqPjtibAwmocHLJ384PCYnbDEyNjEtIiZiPhJCV1Q2IipsLjxyICkzOjg9OypiIysyZSwqKzMnO1tVXEN/MztsLWUmKiw3eg=="]]},"i1b":{"q":"Look at Trials 1 and 2. Cart 1’s mass doubled. What happened to its speed?","ws":"Stop check 2","h":1972265890335626,"o":[["It dropped to zero","GCknf1pVU0E2Nz1sLyQgN2EhIDY4OW0wIyk7ICFqbA0tMFkQU0N/JicpbDOwwcByIj44IChiKiolZRE2JSAufwAe"],["It was cut to about half","FSQxcRJkRV48N284JCByLiAhJ3N0NC8tOTF3LSQoKmE2N1cQQUc6NytibBE6JmE/NSs3PW0rPyu1xdwwbDEnLVRVUUN/MCovLTAhJmEgMT44dT4yKSAzZTYhIjItLUEQU0U6cjwgJSI6Ny0rdDAyM20nLSY/ZTEtISRs"],["It doubled too","DyknPFkQS1gqIG84LSc+JmEzMz49O2NiCCwzZTOmzsBiOF0QR0d/PT1sKColLWElPDo6dTkqKWU6JDY3bDYnMUYQR0dg"],["It stayed about the same","Dy4vL1NCVxcrOipsODI9Yzew1t50OzgvLiAlNmUtImE7MEdCEkM+MCMpYmUGKyQrtt/NJyhiPTA+MSBkKCgkOVdCV1krfA=="]]},"i1c":{"q":"Look down the Cart 1 momentum column. Cart 1’s mass changed a lot. What did its momentum do?","ws":"Stop check 3","h":8987931571969561,"o":[["It jumped around with no pattern","GCknf1xFX1U6IDxsKCw0JSQgdD0tdSIsIDx3JGUiKTZiNFXyhVpwIWFsGC0zN2EhOT44OW0mJSMxIDchIiInf1tDEkQ6PDwjPmU3MTM9JnE="],["It went up when the mass went up","GCkjK9Cwq0R/M28vIyg/LC9yMyoxJj5ubCcyJiQxPyRiN1dRRF46IG8qKSA+MGE+PTQxda/C0Cg4NyBqrsHff3BFRhcrOipsJCAzNThyNz4mIW0jIDY4ZSgrOiQmf0FcXUA6IGFsHiAzJ2EmPDp0MyI3PmU5MCgmKTMxf1NXU14xfA=="],["It stayed about the same every time","FSQxcRJkWlJ/Py4/P2UzLSVyIDcxdT4yKSAzZScrOCliPFpRXFA6NmNsLjAmYzY6MTF0LCI3bCgiKTEtPC07f0ZYV1p/KyA5bC43JjFyMzogISQsK2U5ICQ2IDhiK1pVEkQ+PypsIjA/ISQgeg=="],["It went down when the mass went up","GCknf0FAV1I7cjgpIjFyJy4lOnF0GCIvKSsjMChkJTJiMlNDQRecxW8/PCA3J21yJzB0NiUnLy53MS0lOGEhMF5FX1l/OyE/OCAzJ28="]]},"i1d":{"q":"What does the shape of your graph say about mass and speed?","ws":"Graph question","h":6217430995753239,"o":[["As mass goes up, speed drops in a straight line","BTViO11VQRc7ICA8YGUwNjVyNzcxNiZiOC0yZTYwKSQyMVdDQRl/GzxsOC03YyInJikxdSgzOSQ7KTxkPzUnOkIQXVl/JicpbCk3JTVyNTEwdSIsbDE/IGU2JSYqKw0="],["As mass goes up, speed goes up","Ci4uM11HEk4wJz1sPCo7LTUhdDkmOiBiICAxMWUwI2EwNlVYRhl/FiBsOC03OmExODY5N20tPmUxJCkocw=="],["As mass goes up, speed drops fast at first, then levels off","FSQxcRJ5RtXfyzxsLWUxNjMkMX8gPSw2bCM2KSk3bDI2OldAXk5/MyEobDE6Ji9yMjM1ITknIjZ3KjAwYg=="],["Mass and speed have no connection","FS43LRJAXV4xJjxsKio+Ly4ldDA6MG0xISo4MS1kLzQwKVceEmM3MztsISAzLTJyIDcxJyhiJTZ3JGUnIy8sOlFEW1gxfA=="]]},"i1e":{"q":"A 50 kg cart leaves at 2.4 m/s. You give a 100 kg cart the very same push. How fast will it leave?","ws":"Stop check 4","h":4772476961319186,"o":[["About 4.8 m/s","GCkjK9Cwq0R/NiA5Lik3YzU6MX8nJSgnKGt3EioxICViPhJYV1YpOyo+bCYzMTVyODo1IyhiKiQkMSA2bDYrK1oQRl86cjwtISByMzQhPGA="],["About 2.4 m/s","HyAvOhJDQlI6Nm87JTE6YzUlPTwxdTkqKWU6JDY3bDYtKl5UElU6cjs7JSY3YzU6MX85OiAnIjEiKGtkGCknf0FRX1J/Ijo/JGUxIi+w1MYgdSorOiB3MS0lOGEvKlFYHA=="],["About 0.6 m/s","GCkjK9Cwq0R/PSEpbDQnIjMmMS10OitiOC0yZTY0KSQmcRJkWlJ/Py4/P2U9LS0rdDs7IC8uKSF5"],["About 1.2 m/s","FSQxcRJkRV48N284JCByLiAhJ385MCwsP2U/JCkibDUqOhJDQlI6NmNsPypyNyk3dDI7OCgsODA6ZSw3bDI2Nl5cEgZtYm8nK4flLm4heg=="]]},"i1f":{"q":"Back to the skateboards. Why did the kindergartner shoot backward while the teacher barely moved?","ws":"Stop check 5","h":6494508350772826,"o":[["The child got more momentum than the teacher","GCknJhJXXUN/Nz45LSlyIiw9ITEgJm0tKmU6KighIjU3MhwQZl86ciwkJSk2ocHLJ385OiAnIjEiKGUtP2ExMlNcXhcyMzw/bIbFYyM7M38nJSgnKGs="],["The teacher pushed harder than the child did","GCkrLBJZQRcrOipsISohN2ExOzI5OiNiOzc4KyJkJSUnPhwQZV86PG84OypyMyQ9JDMxdT03Py13NSQoIWE2MBJAU1syfm8pLSY6Yy48MX8yMCguP2UjLSBkPyAvOhJDW006cj85Py18YxY6NSu21dQxbCE+IyMhPiQsKxJRUFgqJm84JCA/YyghdDI1Jj5s"],["The child pushed harder than the teacher did","GCknf0JFQV86IW8tPiByNyk3dCw1OChiPywtIGtkGCkrMVkQU1UwJztsOy0zN2E3OCwxdSQxbCE+IyMhPiQsKxJSV0MoNyoibDE6JmEmIzB0OitiOC0yKGs="],["Both felt the same size push, but the child has less mass, so the child got more speed","FSQxcRJ1Q0I+Pm88OTY6JjJ+dCo6MDw3LSl3KCQ3PyQxcxJFXFIuJy4gbDYiJiQ2J3E="]]},"i2a":{"q":"You want a fair test of how the push changes momentum. What should change from trial to trial?","ws":"Stop check 1","h":1159148355690586,"o":[["Nothing. Every trial should be identical","GCknMRJJXUK90tYobCs3NSQgdDk9OyliIzAjZTIsLTViPhJDRkUwPCgpPmUiNjI6dDs7MD5s"],["Only the push strength","FSQxcRJnW0M3ci0jOC1yLiAhJzondSYnPDF3MS0hbDIjMlccElYxK28vJCQ8JCRyLTAhdT4nKWU6MDYwbCItMlcQVEUwP284JCByMzQhPHE="],["The push strength and both masses","BSdiOkRVQE4rOiYiK2UxKyA8MzondSw2bCo5JiBobDgtKhJTU1m90tY4bDE3Ly1yIzc1IW0hLTAkICFkOCknf0BVQUIzJmE="],["Only the mass of Cart 1","GCkjKxJHXUIzNm84KTYmYywzJyx6dR8nPiA2IWU9IzQwf0NFV0QrOyAidmU7N2EzJzQndSwgIzAjZTEsKWEyKkFYHA=="]]},"i2b":{"q":"Look at Trials 1 and 2. The push strength doubled. What happened to the speeds?","ws":"Stop check 2","h":6063490398373229,"o":[["Both speeds stayed the same","Dy4vL1NCVxcrOipsPiolMGE0Oy10AT8rLSl3dGUlIiViC0BZU1t/YG8jIiY3Yyw9Jjp6"],["Only Cart 1 sped up, because Cart 1 did the pushing","GCknLVfSsq4sciEjbDIzOmE0Oy10OiMuNWU4KyBkLyAwKxJEXRcvJzwkYmUeLC45dD4gdS8tOC13NjUhKSViPF1cR1oxIWE="],["Both carts left about twice as fast","FSQxcRJxEkcqISdsODI7ICRyNSx0JjkwIyswZSIlOiRiPV1EWhc8Mz04P2UzIS4nIH8gIiQhKWUjLSBkPzEnOlYe"],["Only the lighter cart sped up","DyknPFkQRNXd0G8lImUrLDQgdCs1NyEnYmUDLSBkJCQjKVtVQBc8Mz04bCY6Ii81MTt0ISItYg=="]]},"i2c":{"q":"Compare the sizes of the two momentums in each row. What do you see?","ws":"Stop check 3","h":7311164993416142,"o":[["The heavier cart always has more momentum","BTViN1NDElowICpsISQhMG1yNiogdSQ2bCQ7NipkJCAxf15VQUR/IT8pKSF8YwI6MTw/dTkqKWU5MCgmKTMxZRJEWlJ/ISY2KTZyLSQzJjMtdSAjOCY/aw=="],["The faster cart always has more momentum","BTViN1NDElowICpsPzU3JiV+dD0hIW0rOGU2KTYrbCkjLBJcV0QsciItPzZ8YwI6MTw/dTkqKWU5MCgmKTMxZRJEWlJ/ISY2KTZyLSQzJjMtdSAjOCY/aw=="],["They are the same size and the same direction","AC4tNBJRRhcrOipsPyw1LTJ8dBA6MG0rP2U5ICIlOCg0OhJRXFN/PSEpbCwhYzE9JzYgPDsnYGUkKmUzJCghNxJHU05/OzxsKSQxK2ExNS0gdSotJSsweg=="],["They are about the same size, in opposite directions","FSQxcRJ/XFJ/OzxsIiA1IjU7Ijp0fSEnKjF+ZSQqKGEtMVcQW0R/IiA/JTE7NSRyfC09MiU2ZWl3JCsgbDUqOhJDW006IW8iKSQgLzhyOT4gNiVs"]]},"i2d":{"q":"Two carts start at rest and push apart with no friction. Which pair of momentums is possible?","ws":"Stop check 4","h":207246773961413,"o":[["−90 kg·m/s and +45 kg·m/s","GCknLFcQU1M7cjsjbKfa0XVnen8APShiOCojJClkJCAxf0ZfEkQrMzZsLTFyOSQgO3E="],["−90 kg·m/s and +90 kg·m/s","FSQxcRJkWlImci4oKGUmLGEoMS07eW0oOTYjZSktJyRiPVdWXUU6cjskKWUiNjI6eg=="],["+90 kg·m/s and +90 kg·m/s","GCknLFcQU1M7cjsjbHRqc29yFjoyOj8nbDE/IGU0OTIqf0ZYVxcrPTstIGUlIjJyLjomOmFiPyp3Mi0hPiRiKF1FXlN/Y3d8bCY9LiRyMi07OHI="],["0 kg·m/s and +90 kg·m/s","BSdiHFNCRhdtcigjOGUiNjI6MTt0JyQlJDF7ZTYrISQ2N1teVRcyJzw4bC0zNSRyNjoxO20yOTY/ICFkICQkKxw="]]},"i2e":{"q":"What do your two lines look like?","ws":"Graph question","h":2744780388890938,"o":[["Two curves that level off","ACA7f1MQQEIzNz1sLSk9LSZyLTAhJ20yIyw5MTZqbBUqOksQXl4xN285PGUhNzMzPTg8IWM="],["Mirror images: one rises while the other falls by the same amount","FSQxcRJ2XUV/NzkpPjxyMDU3JH8hJW0tImUUJDcwbHOg36tDEls2PCpsOC03MSSw1MYndSwsbCAmMCQobDI2OkIQVlgoPG8jImURIjMmdG621dQxbCk+KyBobDItf0ZYV05/MyM7LTwhYyIzOjwxOWM="],["Two lines that both rise","AC4tNBJRRhcrOipsPiA2YzE9PTEgJmNiDTcyZTEsKThiPlBfRFJ/PT1sLiA+LDZyIDcxdTcnPip3KSwqKX4="],["Two flat lines","Ci0jKxJHXUIzNm8hKSQ8YzU6MX8kID4qbCg2LiA3bC8tf1ZZVFE6ICoiLyB8YwU9dCY7ID9iPCo+KzE3bCwtKVcQU0A+K28qPio/Yzs3JjB0ND5iOC0yZTUxPyliOFdEQRcsJj0jIiI3MX4="]]},"i2f":{"q":"An astronaut floats 3 meters from her ship, not moving, holding a toolbox. How can she get back?","ws":"Stop check 5","h":8067285210253396,"o":[["Throw the toolbox hard, away from the ship","FSQxcRJkWlJ/JiAjICc9O2ExNS0mPCgxbCg4KCAqODQvf11eVxcoMzZgbDY9YzI6MX8zMDkxbCQ5ZSA1OSAuf1NdXUIxJm84JCByLDU6MS10Iiw7YGUjKjIlPiViK1pVEkQ3Oz9i"],["Swim with her arms and legs","HzYrMl9VQER/Ijo/JGU9LWElNSsxJ2NiBSt3NjUlLyRiK1pVQFK90tY/bCs9Nyk7Ojh0ND8tOSszZS0hPmE2MBJAR0Q3ciAiYg=="],["Hold on to the toolbox and lean toward the ship","Ai42N1teVRczNy46KTZyKyQgeH8nOm0qKTd3MSowLS1iMl1dV1krJyJsPzEzOjJyNSt0LygwI2t3Fi0hbCkjLBJEXRcsNyEobDY9LiQmPDY6Mm02JCB3KjEsKTNiKFNJHA=="],["Throw the toolbox hard, toward the ship","HyknvbKpVhc4NztsISo/Ji8mITJ0PCNiOC0yZSo0PC4xNkZVElM2ICovOCw9LWE0JjA5dTkqKWUjKiooLi46cRJnWl48Om87LTxyNC4nODt0ISUjOGUkICsgbCknLQ0="]]}};
+const PREDX={"i1":[["be cut to about half","drop, but only a little","stay the same","get bigger"],["the same push has more mass to get moving","a heavier cart gets a weaker push","mass doesn’t matter when you’re on wheels","a heavier cart pushes harder"]],"i2":[["double in size","get a little bigger","stay the same","double for the lighter cart only"],["stay at zero","double","get a little bigger","depend on which cart is heavier"]]};
+
+/* ================= SIMULATION ================= */
+const $=id=>document.getElementById(id), NS='http://www.w3.org/2000/svg';
+const T=.35, G=9.81, PX=100, EDGE=488, GAP=6, MAXT=6, DECK=199, FLOOR=237, WR=13, ERR=.02;
+const RED='#c81e2b', BLUE='#1d4dbf', INK='#1c2033';
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const sg=(v,d)=>{const s=Math.abs(v).toFixed(d);return Number(s)===0?s:(v<0?'−':'+')+s};
+
+/* ---------- state ---------- */
+const carts=[{n:1,bag:false,m:65},{n:2,bag:false,m:125}];
+let J=120, mu=0, pred=null, t=0, mode='ready', raf=0, last=0, recorded=false; // ready | running | done
+let trials=[], end={t:1,who:-1};
+const width=c=>92+(c.n-1)*44;
+
+/* ---------- physics: exact solution at any time, so slow motion and scrubbing always agree ---------- */
+function one(m,t){
+  const f=mu*G, a=Math.max(0,J/T/m-f);
+  if(t<=T) return {v:a*t,x:a*t*t/2};
+  const v0=a*T, s=f?Math.min(t-T,v0/f):t-T;
+  return {v:Math.max(0,v0-f*s),x:a*T*T/2+v0*s-f*s*s/2};
+}
+function at(t){const a=one(carts[0].m,t),b=one(carts[1].m,t);return {v1:-a.v,x1:-a.x,v2:b.v,x2:b.x}}
+function ending(){
+  if(LX?.it?.free==='t') return {t:.7,who:-1}; // warm-up 3 zooms in on the push // run stops when a cart reaches the end of the tape or both are at rest
+  for(let s=T;s<MAXT;s+=.005){const q=at(s);
+    if(GAP+width(carts[0])-q.x1*PX>=EDGE) return {t:s,who:1};
+    if(GAP+width(carts[1])+q.x2*PX>=EDGE) return {t:s,who:2};
+    if(q.v1===0&&q.v2===0) return {t:s,who:0};}
+  return {t:MAXT,who:-1};
+}
+
+
+/* ---------- riders ---------- */
+const SKIN=[['#f7d3ba','#e0ad8c','#8c5132'],['#f2c19d','#df9f77','#7c3f23'],['#e2b28b','#c88e64','#6b3a1e'],['#d19b6c','#b57b4a','#5e3118'],['#b67d54','#965f39','#522c14'],['#9c6644','#7f4f2f','#4a2511'],['#7d4c2c','#61361c','#3b1c0c'],['#5c361e','#432512','#291408']];
+const pool=SKIN.slice().sort(()=>Math.random()-.5), skin=[pool.slice(0,3),pool.slice(3,6)];
+const HAIR=[
+ {c:'#2b1d14',h:'#5a4131',b:'M -12 -74 C -15 -78 -15 -88 -8 -91 C -1 -94 8 -92 12 -87 C 14 -84 12 -81 9 -81 C 5 -83 -1 -83 -5 -80 C -8 -78 -8 -74 -7 -71 C -9 -71 -11 -72 -12 -74 Z',s:'M -4 -89 Q 3 -90 9 -84 M -11 -85 Q -6 -87 -2 -83'},
+ {c:'#16171f',h:'#3d4152',b:'M -13 -73 C -17 -77 -18 -87 -11 -92 C -4 -95 7 -93 13 -88 C 11 -84 6 -84 1 -85 C -5 -86 -8 -81 -9 -75 C -9 -72 -11 -71 -13 -73 Z',s:'M -9 -89 Q -1 -92 8 -87 M -14 -84 Q -8 -86 -3 -84'},
+ {c:'#1c1411',h:'#4a382f',b:'M -11 -74 C -14 -79 -13 -89 -6 -92 C 1 -94 9 -91 12 -86 C 9 -84 4 -84 -1 -83 C -5 -82 -7 -77 -7 -72 Z M -11 -85 C -19 -87 -26 -81 -25 -71 C -24 -64 -20 -61 -17 -62 C -20 -67 -20 -75 -16 -79 C -14 -81 -12 -82 -10 -82 Z',s:'M -6 -90 Q 2 -91 9 -86 M -19 -81 Q -22 -75 -20 -68'}];
+const mix=(a,b,k)=>a+(b-a)*k;
+const limb=(d,w,fill,line)=>`<path d="${d}" fill="none" stroke="${line}" stroke-width="${w+2.2}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${fill}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+/* reach = how far the front rider's palms are from the seat; the lean and elbow follow from it */
+function rider(i,ci,hand,lean,flat){
+  const [sk,sh,sl]=skin[ci][i], col=ci?BLUE:RED, dk=ci?'#123077':'#861019', hair=HAIR[(i+(ci?0:2))%3], pony=(i+(ci?0:2))%3===2;
+  const a=lean*Math.PI/180, S=[4*Math.cos(a)+38*Math.sin(a),-6+4*Math.sin(a)-38*Math.cos(a)];
+  let dx=hand[0]-S[0], dy=hand[1]-S[1], d=Math.hypot(dx,dy)||1; const L=30;
+  if(d>2*L-1){hand=[S[0]+dx/d*(2*L-1),S[1]+dy/d*(2*L-1)];dx=hand[0]-S[0];dy=hand[1]-S[1];d=2*L-1}
+  const h=Math.sqrt(Math.max(0,L*L-d*d/4)), E=[S[0]+dx/2-dy/d*h,S[1]+dy/2+dx/d*h], f=n=>n.toFixed(1);
+  const cuff=[mix(S[0],E[0],.5),mix(S[1],E[1],.5)];
+  return `<path d="M -8 -3 C 2 -4 11 -3 15 -1 C 19 1 21 5 22 10 L 14 10 C 12 6 10 3 5 3 L -8 3 Z" fill="#1e2740"/>
+  <path d="M -11 -11 C -4 -12 7 -11 14 -9 C 19 -7.5 22 -3.5 23 2 L 24 9 L 13 9 L 11.5 2 C 11 0 8.5 -1 4 -1 C -2 -1 -8 0 -12 -1.5 Z" fill="#33456b" stroke="#17203a" stroke-width="1.2"/>
+  <path d="M 11.5 9.8 L 24 9.8 C 28 9.8 31.5 11.2 32 13.8 L 32 15 L 11.2 15 Z" fill="${col}" stroke="${dk}"/><path d="M 11.2 13.6 H 32 V 15.4 H 11.2 Z" fill="#fff"/>
+  <g transform="rotate(${f(lean)},0,-6)">
+   <path d="M -5 -63 L 3.5 -63 L 5 -51 L -6 -51 Z" fill="${sk}" stroke="${sl}"/><path d="M -4.2 -61.5 C -1 -58 2 -57.5 4.2 -59 L 4.5 -55 C 1 -55.5 -2.5 -56.5 -4.5 -58 Z" fill="${sh}"/>
+   <path d="M -9 -52 C -13 -48 -14 -39 -13.5 -29 C -13 -19 -14.5 -10 -13 -4 C -7 -1.8 7 -1.8 12.5 -4 C 14 -10 12.5 -19 13 -29 C 14.5 -38 13 -47 8.5 -52 C 5.5 -54.5 -5.5 -54.5 -9 -52 Z" fill="${col}" stroke="${dk}" stroke-width="1.3"/>
+   <path d="M -5.8 -52.8 Q -.5 -47.5 5.2 -52.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M -13.5 -27 Q 0 -24 13 -27 L 13 -21 Q 0 -18 -13.3 -21 Z" fill="#fff" opacity=".9"/>
+   <path d="M -11.5 -74 C -13 -81 -8.5 -89.5 .5 -90 C 6.5 -90.4 11 -86.5 11.8 -81.5 L 12.1 -78.2 L 15.2 -73.8 C 15.6 -72.9 14.9 -72 13.7 -71.9 L 12.4 -71.7 C 13.2 -70.6 13.3 -69.5 12.2 -69.1 L 12.8 -67.8 C 12.5 -66.9 11.5 -66.6 10.6 -66.7 C 11.1 -64.4 9.5 -62.2 6.8 -62 C 3.2 -61.8 -1 -62.5 -4.5 -65.2 C -8.5 -68.2 -10.5 -70.8 -11.5 -74 Z" fill="${sk}" stroke="${sl}" stroke-width="1.25"/>
+   <path d="M -7.5 -75.5 C -10.5 -76 -11.2 -71.5 -8.5 -69.8 C -6.8 -68.8 -5.8 -70.5 -6.2 -73 Z" fill="${sk}" stroke="${sl}"/>
+   <path d="M 5.4 -79.2 Q 8.2 -80.4 10.8 -79" fill="none" stroke="${hair.c}" stroke-width="1.5" stroke-linecap="round"/><path d="M 5.8 -76 Q 8.3 -77.6 10.8 -76 Q 8.3 -74.5 5.8 -76 Z" fill="#fff" stroke="${sl}" stroke-width=".7"/><circle cx="8.9" cy="-76" r="1.45" fill="#1e2333"/>
+   <path d="M 8.6 -68.6 Q 10.8 -67.9 12 -69.3" fill="none" stroke="${sl}" stroke-width="1.1" stroke-linecap="round"/>
+   <path d="${hair.b}" fill="${hair.c}" stroke="#120c09"/><path d="${hair.s}" fill="none" stroke="${hair.h}" stroke-width="1.2" stroke-linecap="round"/>${pony?`<ellipse cx="-11.2" cy="-83.2" rx="2.4" ry="3.2" fill="${col}"/>`:''}
+  </g>
+  ${limb(`M ${f(S[0])} ${f(S[1])} L ${f(E[0])} ${f(E[1])} L ${f(hand[0]-(flat?2:0))} ${f(hand[1])}`,6.2,sk,sl)}
+  ${flat?`<path transform="translate(${f(hand[0])},${f(hand[1])})" d="M -3.5 3.2 C -3.8 6.5 -1.5 9.2 1.2 9.2 C 2.8 9.2 3.3 8.2 3.3 6.8 L 3.3 -5.6 C 3.3 -7.4 2.8 -8.8 1.5 -8.8 C .4 -8.8 -.2 -7.7 -.2 -6.2 L -.2 -2.2 L -2.6 -6.4 C -3.3 -7.6 -4.6 -7.2 -4.8 -6 C -5 -4.9 -4.4 -3.2 -3.5 -1.4 Z" fill="${sk}" stroke="${sl}" stroke-width="1.1"/>`:`<circle cx="${f(hand[0])}" cy="${f(hand[1])}" r="4.6" fill="${sk}" stroke="${sl}" stroke-width="1.1"/>`}
+  ${limb(`M ${f(S[0])} ${f(S[1])} L ${f(cuff[0])} ${f(cuff[1])}`,10,col,dk)}`;
+}
+function cart(ci,x,sep,t){ // drawn facing right, mirrored for Cart 2; x is displacement in metres
+  const c=carts[ci], w=width(c), col=ci?BLUE:RED, rot=(ci?-1:1)*x*PX/WR*180/Math.PI;
+  const k=clamp((t-T)/.5,0,1), ease=k*k*(3-2*k);           // after the push, arms settle onto the knees
+  const r=34.7+Math.min((t<=T?sep:sepAtRelease())/2,48), full=clamp((r-34.7)/46,0,1);
+  const lean=mix(mix(-12,30,full),0,ease), hand=[mix(r,21,ease),mix(-42,-15,ease)];
+  let s=`<ellipse cx="${w/2}" cy="${FLOOR+1}" rx="${w/2+8}" ry="6" fill="#1c2033" opacity=".2"/>`;
+  for(const wx of [22,w-22]) s+=`<path d="M ${wx-8} ${DECK+10} H ${wx+8} L ${wx+4} ${FLOOR-WR} H ${wx-4} Z" fill="#6a7188"/><g transform="translate(${wx},${FLOOR-WR}) rotate(${rot.toFixed(1)})"><circle r="${WR}" fill="${INK}"/><circle r="8.5" fill="#fff"/><path d="M -8 0 H 8 M 0 -8 V 8" stroke="${col}" stroke-width="2.6"/><circle r="3" fill="${INK}"/></g>`;
+  s+=`<rect width="${w}" y="${DECK}" height="13" rx="3" fill="${INK}"/><rect x="6" y="${DECK+4.5}" width="${w-12}" height="4" fill="${col}"/><rect x="-4" y="${DECK-1}" width="7" height="15" rx="3" fill="#4a5068"/><rect x="${w-3}" y="${DECK-1}" width="7" height="15" rx="3" fill="#4a5068"/>`;
+  if(c.bag) s+=`<g transform="translate(4,${DECK-30})"><path d="M 8 3 Q 12 -5 16 3" fill="none" stroke="${INK}" stroke-width="2.4"/><rect x="2" y="2" width="21" height="28" rx="7" fill="#6d4aa8" stroke="${INK}" stroke-width="1.3"/><rect x="5.5" y="15" width="14" height="10" rx="3" fill="#8a69c4" stroke="${INK}"/></g>`;
+  for(let i=c.n-1;i>=0;i--) s+=`<g transform="translate(${w-32-i*44},${DECK})">${i?rider(i,ci,[24,-28],5,false):rider(0,ci,hand,lean,ease<.5)}</g>`;
+  return s;
+}
+const sepOf=q=>(q.x2-q.x1)*PX, sepAtRelease=()=>sepOf(at(T));
+
+/* in the lab, speeds come from the student’s own speed sensor reading */
+function reading(v,i){const it=LX?.it;if(!it||it.free==='t')return Math.abs(v);const d=measure(S.login,it.tag,carts[0].m,carts[1].m,J);return Math.abs(v)*(i?d.v2:d.v1)/(J/carts[i].m)}
+
+/* ---------- scene ---------- */
+const svg=$('scene');
+function scene(){
+  const q=at(t), pw=svg.clientWidth||1000, ph=svg.clientHeight||330, asp=pw/ph;
+  const f1=-GAP+q.x1*PX, f2=GAP+q.x2*PX, w1=width(carts[0]), w2=width(carts[1]);
+  const W=Math.max(286*asp,Math.min(1000,2*(Math.max(w1-f1,w2+f2)+40))), H=W/asp, k=W/pw;
+  const y0=327+(H-286)*.35-H;
+  svg.setAttribute('viewBox',`${-W/2} ${y0} ${W} ${H}`);
+  const X0=-W/2-10, XW=W+20;
+  let s=`<defs><pattern id="lk" x="-30" y="26" width="60" height="200" patternUnits="userSpaceOnUse"><rect width="60" height="200" fill="#f6b92c"/><rect x="2" y="3" width="56" height="193" rx="2" fill="#f9c44a" stroke="#dc9d1d" stroke-width="1.4"/><path d="M 17 22 H 43 M 17 29 H 43 M 17 36 H 43 M 17 172 H 43 M 17 179 H 43" stroke="#dc9d1d" stroke-width="2.4" stroke-linecap="round"/><rect x="47" y="92" width="5" height="22" rx="2" fill="#a87412"/></pattern></defs>
+  <rect x="${X0}" y="${y0-5}" width="${XW}" height="${31-y0}" fill="#fbf3df"/><rect x="${X0}" y="26" width="${XW}" height="200" fill="url(#lk)"/><rect x="${X0}" y="21" width="${XW}" height="6" fill="#d4920c"/>
+  <rect x="${X0}" y="225" width="${XW}" height="12" fill="#3a405a"/><rect x="${X0}" y="237" width="${XW}" height="${H+100}" fill="#dfe3ec"/><path d="M ${X0} 237.5 H ${-X0}" stroke="#b9c0cf"/>`;
+  for(let x=-1000;x<=1000;x+=100) s+=`<path d="M ${x} 237 L ${x*1.9} 400" stroke="#cdd3df"/>`;
+  // tape measure on the floor
+  s+=`<rect x="-490" y="260" width="980" height="17" fill="#fff" stroke="#9aa2b5"/>`;
+  const fs=12*k, step=k>1.9?2:1;
+  for(let i=-48;i<=48;i++){const M=i%10===0; s+=`<path d="M ${i*10} 260 v ${M?17:i%5===0?10:6}" stroke="${INK}" stroke-width="${M?2:.8}"/>`; if(M&&(i/10)%step===0) s+=`<text x="${i*10}" y="${279+fs}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${INK}">${i?sg(i/10,0):0}${i?'':' m'}</text>`}
+  // one dot every 0.2 s: even spacing means constant velocity
+  for(let d=0;d<=t+1e-9&&mode!=='ready';d+=.2){const z=at(d); s+=`<circle cx="${-GAP+z.x1*PX}" cy="249" r="${3.4*Math.max(1,k*.8)}" fill="${RED}"/><circle cx="${GAP+z.x2*PX}" cy="249" r="${3.4*Math.max(1,k*.8)}" fill="${BLUE}"/>`}
+  // centre of mass
+  const m1=carts[0].m,m2=carts[1].m, cm=(m1*(f1-w1/2)+m2*(f2+w2/2))/(m1+m2), R=7*Math.max(.85,k), cy=279+fs*1.45+R;
+  const cm0=(m1*(-GAP-w1/2)+m2*(GAP+w2/2))/(m1+m2);
+  if(Math.abs(cm-cm0)>2) s+=`<circle cx="${cm0}" cy="${cy}" r="${R}" fill="none" stroke="${INK}" stroke-width="${1.4*k}" stroke-dasharray="${3*k}"/>`;
+  s+=`<g transform="translate(${cm},${cy})"><circle r="${R}" fill="#fff" stroke="${INK}" stroke-width="${1.6*k}"/><path d="M 0 0 V ${-R} A ${R} ${R} 0 0 1 ${R} 0 Z M 0 0 V ${R} A ${R} ${R} 0 0 1 ${-R} 0 Z" fill="${INK}"/><text x="${cm<cm0-2?-R-6*k:R+6*k}" y="${fs*.36}" text-anchor="${cm<cm0-2?'end':'start'}" font-size="${fs}" font-weight="700" fill="${INK}">Center of mass</text></g>`;
+  s+=`<g transform="translate(${f1-w1},0)">${cart(0,q.x1,sepOf(q),t)}</g><g transform="translate(${f2+w2},0) scale(-1,1)">${cart(1,q.x2,sepOf(q),t)}</g>`;
+  // force arrows while the hands are touching
+  const tag=(x,y,txt,col,z)=>{const F=z*k,bw=txt.length*F*.57+12*k;return `<rect x="${x-bw/2}" y="${y-F*.98}" width="${bw}" height="${F*1.36}" rx="${3*k}" fill="#fff"/><text x="${x}" y="${y+F*.06}" text-anchor="middle" font-size="${F}" font-weight="750" fill="${col}">${txt}</text>`};
+  const arrow=(x,y,l,col,th)=>{const d=Math.sign(l),hd=th*2.6;return `<path d="M ${x} ${y} H ${x+l-d*hd*.8}" stroke="#fff" stroke-width="${th+4*k}"/><path d="M ${x+l+d*3*k} ${y} l ${-d*hd*1.25} ${-hd*.85} v ${hd*1.7} Z" fill="#fff"/><path d="M ${x} ${y} H ${x+l-d*hd*.8}" stroke="${col}" stroke-width="${th}"/><path d="M ${x+l} ${y} l ${-d*hd} ${-hd*.6} v ${hd*1.2} Z" fill="${col}"/>`};
+  const top=DECK-102;
+  if(mode!=='ready'&&t<=T){const c=(f1+f2)/2,l=30+J/T/9; s+=arrow(c,top-6*k,-l,RED,7*k)+arrow(c,top-6*k,l,BLUE,7*k)+tag(c,top-26*k,'Equal and opposite push',INK,13)}
+  else [[f1-w1/2,q.v1,m1,RED],[f2+w2/2,q.v2,m2,BLUE]].forEach(([x,v,m,col])=>{
+    if(Math.abs(v)<.005||mode==='ready') s+=tag(x,top-4*k,(col===RED&&LX?.it?.free==='m1'&&!LX.chosen?'?':m)+' kg',col,14);
+    else s+=arrow(x-Math.sign(v)*Math.abs(v)*20,top-8*k,Math.sign(v)*Math.max(16*k,Math.abs(v)*40),col,5*k)+tag(x,top-26*k,reading(v,col===RED?0:1).toFixed(2)+' m/s',col,15)});
+  svg.innerHTML=s;
+}
+
+/* ---------- formula band: the same numbers as the run, worked without friction ---------- */
+function math(){
+  const m1=carts[0].m,m2=carts[1].m,v1=J/m1,v2=J/m2,done=mode==='done';
+  $('f0').textContent=`${m1} × 0 + ${m2} × 0 = 0`;
+  $('f1').textContent=`${(J/T).toFixed(0)} N × ${T} s = ${J} kg·m/s for each cart, in opposite directions`;
+  $('f2').innerHTML=done?`<span class="r">${m1} × (−${v1.toFixed(2)})</span> + <span class="b">${m2} × ${v2.toFixed(2)}</span><br>= −${J} + ${J} = 0${mu?'<br>This is without friction.':''}`:'Push off to see your numbers here.';
+  $('so').innerHTML='<b>The pattern to look for: v₁ ÷ v₂ = m₂ ÷ m₁.</b> '+(done?(m1===m2?'Your carts have equal mass, so they get equal speeds.':`In your run, Cart ${m1>m2?1:2} has ${(Math.max(m1,m2)/Math.min(m1,m2)).toFixed(1)} times the mass, so Cart ${m1>m2?2:1} gets ${(Math.max(m1,m2)/Math.min(m1,m2)).toFixed(1)} times the speed${mu?' when there is no friction':''}.`):'Twice the mass means half the speed.')+' Record a few trials below to test it.';
+}
+
+/* ---------- momentum band ---------- */
+function band(){
+  const q=at(t),m1=carts[0].m,m2=carts[1].m,p1=m1*q.v1,p2=m2*q.v2,tot=p1+p2;
+  $('t1').style.width=clamp(-p1/190*50,0,50)+'%'; $('t2').style.width=clamp(p2/190*50,0,50)+'%';
+  const eq=(m,v,p)=>`${m} <small>kg</small> × ${sg(v,2)} <small>m/s</small> = ${sg(p,0)} <small>kg·m/s</small>`;
+  $('e1').innerHTML=eq(m1,q.v1,p1); $('e2').innerHTML=eq(m2,q.v2,p2);
+  $('et').innerHTML=`${sg(p1,0)} + ${p2<.5?0:p2.toFixed(0)} = ${sg(tot,0)} <small>kg·m/s</small>`;
+  const ke=(m1*q.v1**2+m2*q.v2**2)/2;
+  let w;
+  if(mode==='ready'||t===0) w='Nothing is moving, so the total momentum is zero. The push acts only between the two carts, so it can’t change that total.';
+  else if(!mu) w=t<T?'While the hands touch, each cart feels the same size force for the same time. Same impulse, same gain in momentum.':`Equal amounts left and right cancel, so the total is still zero. Energy doesn’t cancel: the riders’ muscles gave the carts ${ke.toFixed(0)} J of kinetic energy.`;
+  else if(Math.abs(tot)<.5) w=m1===m2?'Friction is slowing both carts. The masses match, so friction pushes equally hard on each one and the total stays at zero.':'Friction is an outside force, and it can change the total momentum. Move through the run to see when the total leaves zero.';
+  else w='Friction comes from outside the two carts and pushes harder on the heavier one, so the total is no longer zero.';
+  $('mh').textContent=mu&&Math.abs(tot)>=.5?'Friction changes the total momentum':'Equal momentum, opposite directions';$('why').textContent=w; ptGraph(q);
+}
+const nice=(max,n)=>{const r=max/n,p=10**Math.floor(Math.log10(r)),f=r/p;return p*(f<=1?1:f<=2?2:f<=5?5:10)};
+function ptGraph(q){
+  const g=$('pt'),W=g.clientWidth||560,H=g.clientHeight||184,L=46,R=62,TP=7,B=33,span=Math.max(1,end.t),X=s=>L+s/span*(W-L-R),Y=p=>TP+(200-p)/400*(H-TP-B);
+  g.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  let s=`<rect x="${X(0)}" y="${TP}" width="${X(T)-X(0)}" height="${H-TP-B}" fill="#f6b92c" opacity=".38"/><text x="${X(0)+6}" y="${TP+17}" font-size="13" font-weight="700" fill="${INK}">Push</text>`;
+  for(const p of [-200,-100,0,100,200]) s+=`<path d="M ${L} ${Y(p)} H ${W-R}" stroke="${p?'#d5d9e3':'#8a91a5'}"/><text x="${L-8}" y="${Y(p)+4.5}" text-anchor="end" font-size="13" fill="#565c72">${sg(p,0)}</text>`;
+  const st=nice(span,5); for(let x=0;x<=span+1e-9;x+=st) s+=`<text x="${X(x)}" y="${H-18}" text-anchor="middle" font-size="13" fill="#565c72">${+x.toFixed(2)}</text>`;
+  s+=`<text x="${(L+W-R)/2}" y="${H-3}" text-anchor="middle" font-size="13" fill="#565c72">Time (s)</text>`;
+  if(mode!=='ready'){
+    const to=mode==='running'?t:end.t, m1=carts[0].m,m2=carts[1].m, F=[z=>m2*z.v2,z=>m1*z.v1,z=>m1*z.v1+m2*z.v2], C=[BLUE,RED,INK], N=['Cart 2','Cart 1','Total'];
+    F.forEach((f,i)=>{let d='';const n=160;for(let j=0;j<=n;j++){const z=to*j/n;d+=(j?'L':'M')+X(z).toFixed(1)+' '+Y(f(at(z))).toFixed(1)}
+      s+=`<path d="${d}" fill="none" stroke="${C[i]}" stroke-width="3" stroke-linejoin="round"/>`});
+    const ys=F.map(f=>Y(f(at(to)))); // keep end labels from touching
+    ys[2]=clamp(ys[2],ys[0]+16,Math.max(ys[0]+16,ys[1]-16)); if(ys[1]-ys[2]<16) ys[1]=ys[2]+16;
+    F.forEach((f,i)=>s+=`<text x="${X(to)+9}" y="${ys[i]+4.5}" font-size="14" font-weight="750" fill="${C[i]}" stroke="#fff" stroke-width="5" paint-order="stroke">${N[i]}</text>`);
+    s+=`<path d="M ${X(t)} ${TP} V ${H-B}" stroke="${INK}" stroke-dasharray="3 4"/>`; F.forEach((f,i)=>s+=`<circle cx="${X(t)}" cy="${Y(f(q))}" r="5" fill="${C[i]}" stroke="#fff" stroke-width="2"/>`);
+  } else s+=`<path d="M ${L} ${Y(0)} H ${W-R}" stroke="${INK}" stroke-width="3"/><text x="${(L+W-R)/2+20}" y="${Y(0)-12}" text-anchor="middle" font-size="14" fill="#565c72">Push off to draw the graph</text>`;
+  g.innerHTML=s;
+}
+
+/* ---------- run ---------- */
+function say(){
+  const el=$('said');
+  if(LX){el.textContent='';return}
+  if(mode==='ready'){el.textContent=pred===null?'Compare the masses, make your prediction, then push off.':'Prediction locked in. Push off to test it.';return}
+  if(mode==='running'){el.textContent='';return}
+  const a=at(T),v1=-a.v1,v2=a.v2,m1=carts[0].m,m2=carts[1].m,win=m1===m2?0:m1<m2?1:2;
+  let s=pred===null?'':pred===win?'You called it. ':'Not what you predicted. ';
+  if(!win) s+=`Same mass, same speed: both carts left at ${v1.toFixed(2)} m/s.`;
+  else {const mr=Math.max(m1,m2)/Math.min(m1,m2),vr=Math.max(v1,v2)/Math.min(v1,v2);
+    const off=Math.abs(vr/mr-1)>.05;
+    s+=`Cart ${3-win} has ${mr.toFixed(1)} times the mass, ${off?'and':'so'} Cart ${win} left ${vr.toFixed(1)} times as fast (${Math.max(v1,v2).toFixed(2)} against ${Math.min(v1,v2).toFixed(2)} m/s).`;
+    if(off) s+=' Friction during the push changed the ratio.'}
+  if(end.who>0) s+=` Clock stopped: Cart ${end.who} reached the end.`;
+  el.textContent=s;
+}
+function draw(){scene();band();$('clock').textContent=t.toFixed(2)+' s';$('scrub').value=t}
+function buttons(){
+  math();
+  $('push').textContent=mode==='done'?'Push off again':'Push off'; $('push').disabled=mode==='running';
+  $('rec').disabled=mode!=='done'||recorded; $('rec').textContent=recorded?'Recorded':'Record trial'; $('scrub').disabled=mode!=='done';
+  document.querySelectorAll('#pred button').forEach(b=>{b.disabled=mode!=='ready';b.setAttribute('aria-pressed',pred===+b.dataset.p)});
+  labButtons();
+}
+function reset(keep){cancelAnimationFrame(raf);mode='ready';t=0;recorded=false;if(!keep)pred=null;end=ending();$('scrub').max=end.t;buttons();say();draw()}
+function go(){if(mode==='running'||problem())return;if(LX)LX.moved=false;cancelAnimationFrame(raf);t=0;recorded=false;end=ending();$('scrub').max=end.t;mode='running';last=performance.now();buttons();say();raf=requestAnimationFrame(tick)}
+function tick(now){t+=Math.min((now-last)/1000,.05)*($('slow').checked?.2:1);last=now;
+  if(t>=end.t){t=end.t;mode='done';buttons();say();draw();return}
+  draw();raf=requestAnimationFrame(tick)}
+
+/* ---------- setup controls ---------- */
+const own=i=>{if(!LX)return true;if(LX.it?.free==='m1'&&i===1&&!LX.done){LX.chosen=true;return true}return false};
+[1,2].forEach(i=>{$('c'+i).innerHTML=`<div class="line"><h2>Cart ${i}</h2><span class="lab" id="rl${i}">Riders</span><div class="seg" role="group" aria-labelledby="rl${i}">${[1,2,3].map(n=>`<button data-n="${n}">${n}</button>`).join('')}</div></div><div class="line"><label class="chk"><input type="checkbox" id="bag${i}"> 10 kg bag</label><label class="mass">Total mass <input type="number" class="num" id="m${i}" min="45" max="300" step="1" inputmode="numeric"> kg</label></div>`;
+  const c=carts[i-1];
+  $('c'+i).addEventListener('click',e=>{const n=+e.target.dataset?.n;if(n&&own(i)){c.n=n;c.m=5+60*n+(c.bag?10:0);sync()}});
+  $('bag'+i).addEventListener('change',e=>{if(!own(i))return;c.bag=e.target.checked;c.m=clamp(c.m+(c.bag?10:-10),45,300);sync()});
+  $('m'+i).addEventListener('change',e=>{const v=Math.round(+e.target.value);if(v&&own(i)){c.m=clamp(v,45,300);c.n=ridersFor(c.m);c.bag=false}sync()});
+});
+function sync(){carts.forEach((c,i)=>{$('m'+(i+1)).value=c.m;$('bag'+(i+1)).checked=c.bag;document.querySelectorAll(`#c${i+1} [data-n]`).forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===c.n))});$('impv').textContent=J+' N·s';reset()}
+$('imp').addEventListener('input',e=>{if(LX){if(LX.it?.free!=='J'||LX.done){e.target.value=J;return}LX.chosen=true}J=+e.target.value;$('impv').textContent=J+' N·s';reset(true)});
+$('mu').addEventListener('change',e=>{if(LX)return;mu=+e.target.value;reset(true)});
+$('pred').addEventListener('click',e=>{if(e.target.dataset.p&&mode==='ready'){pred=+e.target.dataset.p;buttons();say()}});
+$('push').addEventListener('click',go); $('reset').addEventListener('click',()=>reset());
+$('scrub').addEventListener('input',e=>{if(mode==='done'){t=+e.target.value;if(LX){LX.moved=true;if(LX.it?.free==='t')t=+t.toFixed(2);labButtons()}draw()}});
+
+/* ---------- trials ---------- */
+const store={get(){try{return JSON.parse(sessionStorage.getItem('cart-lab'))||{}}catch{return {}}},set(o){try{sessionStorage.setItem('cart-lab',JSON.stringify(o))}catch{}}};
+const save=()=>store.set({trials});
+const full=r=>({...r,mr:r.m2/r.m1,vr:r.v1/r.v2,im:1/r.m1,p:r.m1*r.v1});
+function add(r){r.id=1+Math.max(0,...trials.map(x=>x.id));trials.push(r);table()}
+$('rec').addEventListener('click',()=>{if(LX)return labRecord();if(mode!=='done'||recorded)return;const a=at(T),n=v=>Math.abs(v)*(1+(Math.random()*2-1)*ERR);recorded=true;add({m1:carts[0].m,m2:carts[1].m,J,mu,v1:n(a.v1),v2:n(a.v2)});buttons()});
+function table(){
+  $('rows').innerHTML=trials.length?trials.map(full).map((r,i)=>`<tr><td>${r.id}</td><td>${r.m1}</td><td>${r.m2}</td><td>${r.v1.toFixed(2)}</td><td>${r.v2.toFixed(2)}</td><td>${r.mr.toFixed(2)}</td><td>${r.vr.toFixed(2)}</td><td><button data-i="${i}" aria-label="Remove trial ${r.id}">Remove</button></td></tr>`).join(''):'<tr><td class="none" colspan="8"><span style="display:block;max-width:70vw">No trials yet. Push off, then choose Record trial.</span></td></tr>';
+  const s=trials, ok=[s.some(r=>r.m1===r.m2),s.some(r=>r.v1/r.v2>1.75&&r.v1/r.v2<2.25),s.some(a=>s.some(b=>a.m1===b.m1&&a.m2===b.m2&&a.J!==b.J&&a.mu===b.mu))];
+  [...$('goals').children].forEach((li,i)=>li.classList.toggle('ok',ok[i]));
+  for(const b of ['copy','csv','clear'])$(b).disabled=!trials.length;
+  save();plot();
+}
+$('rows').addEventListener('click',e=>{if(e.target.dataset.i){trials.splice(+e.target.dataset.i,1);table()}});
+$('clear').addEventListener('click',()=>{trials=[];table()});
+const grid=sep=>[['Trial','m1_kg','m2_kg','Push_Ns','Friction','Speed1_m_s','Speed2_m_s','MassRatio_m2_m1','SpeedRatio_v1_v2'],...trials.map(full).map(r=>[r.id,r.m1,r.m2,r.J??'',r.mu??'',r.v1.toFixed(3),r.v2.toFixed(3),r.mr.toFixed(3),r.vr.toFixed(3)])].map(r=>r.join(sep)).join('\n');
+$('copy').addEventListener('click',async()=>{let m='Copied. Paste into a spreadsheet';try{await navigator.clipboard.writeText(grid('\t'))}catch{m='Copying was blocked'}$('copy').textContent=m;setTimeout(()=>$('copy').textContent='Copy table',2500)});
+if(window.self!==window.top) $('csv').hidden=true; // embedded pages can't start downloads
+$('csv').addEventListener('click',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([grid(',')],{type:'text/csv'}));a.download='push-off-trials.csv';a.click()});
+function plot(){
+  const g=$('gr'),W=g.clientWidth||500,Hh=g.clientHeight||340,xk=$('xa').value,yk=$('ya').value,ratio=xk==='mr'&&yk==='vr';
+  const d=trials.map(full).filter(r=>r[xk]!=null),L=56,R=20,TP=20,B=48;
+  let xm=Math.max(...d.map(r=>r[xk]),0)*1.15||({mr:3,m1:200,im:.02,J:180})[xk], ym=Math.max(...d.map(r=>r[yk]),0)*1.15||({vr:3,v1:3,v2:3,p:180})[yk];
+  if(ratio) xm=ym=Math.max(xm,ym,3);
+  const sx=nice(xm,5),sy=nice(ym,5);xm=Math.ceil(xm/sx-1e-9)*sx;ym=Math.ceil(ym/sy-1e-9)*sy;
+  const X=v=>L+v/xm*(W-L-R),Y=v=>Hh-B-v/ym*(Hh-TP-B),F=(v,s)=>v.toFixed(Math.max(0,-Math.floor(Math.log10(s)+1e-9)));
+  g.setAttribute('viewBox',`0 0 ${W} ${Hh}`); let s='';
+  for(let v=0;v<=xm+sx/2;v+=sx) s+=`<path d="M ${X(v)} ${TP} V ${Hh-B}" stroke="#e3e6ed"/><text x="${X(v)}" y="${Hh-B+18}" text-anchor="middle" font-size="13" fill="#565c72">${F(v,sx)}</text>`;
+  for(let v=0;v<=ym+sy/2;v+=sy) s+=`<path d="M ${L} ${Y(v)} H ${W-R}" stroke="#e3e6ed"/><text x="${L-8}" y="${Y(v)+4.5}" text-anchor="end" font-size="13" fill="#565c72">${F(v,sy)}</text>`;
+  s+=`<path d="M ${L} ${TP} V ${Hh-B} H ${W-R}" fill="none" stroke="${INK}" stroke-width="2"/>`;
+  const lab=id=>$(id).selectedOptions[0].text;
+  s+=`<text x="${(L+W-R)/2}" y="${Hh-9}" text-anchor="middle" font-size="14" font-weight="700" fill="${INK}">${lab('xa')}</text><text transform="translate(17,${(TP+Hh-B)/2}) rotate(-90)" text-anchor="middle" font-size="14" font-weight="700" fill="${INK}">${lab('ya')}</text>`;
+  if(ratio){const a=Math.atan2(Y(xm)-Y(0),X(xm)-X(0))*180/Math.PI;s+=`<path d="M ${X(0)} ${Y(0)} L ${X(xm)} ${Y(xm)}" stroke="#8a91a5" stroke-width="2" stroke-dasharray="6 5"/><text transform="translate(${X(xm*.72)},${Y(xm*.72)}) rotate(${a})" y="-10" text-anchor="middle" font-size="13" fill="#565c72">If momentum is conserved</text>`}
+  d.forEach(r=>{const x=X(r[xk]),y=Y(r[yk]);s+=`<circle cx="${x}" cy="${y}" r="6.5" fill="${INK}" stroke="#fff" stroke-width="1.5"/>`+`<text x="${x+10}" y="${y+17}" font-size="13" font-weight="700" fill="${INK}">${r.id}</text>`});
+  if(!d.length) s+=`<text x="${(L+W-R)/2+50}" y="${Y(ym*.18)}" text-anchor="middle" font-size="14" fill="#565c72">Your trials will appear here</text>`;
+  g.innerHTML=s;
+}
+$('xa').addEventListener('change',plot);$('ya').addEventListener('change',plot);
+
+/* ---------- start ---------- */
+const old=store.get();if(Array.isArray(old.trials))trials=old.trials.filter(r=>!r.real);
+const sizes=new ResizeObserver(()=>{if(!svg.clientWidth&&!$('gr').clientWidth)return;scene();ptGraph(at(t));plot()});['scene','pt','gr'].forEach(i=>sizes.observe($(i)));
+
+/* ================= LAB ================= */
+const KEY='cart-lab-2027', CT=10, ST=5;
+const unveil=s=>{const b=atob(s),k=SALT;return new TextDecoder().decode(Uint8Array.from(b,(c,i)=>c.charCodeAt(0)^k.charCodeAt(i%k.length)))};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const P={lock:'M6 11h12v9H6z M8.5 11V8a3.5 3.5 0 0 1 7 0v3',read:'M12 6.5C10 5 7 4.5 3.5 5v13c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500z M12 6.500v13',go:'M7 4.500v15l12-7.500z',pen:'M4 20l1-4.500L16.500 4l3.500 3.500L8.500 19z M14 6.500l3.500 3.500',stop:'M12 6.500v7 M12 17.300v.2',calc:'M5.500 3h13v18h-13z M8.500 6.500h7v3h-7z M9 13.500h.1 M12 13.500h.1 M15 13.500h.1 M9 17h.1 M12 17h.1 M15 17h.1',graph:'M4 4v16h16 M7.500 15l4-5 3 2.500L19 6',think:'M9 17.500h6 M10 20.500h4 M12 3.500a6 6 0 0 0-3.500 10.800V16h7v-1.700A6 6 0 0 0 12 3.500z',ok:'M5 12.500l4.500 4.500L19 7.500',hand:'M4 12h13 M12 6.500l5.500 5.500L12 17.500',flag:'M6 21V4 M6 5h12l-3 4 3 4H6'};
+const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+const DO=(...a)=>`<ul class="do">${a.map(([i,t])=>`<li>${ic(i)}<span>${t}</span></li>`).join('')}</ul>`;
+const pen=t=>`<p class="pen">${ic('pen')}<span>${t}</span></p>`;
+const K=t=>`<span class="key">${t}</span>`;
+const fresh=()=>({v:1,name:'',login:'',ack:0,view:'clock',at:{w:0,i1:0,i2:0},a:{},t:{},cd:0,sec:{w:0,i1:0,i2:0},code:{},x:0});
+let S=fresh(), plan=null, LX=null;
+
+/* saved work carries a seal. Edited saves are still shown, but they can't earn a valid code. */
+function load(){try{const r=JSON.parse(localStorage.getItem(KEY));if(!r)return;const d=JSON.parse(r.d);if(d.v!==1)return;S=d;if(HS('seal',r.d)!==r.s||loginOf(S.name)!==S.login)S.x=1;plan=S.login?planOf(S.login):null}catch{S=fresh()}}
+function keep(){try{const d=JSON.stringify(S);localStorage.setItem(KEY,JSON.stringify({d,s:HS('seal',d)}))}catch{}}
+const A=id=>S.a[id]||(S.a[id]={w:0,s:0}); // w = wrong tries, s = wrong tries since last pause
+const first=()=>esc(S.first||'');
+const tr=(q,n)=>S.t[q+n];
+const rows=q=>[1,2,3,4].map(n=>tr(q,n)).filter(Boolean);
+
+/* ---------- lesson content ---------- */
+const WS=s=>`<b>Write</b> this on your worksheet: <b>${s}</b>.`;
+const copyRow=(q,n)=>`<b>Write</b> Trial ${n} in your worksheet data table (Step 2).`;
+const LAB={
+w:{name:'Warm-up',title:'Warm-up: get to know the controls',steps:['Learn the controls'],items:[
+ {id:'w0',s:0,k:'read',t:'Why am I doing this?',h:()=>`<p>You wouldn’t drive a car before finding the pedals. These three short trials show you what each control does, so the inquiries feel easy later.</p>
+ <p>In each trial, the lab sets every value except one. <b>You choose the missing one.</b> Your starting numbers belong only to you, so nobody else’s answers will match yours.</p>
+ ${DO(['go','<b>Set</b> the one value that’s yours to choose.'],['go','<b>Push off</b> and watch.'],['flag','<b>Record</b> the trial. Your first recorded trial is the one that counts.'],['pen','<b>Write</b> the numbers on your paper worksheet.'])}`},
+ {id:'w1',s:0,k:'trial',t:'Warm-up 1: choose the mass',tag:'w1',free:'m1',cfg:()=>({...plan.W1}),h:()=>`<p>${K('Mass')} is how much stuff something is made of. More mass makes a cart harder to get moving, like a full shopping cart compared with an empty one.</p>`,
+  act:'<b>Choose</b> Cart 1’s total mass. Use the 1, 2, 3 rider buttons, the 10 kg bag, or type a number from 45 to 300.',ws:'<b>Write</b> your “I CHOSE” mass and both speeds in <b>Warm-up 1</b>.',
+  m:d=>(d.m1===d.m2?`Your carts have the same mass, so they left at nearly the same speed.`:`Cart ${d.m1<d.m2?1:2} has less ${K('mass')}, so it left faster.`)+` Both carts got the same push. A smaller mass is easier to speed up.`},
+ {id:'w2',s:0,k:'trial',t:'Warm-up 2: choose the push strength',tag:'w2',free:'J',cfg:()=>({...plan.W2}),h:()=>`<p>${K('Push strength')} combines how hard the riders push and how long they push. Think of pushing a friend on a swing: a harder or longer push gets more motion.</p>`,
+  act:'<b>Choose</b> the push strength by dragging the slider under the carts. Move it at least once.',ws:'<b>Write</b> your “I CHOSE” push strength and both speeds in <b>Warm-up 2</b>.',
+  m:d=>`You chose a ${K('push strength')} of ${d.J} N·s. A stronger push would make both carts leave faster. Cart 1 is still the faster one, because it has less mass.`},
+ {id:'w3',s:0,k:'trial',t:'Warm-up 3: choose a moment in time',tag:'w3',free:'t',cfg:()=>({...plan.W3}),h:()=>`<p>${K('Momentum')} is mass × velocity. It tells you how much motion something has and which way it’s going. ${K('Velocity')} is just speed with a direction: here, right is positive (+) and left is negative (−).</p><p>This run stops at 0.70 s so you can look closely at the push.</p>`,
+  act:'<b>Turn on</b> Slow motion and push off. Then <b>drag the time slider</b> back to any moment while the hands still touch (0.05 to 0.35 s). That’s the yellow band on the graph.',ws:'<b>Write</b> your “I CHOSE” time and the three momentum values in <b>Warm-up 3</b>.',
+  m:d=>`At ${d.t.toFixed(2)} s, Cart 1 had ${d.p1?'−'+d.p1:0} and Cart 2 had ${d.p2?'+'+d.p2:0} kg·m/s of ${K('momentum')}. Add them and you get zero. Try any other moment in your head: the ${K('total momentum')} is zero then too, because the two carts always gain equal amounts in opposite directions.`}]},
+
+i1:{name:'Inquiry 1',title:'Inquiry 1: Who rolls away faster?',steps:['Predict','Test','Calculate','Graph','Explain'],why:'mass and speed',items:[
+ {id:'a0',s:0,k:'read',t:'Why am I doing this?',h:()=>`<p>Step off a small boat onto a dock and the boat slides away behind you. Step off a big ferry and it doesn’t seem to move. Same step, very different result. If you know why, you can predict it, and you can keep yourself out of the water.</p>
+ <p><b>The big idea of this lab</b> is what happens to motion when two things push apart. In this inquiry you’ll work out the part that ${K('mass')} plays. By the end you’ll be able to look at any two objects pushing apart and say which one leaves faster, and by how much.</p>`},
+ {id:'a1',s:0,k:'read',t:'A puzzle to solve',h:()=>`<p>A teacher and a kindergartner stand on skateboards, palms together. They push off once. The kindergartner shoots backward. The teacher barely rolls.</p><p>Almost everyone says, “The teacher pushed harder.” Is that what happened?</p>
+ <p class="q">Your question: when the push stays the same, how does the mass of a cart change the speed it leaves with?</p>`},
+ {id:'a2',s:0,k:'pred',t:'Make a prediction you can test',q:'i1',h:()=>`<p>A prediction isn’t a grade. It’s a bet you can check. Scientists are wrong at this point all the time, and the wrong ones often teach them the most.</p>`,l:['If I double Cart 1’s mass and keep the push the same, then Cart 1’s speed will…','…because…'],ws:'<b>Write</b> your whole “If… then… because…” sentence in <b>Step 1</b> of your worksheet.'},
+ {id:'a3',s:0,k:'mc',t:'Stop check 1',q:'i1a'},
+ {id:'a4',s:1,k:'trial',t:'Trial 1: a light cart',tag:'i1T1',n:1,q:'i1',cfg:()=>({m1:plan.I1.m1[0],m2:plan.I1.m2,J:plan.I1.J}),h:()=>`<p><b>Why this trial?</b> You need a starting point to compare against, like a “before” picture. The lab sets everything this time.</p>`,
+  m:d=>`This is your starting point: a ${d.m1} kg cart left at ${d.v1.toFixed(2)} m/s. Keep an eye on that speed.`},
+ {id:'a5',s:1,k:'trial',t:'Trial 2: double the mass',tag:'i1T2',n:2,q:'i1',cfg:()=>({m1:plan.I1.m1[1],m2:plan.I1.m2,J:plan.I1.J}),h:()=>`<p><b>Why this trial?</b> This is the bet from your prediction. Cart 1 now has exactly twice the mass. The push and Cart 2 haven’t changed.</p>`,
+  m:d=>`Same push, twice the mass. Cart 1 went from ${tr('i1',1).v1.toFixed(2)} to ${d.v1.toFixed(2)} m/s. Cart 2 left at about the same speed as before, because nothing about Cart 2 changed.`},
+ {id:'a6',s:1,k:'mc',t:'Stop check 2',q:'i1b'},
+ {id:'a7',s:1,k:'read',t:'Why did that happen?',h:()=>`<p>Picture one shove on an empty shopping cart, then the same shove on a full one. The full cart has more mass to get moving, so the same push gives it less speed.</p><p>Twice the mass means the push is spread over twice as much stuff. Each kilogram gets half as much speed.</p><p>Two trials could be luck, though. Next you’ll test the idea with masses <b>you</b> pick.</p>`},
+ {id:'a8',s:1,k:'trial',t:'Trial 3: your choice',tag:'i1T3',n:3,q:'i1',free:'m1',cfg:()=>({m2:plan.I1.m2,J:plan.I1.J}),h:()=>`<p><b>Why this trial?</b> A rule is only worth trusting if it works on numbers you picked yourself.</p>`,act:'<b>Choose</b> any Cart 1 mass from 45 to 300 kg that’s at least 15 kg away from your earlier trials.',
+  m:d=>`You tested ${d.m1} kg and got ${d.v1.toFixed(2)} m/s. Does that fit the pattern of more mass, less speed?`},
+ {id:'a9',s:1,k:'trial',t:'Trial 4: your choice',tag:'i1T4',n:4,q:'i1',free:'m1',cfg:()=>({m2:plan.I1.m2,J:plan.I1.J}),h:()=>`<p><b>Why this trial?</b> You’ll graph these points soon. Spread-out points show a shape much better than bunched-up ones, so look for a gap in your table.</p>`,act:'<b>Choose</b> a mass that fills a gap. Stay at least 15 kg away from your other trials.',
+  m:d=>`You now have four points, and two of them are entirely yours.`},
+ {id:'aa',s:1,k:'dyn',t:'Check your own data',mk:()=>{const r=rows('i1'),b=r.reduce((i,x,j)=>x.v1>r[i].v1?j:i,0);return {q:'In which trial did Cart 1 leave the fastest?',o:r.map((x,i)=>[`Trial ${i+1}`,i===b,i===b?`Yes. It was also the trial with the smallest mass, ${x.m1} kg.`:`In Trial ${i+1}, v₁ was ${x.v1.toFixed(2)} m/s. Another trial beats that. Look down the v₁ column.`])}}},
+ {id:'ab',s:2,k:'read',t:'A number that combines mass and speed',h:()=>`<p>Would you rather catch a tennis ball or a bowling ball, both rolling at the same speed? The bowling ball has more ${K('momentum')}, so it’s harder to stop.</p><p class="f1">p = m × v</p><p>${K('Momentum')} (p) is mass (m) times ${K('velocity')} (v). Velocity is speed with a direction. Cart 1 goes left, so its velocity and momentum are negative. For now, just work with the size.</p>`},
+ {id:'ac',s:2,k:'calc',t:'Use your calculator',q:'i1',h:()=>`<p><b>Why calculate this?</b> You saw mass go up and speed go down. Multiplying them shows whether one change makes up for the other.</p>`,
+  ask:()=>`What is the size of Cart 1’s momentum in <b>your Trial 3</b>?`},
+ {id:'ad',s:2,k:'mc',t:'Stop check 3',q:'i1c',pre:()=>`<p>You did Trial 3, so the lab filled in the rest of the column for you. <b>Write</b> all four values in the p₁ column of your worksheet.</p>`},
+ {id:'ae',s:2,k:'read',t:'Why does momentum stay the same?',h:()=>`<p>Think of having $20 at a store. You can buy many cheap things or a few expensive ones, but it’s still $20. The push gives Cart 1 a fixed amount of momentum. A light cart “spends” it on lots of speed. A heavy cart spends it on lots of mass.</p>
+ <p>Cart 2 gets the same amount too, in the other direction, because the carts push on each other equally for the same time. So the sizes match:</p><p class="f1">m₁ × v₁ = m₂ × v₂</p><p>Your numbers won’t match perfectly. Each speed reading can be off by up to 2%, as with a real sensor.</p>`},
+ {id:'af',s:2,k:'paper',t:'On paper: solve for the mass of Cart 2',h:()=>`<p><b>Why do this?</b> You can find a mass without a scale, using only speeds and one known mass. Engineers use this idea to find the mass of things they can’t weigh, like a satellite in orbit.</p>${DO(['pen','<b>Turn to</b> “Solve for the mass of Cart 2” on your worksheet.'],['calc','<b>Use</b> your Trial 3 data: m₁, v₁ and v₂.'],['think','<b>Compare</b> your answer with the Cart 2 mass the lab gave you.'])}`,ok:'I solved it on my worksheet'},
+ {id:'ag',s:3,k:'plot',t:'Build your graph',q:'i1',h:()=>`<p><b>Why graph it?</b> A table shows four facts. A graph shows the pattern connecting them, and even lets you predict trials you never ran.</p>`},
+ {id:'ah',s:3,k:'mc',t:'Read your graph',q:'i1d'},
+ {id:'ai',s:3,k:'read',t:'Why is it a curve?',h:()=>`<p>Mass and speed have an ${K('inverse relationship')}: when one is multiplied by 2, the other is divided by 2. It’s like sharing a pizza. Going from 1 person to 2 costs you half your pizza. Going from 9 people to 10 costs you only a sliver. That’s why your curve drops steeply, then flattens.</p><p>The curve never touches zero. However heavy the cart is, a push always moves it a little.</p>`},
+ {id:'aj',s:3,k:'mc',t:'Stop check 4',q:'i1e'},
+ {id:'ak',s:4,k:'read',t:'Where you’ll use this',h:()=>`<ul><li><b>Getting out of a canoe:</b> it has little mass, so it shoots away fast. Hold the dock and step low and slowly.</li><li><b>Moving furniture:</b> on a slick floor, push a heavy fridge and <i>you</i> slide backward. Good shoes join you to the floor.</li><li><b>Tugboats:</b> a small tug moves a giant ship by pushing for a long time, since one quick push would barely change its speed.</li></ul><p>You don’t have to guess about these anymore. Ask “which one has less mass?” and you know which one will move faster.</p>`},
+ {id:'al',s:4,k:'mc',t:'Stop check 5',q:'i1f'},
+ {id:'am',s:4,k:'write',c:0,q:'i1',t:'Claim',ask:'How does the mass of a cart change the speed it leaves with, when the push stays the same?',h:()=>`<p>A <b>claim</b> is a one-sentence answer to your question. Just the answer for now. The proof comes next.</p>`,st:'When the push stays the same, a cart with more mass…'},
+ {id:'an',s:4,k:'write',c:1,q:'i1',t:'Evidence',ask:'Which of your numbers back up your claim?',h:()=>`<p><b>Evidence</b> is data. Use the actual masses and speeds from <b>at least two of your trials</b>, including one that you chose.</p>`,st:'In Trial 1, the mass was … kg and the speed was … m/s. In Trial 3, …'},
+ {id:'ao',s:4,k:'write',c:2,q:'i1',t:'Reasoning',ask:'Why does your evidence make sense?',h:()=>`<p><b>Reasoning</b> explains <i>why</i> the pattern happens. Use the words <b>momentum</b> and <b>mass</b>.</p>`,st:'This happens because the same push gives each cart…'}]},
+
+i2:{name:'Inquiry 2',title:'Inquiry 2: Where does the motion come from?',steps:['Predict','Test','Calculate','Graph','Explain'],items:[
+ {id:'b0',s:0,k:'read',t:'Why am I doing this?',h:()=>`<p>To walk, you push the ground backward and it pushes you forward. Swimmers do it with water. Rockets do it with gas. Nothing can get itself moving without pushing something else the other way.</p>
+ <p><b>The big idea of this lab</b> is what happens to motion when two things push apart. In this inquiry you’ll find out what the ${K('push')} does, and what it can never do. By the end you’ll be able to look at something that just started moving and say what it pushed on.</p>`},
+ {id:'b1',s:0,k:'read',t:'A puzzle to solve',h:()=>`<p>Two astronauts float in a space station, perfectly still. They press palms and push. Now both are drifting apart.</p><p>A moment ago nothing was moving, and now two people are. Did they make motion out of nothing?</p>
+ <p class="q">Your question: when the push gets stronger, what happens to each cart’s momentum, and to the total of both?</p>`},
+ {id:'b2',s:0,k:'pred',t:'Make a prediction you can test',q:'i2',h:()=>`<p>Remember, ${K('momentum')} is mass × velocity, and the ${K('total momentum')} is what you get when you add both carts together. A prediction isn’t a grade. It’s a bet you can check.</p>`,l:['If I double the push strength, then the size of each cart’s momentum will…','…and the total momentum of both carts will…'],ws:'<b>Write</b> your whole “If… then…” sentence in <b>Step 1</b> of your worksheet.'},
+ {id:'b3',s:0,k:'mc',t:'Stop check 1',q:'i2a'},
+ {id:'b4',s:1,k:'trial',t:'Trial 1: a gentle push',tag:'i2T1',n:1,q:'i2',cfg:()=>({m1:plan.I2.m1,m2:plan.I2.m2,J:plan.I2.J[0]}),h:()=>`<p><b>Why this trial?</b> You need a starting point to compare against, like a “before” picture. The lab sets everything this time.</p>`,
+  m:d=>`A push of ${d.J} N·s got both carts moving. Cart 1 has less mass, so it left faster.`},
+ {id:'b5',s:1,k:'trial',t:'Trial 2: double the push',tag:'i2T2',n:2,q:'i2',cfg:()=>({m1:plan.I2.m1,m2:plan.I2.m2,J:plan.I2.J[1]}),h:()=>`<p><b>Why this trial?</b> This is the bet from your prediction. The push is exactly twice as strong, and both masses are the same as before.</p>`,
+  m:d=>`Same carts, twice the push. Cart 1 went from ${tr('i2',1).v1.toFixed(2)} to ${d.v1.toFixed(2)} m/s, and Cart 2 went from ${tr('i2',1).v2.toFixed(2)} to ${d.v2.toFixed(2)} m/s.`},
+ {id:'b6',s:1,k:'mc',t:'Stop check 2',q:'i2b'},
+ {id:'b7',s:1,k:'read',t:'What is “push strength,” really?',h:()=>`<p>The science word for push strength is ${K('impulse')}. It’s how hard you push times how long you push.</p><p class="f1">impulse = F × Δt</p><p>F is the force in newtons (N). Δt is how long the push lasts in seconds (s). It works like filling a bucket: you can open the tap wider, or leave it on longer. Either way you get more water.</p><p>That’s why you follow through when you throw a ball. A longer push means more impulse, so the ball leaves faster.</p>`},
+ {id:'b8',s:1,k:'trial',t:'Trial 3: your choice',tag:'i2T3',n:3,q:'i2',free:'J',cfg:()=>({m1:plan.I2.m1,m2:plan.I2.m2}),h:()=>`<p><b>Why this trial?</b> A rule is only worth trusting if it works on numbers you picked yourself.</p>`,act:'<b>Choose</b> a push strength with the slider, at least 10 N·s away from your earlier trials.',
+  m:d=>`You chose an ${K('impulse')} of ${d.J} N·s. Both carts responded, even though only one number changed.`},
+ {id:'b9',s:1,k:'trial',t:'Trial 4: your choice',tag:'i2T4',n:4,q:'i2',free:'J',cfg:()=>({m1:plan.I2.m1,m2:plan.I2.m2}),h:()=>`<p><b>Why this trial?</b> You’ll graph these points soon. Spread-out points show a shape much better than bunched-up ones, so look for a gap in your table.</p>`,act:'<b>Choose</b> a push strength that fills a gap, at least 10 N·s away from your other trials.',
+  m:d=>`You now have four trials, and two of them are entirely yours.`},
+ {id:'ba',s:1,k:'dyn',t:'Check your own data',mk:()=>{const r=rows('i2'),b=r.reduce((i,x,j)=>x.v2>r[i].v2?j:i,0);return {q:'In which trial did Cart 2 leave the fastest?',o:r.map((x,i)=>[`Trial ${i+1}`,i===b,i===b?`Yes. It was also the trial with the strongest push, ${x.J} N·s.`:`In Trial ${i+1}, v₂ was ${x.v2.toFixed(2)} m/s. Another trial beats that. Look down the v₂ column.`])}}},
+ {id:'bb',s:2,k:'read',t:'From speed to momentum',h:()=>`<p>Would you rather catch a tennis ball or a bowling ball, both rolling at the same speed? The bowling ball has more ${K('momentum')}, so it’s harder to stop.</p><p class="f1">p = m × v</p><p>Direction matters too. Cart 1 rolls left, so its momentum is <b>negative (−)</b>. Cart 2 rolls right, so its momentum is <b>positive (+)</b>. It’s like money: owing $10 and having $10 are the same size, but opposite.</p>`},
+ {id:'bc',s:2,k:'calc',t:'Use your calculator',q:'i2',h:()=>`<p><b>Why calculate this?</b> The two carts leave at different speeds, so it looks unfair. Momentum counts the mass as well, so it shows whether the push really treated them differently.</p>`,
+  ask:()=>`What is the size of Cart 1’s momentum in <b>your Trial 3</b>?`},
+ {id:'bd',s:2,k:'mc',t:'Stop check 3',q:'i2c',pre:()=>`<p>You did Trial 3, so the lab filled in the rest for you. <b>Write</b> the p₁, p₂ and total columns on your worksheet.</p>`},
+ {id:'be',s:2,k:'read',t:'Why does the total stay at zero?',h:()=>`<p>When you push someone’s palms, you feel them push back just as hard. Equal forces, opposite directions, for exactly the same time. So each cart gets the same impulse, one to the left and one to the right.</p>
+ <p>The two carts together are a ${K('system')}: the group of things you’re keeping track of. Before the push the system had zero momentum. After it, −100 and +100 still add to zero. When a total doesn’t change, we say it’s ${K('conserved')}.</p>
+ <p>It’s like two friends with no money. One lends the other an imaginary $20: now one has +$20 and the other has −$20, but together they still have $0. Your totals may be a few kg·m/s off zero because each speed reading can be off by up to 2%.</p>`},
+ {id:'bf',s:2,k:'paper',t:'On paper: solve for the mass of Cart 1',h:()=>`<p><b>Why do this?</b> Cart 1 started at rest, so all of its momentum came from the push. That means impulse = m₁ × v₁. If you know how big the push was and how fast something left, you can find its mass without a scale. The space station measures an astronaut’s mass with a known pull in a similar way, because a bathroom scale reads zero there.</p>${DO(['pen','<b>Turn to</b> “Solve for the mass of Cart 1” on your worksheet.'],['calc','<b>Use</b> your Trial 3 data: push strength and v₁.'],['think','<b>Compare</b> your answer with the Cart 1 mass the lab gave you.'])}`,ok:'I solved it on my worksheet'},
+ {id:'bg',s:2,k:'mc',t:'Stop check 4',q:'i2d'},
+ {id:'bh',s:3,k:'plot',t:'Build your graph',q:'i2',h:()=>`<p><b>Why graph it?</b> A table shows you separate facts. A graph lets you see both carts answer the same push at the same time.</p>`},
+ {id:'bi',s:3,k:'mc',t:'Read your graph',q:'i2e'},
+ {id:'bj',s:3,k:'read',t:'Why do the lines mirror each other?',h:()=>`<p>Every bit of ${K('impulse')} Cart 2 gets from Cart 1, Cart 1 gets back from Cart 2. So the lines climb and fall together, like two kids on a seesaw: one goes up exactly as far as the other goes down.</p><p>Both lines also aim for zero on the left side. No push, no change in momentum.</p><p>One limit to remember: this works because nothing <i>outside</i> the system is pushing. Friction from the floor is an outside push, and it can change the total. You can test that in Free play.</p>`},
+ {id:'bk',s:4,k:'read',t:'Where you’ll use this',h:()=>`<ul><li><b>Rockets:</b> gas gets pushed out the back, so the rocket gets equal momentum forward. There’s no need for air to push on.</li><li><b>Walking on ice:</b> if the ground can’t push back, you can’t get going. Sand or boot spikes fix that.</li><li><b>Airbags:</b> in a crash your momentum has to drop to zero. An airbag makes the stop last longer, so the same impulse comes with a much smaller force.</li></ul><p>You can use this yourself. Whenever you’re stuck, ask “what can I push the other way?”</p>`},
+ {id:'bl',s:4,k:'mc',t:'Stop check 5',q:'i2f'},
+ {id:'bm',s:4,k:'write',c:0,q:'i2',t:'Claim',ask:'When the push gets stronger, what happens to each cart’s momentum, and to the total?',h:()=>`<p>A <b>claim</b> is a one-sentence answer to your question. Just the answer for now. The proof comes next.</p>`,st:'When the push gets stronger, each cart’s momentum … but the total momentum …'},
+ {id:'bn',s:4,k:'write',c:1,q:'i2',t:'Evidence',ask:'Which of your numbers back up your claim?',h:()=>`<p><b>Evidence</b> is data. Use the actual momentums or speeds from <b>at least two of your trials</b>, including one that you chose.</p>`,st:'In Trial 1, the push was … N·s and the momentums were … and … kg·m/s. In Trial 3, …'},
+ {id:'bo',s:4,k:'write',c:2,q:'i2',t:'Reasoning',ask:'Why does your evidence make sense?',h:()=>`<p><b>Reasoning</b> explains <i>why</i> the pattern happens. Use the words <b>momentum</b> and <b>push</b> (or <b>impulse</b>).</p>`,st:'This happens because the two carts push on each other with…'}]}
+};
+const isInq=v=>v==='i1'||v==='i2';
+const inLab=()=>S.view==='w'||isInq(S.view);
+const cur=v=>LAB[v].items[S.at[v]];
+const warm=()=>S.at.w>=LAB.w.items.length;
+
+/* ---------- shuffled multiple choice ---------- */
+function choices(it){
+  const src=it.k==='dyn'?it.mk():null, b=src?null:BANKX[it.q];
+  let o=src?src.o.map(([t,ok,f])=>({t,ok:()=>ok,f:()=>f})):b.o.map(([t,f])=>({t,ok:()=>HS('ans',it.q,t)===b.h,f:()=>unveil(f)}));
+  if(!src){const r=rngOf(S.login+it.q);for(let i=o.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[o[i],o[j]]=[o[j],o[i]]}}
+  return {q:src?src.q:b.q,o};
+}
+
+/* ---------- pieces ---------- */
+function dataTable(q,hot){
+  const r=rows(q);if(!r.length)return '';
+  const pOn=!!S.a[q==='i1'?'ac':'bc']?.ok, two=q==='i2', sgn=(n,s)=>n===0?'0':s+n;
+  return `<div class="scroll"><table class="mine num"><caption>Your data${two?` (Cart 1: ${r[0].m1} kg, Cart 2: ${r[0].m2} kg)`:` (push ${r[0].J} N·s, Cart 2: ${r[0].m2} kg)`}</caption><thead><tr><th>Trial</th>${two?'<th>Push (N·s)</th>':'<th>m₁ (kg)</th>'}<th class="r">v₁ (m/s)</th><th class="b">v₂ (m/s)</th>${pOn?`<th class="r">p₁</th><th class="b">p₂</th>${two?'<th>Total</th>':''}`:''}</tr></thead><tbody>${r.map((d,i)=>`<tr class="${i+1===hot?'hot':''}"><td>${i+1}</td><td>${two?d.J:d.m1}</td><td>${d.v1.toFixed(2)}</td><td>${d.v2.toFixed(2)}</td>${pOn?`<td>${two?sgn(d.p1,'−'):d.p1}</td><td>${two?sgn(d.p2,'+'):d.p2}</td>${two?`<td>${sg(d.p2-d.p1,0)}</td>`:''}`:''}</tr>`).join('')}</tbody></table></div>${pOn?'<p class="note" style="margin:4px 0 0">p is momentum in kg·m/s.'+(two?'':' These are sizes, without direction.')+'</p>':''}`;
+}
+const contBtn=(t='Continue')=>`<div><button class="pri" data-do="next">${t}</button></div>`;
+const wait=()=>Math.max(0,Math.ceil((S.cd-Date.now())/1000));
+const pauseTxt=()=>`Take a breath and look at your data. You can answer again in <b class="tick">${wait()}</b> s.`;
+
+function settings(it){
+  const c=it.cfg(),d=S.t[it.tag],cell=(k,l,u)=>`<div class="${it.free===k?'me':''}">${l}<b>${it.free===k?(d?d[k]+' '+u:'I choose'):c[k]+' '+u}</b></div>`;
+  return `<div class="sets num ${it.free==='t'?'four':''}">${cell('m1','Cart 1 mass','kg')}${cell('m2','Cart 2 mass','kg')}${cell('J','Push strength','N·s')}${it.free==='t'?`<div class="me">Time<b>${d?d.t.toFixed(2)+' s':'I choose'}</b></div>`:''}</div>`;
+}
+function result(it){const d=S.t[it.tag];return it.free==='t'?`<p>Recorded: Cart 1 <b class="r">${d.p1?'−'+d.p1:0}</b>, Cart 2 <b class="b">${d.p2?'+'+d.p2:0}</b>, total <b>0</b> kg·m/s.</p>`:`<p>Recorded: <b class="r">v₁ = ${d.v1.toFixed(2)} m/s</b>, <b class="b">v₂ = ${d.v2.toFixed(2)} m/s</b>.</p>`}
+
+/* one item, live (on=true) or as a finished review */
+function body(it,on){
+  if(!on&&!S.a[it.id]?.ok) return '<p>Not finished.</p>';
+  const a=A(it.id), pre=it.h?it.h():'';
+  if(it.k==='read') return pre+(on?contBtn(it.id==='w0'?'I’m ready':'Got it. Continue'):'');
+  if(it.k==='paper') return pre+(on?(it.q||S.view?dataTable(S.view,3):'')+contBtn(it.ok):'');
+  if(it.k==='pred'){
+    const sel=i=>`<label>${it.l[i]}<select data-in="p${i}"><option value="">Choose…</option>${PREDX[it.q][i].map((t,j)=>`<option value="${j}">${t}</option>`).join('')}</select></label>`;
+    if(!a.ok) return pre+`<div class="ansrow">${sel(0)}${sel(1)}</div><div id="fb" aria-live="polite"></div><div><button class="pri" data-do="pred">Lock in my prediction</button></div>`;
+    return `<p class="q">${it.l[0].replace('…','')} ${PREDX[it.q][0][a.v[0]]}${it.q==='i1'?', because':', and the total momentum of both carts will'} ${PREDX[it.q][1][a.v[1]]}.</p>`+(on?`<p>Your prediction is locked in. Now you’ll find out.</p>`+pen(it.ws)+contBtn('I wrote it down'):'');
+  }
+  if(it.k==='trial'){
+    const d=S.t[it.tag];
+    if(d) return settings(it)+result(it)+(on?pen(it.ws||copyRow(it.q,it.n)):'')+`<p class="fb yes"><b>What it means:</b> ${it.m(d)}</p>`+(on?contBtn('I wrote it down'):'');
+    return pre+settings(it)+DO(...(it.act?[['hand',it.act]]:[['read','<b>Check</b> the settings. The lab has set them for you.']]),...(it.free==='t'?[]:[['go','<b>Press</b> Push off and watch both carts.']]),['flag','<b>Press</b> Record trial. Only your first recording counts.'])+(it.q?dataTable(it.q):'');
+  }
+  if(it.k==='mc'||it.k==='dyn'){
+    const c=choices(it),q=isInq(S.view)?S.view:null, top=(on&&it.pre?it.pre():'')+(on&&q&&(it.k==='dyn'||/[12](b|c)$/.test(it.q))?dataTable(q):'')+(on&&(it.q==='i1d'||it.q==='i2e')?`<svg role="img" aria-label="Your finished graph" viewBox="0 0 540 400" style="width:min(100%,460px)">${padSvg({q},{ok:1})}</svg>`:'')+`<p class="q">${c.q}</p>`;
+    if(a.ok){const r=c.o.find(o=>o.ok());return top+`<p class="fb yes"><b>${r.t}.</b> ${r.f()}</p>`+(on?(it.k==='mc'?pen(WS(BANKX[it.q].ws)):'')+contBtn():'')}
+    return top+`<div class="ansrow"><select data-in="mc" aria-label="Your answer"><option value="">Choose your answer…</option>${c.o.map((o,i)=>`<option value="${i}">${o.t}</option>`).join('')}</select><button class="pri" data-do="mc">Check</button></div><div id="fb" aria-live="polite">${wait()?`<p class="fb no">${a.f?unTag(c,a.f)+' ':''}${pauseTxt()}</p>`:a.f?`<p class="fb no">${unTag(c,a.f)}</p>`:''}</div>`;
+  }
+  if(it.k==='calc'){
+    const d=tr(it.q,3);
+    const sol=`p = m₁ × v₁ = ${d.m1} kg × ${d.v1.toFixed(2)} m/s = <b>${(d.m1*d.v1).toFixed(1)} kg·m/s</b>`;
+    if(a.ok) return `<p class="q">${it.ask()}</p><p class="fb yes">${a.shown?'Here’s how it works: ':'Correct. '}${sol}.${a.shown?' You multiply because every kilogram is moving at that speed, so you count the speed once for each kilogram.':''}</p>`+(on?pen('<b>Write</b> your calculation in <b>Step 3</b> of your worksheet.')+contBtn('I wrote it down'):'');
+    return pre+dataTable(it.q,3)+`<p class="f1">p = m₁ × v₁</p><p class="q">${it.ask()}</p><div class="ansrow"><input type="number" step="any" data-in="num" autocomplete="off" aria-label="Momentum"><span class="unit">kg·m/s</span><button class="pri" data-do="calc">Check</button></div><div id="fb" aria-live="polite">${a.f?`<p class="fb no">${a.f}</p>`:''}${a.w>=3?`<p class="fb" style="margin-top:8px"><b>Big hint:</b> Find the highlighted Trial 3 row. Type <b>${d.m1}</b> into your calculator, press ×, type the v₁ value from that row, then press =. Don’t use v₂, which belongs to Cart 2.</p>`:''}${wait()?`<p class="fb no" style="margin-top:8px">${pauseTxt()}</p>`:''}</div>`;
+  }
+  if(it.k==='plot'){
+    const pts=need(it.q),n=a.n||0;
+    return (on&&!a.ok?pre:'')+(on?dataTable(it.q,a.ok?0:pts[n].tr):'')+(on&&!a.ok?`<p class="q">Plot Trial ${pts[n].tr}${it.q==='i2'?`, ${pts[n].c?'<span class="b">Cart 2':'<span class="r">Cart 1'}</span>`:''} <span style="font-weight:500">(point ${n+1} of ${pts.length})</span></p><p><b>Click</b> the graph where the point belongs, then <b>place</b> it. Arrow keys nudge it.</p>`:'')+`<svg id="${on?'pad':'pad2'}" ${on&&!a.ok?'tabindex="0"':''} role="img" aria-label="Your graph. ${it.q==='i1'?'Mass from 0 to 300 across, speed from 0 to 4 up':'Push strength from 0 to 200 across, momentum from negative 200 to 200 up'}" viewBox="0 0 540 400" style="aspect-ratio:1.35;width:100%;background:#fff">${padSvg(it,a)}</svg>`+(on?(a.ok?`<p class="fb yes">All ${pts.length} points are in the right place. The lab drew ${it.q==='i1'?'a smooth curve through them':'a line through each cart’s points'} so the pattern stands out.</p>`+pen('<b>Draw</b> your own graph in <b>Step 4</b> of your worksheet. Label both axes, pick a scale, plot your points, then draw the '+(it.q==='i1'?'curve.':'two lines.'))+contBtn('I drew my graph'):`<div class="ansrow"><button class="pri" data-do="place" disabled>Place point</button><span class="unit num" id="ro">No point yet</span></div><div id="fb" aria-live="polite"></div>`):'');
+  }
+  if(it.k==='write'){
+    if(a.ok) return `<p class="q">${it.ask}</p><p style="overflow-wrap:anywhere">${esc(a.v)}</p>`+(on?pen('<b>Write</b> it in <b>Step 5</b> of your worksheet too.')+contBtn(it.c===2?'Finish and get my code':'I wrote it down'):'');
+    return pre+(it.c===1?dataTable(it.q):'')+`<p class="q">${it.ask}</p><p><b>Stuck?</b> Start with: <i>“${it.st}”</i></p><textarea data-in="txt" spellcheck="true" autocomplete="off" aria-label="${it.t}">${esc(a.d||'')}</textarea><p class="note" style="margin:0">Pasting is turned off. Use your own words.</p><div id="fb" aria-live="polite"></div><div><button class="pri" data-do="write">Check my ${it.t.toLowerCase()}</button></div>`;
+  }
+  return '';
+}
+const unTag=(c,t)=>{const o=c.o.find(o=>HS(o.t)===t);return o&&!o.ok()?o.f():''};
+const ICON={read:'read',pred:'think',trial:'go',mc:'stop',dyn:'think',calc:'calc',paper:'pen',plot:'graph',write:'pen'};
+const KIND={read:'Read',pred:'Predict',trial:'Run a trial',mc:'Stop check',dyn:'Check your data',calc:'Calculate',paper:'Work on paper',plot:'Graph',write:'Write'};
+
+/* ---------- on-screen graph ---------- */
+const AX={i1:{x:[0,300,50,5],y:[0,4,.5,.05],xl:'Mass of Cart 1 (kg)',yl:'Speed of Cart 1 (m/s)',tx:8,ty:.12,d:2},i2:{x:[0,200,20,5],y:[-200,200,50,5],xl:'Push strength (N·s)',yl:'Momentum (kg·m/s)',tx:5,ty:12,d:0}};
+const PL=62,PR=14,PT=12,PB=46,PW=540,PH=400;
+const need=q=>q==='i1'?rows(q).map((r,i)=>({tr:i+1,x:r.m1,y:r.v1,c:0})):rows(q).flatMap((r,i)=>[{tr:i+1,x:r.J,y:-r.p1,c:0},{tr:i+1,x:r.J,y:r.p2,c:1}]);
+let mark=null;
+function padSvg(it,a){
+  const q=it.q,x=AX[q],X=v=>PL+(v-x.x[0])/(x.x[1]-x.x[0])*(PW-PL-PR),Y=v=>PT+(x.y[1]-v)/(x.y[1]-x.y[0])*(PH-PT-PB);let s='';
+  for(let v=x.x[0];v<=x.x[1]+1e-9;v+=x.x[2]/5)s+=`<path d="M ${X(v)} ${PT} V ${PH-PB}" stroke="#eceef3"/>`;
+  for(let v=x.y[0];v<=x.y[1]+1e-9;v+=x.y[2]/5)s+=`<path d="M ${PL} ${Y(v)} H ${PW-PR}" stroke="#eceef3"/>`;
+  for(let v=x.x[0];v<=x.x[1]+1e-9;v+=x.x[2])s+=`<path d="M ${X(v)} ${PT} V ${PH-PB}" stroke="#c9cedb"/><text x="${X(v)}" y="${PH-PB+18}" text-anchor="middle" font-size="14" fill="#565c72">${v}</text>`;
+  for(let v=x.y[0];v<=x.y[1]+1e-9;v+=x.y[2])s+=`<path d="M ${PL} ${Y(v)} H ${PW-PR}" stroke="#c9cedb"/><text x="${PL-7}" y="${Y(v)+5}" text-anchor="end" font-size="14" fill="#565c72">${q==='i2'?sg(v,0):v.toFixed(1)}</text>`;
+  s+=`<path d="M ${PL} ${PT} V ${PH-PB} M ${PL} ${Y(0)} H ${PW-PR}" stroke="${INK}" stroke-width="2"/><text x="${(PL+PW-PR)/2}" y="${PH-8}" text-anchor="middle" font-size="15" font-weight="700" fill="${INK}">${x.xl}</text><text transform="translate(15,${(PT+PH-PB)/2}) rotate(-90)" text-anchor="middle" font-size="15" font-weight="700" fill="${INK}">${x.yl}</text>`;
+  const pts=need(q),n=a.ok?pts.length:a.n||0,r=rows(q);
+  if(a.ok){if(q==='i1'){const k=r.reduce((z,d)=>z+d.m1*d.v1,0)/r.length;let d='';for(let m=Math.max(25,k/4);m<=300;m+=3)d+=(d?'L':'M')+X(m).toFixed(1)+' '+Y(k/m).toFixed(1);s+=`<path d="${d}" fill="none" stroke="${RED}" stroke-width="2.5"/>`}
+    else for(const c of [0,1]){const k=r.reduce((z,d)=>z+(c?d.p2:-d.p1)*d.J,0)/r.reduce((z,d)=>z+d.J*d.J,0);s+=`<path d="M ${X(0)} ${Y(0)} L ${X(190)} ${Y(190*k)}" stroke="${c?BLUE:RED}" stroke-width="2.5"/><text x="${X(190)}" y="${Y(190*k)+(c?-8:20)}" text-anchor="end" font-size="14" font-weight="700" fill="${c?BLUE:RED}">Cart ${c+1}</text>`}}
+  pts.slice(0,n).forEach(p=>s+=`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="6.5" fill="${p.c?BLUE:RED}" stroke="#fff" stroke-width="1.5"/><text x="${X(p.x)+(X(p.x)>PW-PR-22?-9:9)}" y="${Y(p.y)-9}" text-anchor="${X(p.x)>PW-PR-22?'end':'start'}" font-size="13" font-weight="700" fill="${INK}">${p.tr}</text>`);
+  if(mark&&!a.ok)s+=`<path d="M ${X(mark.x)-11} ${Y(mark.y)} h 22 M ${X(mark.x)} ${Y(mark.y)-11} v 22" stroke="${INK}" stroke-width="2.5"/>`;
+  return s;
+}
+function setMark(x,y){const it=cur(S.view),c=AX[it.q],f=(v,[a,b,,s])=>clamp(Math.round(v/s)*s,a,b);mark={x:f(x,c.x),y:+f(y,c.y).toFixed(2)};$('pad').innerHTML=padSvg(it,A(it.id));
+  $('ro').textContent=`${mark.x} ${it.q==='i1'?'kg':'N·s'}, ${it.q==='i1'?mark.y.toFixed(2)+' m/s':sg(mark.y,0)+' kg·m/s'}`;document.querySelector('[data-do=place]').disabled=false}
+
+/* ---------- checks on written answers ---------- */
+function judge(it,txt){
+  const w=txt.toLowerCase().match(/[a-z’']+/g)||[],u=new Set(w).size;
+  const min=[7,8,12][it.c];
+  if(w.length<min||u<min*.7) return 'Say a little more. Write at least one full sentence in your own words.';
+  const has=re=>re.test(txt);
+  if(it.c===0){
+    if(it.q==='i1'&&!(has(/mass|heav|light/i)&&has(/speed|fast|slow|veloc/i))) return 'Your claim should mention both the <b>mass</b> and the <b>speed</b>, since your question asks how they’re connected.';
+    if(it.q==='i2'&&!(has(/momentum/i)&&has(/total|zero|sum|add/i))) return 'Your question has two parts. Say what happens to each cart’s <b>momentum</b> and what happens to the <b>total</b>.';
+  }
+  if(it.c===1){
+    const nums=(txt.replace(/[−–]/g,'-').match(/\d*\.?\d+/g)||[]).map(Number),near=(v,e)=>nums.some(n=>Math.abs(n-v)<=e);
+    const hit=rows(it.q).map(r=>it.q==='i1'?near(r.v1,.051)&&near(r.m1,1):(near(r.v1,.051)||near(r.v2,.051)||near(r.p1,1.5)||near(r.p2,1.5))&&near(r.J,.5));
+    const n=hit.filter(Boolean).length, what=it.q==='i1'?'mass and speed':'push strength and a speed or momentum';
+    if(n<2) return `I found ${n===1?'numbers from only one of your trials':'no trial numbers from your table yet'}. Include the ${what} from at least two of your trials.`;
+    if(!hit[2]&&!hit[3]) return 'Good start. Also include Trial 3 or Trial 4, the ones you chose yourself.';
+  }
+  if(it.c===2){
+    if(!has(/momentum/i)) return 'Your reasoning should use the word <b>momentum</b>. What did the push give each cart?';
+    if(it.q==='i1'&&!has(/mass|heav|light/i)) return 'Connect it back to <b>mass</b>. What happens to speed when the same momentum is shared by more mass?';
+    if(it.q==='i2'&&!has(/push|impulse|force/i)) return 'Connect it back to the <b>push</b>. How does the push on Cart 1 compare with the push on Cart 2?';
+  }
+  return '';
+}
+
+/* ---------- actions. Every action acts only on the one unlocked item. ---------- */
+const inp=n=>document.querySelector(`[data-in=${n}]`);
+const fb=(h,c='no')=>{$('fb').innerHTML=`<p class="fb ${c}">${h}</p>`};
+let shownAt=0;
+function advance(){const v=S.view,it=cur(v),a=A(it.id);if(!(it.k==='read'||it.k==='paper'?Date.now()-shownAt>1500:a.ok))return;if(it.k==='read'||it.k==='paper')a.ok=1;S.at[v]++;S.cd=0;mark=null;if(S.at[v]>=LAB[v].items.length&&isInq(v))finish(v);keep();paint(true)}
+function act(what){
+  const v=S.view,it=cur(v);if(!it)return;const a=A(it.id);
+  if(what==='next') return advance();
+  if(a.ok||wait()) return;
+  if(what==='pred'&&it.k==='pred'){const x=inp('p0').value,y=inp('p1').value;if(!x||!y)return fb('Choose an ending for both parts first.');a.v=[+x,+y];a.ok=1}
+  else if(what==='mc'&&(it.k==='mc'||it.k==='dyn')){const x=inp('mc').value;if(x==='')return fb('Choose an answer first.');const o=choices(it).o[+x];if(!o)return;if(o.ok()){a.ok=1;a.f=0}else{a.w++;a.s++;a.f=HS(o.t);if(a.s>=2){a.s=0;S.cd=Date.now()+CT*1000}}}
+  else if(what==='calc'&&it.k==='calc'){
+    const x=Math.abs(parseFloat(inp('num').value));if(!(x>=0))return fb('Type a number first.');
+    const d=tr(it.q,3),t=d.m1*d.v1,is=(z,e=.03)=>Math.abs(x-z)<=e*z;
+    if(Math.abs(x-t)<=.1*t){a.ok=1;a.val=x}
+    else{a.w++;a.f=is(d.m1/d.v1)||is(d.v1/d.m1)?'It looks like you divided. Momentum is mass <b>times</b> velocity.':is(d.m2*d.v1)?'That mass belongs to Cart 2. Use Cart 1’s mass.':is(d.m1*d.v2)?'That speed belongs to Cart 2. Use v₁.':is(d.m1+d.v1,.005)?'It looks like you added. Momentum is mass <b>times</b> velocity.':rows(it.q).some((r,i)=>i!==2&&it.q==='i2'&&is(r.m1*r.v1))?'That’s the answer for a different trial. Use the Trial 3 row.':'Not yet. Check that you used Cart 1’s mass and Cart 1’s speed from Trial 3.';
+      if(a.w===3)S.cd=Date.now()+ST*1000; if(a.w>=6){S.cd=Date.now()+ST*1000;a.give=1}}}
+  else if(what==='place'&&it.k==='plot'&&mark){const pts=need(it.q),n=a.n||0,p=pts[n],c=AX[it.q],ox=Math.abs(mark.x-p.x)<=c.tx,oy=Math.abs(mark.y-p.y)<=c.ty;
+    if(ox&&oy){a.n=n+1;mark=null;if(a.n>=pts.length)a.ok=1}
+    else{a.w++;return fb(!ox&&!oy?`Check both directions. First go across to the ${it.q==='i1'?'mass':'push strength'}, then up or down to the ${it.q==='i1'?'speed':'momentum'}.`:!ox?`The height is right. Now check the ${it.q==='i1'?'mass':'push strength'} along the horizontal axis.`:it.q==='i2'&&Math.sign(mark.y)!==Math.sign(p.y)?`The push strength is right. Is this cart’s momentum above or below the zero line?`:`You’re at the right ${it.q==='i1'?'mass':'push strength'}. Now check the ${it.q==='i1'?'speed':'momentum'} on the vertical axis.`)}}
+  else if(what==='write'&&it.k==='write'){const x=inp('txt').value.trim(),m=judge(it,x);a.d=x;keep();if(m)return fb(m);a.v=x;a.ok=1}
+  else return;
+  keep();paint(a.ok||it.k==='plot'?'stay':false);
+}
+function finish(q){ // re-check the whole record before a real code is issued
+  if(S.code[q])return;
+  const all=[...LAB.w.items,...LAB[q].items],T3=tr(q,3),T4=tr(q,4),w=S.t;
+  const same=(d,t,m)=>d&&JSON.stringify(measure(S.login,t,d.m1,d.m2,d.J))===JSON.stringify(d);
+  const good=!S.x&&all.every(i=>S.a[i.id]?.ok)&&['w1','w2',...[1,2,3,4].map(n=>q+n)].every(k=>same(w[k],k[0]==='w'?k:q+'T'+k.slice(2)))&&w.w3&&S.login===loginOf(S.name);
+  const mc=LAB[q].items.filter(i=>i.k==='mc'||i.k==='dyn').reduce((n,i)=>n+A(i.id).w,0),pr=A(q==='i1'?'a2':'b2').v||[0,0],ca=A(q==='i1'?'ac':'bc');
+  const e=q==='i1'?x=>clamp(x.m1-45,0,255):x=>clamp(Math.round((x.J-40)/5),0,255);
+  try{S.code[q]=encode({id:Number(un34(S.login.slice(0,5))),inq:q==='i2'?1:0,w1:clamp(w.w1.m1-45,0,255),w2:clamp((w.w2.J-40)/5,0,31),w3:clamp(Math.round(w.w3.t*100)-5,0,31),c3:e(T3),c4:e(T4),min:Math.min(127,Math.round((S.sec.w+S.sec[q])/60)),calc:ca.shown?6:Math.min(5,ca.w),mc:Math.min(15,mc),pa:pr[0],pb:pr[1],day:clamp(Math.floor((Date.now()-DAY0)/864e5),0,1023)},good?'ok':'decoy')}catch{S.code[q]='';S.at[q]=0}
+}
+
+/* ---------- connecting the steps to the carts ---------- */
+function setLab(it){ // it = trial item or null (free play)
+  cancelAnimationFrame(raf);mode='ready';t=0;recorded=false;pred=null;
+  if(!it){if(LX){LX=null;carts[0].m=65;carts[0].n=1;carts[0].bag=false;carts[1].m=125;carts[1].n=2;carts[1].bag=false;J=120;mu=+$('mu').value}}
+  else{const c=it.cfg();mu=0;LX={it,chosen:!it.free||it.free==='t',done:!!S.t[it.tag],moved:false};const d=S.t[it.tag];
+    const mass=(k,m)=>{carts[k].m=m;carts[k].n=ridersFor(m);carts[k].bag=false};
+    mass(0,c.m1??d?.m1??65);mass(1,c.m2);J=c.J??d?.J??110}
+  $('imp').value=J;sync();
+}
+const ridersFor=m=>clamp(Math.round((m-5)/65),1,3);
+function problem(){ // why the push button is locked
+  if(!LX)return '';const it=LX.it;
+  if(LX.done)return 'Recorded. Follow the steps in the guide.';
+  if(it.free==='m1'&&!LX.chosen)return 'Choose Cart 1’s mass first.';
+  if(it.free==='J'&&!LX.chosen)return 'Choose the push strength first.';
+  if(it.q&&it.free){const k=it.free,v=k==='m1'?carts[0].m:J,g=apart[it.q],r=rows(it.q).find(x=>Math.abs(x[k]-v)<g);if(r)return `Too close to an earlier trial (${r[k]} ${k==='m1'?'kg':'N·s'}). Move at least ${g} away.`}
+  return '';
+}
+const inPush=()=>t>=.0499&&t<=.3501;
+function cue(){
+  const c=$('cue'),p=problem(),it=LX?.it;if(!it)return;
+  c.textContent=p||(mode==='ready'?(it.free&&it.free!=='t'?'Good choice. Now push off.':'Everything is set. Push off.'):mode==='running'?'Watch both carts…':it.free==='t'?(LX.moved&&inPush()?`${t.toFixed(2)} s is during the push. Record it, or pick another moment.`:'Drag the time slider back to a moment between 0.05 and 0.35 s.'):'Now press Record trial.');
+}
+function labButtons(){
+  if(!LX?.it)return;const it=LX.it,f=it.free,run=mode==='running';
+  $('push').disabled=run||!!problem();
+  $('rec').disabled=LX.done||mode!=='done'||!!problem()||(f==='t'&&!(LX.moved&&inPush()));$('rec').textContent=LX.done?'Recorded':'Record trial';
+  $('reset').disabled=LX.done;
+  const lockM=(i,l)=>{$('m'+i).disabled=l;const c=$('c'+i);c.querySelector('.seg').hidden=l;c.querySelector('.lab').hidden=l;c.querySelector('.chk').hidden=l;c.classList.toggle('mine1',!l)};
+  lockM(1,f!=='m1'||LX.done||run);lockM(2,true);if(f==='m1')$('c1').classList.add('mine1');
+  $('imp').disabled=f!=='J'||LX.done||run;
+  if(f==='m1'&&!LX.chosen)$('m1').value='';
+  $('impv').textContent=f==='J'&&!LX.chosen?'?':J+' N·s';
+  cue();
+}
+function unlockFree(){for(const i of [1,2]){$('m'+i).disabled=false;const c=$('c'+i);c.classList.remove('mine1');for(const q of ['.seg','.lab','.chk'])c.querySelector(q).hidden=false}$('imp').disabled=false;$('reset').disabled=false}
+function labRecord(){
+  const it=LX?.it;if(!it||it!==cur(S.view)||S.t[it.tag]||mode!=='done'||problem())return;
+  if(it.free==='t'){if(!LX.moved||!inPush())return;const p=freeze(J,+t.toFixed(2));S.t[it.tag]={m1:carts[0].m,m2:carts[1].m,J,t:+t.toFixed(2),p1:p,p2:p}}
+  else S.t[it.tag==='w1'||it.tag==='w2'?it.tag:it.q+it.n]=measure(S.login,it.tag,carts[0].m,carts[1].m,J);
+  if(it.q)S.t[it.tag]=S.t[it.q+it.n];
+  A(it.id).ok=1;LX.done=true;keep();labButtons();paint('stay');
+}
+
+/* ---------- screens ---------- */
+function gate(){
+  const g=$('gate');
+  if(S.view==='teacher'){g.innerHTML=`<div class="door"><h2>Teacher tools are in a separate file</h2><p>To keep answers out of student hands, this page has no answer key. Open <b>roller-cart-teacher-checker.html</b> on your own computer.</p><div><button class="pri" id="tb">Back to the lab</button></div></div>`;$('tb').onclick=()=>{location.hash='';load();paint(true)};return}
+  if(S.view==='clock'){g.innerHTML=`<form class="door" id="ci" autocomplete="off"><h2>Clock in</h2><p>Your name creates starting numbers that belong only to you.</p><label>First name<input type="text" id="fn" maxlength="40" required></label><label>Last name<input type="text" id="ln" maxlength="40" required></label>
+   <p class="now">Check your version of the <b>“Clock-in and Completion CODES”</b> Google Sheet on Google Classroom to make sure you are using the <b>formal version of your name</b>.</p><p id="ce" class="fb no" hidden></p><button class="pri" type="submit">Clock in</button></form>`;
+   $('ci').onsubmit=e=>{e.preventDefault();const f=$('fn').value.trim().replace(/\s+/g,' '),l=$('ln').value.trim().replace(/\s+/g,' ');if(nameKey(f).length<2||nameKey(l).length<2){$('ce').hidden=false;$('ce').textContent='Type your full first name and your full last name. Initials won’t work.';return}
+    S=fresh();S.first=f;S.name=f+' '+l;S.login=loginOf(S.name);plan=planOf(S.login);S.view='code';keep();paint(true)};return}
+  g.innerHTML=`<div class="door"><h2>Here’s your clock-in code, ${first()}</h2><p class="code" id="lc">${S.login}</p><div><button id="cp" class="pri" style="width:100%">Copy Code</button></div>
+   <ol style="margin:0;padding-left:22px;display:grid;gap:8px"><li><b>Record</b> this code in the boxes at the top of your paper worksheet.</li><li>Please <b>copy and paste</b> this code into your version of the “Clock-in and Completion Codes” Google Sheet on Google Classroom <b>NOW</b>.</li></ol>
+   <p class="note" style="margin:0">A 0 in your code is always the number zero. Codes never use the letters O or I.</p>
+   <label class="chk" style="display:flex"><input type="checkbox" id="k1"> The code is on my paper worksheet</label><label class="chk" style="display:flex"><input type="checkbox" id="k2"> I pasted the code into the Google Sheet</label><button id="st" disabled>Start the warm-up</button></div>`;
+  $('cp').onclick=()=>copyText(S.login,$('cp'),$('lc'));
+  const ck=()=>{$('st').disabled=!($('k1').checked&&$('k2').checked);$('st').classList.toggle('pri',!$('st').disabled)};$('k1').onchange=$('k2').onchange=ck;
+  $('st').onclick=()=>{if($('st').disabled)return;S.ack=1;S.view='w';keep();paint(true)};
+}
+async function copyText(x,b,el){let m='Copied. Now paste it into your Google Sheet';try{await navigator.clipboard.writeText(x)}catch{const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);let ok=false;try{ok=document.execCommand('copy')}catch{}if(!ok)m='The code is selected. Press Ctrl+C to copy'}b.textContent=m;setTimeout(()=>{if(b.isConnected)b.textContent='Copy Code'},4000)}
+function guide(){
+  const v=S.view,L=LAB[v],n=S.at[v],it=L.items[n],g=$('guide');
+  if(!it){
+    if(v==='w'){g.innerHTML=`<h2>Warm-up complete</h2><div class="card"><p>You’ve used every control: mass, push strength, slow motion and the time slider. You also met the key words <b>mass, velocity, push strength</b> and <b>momentum</b>.</p><p class="q">Both inquiries are unlocked. Do the one your teacher assigned.</p><div class="ansrow"><button class="pri" data-go="i1">Inquiry 1: Who rolls away faster?</button><button class="pri" data-go="i2">Inquiry 2: Where does the motion come from?</button></div></div>`;return}
+    const o=v==='i1'?'i2':'i1';
+    g.innerHTML=`<h2>You finished ${L.name}</h2><div class="card"><p>${v==='i1'?'You can now look at any two things pushing apart and predict which one leaves faster, and by how much.':'You can now explain where motion comes from: equal pushes, equal and opposite momentum, and a total that never changes.'} You worked it out from your own data.</p><p class="q">Your completion code for ${L.name}</p><p class="code long" id="cc">${S.code[v]}</p><div><button class="pri" id="cp2">Copy Code</button></div><p class="now">Please <b>copy and paste</b> this code into your version of the “Clock-in and Completion Codes” Google Sheet on Google Classroom <b>NOW</b>. It doesn’t go on your paper worksheet.</p>
+    ${DO(['pen','<b>Finish</b> the paper-only questions: the diagram, the key words and the reflections.'],['think','<b>Check</b> that your worksheet has your name and your clock-in code.'])}<p>${LAB[o].name} is ${S.code[o]?'also complete':'still open if your teacher assigns it'}.</p></div>`;
+    $('cp2').onclick=()=>copyText(S.code[v],$('cp2'),$('cc'));return}
+  const s=it.s,inS=L.items.map((x,i)=>[x,i]).filter(([x])=>x.s===s),past=inS.filter(([,i])=>i<n),next=inS.filter(([,i])=>i>n);
+  const rel=past.slice(-20);
+  g.innerHTML=`<h2>${L.title}</h2>${L.steps.length>1?`<ol class="pills">${L.steps.map((p,i)=>`<li class="${i===s?'on':i<s?'ok':''}" ${i===s?'aria-current="step"':''}>${i<s?ic('ok'):i>s?ic('lock'):''}${i+1} ${p}</li>`).join('')}</ol>`:'<div style="height:12px"></div>'}
+  ${rel.length?`<details class="old all"><summary>${ic('ok')}${rel.length} finished part${rel.length>1?'s':''} in this step</summary><div class="in3">${rel.map(([x])=>`<details class="old"><summary>${ic('ok')}${x.t}</summary><div class="in2 card">${body(x,false)}</div></details>`).join('')}</div></details>`:''}
+  <section class="card ${it.k==='mc'?'stop':''}" aria-labelledby="now"><h2 id="now" tabindex="-1" style="outline-offset:6px">${ic(ICON[it.k])}<span>${it.t}</span></h2>${body(it,true)}</section>
+  ${next.length||s<L.steps.length-1?`<div class="nextup" aria-label="Locked until you finish the part above">${next.slice(0,3).map(([x])=>`<div>${ic('lock')}${x.k==='trial'?x.t.split(':')[0]:KIND[x.k]}</div>`).join('')}${next.length>3?`<div>${ic('lock')}${next.length-3} more in this step</div>`:''}${s<L.steps.length-1?`<div>${ic('lock')}Step ${s+2}: ${L.steps[s+1]}</div>`:''}</div>`:''}`;
+  shownAt=Date.now();
+}
+function paint(focus){
+  const v=S.view,door=v==='clock'||v==='code'||v==='teacher';
+  $('gate').hidden=!door;$('bar').hidden=v==='clock'||v==='teacher';document.querySelector('.bar .tabs').hidden=door;
+  document.querySelector('main').hidden=door;
+  if(door){setLab(null);gate();if(focus)scrollTo(0,0);return}
+  const lab=inLab(),it=lab?cur(v):null,run=it?.k==='trial',m=document.querySelector('main');
+  m.classList.toggle('lab',lab);m.classList.toggle('run',!!run);m.classList.toggle('zoom',!!run&&it.free==='t');
+  $('guide').hidden=!lab;$('stage').hidden=lab&&!run;$('math').hidden=$('mathlock').hidden=$('lab').hidden=lab;
+  document.querySelector('.live').hidden=lab&&!(run&&it.free==='t');
+  $('askq').parentElement.hidden=lab;$('cue').hidden=!lab;$('mu').disabled=lab;if(lab)$('mu').value='0';
+  $('whon').innerHTML=`${esc(S.name)} · <b>${S.login}</b>`;
+  document.querySelectorAll('#tabs button').forEach(b=>{const k=b.dataset.go,lk=isInq(k)&&!warm();b.disabled=lk;b.innerHTML=(lk?ic('lock'):S.code[k]||(k==='w'&&warm())?ic('ok'):'')+(LAB[k]?LAB[k].name:'Free play');b.title=lk?'Finish the warm-up to unlock':'';if(k===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  if(lab){guide();if(run){if(!LX||LX.it!==it)setLab(it)}else if(LX){cancelAnimationFrame(raf);mode='ready'}}
+  else{unlockFree();setLab(null);table();const k=!!(S.code.i1||S.code.i2);$('math').hidden=!k;$('mathlock').hidden=k}
+  if(focus===true){scrollTo(0,0);$('now')?.focus({preventScroll:true})}
+  else if(focus==='stay'){const c=document.querySelector('#guide .card .fb')||$('now');c?.scrollIntoView({block:'nearest'})}
+}
+function goTo(k){if(!S.ack||!['w','i1','i2','free'].includes(k)||(isInq(k)&&!warm()))return;S.view=k;mark=null;LX&&k!=='free'&&(LX.it=null);keep();paint(true)}
+
+/* ---------- wiring ---------- */
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)return goTo(g.dataset.go);const d=e.target.closest('[data-do]');if(d&&!d.disabled)act(d.dataset.do)});
+$('guide').addEventListener('click',e=>{const p=e.target.closest('#pad');if(!p||cur(S.view)?.k!=='plot'||A(cur(S.view).id).ok)return;const r=p.getBoundingClientRect(),k=Math.min(r.width/PW,r.height/PH),ox=(r.width-PW*k)/2,oy=(r.height-PH*k)/2,c=AX[cur(S.view).q],x=(e.clientX-r.left-ox)/k,y=(e.clientY-r.top-oy)/k;setMark(c.x[0]+(x-PL)/(PW-PL-PR)*(c.x[1]-c.x[0]),c.y[1]-(y-PT)/(PH-PT-PB)*(c.y[1]-c.y[0]))});
+$('guide').addEventListener('keydown',e=>{
+  if(e.target.id==='pad'&&/^Arrow|Enter/.test(e.key)){e.preventDefault();if(e.key==='Enter'){act('place');$('pad')?.focus();return}const c=AX[cur(S.view).q],m=mark||{x:(c.x[0]+c.x[1])/2,y:(c.y[0]+c.y[1])/2},k=e.shiftKey?5:1;setMark(m.x+(e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0)*c.x[3]*k,m.y+(e.key==='ArrowUp'?1:e.key==='ArrowDown'?-1:0)*c.y[3]*k)}
+  else if(e.key==='Enter'&&e.target.dataset?.in==='num'){e.preventDefault();act('calc')}});
+for(const ev of ['paste','drop','dragover'])$('guide').addEventListener(ev,e=>{e.preventDefault();if(ev==='paste'&&$('fb'))fb('Pasting is turned off here. Type it in your own words.')});
+$('guide').addEventListener('beforeinput',e=>{if(/insertFromPaste|insertFromDrop/.test(e.inputType))e.preventDefault()});
+$('guide').addEventListener('input',e=>{if(e.target.dataset.in==='txt')A(cur(S.view).id).d=e.target.value});
+$('over').addEventListener('click',()=>$('sure').showModal());
+$('no').addEventListener('click',()=>$('sure').close());
+$('yes').addEventListener('click',()=>{$('sure').close();try{localStorage.removeItem(KEY);sessionStorage.removeItem('cart-lab')}catch{}trials=[];S=fresh();plan=null;paint(true)});
+let busy=Date.now();for(const ev of ['pointerdown','pointermove','keydown','scroll'])addEventListener(ev,()=>busy=Date.now(),{passive:true});
+let was=0;
+setInterval(()=>{
+  if(inLab()&&!document.hidden&&Date.now()-busy<12e4&&cur(S.view)){S.sec[S.view]=(S.sec[S.view]||0)+1;if(S.sec[S.view]%10===0)keep()}
+  const w=wait();document.querySelectorAll('.tick').forEach(x=>x.textContent=w);
+  if(inLab()){const b=document.querySelectorAll('[data-do=mc],[data-do=calc],[data-in=mc],[data-in=num]');b.forEach(x=>x.disabled=w>0);
+    {const it=cur(S.view),a=it&&A(it.id);if(!w&&(was||a?.give&&!a.ok)){if(a?.give&&!a.ok){a.ok=1;a.shown=1}if(a){S.cd=0;keep();paint('stay')}}}}
+  was=w},1000);
+addEventListener('hashchange',()=>{if(location.hash==='#teacher'){S.view='teacher';paint(true)}});
+load();if(!S.login)S.view='clock';else if(!S.ack)S.view='code';
+if(location.hash==='#teacher')S.view='teacher';
+paint(true);
+}
+</script>
+</body>
+</html>
